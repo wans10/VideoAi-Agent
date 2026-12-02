@@ -38,8 +38,8 @@ test('inspect a simulated route and switch to the recorded activity feed', async
   await lab.getByRole('combobox', { name: 'Engine', exact: true }).selectOption('minimax-h3');
   const h3 = lab.getByRole('combobox', { name: /MiniMax H3 scenario/i });
   await h3.selectOption('h3-references');
-  await expect(lab).toContainText('First choice · VideoRouter');
-  await expect(lab).toContainText('After a confirmed refusal · Fal');
+  // Keyvo prices H3 at 80% of the official list, so Fal stays the first choice here (upstream locks the Fal card and sees VideoRouter first).
+  await expect(lab).toContainText('First choice · Fal');
   await expect(lab.locator('pre').filter({ hasText: '"prompt_extend": true' })).toHaveCount(1);
   await expect(lab.locator('pre').filter({ hasText: '"prompt_expansion_mode": "balanced"' })).toHaveCount(1);
   await h3.selectOption('h3-768-two-references');
