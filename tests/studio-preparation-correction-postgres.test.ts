@@ -212,7 +212,12 @@ test('safe selection correction preserves durable receipts, ownership and moneta
   });
 });
 
-test('Studio quotes only supported video framing and source-audio settings', async t => {
+// Upstream's operation tariff builder and this fixture are USD-denominated, and the customer currency is fixed when the
+// modules load. Keyvo's CNY lane (NEXT_PUBLIC_CUSTOMER_CURRENCY=CNY) therefore skips this one case; the database and media
+// integration lane runs it in USD, and the framing and source-audio contract under test does not depend on the currency.
+test('Studio quotes only supported video framing and source-audio settings', {
+  skip: process.env.NEXT_PUBLIC_CUSTOMER_CURRENCY === 'CNY' ? 'USD-denominated upstream fixture; covered by the integration lane' : false,
+}, async t => {
   const kling = getFalEngineById('kling-o3-standard')!;
   const video = getFalEngineById('wan-3')!;
   const catalog: AgentPublicGenerationEngine[] = [kling, video].map(({engine}) => ({

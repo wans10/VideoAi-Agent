@@ -1,5 +1,6 @@
 import {siteDefaultLocale} from '../frontend/i18n/locales';
 import {conversationCopy} from '../frontend/lib/studio/conversation-copy';
+import {referenceRightsCopy} from '../frontend/src/lib/reference-rights';
 const copy=(en:string,fr=en)=>conversationCopy(siteDefaultLocale,en,fr);
 const refsLabel=(count:number)=>siteDefaultLocale==='zh'?`参考素材 · 已附加 ${count} 个`:copy(`References · ${count} attached`);
 import test from 'node:test';
@@ -109,8 +110,8 @@ test('Milo modes preserve model selection, credits, references and explicit cons
     const acceptedBody=await acceptedSelection.json();assert.equal(acceptedSelection.status(),200,JSON.stringify(acceptedBody));
     assert.equal(acceptedBody.results[0].error,undefined);assert.ok(acceptedBody.results[0].sourceRevision);
     assert.deepEqual(acceptedSelection.request().postDataJSON(),{candidates:[{reference:{type:'asset',assetId:selectedImage,kind:'image'},originalUrl:selectedImageUrl}]});
-    const rights = page.getByRole('dialog',{name:'Using references'});
-    await rights.getByRole('button',{name:'Agree and continue'}).click();
+    const rights = page.getByRole('dialog',{name:referenceRightsCopy[siteDefaultLocale].title});
+    await rights.getByRole('button',{name:referenceRightsCopy[siteDefaultLocale].accept}).click();
     await expect(rights).toHaveCount(0);
     await expect(page.getByRole('button',{name:'Remove Image 1',exact:true})).toBeVisible();
     await page.reload({waitUntil:'domcontentloaded'});

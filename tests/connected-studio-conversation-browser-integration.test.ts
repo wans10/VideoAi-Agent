@@ -1,5 +1,6 @@
 import {siteDefaultLocale} from '../frontend/i18n/locales';
 import {conversationCopy} from '../frontend/lib/studio/conversation-copy';
+import {referenceRightsCopy} from '../frontend/src/lib/reference-rights';
 const copy=(en:string,fr=en)=>conversationCopy(siteDefaultLocale,en,fr);
 const refsLabel=(count:number)=>siteDefaultLocale==='zh'?`参考素材 · 已附加 ${count} 个`:copy(`References · ${count} attached`);
 const renameLabel=(name:string)=>siteDefaultLocale==='zh'?'重命名 '+name:'Rename '+name;
@@ -274,8 +275,8 @@ test('native chat timeline, persistent app themes and mobile chat access ('+brow
       const index=name==='Watch study'?0:1;
       assert.deepEqual(checked.request().postDataJSON(),{candidates:[{reference:{type:'asset',assetId:referenceIds[index],kind:'image'},originalUrl:referenceUrls[index]}]});
       assert.equal(body.results[0].error,undefined);assert.ok(body.results[0].sourceRevision);
-      const rights = page.getByRole('dialog',{name:'Using references'});
-      if (index === 0) await rights.getByRole('button',{name:'Agree and continue'}).click();
+      const rights = page.getByRole('dialog',{name:referenceRightsCopy[siteDefaultLocale].title});
+      if (index === 0) await rights.getByRole('button',{name:referenceRightsCopy[siteDefaultLocale].accept}).click();
       await expect(rights).toHaveCount(0);
       // The validation response precedes the picker callback that saves the selection.
       await expect(page.getByRole('button',{name:`${copy('Remove ')}Image ${index+1}`,exact:true})).toBeVisible();

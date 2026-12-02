@@ -1,6 +1,7 @@
 import test from 'node:test';
 import {siteDefaultLocale} from '../frontend/i18n/locales';
 import {conversationCopy} from '../frontend/lib/studio/conversation-copy';
+import {referenceRightsCopy} from '../frontend/src/lib/reference-rights';
 const copy=(en:string,zh?:string)=>conversationCopy(siteDefaultLocale,en,en,en,zh);
 import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
@@ -70,7 +71,7 @@ test('analysis review works on desktop/mobile and only explicit confirmation que
     ]);
     assert.equal(rightsResponse.status(), 200);
     assert.equal((await rightsResponse.json()).accepted, false);
-    const agreement = page.getByRole('dialog').getByRole('button', { name: 'Agree and continue' });
+    const agreement = page.getByRole('dialog').getByRole('button', { name: referenceRightsCopy[siteDefaultLocale].accept });
     await expect(agreement).toBeVisible();
     assert.equal((await analysis.read(quote.analysisId)).state, 'prepared');
     const [confirmationResponse] = await Promise.all([

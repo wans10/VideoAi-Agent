@@ -92,9 +92,11 @@ test('offline V4 workspace edits thirty-second shots, preserves modes and subjec
     assert.equal(await page.locator('[data-composer-mode]').count(),2);
     assert.equal(await page.locator('[data-composer-mode="t2v"], [data-composer-mode="i2v"], [data-composer-mode="ref2v"]').count(),0);
     await page.getByRole('button', { name: /^Resolution: 720p/ }).click();
-    await page.getByRole('option', { name: /^Resolution: 4K/ }).click();
+    // Keyvo offers Kling 4.0 at 720p/1080p only (no native 4K route), so the highest selectable tier is 1080p.
+    assert.equal(await page.getByRole('option', { name: /^Resolution: 4K/ }).count(), 0);
+    await page.getByRole('option', { name: /^Resolution: 1080p/ }).click();
     await page.locator('.app-generation-action').click();
-    assert.equal(JSON.parse(await page.locator('[data-captured]').innerText()).resolution, '4k');
+    assert.equal(JSON.parse(await page.locator('[data-captured]').innerText()).resolution, '1080p');
     await page.getByRole('button',{name:'Multi-prompt',exact:true}).click();
     assert.match(await page.locator('body').innerText(),/Total: 30s.*Max 30s/);
     const durations=page.locator('input[type="number"]');
