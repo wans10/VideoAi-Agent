@@ -9,17 +9,21 @@ import {createCharacterStudioIntegration} from '@/server/character-studio/integr
 import {isStudioCharacterEnabled} from './feature-access';
 import type {StudioCharacterFactory} from './conversation-character';
 import type {StudioTaskExecution} from "./tasks/execution";
+import {renewReviewedStudioGeneration} from './renew-generation-quote';
 import {customerDisplayPrice} from '@/lib/customer-price-presentation';
 import type {StudioExportDependencies} from './conversation-export-command';
 import {recordedStudioOutputDuration,recordedStudioSourceVideoOutput} from './conversation-quote-facts';
+import {recallStudioReferences} from './conversation-reference-recall';
+import {readStudioArchiveDecisions, readStudioConversationArchive} from './conversation-archive';
 import {projectStudioQuoteDirections,readStudioHistoricalEstimates} from './conversation-history-facts';
-import { getBaseEngineIncludingHidden } from "@/lib/engines";
+
 import { z } from "zod";
 import {
   imageTurnInputSchema,
   type ImageConversation,
   type ImageConversationTurn,
   type ImageDraft,
+  type ImageTurnInput,
   draftSurface, hasDraftCreation,
 } from "@/lib/studio/image-conversation-contract";
 import {
@@ -42,6 +46,8 @@ import {
   attachImageQuote,
   failImageTurn,
   listImageTurns,
+  listReadyImageHistory,
+  readQuoteLanguageContext,
   readImageConversationProject,
   type StoredImageTurn,
 } from "./image-conversation-repository";
@@ -49,8 +55,32 @@ import {defaultStudioMediaFactories, type StudioMediaFactories} from './conversa
 import {resolveStudioConversationAttachments,type StudioAttachmentFactsDependencies} from './conversation-attachment-facts';
 import {buildStudioGenerationMediaAccess} from './generation-media-access';
 import {projectStudioReply} from '@/lib/studio/conversation-reply';
+import {projectStudioQuotedReply} from './conversation-quote-reply';
+import {studioQuoteSourceLabels, studioQuoteModelLabel} from './conversation-quote-sources';
+import {
+  requestedStudioReplyLanguage, STUDIO_QUOTE_LANGUAGE_HISTORY_LIMIT, studioQuoteReplyLanguage, type StudioQuoteLanguageContext,
+} from './conversation-language';
 import {imageRequestFromDraft,imageReferenceFingerprintFromReview} from './conversation-image-request';
 export {imageRequestFromDraft,imageReferenceFingerprintFromReview} from './conversation-image-request';
+
+type SavedReplyQuote = {
+  priceCents: number;
+  currency: string;
+  request: NonNullable<ImageConversationTurn['quote']>['summary'];
+  sources?: ReturnType<typeof studioQuoteSourceLabels>;
+};
+
+function projectTurnReply(turn: StoredImageTurn, quote?: SavedReplyQuote, locale?: ImageTurnInput['locale']) {
+  const draft = turn.draft_json;
+  if (!draft) return null;
+  if (!turn.quote_id) return hasDraftCreation(draft) ? null : projectStudioReply(draft.reply);
+  const storedDirection = draft.image?.prompt ?? (draft.media?.action === 'voice.prepare' ? draft.media.script : draft.media?.prompt);
+  const request = quote?.request;
+  const quotedDirection = request?.surface === 'audio' && request.mode === 'voice_only'
+    ? request.settings.script : request?.prompt;
+  const direction = draft.recast?.direction ?? (draft.characterBuilder ? undefined : quotedDirection ?? storedDirection);
+  return projectStudioQuotedReply(draft.reply, turn.input_json, direction, quote, locale) || null;
+}
 
 const ordinaryImageConfirmationSchema = z
   .object({
@@ -129,6 +159,7 @@ export function createImageConversationService(
   async function projectTurn(
     turn: StoredImageTurn,
     readWallet: typeof wallet = wallet,
+    quoteLanguageContext?: StudioQuoteLanguageContext,
   ): Promise<ImageConversationTurn> {
     const expiredLease =
       turn.state === "thinking" &&
@@ -147,6 +178,10 @@ export function createImageConversationService(
         "The saved image quote is unavailable.",
       );
     const balance = quote ? await readWallet() : null;
+    const quoteLocale = turn.quote_id && quote
+      ? studioQuoteReplyLanguage(turn.input_json, quoteLanguageContext ?? await readQuoteLanguageContext(actor, turn.request_id))
+      : undefined;
+    const sources = quote && quoteLocale ? studioQuoteSourceLabels(turn,quote.request,quoteLocale) : undefined;
     return {
       requestId: turn.request_id,
       message: turn.input_json.message,
@@ -157,7 +192,7 @@ export function createImageConversationService(
       ...(turn.input_json.renewedFromRequestId ? {renewedFromRequestId: turn.input_json.renewedFromRequestId} : {}),
       ...(turn.input_json.taskBudget?{taskBudget:turn.input_json.taskBudget}:{}),
       ...(turn.input_json.locale?{locale:turn.input_json.locale}:{}),
-      reply: turn.draft_json ? projectStudioReply(turn.draft_json.reply) : null,
+      reply: projectTurnReply(turn, quote ? {...quote,sources} : undefined, quoteLocale),
       ...(creatorQuote?{creatorQuote,creatorOperation:await creator().read(creatorQuote)}:{}),
       ...(turn.draft_json?.exportQuote ? {exportQuote: turn.draft_json.exportQuote} : {}),
       ...(turn.draft_json?.analysisQuote ? {analysisQuote:turn.draft_json.analysisQuote} : {}),
@@ -171,6 +206,7 @@ export function createImageConversationService(
             expiresAt: quote.expiresAt.toISOString(),
             requestHash: quote.requestHash,
             summary: quote.request,
+            ...(sources?.displayNames ? {sourceReferenceSummary:sources.displayNames} : {}),
             ...(quote.request.surface==='video'&&recordedStudioOutputDuration(quote.pricingSnapshot)!==undefined
               ? {outputDurationSec:recordedStudioOutputDuration(quote.pricingSnapshot)} : {}),
             ...(quote.request.surface==='video'&&recordedStudioSourceVideoOutput(quote.pricingSnapshot)
@@ -184,7 +220,7 @@ export function createImageConversationService(
               quote.expiresAt.getTime() <= Date.now()
                 ? "expired"
                 : quote.state,
-            modelLabel:characterBuilder?'Character Builder': recast ? 'Character Recast' : getBaseEngineIncludingHidden(quote.request.engineId)?.label ?? quote.request.engineId,
+            modelLabel:characterBuilder?'Character Builder': recast ? 'Character Recast' : studioQuoteModelLabel(quote.request),
             ...(builderQuote?{characterBuilder:{confirmationEnabled:characterBuilderEnabled,recipe:projectCharacterBuilderRecipe(builderQuote.recipe)}}:{}),
             ...(recast ? {recast:{
               ...(videoPassage ? {videoRange:{startSec:videoPassage.startSec,endSec:videoPassage.endSec}} : {}),
@@ -201,7 +237,11 @@ export function createImageConversationService(
   return {
     async read(): Promise<ImageConversation> {
       const owned = await project();
-      const turns = await listImageTurns(actor);
+      const turns = (await listImageTurns(actor)).reverse();
+      const hasQuote = turns.some(turn => turn.quote_id);
+      const prefix = hasQuote ? await readQuoteLanguageContext(actor, turns[0].request_id) : undefined;
+      const history = prefix ? [...prefix.recent].reverse() : [];
+      let precedingCommand = prefix?.precedingCommand;
       // Share this read across the returned turns, never across requests or refreshes.
       let balance: ReturnType<typeof wallet> | undefined;
       const readWallet = () => (balance ??= wallet());
@@ -209,18 +249,37 @@ export function createImageConversationService(
         projectId: actor.projectId,
         projectName: owned.name,
         turns: await Promise.all(
-          turns.reverse().map((turn) => projectTurn(turn, readWallet)),
+          turns.map((turn) => {
+            const previous = turn.quote_id
+              ? { recent: history.slice(-STUDIO_QUOTE_LANGUAGE_HISTORY_LIMIT).reverse(), precedingCommand } : undefined;
+            if (hasQuote && typeof turn.input_json.message === 'string') {
+              history.push(turn.input_json);
+              precedingCommand = requestedStudioReplyLanguage(turn.input_json.message) ?? precedingCommand;
+            }
+            return projectTurn(turn, readWallet, previous);
+          }),
         ),
       };
     },
-    async submit(value: unknown) {
+    async submit(value: unknown, renewalQuoteId?: string) {
       await project();
-      const input = imageTurnInputSchema.parse(value);
-      if (input.attachments?.length && (!dependencies.actionsEnabled || !dependencies.mediaEnabled))
+      const submitted = imageTurnInputSchema.parse(value);
+      if (submitted.attachments?.length && (!dependencies.actionsEnabled || !dependencies.mediaEnabled))
         throw new AgentApiError('ENGINE_UNAVAILABLE', 'Video and audio attachments are unavailable in this image pilot.');
-      const { turn, claimed, responseReplayOnly } = await claimImageTurn(actor, input, {allowRecordedResponseRecovery: dependencies.actionsEnabled === true,taskWorkerId:dependencies.taskExecution?.workerId});
+      const { turn, claimed, responseReplayOnly } = await claimImageTurn(actor, submitted, {allowRecordedResponseRecovery: dependencies.actionsEnabled === true,taskWorkerId:dependencies.taskExecution?.workerId, renewalQuoteId});
       if (!claimed) return projectTurn(turn);
       try {
+        const recall = await recallStudioReferences(actor, submitted, turn.draft_json, dependencies.taskExecution?.referenceLabelChanges);
+        const input = recall.input;
+        if (recall.clarification) {
+          if (turn.draft_json) throw new AgentApiError('REFERENCE_INVALID', recall.clarification);
+          const draft = {reply: recall.clarification, image: null};
+          await persistImageDraft(actor, turn, draft, studioReferenceFingerprint([]));
+          return projectTurn({...turn, state: 'ready', draft_json: draft});
+        }
+        if (input.attachments?.length && (!dependencies.actionsEnabled || !dependencies.mediaEnabled))
+          throw new AgentApiError('ENGINE_UNAVAILABLE', 'Video and audio references are unavailable in this project.');
+        turn.recalledReferences = recall.sources;
         const refs = await generation.resolveReferences({
           schemaVersion: 1,
           surface: "image",
@@ -247,22 +306,36 @@ export function createImageConversationService(
             "REFERENCE_INVALID",
             "The references changed. Send a new message so Studio can review them again.",
           );
-        const history = (await listImageTurns(actor))
-          .filter(
-            (saved) =>
-              saved.request_id !== turn.request_id && saved.state === "ready",
-          )
-          .reverse();
+        const adaptiveHistory = dependencies.taskExecution?.profile.targetInputTokens !== undefined;
+        let history: StoredImageTurn[] = [];
+        if (!turn.draft_json) {
+          // Preserve the historical selection for tasks sealed before adaptive context.
+          history = adaptiveHistory
+            ? await listReadyImageHistory(actor, turn.request_id)
+            : (await listImageTurns(actor)).filter(saved => saved.request_id !== turn.request_id && saved.state === 'ready');
+          history.reverse();
+        }
         const useActions = !turn.draft_json && dependencies.actionsEnabled === true;
-        const recentHistory=history.slice(-(dependencies.taskExecution?.profile.historyTurns??8));
-        const historyFacts=useActions?{quoteDirections:projectStudioQuoteDirections(recentHistory),estimates:await readStudioHistoricalEstimates(actor,recentHistory.map(saved=>saved.request_id))}:undefined;
+        const recentHistory = history.slice(-(dependencies.taskExecution?.profile.historyTurns ?? 8));
+        let historyFacts;
+        if (useActions) {
+          const archiveBefore = adaptiveHistory && history.length > recentHistory.length
+            ? recentHistory[0].request_id : undefined;
+          const [estimates, archive, decisions] = await Promise.all([
+            readStudioHistoricalEstimates(actor, recentHistory.map(saved => saved.request_id)),
+            archiveBefore ? readStudioConversationArchive(actor, archiveBefore, input.message) : [],
+            archiveBefore ? readStudioArchiveDecisions(actor, archiveBefore) : [],
+          ]);
+          historyFacts = {quoteDirections: projectStudioQuoteDirections(recentHistory), estimates,
+            ...(archive.length ? {archive} : {}), ...(decisions.length ? {decisions} : {})};
+        }
         if (!turn.draft_json && !useActions && !dependencies.director) throw new AgentApiError('ENGINE_UNAVAILABLE','Enable the metered Studio conversation before requesting assistance.');
         const draft =
           turn.draft_json ??
           (useActions ? await runStudioImageActions({
-            actor, turn, input, references: refs, referenceFingerprint, responseReplayOnly,
+            actor, turn, input, references: refs, referenceFingerprint, responseReplayOnly, selectedModelId: recall.selectedModelId, revision:recall.revision,
             historyFacts,
-            history: history.map(saved => ({message: saved.input_json.message, reply: saved.draft_json ? projectStudioReply(saved.draft_json.reply) : null,
+            history: history.map(saved => ({message: saved.input_json.message, reply: projectTurnReply(saved),
               ...(saved.input_json.referenceMentions ? {referenceMentions: saved.input_json.referenceMentions} : {})})),
             taskExecution:dependencies.taskExecution, enabled: dependencies.enabled, factory, createResponse: dependencies.createActionResponse,assistancePolicy: dependencies.assistancePolicy,countInputTokens: dependencies.countInputTokens,
             factories, mediaEnabled: dependencies.mediaEnabled,creatorEnabled,creatorFactory:dependencies.creatorFactory,characterEnabled,characterFactory:dependencies.characterFactory,characterBuilderEnabled,characterBuilderFactory:dependencies.characterBuilderFactory,editingEnabled: dependencies.editingEnabled,exportsEnabled: dependencies.exportsEnabled,requestOrigin: dependencies.requestOrigin,exportDependencies: dependencies.exportDependencies,
@@ -273,7 +346,7 @@ export function createImageConversationService(
             input,
             history.map((saved) => ({
               message: saved.input_json.message,
-              reply: saved.draft_json ? projectStudioReply(saved.draft_json.reply) : null,
+              reply: projectTurnReply(saved),
               ...(saved.input_json.referenceMentions ? {referenceMentions: saved.input_json.referenceMentions} : {}),
             })),
             refs,
@@ -281,7 +354,9 @@ export function createImageConversationService(
         if (!turn.draft_json && !useActions)
           await persistImageDraft(actor, turn, draft, referenceFingerprint);
         if (hasDraftCreation(draft) && !useActions) {
-          if (dependencies.actionsEnabled) {
+          if (renewalQuoteId) {
+            await renewReviewedStudioGeneration(actor, turn, renewalQuoteId, factories, dependencies.enabled, dependencies.mediaEnabled === true);
+          } else if (dependencies.actionsEnabled) {
             await resumeStudioImageAction({actor, turn, input, references: refs, referenceFingerprint, enabled: dependencies.enabled, factory, factories, mediaEnabled: dependencies.mediaEnabled,characterEnabled,characterFactory:dependencies.characterFactory,characterBuilderEnabled,characterBuilderFactory:dependencies.characterBuilderFactory,requestOrigin:dependencies.requestOrigin,editingEnabled:dependencies.editingEnabled});
           } else {
           const request = imageRequestFromDraft(

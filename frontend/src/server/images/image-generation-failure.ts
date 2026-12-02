@@ -1,4 +1,5 @@
 import { ApiError, ValidationError } from '@fal-ai/client';
+import { getGenerationFailureFallbackMessage } from '@/lib/generation-failure-messages';
 import { query } from '@/lib/db';
 import type { PricingSnapshot } from '@/types/engines';
 import type { ImageGenerationMode } from '@/types/image-generation';
@@ -26,7 +27,7 @@ export async function persistFailedImageGeneration(params: {
   priceOnlyReceipts: boolean;
   pricing: PricingSnapshot;
   refundOnFailure?: boolean;
-  failedPaymentStatus?: string;
+  failedPaymentStatus?: string | null;
   providerJobId: string | null;
   providerMode: string;
   quality: string | null;
@@ -100,13 +101,14 @@ export async function persistFailedImageGeneration(params: {
   const bodyError = providerBody && typeof providerBody === 'object'
     ? (providerBody as { error?: { code?: unknown } }).error : null;
   const seedreamSafetyCode = providerMode === 'byteplus_modelark' && typeof bodyError?.code === 'string'
-    ? bodyError.code : null;
+    ? bodyError.code.replace(/\.PolicyViolation$/, '') : null;
   const safetySubjects: Record<string, string> = {
     OutputImageSensitiveContentDetected: 'generated image',
     InputImageSensitiveContentDetected: 'reference image',
     InputTextSensitiveContentDetected: 'prompt',
   };
-  const safetySubject = seedreamSafetyCode ? safetySubjects[seedreamSafetyCode] : null;
+  const safetySubject = seedreamSafetyCode && Object.hasOwn(safetySubjects, seedreamSafetyCode)
+    ? safetySubjects[seedreamSafetyCode] : null;
   const safetyReason = safetySubject
     ? `${safetySubject[0].toUpperCase()}${safetySubject.slice(1)} was blocked by safety checks.`
     : null;
@@ -117,7 +119,7 @@ export async function persistFailedImageGeneration(params: {
     providerErrors.length > 0
       ? providerErrors.slice(0, 3).join(' · ')
       : providerStatus === 422 && messageBase === 'Unprocessable Entity'
-        ? 'Fal rejected the input (422). Check that your reference image URLs are reachable and valid image files.'
+        ? getGenerationFailureFallbackMessage()
         : messageBase);
 
   try {
@@ -129,7 +131,7 @@ export async function persistFailedImageGeneration(params: {
            provider_job_id = COALESCE($3, provider_job_id),
            provisional = FALSE,
            updated_at = NOW(),
-           payment_status = $4,
+           payment_status = COALESCE($4, payment_status),
            provider = $5
        WHERE job_id = $1`,
       [jobId, message, providerJobId ?? null, failedPaymentStatus, providerMode]

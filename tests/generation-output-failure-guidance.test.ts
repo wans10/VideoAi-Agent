@@ -101,6 +101,31 @@ for (const [locale, prompt, reference, wallet] of [
   ['fr', /prompt a été bloqué/i, /image de référence a été bloquée/i, /recrédit/i],
   ['es', /prompt ha sido bloqueado/i, /imagen de referencia ha sido bloqueada/i, /devuelto/i],
 ] as const) {
+  test(`Wan input moderation reaches the job, wallet receipt and workspace in ${locale}`, () => {
+    for (const [failureCode, target] of [['prompt_blocked', prompt], ['reference_image_blocked', reference]] as const) {
+      const message = guidance.getInputFailureMessage({ failureCode });
+      assert.ok(message);
+      const saved = toUserFacingFailureMessage(message);
+      const reason = toUserFacingRefundReason(saved);
+      assert.match(guidance.localizeGenerationRefundDescription(`Refund Wan 3 - 30s - ${reason}`, locale) ?? '', target);
+      for (const paymentStatus of ['paid_wallet', 'refunded_wallet']) {
+        const displayed = getWorkspaceGenerationFailureMessage({ status: 'failed', message: saved, paymentStatus,
+          finalPriceCents: 195, currency: 'USD' }, workspaceCopy, { locale }) ?? '';
+        assert.match(displayed, target);
+        assert.equal(wallet.test(displayed), paymentStatus === 'refunded_wallet');
+      }
+    }
+  });
+
+  test(`reference download errors keep a localized cause on the recorded refund, ${locale}`, () => {
+    const reason = guidance.getKnownGenerationFailureMessage({ failureCode: 'reference_download_failed' });
+    assert.ok(reason);
+    const refund = toUserFacingRefundReason(toUserFacingFailureMessage(reason));
+    const shown = guidance.localizeGenerationRefundDescription(`Refund Wan 3 - 30s - ${refund}`, locale);
+    const expected = guidance.getKnownGenerationFailureMessage({ failureCode: 'reference_download_failed', locale });
+    assert.ok(expected && shown?.includes(expected));
+  });
+
   test(`content-checker refusals retain the recorded input target in ${locale}`, () => {
     const reason = 'The content could not be processed because it contained material flagged by a content checker.';
     for (const [field, target] of [
@@ -124,3 +149,55 @@ for (const [locale, prompt, reference, wallet] of [
     }
   });
 }
+
+const observedDiagnostics = [
+  ['Wan 3 Prime', 'Green net check rejected video (output)', /generated video/i, /vidéo générée/i, /vídeo generado/i],
+  ['MiniMax H3 Max', 'Middle frame time must round strictly between the first and last requested frames at 24 fps.', /middle frame/i, /image intermédiaire/i, /fotograma intermedio/i],
+  ['Kling O3', 'Invalid reference index 3 for image. Only 2 images provided.', /reference number/i, /son numéro/i, /su número/i],
+  ['Veo', 'First and last frames must be different images', /two different images/i, /deux images différentes/i, /dos imágenes distintas/i],
+  ['GPT Image', 'input.image_urls: Failed to download the file. Please check if the URL is accessible and try again.', /reference media/i, /fichier de référence/i, /archivo de referencia/i],
+  ['SeedVR', 'The video is already at or larger than the target resolution. If you wish to upscale it further, please use a higher target resolution or use factor-based upscale mode.', /higher output resolution/i, /résolution de sortie supérieure/i, /resolución de salida superior/i],
+] as const;
+
+for (const [model, raw, en, fr, es] of observedDiagnostics) {
+  test(`${model} explains the recorded diagnostic through status, local display and receipt`, () => {
+    const saved = toUserFacingFailureMessage(raw);
+    assert.match(saved, en);
+    const receipt = toUserFacingRefundReason(saved);
+    for (const [locale, pattern] of [['en', en], ['fr', fr], ['es', es]] as const) {
+      for (const message of [raw, saved]) {
+        const shown = getWorkspaceGenerationFailureMessage({ message, status: 'failed', paymentStatus: 'paid_wallet' }, workspaceCopy, { locale });
+        assert.match(shown ?? '', pattern);
+        assert.doesNotMatch(shown ?? '', /green net|input\.image|recrédit|refund|devuelto/i);
+      }
+      const historical = guidance.localizeGenerationRefundDescription(`Refund ${model} - 5s - ${raw}`, locale);
+      const fresh = guidance.localizeGenerationRefundDescription(`Refund ${model} - 5s - ${receipt}`, locale);
+      assert.match(historical ?? '', pattern);
+      assert.equal(historical, fresh);
+    }
+  });
+}
+
+test('shared processing messages and old receipt reasons retain their distinct meanings', () => {
+  for (const [raw, expected] of [
+    ['rate limit exceeded', /file de rendu/], ['provider timed out', /délai de traitement/],
+    ['returned no video', /fichier utilisable/], ['Failed to download the generated output video.', /téléchargement/],
+    ['unsupported setting', /combinaison/], ['Blocked by copyright restrictions', /droits d’auteur/],
+  ] as const) {
+    const saved = toUserFacingFailureMessage(raw);
+    const receipt = toUserFacingRefundReason(saved);
+    assert.match(guidance.getKnownGenerationFailureMessage({ message: saved, locale: 'fr' }) ?? '', expected);
+    assert.match(guidance.localizeGenerationRefundDescription(`Refund Kling - 5s - ${receipt}`, 'fr') ?? '', expected);
+    assert.doesNotMatch(saved, /Seedance/);
+  }
+  assert.doesNotMatch(toUserFacingFailureMessage('Unprocessable Entity'), /safety|unsupported|not supported|reference/i);
+});
+
+test('a Seedance receipt with only field-level evidence does not infer a recognizable person', () => {
+  for (const code of ['reference_image_blocked', 'reference_video_blocked']) {
+    const reason = guidance.getInputFailureMessage({ failureCode: code });
+    const receipt = guidance.localizeGenerationRefundDescription(`Refund Seedance 2.5 - 5s - ${reason}`, 'fr');
+    assert.match(receipt ?? '', /référence a été bloquée/i);
+    assert.doesNotMatch(receipt ?? '', /personne|identifiable|droits d’auteur/);
+  }
+});

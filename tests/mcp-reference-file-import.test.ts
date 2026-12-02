@@ -45,6 +45,7 @@ type ImportService = (
 }>;
 
 type CreateImportService = (dependencies: {
+  requireReferenceRights?(): Promise<void>;
   baseUrl: string;
   downloadReferenceFile(file: ReferenceFile): Promise<{
     bytes: Buffer;
@@ -126,6 +127,7 @@ test('operational MCP accepts a bounded array of ChatGPT file parameters and ret
     (candidate) => candidate.name === 'import_reference_files',
   );
   assert.ok(tool, 'reference uploads should expose the direct private-file import tool');
+  assert.match(tool.description ?? '', /all requested compatible attachments.*only if the selection is unclear/);
   assert.deepEqual(tool._meta?.['openai/fileParams'], ['files']);
   assert.deepEqual(tool.inputSchema.required, ['files']);
   assert.equal(tool.inputSchema.additionalProperties, false);
@@ -169,7 +171,11 @@ test('operational MCP accepts a bounded array of ChatGPT file parameters and ret
   });
 
   assert.equal(result.isError, undefined);
-  assert.deepEqual(result.structuredContent, expected);
+  const {videoImageGuidance, ...imported} = result.structuredContent!;
+  assert.deepEqual(imported, expected);
+  assert.match(String(videoImageGuidance), /visual references for one shot by default/);
+  assert.match(String(videoImageGuidance), /first_frame.*last_frame/);
+  assert.match(String(videoImageGuidance), /Ask once before preparation if context leaves a frame or image trade-off undecided/i);
   assert.deepEqual(received, [{ input: { files }, principal }]);
 });
 
@@ -186,6 +192,7 @@ test('reference file import stores each authorized host file in order and return
   const events: string[] = [];
   const importFiles = createImport!({
     baseUrl: 'https://maxvideoai.com/account/connections',
+    requireReferenceRights: async () => {},
     async downloadReferenceFile(file) {
       events.push(`download:${file.file_id}`);
       if (file.file_id === 'file_portrait') {
@@ -273,6 +280,7 @@ test('one rejected host file does not hide the asset IDs imported from the rest 
 
   const importFiles = createImport!({
     baseUrl: 'https://maxvideoai.com/account/connections',
+    requireReferenceRights: async () => {},
     async downloadReferenceFile(file) {
       if (file.file_id === 'file_rejected') {
         throw new AgentApiError('REFERENCE_INVALID', 'The host file is unsupported.');
@@ -565,6 +573,7 @@ test('default reference import persists images and media through the canonical p
 
   const events: string[] = [];
   const importFiles = createDefaultImport!('https://maxvideoai.com/account/connections', {
+    requireReferenceRights: async () => {},
     async downloadReferenceFile(file: ReferenceFile) {
       return file.file_id === 'file_image'
         ? { bytes: Buffer.from('image'), fileName: 'image.png', mimeType: 'image/png' }

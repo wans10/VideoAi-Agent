@@ -15,7 +15,7 @@ import {isGptImageFamilyEngineId} from '@/lib/image/gptImage2';
 import type {MembershipPricingContext} from '@/server/membership/user-membership-status';
 import {computeGenerationCatalogRevision} from './catalog-revision';
 import {AgentApiError,withMediaNeutralReferenceMessage} from './errors';
-import {GenerationCapabilityError,WanImageCapabilityError,validateCanonicalGenerationCapabilities,type ReferenceConstraintFailure} from './generation-capability-validation';
+import {ActionableReferenceCapabilityError,GenerationCapabilityError,validateCanonicalGenerationCapabilities,type ReferenceConstraintFailure} from './generation-capability-validation';
 import {requireGenerationActor,studioReferenceFingerprint,type GenerationActor} from './generation-actor';
 import type {CanonicalGenerationRequest} from './generation-types';
 import type {AgentPublicGenerationEngine} from './model-catalog';
@@ -51,6 +51,7 @@ function invalidParameter(field?: string): never {
 // Fixed public guidance only. Never forward stored names, URLs, IDs or provider fields.
 const REFERENCE_CONSTRAINT_MESSAGES: Record<ReferenceConstraintFailure, string> = {
   metadata_unverified: 'Reference file metadata is unverified. Re-import the original file before preparing another quote.',
+  video_dimensions_too_small: 'Choose a higher-resolution source video for this workflow.',
   dimensions_unverified: 'Reference dimensions are unverified. Re-import the original file before preparing another quote.',
   duration_unverified: 'Reference duration is unverified. Re-import the original file before preparing another quote.',
   duration_unsupported: 'Reference duration is outside the selected model mode limits. Check get_model_details and choose a supported clip.',
@@ -61,8 +62,15 @@ const REFERENCE_CONSTRAINT_MESSAGES: Record<ReferenceConstraintFailure, string> 
   image_dimensions_too_small: 'The reference image is too small for the selected model mode. Check get_model_details and import a larger original image.',
 };
 
-class WanImagePricingError extends AgentApiError {
-  constructor(error: WanImageCapabilityError) {
+// Preserve the existing API error while exposing the exact failing stage to comparisons.
+export class GenerationPriceLookupError extends AgentApiError {
+  constructor() {
+    super('PARAMETER_INVALID', 'The selected settings cannot be priced for this model.');
+  }
+}
+
+class ActionableReferencePricingError extends AgentApiError {
+  constructor(error: ActionableReferenceCapabilityError) {
     super('REFERENCE_INVALID', error.userMessage);
   }
 }
@@ -79,7 +87,7 @@ export function validateGenerationPricingCapabilities(
       resolvedReferences ? { resolvedReferences } : {},
     );
   } catch (error) {
-    if (error instanceof WanImageCapabilityError) throw new WanImagePricingError(error);
+    if (error instanceof ActionableReferenceCapabilityError) throw new ActionableReferencePricingError(error);
     if (error instanceof GenerationCapabilityError) {
       if (error.kind === 'reference_required') {
         throw new AgentApiError('REFERENCE_REQUIRED', 'This generation mode requires reference media.');
@@ -177,9 +185,16 @@ export function buildGenerationPricingSnapshot(
   };
 }
 
+export function assertReferenceBindingChannel(request: CanonicalGenerationRequest, principal: GenerationActor) {
+  if (principal.authMethod !== 'mobile-session' && (request.orderedMediaReferences || request.orderedImageReferences)) {
+    throw new AgentApiError('PARAMETER_INVALID', 'Native reference bindings require a mobile Create session.');
+  }
+}
+
 /** Shared read-only verification and canonical pricing. No quote, wallet or reservation writes. */
 export async function readGenerationPricing(request: CanonicalGenerationRequest,principal: GenerationActor,dependencies: GenerationPricingReadDependencies) {
   requireGenerationActor(principal);
+  assertReferenceBindingChannel(request, principal);
   const fluxDraftSource = await (dependencies.resolveFluxLineage ?? resolveCanonicalFluxLineage)(request,principal);
   const lumaSource = await resolveCanonicalLumaLineage(request, principal);
   const inherited = await resolveAgentSeedanceWorkflow(request, principal.userId);
@@ -211,6 +226,12 @@ export async function readGenerationPricing(request: CanonicalGenerationRequest,
         ?? ((currentRequest, currentPrincipal) =>
           resolveGenerationReferencesForActor(currentRequest, currentPrincipal));
       resolvedReferences = await resolveReferences(request, principal);
+      if (request.mode === 'a2v' && request.orderedMediaReferences && request.settings.durationSec === undefined) {
+        const audio = resolvedReferences.find(ref => ref.role === 'source' && ref.mediaKind === 'audio');
+        if (!audio?.durationSec || !Number.isFinite(audio.durationSec) || audio.durationSec <= 0)
+          throw new AgentApiError('REFERENCE_INVALID', REFERENCE_CONSTRAINT_MESSAGES.duration_unverified);
+        request = { ...request, settings: { ...request.settings, durationSec: Math.ceil(audio.durationSec) } };
+      }
       if (request.surface === 'video' && request.operation !== 'kling-edit' && !isH3SourceOperation(request.operation) && !isFluxLtxSourceOperation(request.operation) && request.settings.durationSec === undefined
         && videoDurationPolicy(candidate.engine, request.mode, candidate.modeCaps[request.mode]) === 'source_video') {
         const source = resolvedReferences.filter(reference => reference.role === 'source' && reference.mediaKind === 'video');
@@ -223,7 +244,7 @@ export async function readGenerationPricing(request: CanonicalGenerationRequest,
       }
       validateGenerationPricingCapabilities(request, candidate, resolvedReferences);
     } catch (error) {
-      if (error instanceof WanImagePricingError) throw error;
+      if (error instanceof ActionableReferencePricingError) throw error;
       if (error instanceof AgentApiError) {
         throw request.mode === 'v2v' || request.mode === 'extend'
           ? withMediaNeutralReferenceMessage(error)
@@ -263,10 +284,7 @@ export async function readGenerationPricing(request: CanonicalGenerationRequest,
       { resolvedReferences, resolvedEngine: candidate.engine, seedanceFinalFacts: finalFacts, fluxDraftSource },
     );
   } catch {
-    throw new AgentApiError(
-      'PARAMETER_INVALID',
-      'The selected settings cannot be priced for this model.',
-    );
+    throw new GenerationPriceLookupError();
   }
   const pricingSnapshot = { ...buildGenerationPricingSnapshot(pricing, request, catalogRevision, membership, resolvedReferences),
     ...generationOperationQuoteBinding(request, resolvedReferences,fluxDraftSource),

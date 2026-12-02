@@ -1,3 +1,7 @@
+import { requireAgentReferenceRights } from './reference-rights';
+import { usesReferenceMedia } from '@/lib/reference-rights';
+import { generationClaimPlatform } from './native-generation-platform';
+import type { QuoteClaimDependencies } from './quote-repository';
 import { resolveCanonicalFluxLineage } from './generation-flux-lineage';
 import { fluxDraftQuoteBinding } from '@/server/flux-draft-cache';
 import { resolveCanonicalLumaLineage, lumaLineageQuoteBinding } from './generation-luma-lineage';
@@ -97,6 +101,7 @@ type SpendingDependencies = ExecutorDependencies;
 type AccountRestriction = Awaited<ReturnType<typeof getActiveAccountRestrictionInExecutor>>;
 
 export type ConfirmGenerationDependencies = {
+  requireReferenceRights?: typeof requireAgentReferenceRights;
   paidGenerationEnabled(): boolean;
   trialGenerationEnabled(): boolean;
   trialRiskContext: TrialRiskRequestContext;
@@ -165,7 +170,7 @@ export type ConfirmGenerationDependencies = {
   ): Promise<IncludedTrialGenerationReservation>;
   claimPreparedQuote(
     input: OwnedQuoteJobInput,
-    dependencies: ExecutorDependencies & { claimedAt: Date },
+    dependencies: QuoteClaimDependencies,
   ): Promise<McpGenerationQuote | null>;
   submitPaidGeneration(execution: PaidGenerationReservation['execution']): Promise<PaidGenerationProviderOutcome>;
   submitTrialGeneration(
@@ -351,6 +356,9 @@ async function confirmationTransaction(
       staleQuote();
     }
 
+    if (usesReferenceMedia(quote.request)) {
+      await (dependencies.requireReferenceRights ?? requireAgentReferenceRights)(principal.userId, dependencies.accountUrl, executor);
+    }
     const fluxDraftSource = await resolveCanonicalFluxLineage(quote.request,principal,executor);
     const lumaSource = await resolveCanonicalLumaLineage(quote.request, principal, executor);
     const inherited = await resolveAgentSeedanceWorkflow(quote.request, principal.userId, { queryFn: executor.query.bind(executor) });
@@ -501,7 +509,7 @@ async function confirmationTransaction(
     }
     const claimed = await dependencies.claimPreparedQuote(
       { ...owner, jobId: reservation.jobId },
-      { executor, claimedAt: databaseNow },
+      { executor, claimedAt: databaseNow, confirmationPlatform: generationClaimPlatform(principal) },
     );
     if (!claimed || claimed.state !== 'claimed' || claimed.jobId !== reservation.jobId) {
       throw new AgentApiError('INTERNAL_ERROR', 'The generation quote could not be claimed.');
