@@ -232,6 +232,7 @@ export async function executePreparedVideoGeneration(params: ExecutePreparedVide
     },
     mapExisting: (job: ExistingVideoJobRow) => ({
       body: buildResponseFromExistingVideoJob(job, localKey),
+      ...(job.engine_id ? { storedEngineId: job.engine_id } : {}),
     }),
     onReservationError: async (error) => {
       if (error instanceof VideoInitialJobError) {
@@ -376,6 +377,7 @@ export async function executePreparedVideoGeneration(params: ExecutePreparedVide
         });
       }
       const mediaState = await adapters.resolveProviderMediaState({
+        privateOutput: visibility === 'private',
         state: initialMediaState,
         generationResult,
         jobId,
@@ -443,6 +445,7 @@ export async function executePreparedVideoGeneration(params: ExecutePreparedVide
       });
       if (status === 'completed' && video) {
         await generateAndPersistJobKeyframes({
+          privateOutput: visibility === 'private',
           jobId,
           userId,
           videoUrl: video,

@@ -5,6 +5,7 @@ import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import * as z from 'zod/v4';
 
 import { buildGenerationResourceLinks } from '@/server/agent-api/generation-status';
+import { withChatGptVideoPlayback } from '@/server/mcp/generation-playback';
 import type { AgentPrincipal } from '@/server/agent-api/principal';
 import type { MaxVideoAiMcpServices } from '@/server/mcp/server';
 import { runAgentToolWithResourceLinks } from '@/server/mcp/tool-result';
@@ -35,6 +36,7 @@ export function registerListRecentGenerationsTool(
         'Filter by surface video, image or audio when known, preserve the existing job IDs and use get_generation_status for follow-up.',
         'Do not claim completion for accepted/running jobs or use this to generate, retry, or charge.',
         'Native Seedance Draft and final steps retain their draftJobId; inspect get_generation_status for current eligibility and expiry before finalizing.',
+        'For a text-only library search, use list_media if available and request metadata only when supported. If access is declined, explain that the search was not verified.',
         'Completed results can be delivered through present_generation.',
       ].join(' '),
       inputSchema: listRecentGenerationsInputSchema,
@@ -46,7 +48,10 @@ export function registerListRecentGenerationsTool(
       },
     },
     async (input) => runAgentToolWithResourceLinks(
-      () => services.listRecentGenerations!(input, principal),
+      async () => {
+        const page = await services.listRecentGenerations!(input, principal);
+        return profile === 'openai-directory' ? { ...page, items: page.items.map(item => withChatGptVideoPlayback(item, principal)) } : page;
+      },
       (page) => page.items.flatMap(buildGenerationResourceLinks),
     ),
   );

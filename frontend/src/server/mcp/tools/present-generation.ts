@@ -6,7 +6,8 @@ import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import {
   createSignedDownloadUrl,
   extractStorageKeyFromUrl,
-} from '@/server/storage';
+  ownedMediaStorageKeyForUrl,
+} from '@/server/storage-read';
 import { buildGenerationResourceLinks } from '@/server/agent-api/generation-status';
 import type {
   AgentGenerationDownload,
@@ -14,6 +15,7 @@ import type {
 } from '@/server/agent-api/generation-status';
 import type { AgentPrincipal } from '@/server/agent-api/principal';
 import { GENERATION_RESULT_APP_URI } from '@/server/mcp/generation-result-app';
+import { directoryVideoDownload, withChatGptVideoPlayback } from '@/server/mcp/generation-playback';
 import type { MaxVideoAiMcpServices } from '@/server/mcp/server';
 import { runAgentToolWithResourceLinks } from '@/server/mcp/tool-result';
 import { getGenerationStatusInputSchema } from '@/server/mcp/tools/get-generation-status';
@@ -100,11 +102,15 @@ export async function resolveGenerationDownload(
   principal: AgentPrincipal,
   services: GenerationDownloadServices,
   outputRole: 'primary' | 'last_frame' = 'primary',
+  profile: McpDistributionProfile = 'direct',
 ): Promise<AgentGenerationDownload | null> {
-  if (outputRole === 'last_frame') return createGenerationDownloadDescriptor(recovery, {}, outputRole);
-  return services.createGenerationDownload
-    ? services.createGenerationDownload(recovery, principal)
-    : createGenerationDownloadDescriptor(recovery);
+  if (profile === 'openai-directory' && recovery.result?.surface === 'video') {
+    return directoryVideoDownload(recovery, principal, outputRole);
+  }
+  if (outputRole === 'primary' && services.createGenerationDownload) return services.createGenerationDownload(recovery, principal);
+  return createGenerationDownloadDescriptor(recovery, {
+    extractStorageKeyFromUrl: url => ownedMediaStorageKeyForUrl({ url, userId: principal.userId }),
+  }, outputRole);
 }
 
 export function registerPresentGenerationTool(
@@ -125,7 +131,7 @@ export function registerPresentGenerationTool(
         'First verify completion with get_generation_status or list_recent_generations.',
         'Explain that the result is saved in the same connected MaxVideoAI library.',
         'If the host does not render the UI, use the returned resource link and library destination as fallback; never invent URLs.',
-        'Use openUrl when available for clickable Markdown links; native playback and the download button use the original URLs.',
+        'For a clickable media link use openUrl when available. The workspace and library require a website login: label them as workspace or library, never as the video or its download.',
         'Do not poll, generate, retry, confirm, or charge with this tool.',
       ].join(' '),
       inputSchema: getGenerationStatusInputSchema,
@@ -148,13 +154,14 @@ export function registerPresentGenerationTool(
         const recovery = await services.getGenerationStatus!(input, principal);
         let download: AgentGenerationDownload | null = null;
         try {
-          download = await resolveGenerationDownload(recovery, principal, services);
+          download = await resolveGenerationDownload(recovery, principal, services, 'primary', profile);
         } catch {
           console.error('[mcp] failed to prepare a direct generation download', {
             jobId: recovery.jobId,
           });
         }
-        return { ...recovery, download };
+        const presented = profile === 'openai-directory' ? withChatGptVideoPlayback(recovery, principal) : recovery;
+        return { ...presented, download };
       },
       buildGenerationResourceLinks,
     ),

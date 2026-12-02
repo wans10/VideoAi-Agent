@@ -1,3 +1,5 @@
+import { mergeOrderedImageProjections } from '@/lib/ordered-image-projections';
+import { isWan3EngineId } from '@/lib/wan3-pricing';
 import type { EngineInputSchema, Mode } from '@/types/engines';
 import { isHappyHorseEngineId, supportsHappyHorseVideoEdit } from '@/lib/happy-horse-workflow';
 import type { ReferenceBudgetMediaItem, ReferenceBudgetValuesByField } from '@/lib/reference-budget';
@@ -71,19 +73,6 @@ function normalizeStringList(value: unknown): string[] {
 
 function uniqueNonEmpty(values: string[]): string[] {
   return values.filter((url, index, self) => url.length > 0 && self.indexOf(url) === index);
-}
-
-// A keyframe may reuse the same image at several times. Direct URLs and
-// attachments are two projections of those slots, not two sets of new frames.
-function mergeOrderedImageProjections(direct: string[], attachments: string[]): string[] {
-  const remaining = new Map<string, number>();
-  direct.forEach(url => remaining.set(url, (remaining.get(url) ?? 0) + 1));
-  return [...direct, ...attachments.filter(url => {
-    const count = remaining.get(url) ?? 0;
-    if (!count) return true;
-    remaining.set(url, count - 1);
-    return false;
-  })];
 }
 
 function positiveDuration(value: unknown): number | null {
@@ -171,11 +160,19 @@ export function deriveGenerationAttachmentReferences(params: AttachmentReference
     })
     .map((attachment) => attachment.url!.trim())
     .filter((url) => url.length > 0);
-  const directImageReferences = normalizeStringList(referenceImagesInput);
-  const normalizedReferenceImages = ['flux-3-max','flux-3','flux-3-draft'].includes(params.engineId) && params.mode === 'ref2v'
+  // Older workspace clients also sent the middle frame in the flat reference image list.
+  const middleFrameUrl = params.engineId === 'minimax-h3-max' && params.mode === 'ref2v'
+    ? params.attachments.find((attachment) => (
+      attachment.kind === 'image' && attachment.slotId?.trim() === 'middle_image_url'
+    ))?.url?.trim()
+    : undefined;
+  const directReferenceImages = normalizeStringList(referenceImagesInput).filter(
+    (url) => url !== middleFrameUrl || attachmentReferenceImageUrls.includes(url)
+  );
+  const normalizedReferenceImages = (isWan3EngineId(params.engineId) || ['flux-3-max','flux-3','flux-3-draft'].includes(params.engineId)) && params.mode === 'ref2v'
     || (['kling-v4', 'kling-v4-flash'].includes(params.engineId) && ['ref2v', 'v2v'].includes(params.mode))
-    ? mergeOrderedImageProjections(directImageReferences, attachmentReferenceImageUrls)
-    : Array.from(new Set([...directImageReferences, ...attachmentReferenceImageUrls]));
+    ? mergeOrderedImageProjections(directReferenceImages, attachmentReferenceImageUrls)
+    : Array.from(new Set([...directReferenceImages, ...attachmentReferenceImageUrls]));
   const sourceOrderedEdit = params.mode === 'v2v' && ['seedance-2-5','seedance-2-5-flash','seedance-2-0','seedance-2-0-fast','seedance-2-0-mini'].includes(params.engineId);
   const rawVideoUrls = params.attachments
     .filter((attachment) => attachment.kind === 'video' && typeof attachment.url === 'string')
@@ -340,7 +337,6 @@ export function deriveGenerationAttachmentReferences(params: AttachmentReference
         ) &&
         (!field.modes?.length || field.modes.includes(params.mode))
     )?.id ?? (params.mode === 'v2v' ? 'reference_image_urls' : 'image_urls');
-  const directReferenceImages = normalizeStringList(referenceImagesInput);
   appendProjectionOnlyValues(
     directReferenceImageFieldId,
     directReferenceImages,

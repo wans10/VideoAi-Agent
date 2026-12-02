@@ -2,6 +2,18 @@
 
 This guide owns the operational contract for the direct Alibaba Model Studio video path. The code remains disabled by default, while the production deployment has been publicly enabled since 2026-09-14 after administrator canaries and the release gates below passed.
 
+The [video purchase routing guide](video-purchase-routing.md) covers the Wan Prime price comparison, isolated administrator canary and admin viewer.
+
+## Supplier cost at completion
+
+Alibaba reports billable seconds and a resolution tier in `usage.SR`. The poller prices that tier
+at the stored list rate. If the tier is missing, it uses the request snapshot of the attempt that
+owns the remote task, then the saved job settings. The job records this provenance in
+`cost_breakdown_usd.resolution_source`. Missing or unpriced tiers leave the USD estimate
+unavailable while retaining known usage and allowing delivery. The attempt and job share the
+same calculation. VideoRouter uses its reported dollar amount. This accounting runs on active
+jobs and leaves historical receipts and customer quotes intact.
+
 ## Ownership and model mapping
 
 The integration reuses the shared video-provider boundaries:
@@ -211,3 +223,15 @@ Before any later deployment or routing change, require:
 - frontend TypeScript and lint checks plus `git diff --check`;
 - a secret scan confirming that no key, workspace identifier, signed URL, or raw provider payload entered the branch;
 - explicit approval for new provider spend and any materially broader routing or fallback change.
+
+### Wan Prime reference download recovery
+
+An owned Wan image handed to BotSmart gets an expiring MaxVideoAI read link. The link authorizes one object and signs the storage redirect for the actual HTTP method. An HTTP 307 preserves HEAD, GET and byte-range requests. Each attempt records the image ordinal, method, presence of Range, time and response status for its latest 32 observed accesses. A redirect confirms the handoff to storage. The provider's final GET result is outside this log. Preparing and reading links writes no media objects or library entries. The route requires the existing MCP acquisition signing secret for its purpose-specific encryption key. Qualifying a Preview requires its provider-facing URL to be reachable from outside Vercel's login.
+
+The exception to the pre-acceptance fallback rule is a wallet-funded Wan 3 Prime reference-image request whose recorded purchase decision selected BotSmart followed by Alibaba. Before the first send, the attempt receives a hash of the complete validated payload with its canonical references. Recovery reconstructs this payload from the job. It verifies the hash, original route, current direct routing permission and purchase ceiling. A historical attempt without the hash follows its existing settlement path.
+
+A terminal VideoRouter reference-download error with no output and an explicit zero-dollar supplier cost can reserve exactly one Alibaba submission. When cost is still pending, free status reads can wait up to 60 seconds for a zero cost. Concurrent workers serialize the handoff with wallet failure settlement, verify the charge, owner and currency, and check for an existing output or refund. The original quote and wallet charge stay attached to the job. A contradictory result or an ambiguous Alibaba acceptance needs reconciliation. The cron can project a saved acceptance or complete a proven refusal refund after a database outage. It never resubmits the purchase.
+
+The normal success path copies one MP4 into owned storage, commits the library output and job completion together, then runs the existing derivative and MCP media promotion paths. Recovered copies have a per-job reservation and a stable conditional-create storage key. A retry after an interrupted upload can reuse a matching stored original. The original failed attempt creates no media. The admin's recent routing history shows the failed attempt, its read-link events and the disposition of the next attempt.
+
+Run `pnpm test:routing:provider` for disposable PostgreSQL, local HTTP and storage-double coverage. No production database or supplier credential is needed. For an optional live check, use one owned reference on Wan 3 Prime, 2 seconds, 480p, 16:9. Check the actual quote before purchase, then reconcile the attempt, one wallet charge, video output and owned MP4. A successful primary smoke test exercises transport and delivery. Forced recovery remains covered by the offline suite.

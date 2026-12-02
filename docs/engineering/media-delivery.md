@@ -7,6 +7,31 @@ For authenticated organization, collection, Trash and identity ownership, read
 
 For sharing generated videos or public examples, also read `docs/engineering/video-sharing.md`.
 
+## Public link previews
+
+Open Graph and Twitter use the same image selected by the route metadata.
+`frontend/config/social-preview-images.json` registers the reviewed edition and
+model cards. `frontend/lib/seo/social-preview-images.ts` resolves the localized
+page captures, language-independent model artwork, localized archive notices
+and fallback brand mark. Keep these assets separate from the original hero,
+gallery, download and structured-data media. An unregistered model continues
+to use its authored SEO or engine artwork.
+
+The 27 November 2026 edition comes from production revision
+`0ce28aa9d8b67005b224572d669c8f3b60da81c2`. Page and archive captures
+use the public English, French and Spanish routes. Each of the 32 model cards
+uses the actual opening image of that model's public detail page. The finished
+1200 × 630 JPEGs under `frontend/public/og/2026-11-27` are the approved masters.
+
+For a refresh, capture the public page while signed out. Dismiss consent with
+the visible reject action. Wait for fonts and visible media to decode, check
+that dialogs are closed, and inspect the final crop in each language. Review
+the candidate beside the currently advertised image before switching metadata.
+Give changed images a new URL. The legacy screenshot redirects in
+`frontend/next.config.js` keep previously shared image links working. Run
+`tests/social-visual-assets.test.ts` and verify the rendered tags and actual image
+responses in Preview.
+
 ## Browser video uploads
 
 Every browser video import uses `frontend/lib/client-video-upload.ts` and its
@@ -108,9 +133,11 @@ covers the server-rendered URL selection contract.
 
 ## Comparison detail galleries
 
-Comparison detail pages load optional public `examples-<modelSlug>` playlists through the route-local `compare-gallery-loader.ts`. `compare-gallery-data.ts` rechecks exact normalized model identity, public visibility, usable poster/original URLs, deduplication and the three-item limit. Prelaunch models skip media lookup; missing media must not break the page or substitute a sibling model. The historical same-prompt showdown configuration remains separate and is not used by this template.
+Comparison detail pages load optional public `examples-<modelSlug>` playlists through the route-local `compare-gallery-loader.ts`. Legacy playlists use the same completed and playable source filter as the public example detail endpoint before applying the limit. `compare-gallery-data.ts` rechecks exact normalized model identity, public watch access, usable poster and original URLs, deduplication and the three-item limit. Prelaunch models skip media lookup. Missing media leaves the rest of the comparison usable. The historical same-prompt showdown keeps its own configuration.
 
-`CompareGalleryCard.client.tsx` owns intent and visibility only, delegating incidental muted previews to `useExampleCardPlayback`. Preserve responsive lazy covers, the configured image quality and fixed geometry. Ordinary activation opens `CompareVideoDialog.client.tsx`, loaded on demand; modified clicks and the underlying HTML link retain the watch-page URL. The modal delegates focus, Escape and restoration to `useAccessibleModal` and full playback to `PublicVideoPlayer`, with original fidelity and `preload="none"`. No automatic playback of all gallery items. Show independent-example labeling; do not imply identical prompts or controlled test conditions.
+`CompareGalleryCard.client.tsx` owns card intent and visibility and delegates incidental previews to `useExampleCardPlayback`. Preserve the responsive lazy covers, image quality and fixed geometry. Each card renders a native watch link. Ordinary activation loads the shared `ExampleReader` on demand and suspends the gallery's previews. `CompareGalleryReader.client.tsx` passes the two displayed strips to `useGalleryReader` as a single bounded list, in document order. Previous and Next replace the reader's history entry at the comparison URL. Close, Escape and Back restore the comparison and the shared modal restores focus. Modified clicks follow the standalone watch link.
+
+The comparison reader starts at Original quality with `preload="none"` and reports the comparison play event for the selected model. The comparison URL keeps that event attributable to its original page. It uses the public example detail endpoint for the prompt, settings, sharing and current quotes. Watch routes own canonical resolution and SEO eligibility. Label these clips as independent examples with their original models.
 
 ## Model detail examples
 
@@ -475,6 +502,7 @@ production cold/warm measurements and Safari/iOS playback remain rollout checks.
 - Preserve private/signed URL behavior. Public image optimization does not forward a user's authorization headers; do not strip signatures or publish a private source to make optimization work.
 - `server/owned-media-read-access.ts` grants 300-second server GET access only to exact owner-prefixed objects in configured storage. The storage ownership helper also recognizes existing content-addressed uploads under approved `prefix/by-content/SHA256(userId)[0:32]/` namespaces, including configured staging prefixes. Library copies and image/video thumbnail creation use this reader and persist only durable originals/derivatives and original provenance. Foreign-owner or unowned internal objects fail closed; external provider sources retain their existing URLs. The operator thumbnail backfill may explicitly opt ownerless rows into an unsigned HTTPS GET for the exact `renders/images/anonymous/` legacy prefix, without query strings, credentials or fragments. This never signs anonymous media or opens private storage; account-facing callers do not receive the exception. `tests/owned-media-read-access.test.ts` covers ownership denial, signing failure, actual content-addressed uploads, library promotion and the legacy backfill/Sharp/upload path using network doubles.
 - `server/fal-provider-media-access.ts` extends that reader at the server-only Fal submission boundary with grants bounded to one hour for asynchronous input retrieval. Sign only typed media fields in a transport copy and pass the authenticated owner through all fallback adapters. The exact-owner check includes the existing authenticated `inline` upload namespace, including its content-addressed form; anonymous and foreign inline objects are not granted access. Persist canonical inputs and enqueue summaries, never access grants. The provider diagnostic sanitizer covers synchronous submission and asynchronous webhook/poll logs, including up to three URL encoding layers, because validation bodies may echo input URLs. Local ownership/signing denial must occur before a paid provider call; a failed input download must not be reported as a completed render whose output could not be stored. `tests/fal-provider-media-access.test.ts` exercises the real submission/request-body owner with local signing and provider doubles.
+- Fal finalization measures video dimensions and prepares the poster, preview and keyframes from the original. If a managed original denies anonymous reads, `server/video-derivative-source.ts` can use a five-minute GET grant for the exact job owner's object. Only canonical URLs are saved. Outputs created from a private read or for an explicitly private job use private cache headers and omit any configured public upload ACL. A completed set is reused; a partially populated keyframe set keeps its existing frames and fills missing slots against the saved snapshot. `tests/private-video-derivatives.test.ts` exercises the storage requests and media tools on loopback.
 - Seedance's `src/server/video-providers/byteplus-modelark-media-access.ts` applies the same owner-checked, one-hour GET grants to typed image, video and audio content only after payload validation and before the provider-attempt marker. This includes already stored private prepared audio without changing its ACL or metadata. Draft inputs use the transport copy; Final retains its owned draft-task identity. Saved inputs and workflow recipes remain canonical. BytePlus diagnostics sanitize signed echoes in both submission and polling, including encoded URLs. Inaccessible input resources have a separate localized reference-access failure; generic startup failures do not infer moderation, while explicit real-person rejections retain their image/video safety guidance. `tests/byteplus-private-media-access.test.ts` covers the real builder/client request boundary, exact-owner denial, no grant persistence and accepted Edit replay without another submission.
 - Authenticated `GET /api/media-library/assets` projects separate `accessUrl`, `thumbnailAccessUrl`, `previewAccessUrl` and `playbackAccessUrl` grants for stored `upload` sources through `server/media-library/read-access.ts`. This bounded source class covers newly private excerpts and existing private MCP imports, which have no historical ACL marker. The exact storage owner is checked before signing; unrelated generated/public catalog projections stay unchanged. Canonical `url`, `thumbUrl`, `previewUrl`, asset refs and database rows never become grants. Responses use private/no-store caching; signing failure returns `LOAD_FAILED` rather than unsigned private fallback. Grants last 300 seconds. Exact-source renewal, expiry metadata, bounded client attempts and native original/download links are owned by `hooks/useLibraryMediaAccess.ts` and `server/media-library/exact-read-access.ts`; see `docs/engineering/media-library.md`. List refreshes do not reset healthy mounted decoders. Shared library cards, reference pickers and original readers consume the corresponding grants without using video as an image fallback. Workspace selection keeps canonical original URL/ref for generation and puts only the temporary preview in the display field; input assets remain excluded from persisted workspace drafts. Download and native share-file actions pass the original read grant through the existing authenticated `/api/download` transport. Tests `library-private-read-access`, `library-private-read-dom` and `library-owner-cache` cover real local signatures, foreign-owner denial, canonical selection, both dropzones, thumbnail separation and account-scoped projection. No live storage request or production data repair is part of these checks.
 

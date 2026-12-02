@@ -1,3 +1,6 @@
+import { customerPricingSnapshot } from '@/lib/customer-pricing-snapshot';
+import { isPurchaseRoutingEngine } from '@/lib/video-purchase-decision';
+import { projectRoutedVideoSettings, routedVideoJobMessage } from './routed-video-client-fields';
 import { readOwnedSeedanceWorkflowView } from '@/server/seedance-workflow-view';
 import { agentSeedanceWorkflowEnabled } from '@/server/agent-api/seedance-workflow';
 import type { SeedanceWorkflowView } from '@/lib/seedance-workflow-contract';
@@ -31,6 +34,7 @@ export type AgentGenerationResult =
       surface: 'image';
       imageUrls: string[];
       thumbnailUrls: string[];
+      orderedSet?: true;
     }
   | {
       surface: 'audio';
@@ -61,6 +65,7 @@ export type AgentGenerationStatus = {
 };
 
 export type GenerationStatusRecord = {
+  visibility?: string | null;
   id: number;
   job_id: string;
   user_id: string | null;
@@ -101,7 +106,7 @@ export type GenerationStatusRecord = {
   aspect_ratio: string | null;
 };
 
-export const GENERATION_STATUS_SELECT = `id, job_id, user_id, status, progress, provider_job_id, provider, surface, billing_product_key, video_url, preview_video_url, audio_url, thumb_url, preview_frame, engine_id, engine_label, duration_sec, prompt, created_at, final_price_cents, pricing_snapshot, settings_snapshot, currency, payment_status, vendor_account_id, stripe_payment_intent_id, stripe_charge_id, batch_id, group_id, iteration_index, iteration_count, render_ids, hero_render_id, local_key, message, eta_seconds, eta_label, aspect_ratio`;
+export const GENERATION_STATUS_SELECT = `id, job_id, user_id, status, progress, provider_job_id, provider, surface, billing_product_key, video_url, preview_video_url, audio_url, thumb_url, preview_frame, engine_id, engine_label, duration_sec, prompt, created_at, final_price_cents, pricing_snapshot, settings_snapshot, currency, payment_status, vendor_account_id, stripe_payment_intent_id, stripe_charge_id, batch_id, group_id, iteration_index, iteration_count, render_ids, hero_render_id, local_key, message, eta_seconds, eta_label, aspect_ratio, visibility`;
 
 type GenerationStatusQuery = (
   sql: string,
@@ -130,6 +135,13 @@ export async function readOwnedGenerationRecord(params: {
   return record;
 }
 
+export async function readGenerationSeedanceWorkflow(userId: string, workflow: NonNullable<AgentGenerationStatus['seedanceWorkflow']>) {
+  const view = await readOwnedSeedanceWorkflowView(userId, workflow.draftJobId);
+  if (!view) return workflow;
+  return { ...workflow, eligibility: view.eligibility, expiresAt: view.expiresAt, finalJobId: view.final?.jobId ?? null,
+    finalizationAvailable: agentSeedanceWorkflowEnabled() && view.eligibility === 'ready' };
+}
+
 export async function getGenerationStatus(params: {
   userId: string;
   jobId: string;
@@ -139,10 +151,7 @@ export async function getGenerationStatus(params: {
   if (!record) return null;
   let status = mapGenerationStatusRecordToAgent(record);
   if (status?.seedanceWorkflow) {
-    const view = await readOwnedSeedanceWorkflowView(params.userId, status.seedanceWorkflow.draftJobId);
-    if (view) status = { ...status, seedanceWorkflow: { ...status.seedanceWorkflow, eligibility: view.eligibility,
-      expiresAt: view.expiresAt, finalJobId: view.final?.jobId ?? null,
-      finalizationAvailable: agentSeedanceWorkflowEnabled() && view.eligibility === 'ready' } };
+    status = { ...status, seedanceWorkflow: await readGenerationSeedanceWorkflow(params.userId, status.seedanceWorkflow) };
   }
   if (!status || status.paymentStatus !== 'included_mcp_trial') return status;
   const trial = await readTrialJobStatus({ userId: params.userId, jobId: params.jobId });
@@ -229,7 +238,9 @@ export function mapGenerationStatusRecordToWeb(
     videoUrl: record.video_url,
     renderIds: record.render_ids,
   });
-  const useFallbackSettingsSnapshot = overrides.useFallbackSettingsSnapshot !== false;
+  const routed = isPurchaseRoutingEngine(record.engine_id);
+  const settings = record.settings_snapshot && typeof record.settings_snapshot === 'object' ? record.settings_snapshot
+    : overrides.useFallbackSettingsSnapshot !== false ? buildFallbackSettingsSnapshot(record) : undefined;
   const override = <K extends keyof GenerationStatusWebOverrides>(
     key: K,
     fallback: GenerationStatusWebOverrides[K]
@@ -241,6 +252,9 @@ export function mapGenerationStatusRecordToWeb(
         message: record.message,
       }) ?? record.message
     : record.message;
+  const observation: GenerationObservation = overrides.observation ?? {
+    stage: generationStage(override('status', record.status ?? undefined), Boolean((record.settings_snapshot as { providerVideoCopy?: unknown } | null)?.providerVideoCopy)),
+  };
   return {
     ok: true,
     jobId: record.job_id,
@@ -249,7 +263,10 @@ export function mapGenerationStatusRecordToWeb(
     createdAt: record.created_at,
     status: override('status', record.status ?? undefined),
     progress: override('progress', record.progress ?? undefined),
-    observation: overrides.observation ?? { stage: generationStage(override('status', record.status ?? undefined), Boolean((record.settings_snapshot as { providerVideoCopy?: unknown } | null)?.providerVideoCopy)) },
+    observation: routed && observation.providerPercent ? {
+      ...observation,
+      providerPercent: { value: observation.providerPercent.value, source: observation.providerPercent.source },
+    } : observation,
     videoUrl: normalizeMediaUrl(override('videoUrl', record.video_url)) ?? undefined,
     outputPreparationState: generatedImageOutputPreparationState(record.provider, override('status', record.status ?? undefined))
       ?? generatedVideoOutputPreparationState(record.settings_snapshot, override('videoUrl', record.video_url), record.provider_job_id, override('status', record.status ?? undefined)),
@@ -258,17 +275,12 @@ export function mapGenerationStatusRecordToWeb(
     audioUrl: normalizeMediaUrl(override('audioUrl', record.audio_url)) ?? undefined,
     thumbUrl: normalizeMediaUrl(override('thumbUrl', record.thumb_url)) ?? undefined,
     aspectRatio: record.aspect_ratio ?? undefined,
-    pricing: record.pricing_snapshot ?? undefined,
-    settingsSnapshot:
-      record.settings_snapshot && typeof record.settings_snapshot === 'object'
-        ? record.settings_snapshot
-        : useFallbackSettingsSnapshot
-          ? buildFallbackSettingsSnapshot(record)
-          : undefined,
+    pricing: routed ? customerPricingSnapshot(record.pricing_snapshot) : record.pricing_snapshot ?? undefined,
+    settingsSnapshot: routed ? projectRoutedVideoSettings(record.engine_id,settings) : settings,
     finalPriceCents: record.final_price_cents ?? undefined,
     currency: record.currency ?? 'USD',
     paymentStatus: record.payment_status ?? undefined,
-    vendorAccountId: record.vendor_account_id ?? undefined,
+    vendorAccountId: routed ? undefined : record.vendor_account_id ?? undefined,
     stripePaymentIntentId: record.stripe_payment_intent_id ?? undefined,
     stripeChargeId: record.stripe_charge_id ?? undefined,
     batchId: record.batch_id ?? undefined,
@@ -280,7 +292,8 @@ export function mapGenerationStatusRecordToWeb(
     imageRenders: parsedRenders.hasStructuredEntries ? parsedRenders.entries : undefined,
     heroRenderId: record.hero_render_id ?? undefined,
     localKey: record.local_key ?? undefined,
-    message: override('message', message ?? undefined) ?? undefined,
+    message: routed ? routedVideoJobMessage(override('status', record.status ?? undefined), override('message', record.message ?? undefined), record.settings_snapshot)
+      : override('message', message ?? undefined) ?? undefined,
     etaSeconds: record.eta_seconds ?? undefined,
     etaLabel: record.eta_label ?? undefined,
   };

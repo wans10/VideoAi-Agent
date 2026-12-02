@@ -196,6 +196,7 @@ function baseDependencies(
 ): { deps: PrepareGenerationDependencies; captures: Captures } {
   const captures: Captures = { events: [], inserted: [], priced: [], spendingExecutors: [] };
   const deps: PrepareGenerationDependencies = {
+    requireReferenceRights: async () => {},
     paidGenerationEnabled: () => {
       captures.events.push('feature');
       return true;
@@ -344,6 +345,20 @@ test('MiniMax rejects undersized owned start images before pricing or quote crea
     references: [{ kind: 'asset', assetId: 'small-image', role: 'source' }],
   }, principal, deps), (error: unknown) => error instanceof AgentApiError
     && error.code === 'REFERENCE_INVALID' && /image.*small|minimum.*256/i.test(error.message));
+  assert.equal(captures.priced.length, 0);
+  assert.equal(captures.inserted.length, 0);
+});
+
+test('multiple opening frames return a role correction before pricing or saving a quote', async () => {
+  const {deps, captures} = baseDependencies();
+  await assert.rejects(prepareGeneration({...videoInput, mode:'i2v',
+    references:['image-a','image-b'].map(assetId=>({kind:'asset',assetId,role:'first_frame'}))},principal,deps), (error:unknown) => {
+    assert.ok(error instanceof AgentApiError);
+    assert.equal(error.code, 'REFERENCE_INVALID');
+    assert.deepEqual(error.nextAction, {type:'check_image_roles',tool:'get_model_details'});
+    assert.match(error.message, /opening frame without identifying which image, ask which one/);
+    return true;
+  });
   assert.equal(captures.priced.length, 0);
   assert.equal(captures.inserted.length, 0);
 });
@@ -1629,7 +1644,7 @@ function assertPrepareAdapterBoundary(source: string): void {
         `Unexpected adapter dependency: ${node.moduleSpecifier.getText(tree)}`);
       const pureSchemaOwner = node.moduleSpecifier.text === '@/lib/video-operation' ? 'VIDEO_OPERATIONS'
         : node.moduleSpecifier.text === '@/lib/generation-reference-limits' ? 'MAX_GENERATION_REFERENCES'
-        : node.moduleSpecifier.text === '@/server/mcp/output-schemas/tool-errors' ? 'withToolErrorOutput'
+        : node.moduleSpecifier.text === '@/server/mcp/output-schemas/tool-errors' ? 'withPublishedPrepareErrors'
         : node.moduleSpecifier.text === '@/server/mcp/output-schemas/generation' ? 'prepareGenerationOutputSchema'
         : node.moduleSpecifier.text === '@/server/mcp/distribution-profile' ? 'McpDistributionProfile' : null;
       if (pureSchemaOwner) {
@@ -1675,7 +1690,8 @@ test('adapter boundary permits provider guidance but rejects executable dependen
     `import * as operations from '@/lib/video-operation';`,
     `export { VIDEO_OPERATIONS } from '@/lib/video-operation';`,
     `import * as outputs from '@/server/mcp/output-schemas/generation';`,
-    `export { withToolErrorOutput } from '@/server/mcp/output-schemas/tool-errors';`,
+    `import { withToolErrorOutput } from '@/server/mcp/output-schemas/tool-errors';`,
+    `export { withPublishedPrepareErrors } from '@/server/mcp/output-schemas/tool-errors';`,
     `import { McpDistributionProfile } from '@/server/mcp/distribution-profile';`,
     `import { resolveMcpDistributionProfile } from '@/server/mcp/distribution-profile';`,
     `import * as ledger from '@/server/wallet';`,

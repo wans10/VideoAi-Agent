@@ -597,3 +597,48 @@ customer tariff store. Durable server previews, one atomic confirmation, per-cel
 history and fenced recovery are specified in [pricing-admin-batches.md](pricing-admin-batches.md).
 Migration 81 and the admission flags default off; this feature does not publish a
 model, enable generation or change a runtime pricing policy.
+
+### Native generation platform in Transactions
+
+The icon beside Studio or Create records the app that confirmed an ordinary generation. Native Studio
+and Create confirmation handlers pass the optional `x-maxvideoai-client-platform` header
+(`ios` or `android`) through `withNativeConfirmationPlatform` after bearer authentication.
+Web confirmation, Expo web, quote preparation and price renewal omit this metadata. A project can
+be prepared on one device and confirmed on another.
+
+Apply Neon migration `106_generation_confirmation_platform.sql` before enabling the new server
+writer. The first successful quote claim stores the platform with the job ID inside the same
+reservation transaction. Replays, dispatch and refunds reuse that record. The admin projection
+matches the receipt's owner and job to a single quote. Old clients and historical receipts have
+no platform icon unless that confirmation recorded a platform. Login provider and payment method
+are independent. Mobile Create routes are delivered separately from the Studio routes.
+
+### Analytics du plugin OpenAI
+
+`/admin/mcp/openai` et son export JSON exigent le même accès admin. Le serveur
+utilise l'identifiant OAuth du paquet publié pour attribuer les appels et les devis.
+La période est bornée à 30 jours et commence au plus tôt au relevé de publication.
+Les lectures de Neon et de Supabase restent indépendantes en cas de panne.
+
+Appliquer la fonction Auth de `supabase/auth/openai_plugin_consent_window.sql`
+au projet Supabase du client. Le service reçoit temporairement des empreintes de
+comptes et leurs dates de consentement pour joindre les événements dans Neon.
+Seuls les agrégats sont transmis au navigateur. Au-delà de 10 000 consentements
+sur la période, la cohorte reste indisponible et les totaux indépendants restent visibles.
+
+L'activation suit une initialisation puis un outil réussi, à l'exception des
+appels de statut. Une préparation peut écrire son devis avant d'enregistrer le
+succès de l'outil. Pour les autorisations sans initialisation, une session OAuth retrouvée
+indique qu'une session de ce client existe encore et a été créée après le
+consentement dans la fenêtre. Une absence peut refléter la rétention Auth.
+Les jobs sont joints au devis et à son propriétaire.
+La rétention en deuxième semaine exige 14 jours d'observation. L'export horodaté
+sert aux comparaisons ultérieures, car le statut des devis, des jobs et des
+consentements peut évoluer. Tester avec `tests/openai-plugin-dashboard-postgres.test.ts`.
+
+L’encart de livraison compte les jobs lancés dans la fenêtre avec un devis OAuth
+du même client et propriétaire, même si ce devis est antérieur. Une seconde
+création sur un autre jour de Madrid exige deux jours comportant des jobs livrés.
+Pour les frictions, le dernier échec d’outil utile de chaque compte le classe
+dans une seule des trois issues à 30 minutes. Une réussite sur un autre outil
+ne résout pas cet échec. Le compteur d’erreurs répétées est indépendant.
