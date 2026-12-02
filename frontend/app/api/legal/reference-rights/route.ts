@@ -17,7 +17,7 @@ export async function POST(request: NextRequest) {
   if (!userId) return NextResponse.json({ error: 'UNAUTHORIZED' }, { status: 401 });
   const body = await request.json().catch(() => null);
   if (body?.accepted !== true || body?.version !== REFERENCE_RIGHTS_VERSION || body?.userId !== userId
-    || !['en', 'fr', 'es'].includes(body.locale)) {
+    || !['en', 'fr', 'es', 'zh'].includes(body.locale)) {
     return NextResponse.json({ error: 'INVALID_ACCEPTANCE' }, { status: 409 });
   }
   await acceptReferenceRights(userId, body.locale);
