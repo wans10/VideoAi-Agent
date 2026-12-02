@@ -18,7 +18,7 @@ const localizedPaths = { en: path, fr: `/fr${path}`, es: `/es${path}` } as const
 const locales = ['en', 'fr', 'es'] as const;
 
 test('Higgsfield alternative uses the same slug in all three marketing locales', () => {
-  assert.deepEqual(routing.pathnames[path], { en: path, fr: path, es: path });
+  assert.deepEqual(routing.pathnames[path], { en: path, fr: path, es: path, zh: path });
   for (const locale of locales) {
     assert.equal(localizeMarketingHref(path, locale), localizedPaths[locale]);
   }

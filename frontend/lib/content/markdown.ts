@@ -2,6 +2,7 @@ import fs from 'fs/promises';
 import path from 'path';
 import { createHash } from 'node:crypto';
 import matter from 'gray-matter';
+import { normalizeLegacyBrandDeep } from '@/lib/seo/brand-text';
 import { unstable_cache } from 'next/cache';
 import { remark } from 'remark';
 import html from 'remark-html';
@@ -86,7 +87,7 @@ async function parseMarkdownSource({ filePath, file, artifact }: MarkdownSource)
     const editorial = publicEditorialArticleSchema.parse(JSON.parse(artifact ?? 'null'));
     const a = editorial.article;
     if (a.slug !== frontMatter.slug || a.locale !== frontMatter.lang || a.title !== frontMatter.title || a.description !== frontMatter.description || editorial.canonicalSlug !== frontMatter.canonicalSlug || editorial.publication.publishedAt !== frontMatter.date) throw Error('Editorial artifact metadata mismatch');
-    return { ...frontMatter, content: '', excerpt: a.description, sourcePath: filePath, editorial };
+    return normalizeLegacyBrandDeep({ ...frontMatter, content: '', excerpt: a.description, sourcePath: filePath, editorial });
   }
   const processed = await remark().use(remarkGfm).use(html).process(content);
   let htmlContent = processed.toString();
@@ -105,13 +106,14 @@ async function parseMarkdownSource({ filePath, file, artifact }: MarkdownSource)
     .find((line) => line.trim().length > 0 && !line.startsWith('#'))
     ?.trim()
     ?? '';
-  return {
+  // Authored copy still carries upstream brand names; customers only ever see the Keyvo name.
+  return normalizeLegacyBrandDeep({
     ...frontMatter,
     content: htmlContent,
     excerpt,
     structuredData: structuredData.length ? structuredData : undefined,
     sourcePath: filePath,
-  };
+  });
 }
 
 const MARKDOWN_CACHE_REVALIDATE_SECONDS = 60 * 60; // 1 hour

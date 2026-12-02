@@ -24,15 +24,15 @@ const KEYVO_OFFLINE_MODEL_SLUGS = [
 const HIDDEN_KEYVO_MODEL_SLUGS = new Set<string>(KEYVO_OFFLINE_MODEL_SLUGS);
 const isVisiblePath = (path: string) => !path.replace(/^\/ai-video-engines\//, '').split('-vs-').some((slug) => HIDDEN_KEYVO_MODEL_SLUGS.has(slug) || isKeyvoHiddenModel(slug));
 
-test('P1 and subsequent candidates add four net model routes while Keyvo publishes only visible comparison routes', () => {
-  // Eleven upstream additions minus the seven model pages Keyvo took offline (Wan 2.5, Happy Horse 1.0,
+test('P1 and subsequent candidates add five net model routes while Keyvo publishes only visible comparison routes', () => {
+  // Twelve upstream additions (including Kling Image 4.0) minus the seven model pages Keyvo took offline (Wan 2.5, Happy Horse 1.0,
   // Seedance 1.5 Pro, Seedream 5.0 Lite on 2026-11-11; Wan 2.6, Kling 2.5 Turbo, Kling 2.6 Pro on 2026-11-13),
-  // which leave the published roster. It was seven net routes before 2026-11-13.
+  // which leave the published roster. It was eight net routes before 2026-11-13.
   // The 2026-11-22 owner decision offers Seedance 2.5 Flash and Seedream 5.5 in the app, but Keyvo keeps their model pages
-  // unpublished (no zh content), so they are not sitemap routes; they are excluded from this upstream-roster delta (4 -> 6 before exclusion).
+  // unpublished (no zh content), so they are not sitemap routes; they are excluded from this upstream-roster delta (5 -> 7 before exclusion).
   const UNPUBLISHED_UPSTREAM_MODEL_PATHS = ['/models/seedance-2-5-flash', '/models/seedream-5-5'];
   for (const path of UNPUBLISHED_UPSTREAM_MODEL_PATHS) assert.equal(dynamicPaths.has(path), false, path);
-  assert.equal(modelPaths.filter((path) => !UNPUBLISHED_UPSTREAM_MODEL_PATHS.includes(path)).length - fixture.publishedModelCount, 4);
+  assert.equal(modelPaths.filter((path) => !UNPUBLISHED_UPSTREAM_MODEL_PATHS.includes(path)).length - fixture.publishedModelCount, 5);
   for (const slug of KEYVO_OFFLINE_MODEL_SLUGS) {
     assert.equal(dynamicPaths.has(`/models/${slug}`), false, slug);
   }
@@ -49,6 +49,10 @@ test('P1 route delta: models stay in the roster while Keyvo hides non-Chinese-ve
   assert.ok(v4);
   assert.deepEqual(v4.surfaces.modelPage, { indexable: true, includeInSitemap: true });
   assert.equal(dynamicPaths.has('/models/kling-v4'), true);
+  const klingImage = modelRoster.find(model => model.modelSlug === 'kling-image-v4');
+  assert.ok(klingImage);
+  assert.deepEqual(klingImage.surfaces.modelPage, { indexable: true, includeInSitemap: true });
+  assert.equal(dynamicPaths.has('/models/kling-image-v4'), true);
   const nano21 = modelRoster.find(model => model.modelSlug === 'nano-banana-2-1');
   assert.ok(nano21);
   assert.deepEqual(nano21.surfaces.modelPage, { indexable: true, includeInSitemap: true });

@@ -9,6 +9,7 @@ import {
 } from '../frontend/app/(localized)/[locale]/(marketing)/ai-video-engines/[slug]/_lib/compare-page-overrides.ts';
 import { isPublishedComparisonSlug } from '../frontend/lib/compare-hub/data.ts';
 import { getIndexableComparisonLocales } from '../frontend/lib/compare-hub/indexation.ts';
+import { normalizeLegacyBrandDeep } from '../frontend/lib/seo/brand-text.ts';
 import { buildSeoMetadata } from '../frontend/lib/seo/metadata.ts';
 import { comparisonInvolvesHiddenModel } from './helpers/keyvo-hidden-comparisons.ts';
 import type { ComparePageContentDocument } from '../frontend/app/(localized)/[locale]/(marketing)/ai-video-engines/[slug]/_lib/compare-page-overrides-types.ts';
@@ -205,7 +206,8 @@ test('the stable loader returns every exact requested locale projection', () => 
   for (const fileName of contentFiles()) {
     const document = loadDocument(fileName);
     for (const locale of LOCALES) {
-      assert.deepEqual(getComparePageOverride(locale, document.slug), document[locale], `${locale} ${document.slug}`);
+      // Keyvo deviation: the loader shows the Keyvo name wherever authored copy still carries an upstream brand name.
+      assert.deepEqual(getComparePageOverride(locale, document.slug), normalizeLegacyBrandDeep(document[locale]), `${locale} ${document.slug}`);
     }
   }
 });
@@ -389,6 +391,18 @@ test('all comparison-content links use supported public route families without c
           `${locale} crossed locale prefix ${link.href}`,
         );
       }
+    }
+  }
+});
+
+test('the LTX and Seedance related duels link directly to each localized comparison route', () => {
+  const prefixes = { en: '/ai-video-engines/', fr: '/fr/comparatif/', es: '/es/comparativa/' };
+  for (const slug of ['ltx-2-3-fast-vs-ltx-2-5-fast', 'seedance-2-0-vs-seedance-2-0-fast']) {
+    const doc = JSON.parse(readFileSync(path.join(CONTENT_DIR, slug + '.json'), 'utf8')) as ComparePageContentDocument;
+    for (const locale of LOCALES) {
+      const links = doc[locale].decisionLinks ?? [];
+      assert.ok(links.length > 0);
+      for (const link of links) assert.ok(link.href.startsWith(prefixes[locale]), link.href);
     }
   }
 });

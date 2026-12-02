@@ -11,8 +11,8 @@ import { filterProviderComparisonRows } from '../frontend/app/(core)/admin/prici
 test('admin comparison includes published models and the closed launch tariff candidates once', () => {
   const expected = listRuntimeModels().filter((model) => model.publication.app.published);
   const rows = buildAllModelComparisonScenarios();
-  // 57 with MiniMax-H3-Max (2026-11-12) minus Wan 2.6, Kling 2.5 Turbo and Kling 2.6 Pro (offline 2026-11-13).
-  assert.equal(expected.length, 55);
+  // Keyvo published set: upstream roster (incl. Kling Image V4) minus Wan 2.6, Kling 2.5 Turbo and Kling 2.6 Pro (offline 2026-11-13), plus qwen-image.
+  assert.equal(expected.length, 56);
   assert.ok(expected.some(model=>model.id==='qwen-image-3-0'));
   assert.ok(expected.some(model=>model.id==='qwen-image-3-0-pro'));
   assert.equal(rows.filter(({ entry }) => entry.id === 'seedance-2-5-flash').length, 1);
@@ -53,6 +53,10 @@ test('admin comparison includes published models and the closed launch tariff ca
     assert.equal(v4.reason,'product_policy_not_authoritative');
     assert.match(v4.warning,/approved customer tariffs/);
   }
+  const [klingImage] = quoteCanonicalAdminScenarios({ databaseRules: [],
+    scenarios: [rows.find(({entry}) => entry.id === 'kling-image-v4')!.scenario] });
+  assert.equal(klingImage.status, 'unsupported');
+  if (klingImage.status === 'unsupported') assert.equal(klingImage.reason, 'product_policy_not_authoritative');
   assert.ok(rows.some(({ entry }) => entry.id === 'flux-3-max'));
   const [flash] = quoteCanonicalAdminScenarios({ databaseRules: [], scenarios: [rows.find(({ entry }) => entry.id === 'seedance-2-5-flash')!.scenario] });
   assert.equal(flash.status, 'unsupported', 'Flash must use its native admin tariff, not the legacy margin editor');

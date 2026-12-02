@@ -107,14 +107,15 @@ test('legacy Luma loop selectors are covered without inventing loop for edit mod
   }
 });
 
-test('coverage follows all 55 app-published models in 15 families, including the November launch, Keyvo qwen and pricing-hidden legacy variants', () => {
+test('coverage follows all 56 app-published models in 15 families, including the November launch, Keyvo qwen and pricing-hidden legacy variants', () => {
   const coverage = collectSellableManualTariffCoverage();
   const published = listRuntimeModels().filter((model) => model.publication.app.published);
   // 56 before 2026-11-12, plus MiniMax-H3-Max on MiniMax's own API, minus Wan 2.6, Kling 2.5 Turbo and Kling 2.6 Pro
   // (offline on Keyvo 2026-11-13, no mainland route) = 54. The 2026-11-22 upstream sync registers the Seedance 2.5 Flash and
   // Seedream 5.5 launches as app-published (registry-only on Keyvo: not in keyvo-model-allowlist.json, so not offered) and
-  // archives Pika's app publication (its model page stays published): 54 + 2 - 1 = 55.
-  assert.equal(published.length, 55);
+  // archives Pika's app publication (its model page stays published): 54 + 2 - 1 = 55. The 2026-12 upstream sync adds
+  // Kling Image 4.0 (kling-image-v4, family kling; not offered on Keyvo): 55 + 1 = 56.
+  assert.equal(published.length, 56);
   for (const id of ['wan-2-6', 'kling-2-5-turbo', 'kling-2-6-pro']) assert.ok(!published.some(model => model.id === id), id);
   assert.ok(published.some(model => model.id === 'minimax-h3-max'));
   for (const id of ['kling-v4-flash', 'gpt-image-2-6-flare', 'gpt-image-2-6-sunburst'])
@@ -141,7 +142,7 @@ test('coverage follows all 55 app-published models in 15 families, including the
 test('published Kling4 coverage preserves every qualified source/output timing class', () => {
   const actual = collectSellableManualTariffCoverage({ modelId: 'kling-v4' });
   const qualified = klingV4TariffScenarios();
-  assert.equal(actual.scenarios.length, 280);
+  assert.equal(actual.scenarios.length, 420);
   assert.deepEqual(new Map(actual.scenarios.map(row => [row.id, row.quantities])),
     new Map(qualified.map(row => [row.id, row.quantities])));
   for (const mode of ['ref2v', 'v2v']) {

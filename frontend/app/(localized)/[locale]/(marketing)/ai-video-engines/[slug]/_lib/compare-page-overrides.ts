@@ -4,6 +4,7 @@ import { z } from 'zod';
 
 import type { AppLocale } from '@/i18n/locales';
 import { CONTENT_ROOT } from '@/lib/i18n/paths';
+import { normalizeLegacyBrandDeep } from '@/lib/seo/brand-text';
 import type { ComparePageContentDocument, ComparePageOverride } from './compare-page-overrides-types';
 export type { ComparePageOverride } from './compare-page-overrides-types';
 
@@ -181,5 +182,5 @@ export function getComparePageOverride(locale: AppLocale, slug: string): Compare
   if (!existsSync(filePath)) {
     return undefined;
   }
-  return parseComparePageContentDocument(readFileSync(filePath, 'utf8'), slug, filePath)[locale];
+  return normalizeLegacyBrandDeep(parseComparePageContentDocument(readFileSync(filePath, 'utf8'), slug, filePath)[locale]);
 }

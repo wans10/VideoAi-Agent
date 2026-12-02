@@ -5,6 +5,7 @@ import type { AppLocale } from '@/i18n/locales';
 import { Link } from '@/i18n/navigation';
 import { isKeyvoToolDisabled } from '@/config/keyvo-disabled-features';
 import { getToolDefinition } from '@/lib/toolbox/catalogue';
+import { isCreatorToolPublic } from '@/lib/toolbox/creator-availability';
 import { QUICK_TOOL_ART, WORKSHOP_ART } from './toolbox-art';
 import { toolboxCopy } from './toolbox-copy';
 import { getToolProductionCopy } from './production/tool-production-copy';
@@ -19,7 +20,10 @@ export function ToolsMarketingHubPage({ locale }: { locale: AppLocale }) {
     { id: 'angle', href: '/tools/angle', src: WORKSHOP_ART.angle },
     { id: 'storyboard', href: getToolDefinition('storyboard')!.href, src: WORKSHOP_ART.storyboard },
   ].map((department, i) => ({ ...department, i })).filter(department => !isKeyvoToolDisabled(department.id));
-  const quickTools = Object.entries(QUICK_TOOL_ART).filter(([id]) => !isKeyvoToolDisabled(id.startsWith('upscale') ? 'upscale' : id));
+  const blurPagePublished = isCreatorToolPublic('video-focus-fix');
+  const quickTools = Object.entries(QUICK_TOOL_ART)
+    .filter(([id]) => id !== 'video-focus-fix' || blurPagePublished)
+    .filter(([id]) => !isKeyvoToolDisabled(id.startsWith('upscale') ? 'upscale' : id));
   return <div className={styles.page}>
     <header className={styles.opening}><div className={`container-page ${styles.heading}`}>
       <div><p className={styles.kicker}>{c.index}</p><h1>{c.title}</h1></div>
@@ -34,7 +38,7 @@ export function ToolsMarketingHubPage({ locale }: { locale: AppLocale }) {
     </div></section>
     <CreatorToolsCollection locale={locale} />
     {quickTools.length ? <section className={styles.finishing}><div className="container-page"><header><h2>{c.finishing}</h2><p>{c.finishingBody}</p></header><div className={styles.repairs}>
-      {quickTools.map(([id, src]) => { const tool = labels.tools[id as keyof typeof labels.tools]; const href = id.startsWith('upscale') ? '/tools/upscale' : id === 'background-removal' ? '/tools/background-removal' : getToolDefinition(id)!.href; return <Link key={id} href={href} prefetch={false} className={styles.repair}><Image unoptimized src={src} width={176} height={132} alt="" loading="lazy"/><div><h3>{tool.title}</h3><p>{tool.body}</p></div><ArrowUpRight size={18}/></Link>; })}
+      {quickTools.map(([id, src]) => { const tool = labels.tools[id as keyof typeof labels.tools]; const href = id.startsWith('upscale') ? '/tools/upscale' : id === 'background-removal' ? '/tools/background-removal' : id === 'video-focus-fix' || (id === 'fix-blur' && blurPagePublished) ? '/tools/video-focus-fix' : getToolDefinition(id)!.href; return <Link key={id} href={href} prefetch={false} className={styles.repair}><Image unoptimized src={src} width={176} height={132} alt="" loading="lazy"/><div><h3>{tool.title}</h3><p>{tool.body}</p></div><ArrowUpRight size={18}/></Link>; })}
     </div></div></section> : null}
     <section className={styles.sources}><div className="container-page"><h2>{c.sources}</h2><p>{c.sourceBody}</p><div className={styles.actions}><Link href="/app/image" prefetch={false} className={styles.primary}>{c.image}<ArrowUpRight size={17}/></Link><Link href="/app/audio" prefetch={false}>{c.audio}<ArrowUpRight size={17}/></Link></div></div></section>
   </div>;

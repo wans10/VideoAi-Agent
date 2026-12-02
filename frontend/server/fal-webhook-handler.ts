@@ -1,3 +1,4 @@
+import { isKlingImageV4EngineId } from '@/lib/image/kling-image-v4';
 import { resolveFalJobQueue } from '@/server/fal-job-queue';
 import { captureCompletedFalDraftCache } from './fal-webhook-draft-cache';
 import { isExternalFalImport } from './app-job-origin';
@@ -35,7 +36,6 @@ import { persistFalWebhookImageOutputs } from './fal-webhook-image-output';
 import {
   extractFalErrorMessage,
   extractIdentifiersFromPayload,
-  extractImageUrlsFromPayload,
   extractMediaUrls,
   fallbackThumbnail,
   formatAspectRatioLabel,
@@ -44,7 +44,6 @@ import {
   isCompletedFalStatus,
   isFailedFalStatus,
   normalizeFalQueueLogStatus,
-  normalizeRenderIdList,
   normalizeStatus,
   type FalWebhookPayload,
 } from './fal-webhook-mapping';
@@ -57,7 +56,7 @@ export async function updateJobFromFalWebhook(rawPayload: unknown, copiedVideoFa
 
   const identifiers = extractIdentifiersFromPayload(payload);
   let jobRows = await query<AppJobRow>(
-    `SELECT job_id, user_id, engine_id, engine_label, payment_status, pricing_snapshot, vendor_account_id, currency, final_price_cents, duration_sec, status, progress, video_url, to_jsonb(app_jobs)->>'preview_video_url' AS preview_video_url, to_jsonb(app_jobs)->'keyframe_urls' AS keyframe_urls, thumb_url, aspect_ratio, preview_frame, message, has_audio, render_ids, hero_render_id, created_at, settings_snapshot
+    `SELECT job_id, user_id, engine_id, engine_label, payment_status, pricing_snapshot, vendor_account_id, currency, final_price_cents, duration_sec, status, progress, video_url, to_jsonb(app_jobs)->>'preview_video_url' AS preview_video_url, to_jsonb(app_jobs)->'keyframe_urls' AS keyframe_urls, thumb_url, aspect_ratio, preview_frame, message, to_jsonb(app_jobs)->>'visibility' AS visibility, has_audio, render_ids, hero_render_id, created_at, settings_snapshot
      FROM app_jobs
      WHERE provider_job_id = $1
      LIMIT 1`,
@@ -66,7 +65,7 @@ export async function updateJobFromFalWebhook(rawPayload: unknown, copiedVideoFa
 
   if (!jobRows.length && identifiers.jobId) {
     jobRows = await query<AppJobRow>(
-      `SELECT job_id, user_id, engine_id, engine_label, payment_status, pricing_snapshot, vendor_account_id, currency, final_price_cents, duration_sec, status, progress, video_url, to_jsonb(app_jobs)->>'preview_video_url' AS preview_video_url, to_jsonb(app_jobs)->'keyframe_urls' AS keyframe_urls, thumb_url, aspect_ratio, preview_frame, message, has_audio, render_ids, hero_render_id, created_at, settings_snapshot
+      `SELECT job_id, user_id, engine_id, engine_label, payment_status, pricing_snapshot, vendor_account_id, currency, final_price_cents, duration_sec, status, progress, video_url, to_jsonb(app_jobs)->>'preview_video_url' AS preview_video_url, to_jsonb(app_jobs)->'keyframe_urls' AS keyframe_urls, thumb_url, aspect_ratio, preview_frame, message, to_jsonb(app_jobs)->>'visibility' AS visibility, has_audio, render_ids, hero_render_id, created_at, settings_snapshot
        FROM app_jobs
        WHERE job_id = $1
        LIMIT 1`,
@@ -76,7 +75,7 @@ export async function updateJobFromFalWebhook(rawPayload: unknown, copiedVideoFa
 
   if (!jobRows.length && identifiers.localKey) {
     jobRows = await query<AppJobRow>(
-      `SELECT job_id, user_id, engine_id, engine_label, payment_status, pricing_snapshot, vendor_account_id, currency, final_price_cents, duration_sec, status, progress, video_url, to_jsonb(app_jobs)->>'preview_video_url' AS preview_video_url, to_jsonb(app_jobs)->'keyframe_urls' AS keyframe_urls, thumb_url, aspect_ratio, preview_frame, message, has_audio, render_ids, hero_render_id, created_at, settings_snapshot
+      `SELECT job_id, user_id, engine_id, engine_label, payment_status, pricing_snapshot, vendor_account_id, currency, final_price_cents, duration_sec, status, progress, video_url, to_jsonb(app_jobs)->>'preview_video_url' AS preview_video_url, to_jsonb(app_jobs)->'keyframe_urls' AS keyframe_urls, thumb_url, aspect_ratio, preview_frame, message, to_jsonb(app_jobs)->>'visibility' AS visibility, has_audio, render_ids, hero_render_id, created_at, settings_snapshot
        FROM app_jobs
        WHERE local_key = $1
        ORDER BY updated_at DESC
@@ -96,7 +95,7 @@ export async function updateJobFromFalWebhook(rawPayload: unknown, copiedVideoFa
     );
     if (logRows.length) {
       jobRows = await query<AppJobRow>(
-        `SELECT job_id, user_id, engine_id, engine_label, payment_status, pricing_snapshot, vendor_account_id, currency, final_price_cents, duration_sec, status, progress, video_url, to_jsonb(app_jobs)->>'preview_video_url' AS preview_video_url, to_jsonb(app_jobs)->'keyframe_urls' AS keyframe_urls, thumb_url, aspect_ratio, preview_frame, message, has_audio, render_ids, hero_render_id, created_at, settings_snapshot
+        `SELECT job_id, user_id, engine_id, engine_label, payment_status, pricing_snapshot, vendor_account_id, currency, final_price_cents, duration_sec, status, progress, video_url, to_jsonb(app_jobs)->>'preview_video_url' AS preview_video_url, to_jsonb(app_jobs)->'keyframe_urls' AS keyframe_urls, thumb_url, aspect_ratio, preview_frame, message, to_jsonb(app_jobs)->>'visibility' AS visibility, has_audio, render_ids, hero_render_id, created_at, settings_snapshot
          FROM app_jobs
          WHERE job_id = $1
          LIMIT 1`,
@@ -120,7 +119,7 @@ export async function updateJobFromFalWebhook(rawPayload: unknown, copiedVideoFa
   if (isExternalFalImport(job.settings_snapshot)) return;
 
   // Subtitle documents and rendered outputs have a separate durable completion owner.
-  if (job.engine_id === 'toolbox-subtitles' || job.engine_id === 'toolbox-lip-sync' || job.engine_id === 'toolbox-motion-control') return;
+  if (job.engine_id === 'toolbox-subtitles' || job.engine_id === 'toolbox-lip-sync' || job.engine_id === 'toolbox-motion-control' || job.engine_id === 'toolbox-focus-fix') return;
 
   const originalEngineId = job.engine_id;
   // Correlation can recover a submission whose acknowledgment or DB write was lost.
@@ -155,10 +154,8 @@ export async function updateJobFromFalWebhook(rawPayload: unknown, copiedVideoFa
     (job.engine_id && job.engine_id !== 'fal-unknown' ? getFalEngineById(job.engine_id) : null);
   const upscaleToolMediaType = effectiveEngineId ? getUpscaleToolMediaType(effectiveEngineId) : null;
   const isImageEngine = inferredEngine?.category === 'image' || upscaleToolMediaType === 'image';
-  const existingImageUrls = normalizeRenderIdList(job.render_ids);
-  const existingHeroImage = job.hero_render_id
-    ? normalizeMediaUrl(job.hero_render_id) ?? job.hero_render_id
-    : null;
+  const isKlingImage = isKlingImageV4EngineId(effectiveEngineId);
+  if (isKlingImage && ['completed', 'failed'].includes(job.status)) return;
 
   let finalPayload = payload.payload ?? payload.result ?? payload.response ?? payload.data ?? null;
   let resultFailureContext: unknown = null;
@@ -202,36 +199,14 @@ export async function updateJobFromFalWebhook(rawPayload: unknown, copiedVideoFa
   let nextVideoUrl = media.videoUrl ? normalizeMediaUrl(media.videoUrl) : null;
   let nextThumbUrl = media.thumbUrl ? normalizeMediaUrl(media.thumbUrl) : null;
 
-  const imageUrlSet = new Set<string>();
-  existingImageUrls.forEach((url) => {
-    if (url) imageUrlSet.add(url);
-  });
-  if (existingHeroImage && !imageUrlSet.has(existingHeroImage)) {
-    imageUrlSet.add(existingHeroImage);
-  }
-  if (isImageEngine) {
-    const ingest = (source: unknown) => {
-      extractImageUrlsFromPayload(source).forEach((url) => {
-        if (url) {
-          imageUrlSet.add(url);
-        }
-      });
-    };
-    ingest(payload);
-    ingest(payload.result);
-    ingest(payload.response);
-    ingest(payload.data);
-    ingest(finalPayload);
-  }
-  let imageUrls = isImageEngine ? Array.from(imageUrlSet) : [];
-  const heroImageIndex = existingHeroImage ? imageUrls.indexOf(existingHeroImage) : -1;
-  if (imageUrls.length) imageUrls = await persistFalWebhookImageOutputs({ imageUrls, jobId: job.job_id, userId: job.user_id });
-  let heroImageUrl: string | null = null;
-  if (isImageEngine && imageUrls.length) heroImageUrl = imageUrls[heroImageIndex >= 0 ? heroImageIndex : 0] ?? null;
-  if (isImageEngine && heroImageUrl && !nextThumbUrl) {
-    nextThumbUrl = heroImageUrl;
-  }
-  const hasImageMedia = isImageEngine && imageUrls.length > 0;
+  const imageOutput = isImageEngine
+    ? await persistFalWebhookImageOutputs({ job, engineId: effectiveEngineId, status: nextStatus, payload, finalPayload })
+    : null;
+  const imageUrls = imageOutput?.urls ?? [];
+  const incompleteImageSet = imageOutput?.incomplete === true;
+  const heroImageUrl = imageOutput?.hero ?? null;
+  if (heroImageUrl) nextThumbUrl = imageOutput?.thumb ?? nextThumbUrl ?? heroImageUrl;
+  const hasImageMedia = imageUrls.length > 0;
   let videoMediaFacts = copiedVideoFacts, providerVideoCopyFailed = false;
   let providerVideoCopyDeferred = false;
   let providerVideoCopyStateJson: string | null = null;
@@ -246,6 +221,7 @@ export async function updateJobFromFalWebhook(rawPayload: unknown, copiedVideoFa
     try {
       const fallback = await fetchFalJobMedia({
         jobId: job.job_id,
+        privateOutput: job.visibility === 'private',
         engineId: effectiveEngineId,
         providerJobId: requestId,
         userId: job.user_id,
@@ -291,6 +267,7 @@ export async function updateJobFromFalWebhook(rawPayload: unknown, copiedVideoFa
   if (nextMessage && /^video_[A-Za-z0-9_-]+$/i.test(nextMessage)) {
     nextMessage = null;
   }
+  if (incompleteImageSet) nextMessage = 'Kling Image did not return all requested images.';
   if (providerVideoCopyDeferred && !nextMessage) {
     nextMessage = PROVIDER_VIDEO_COPY_RETRY_MESSAGE;
   }
@@ -303,7 +280,9 @@ export async function updateJobFromFalWebhook(rawPayload: unknown, copiedVideoFa
       return;
     }
   }
-  let resolvedThumbUrl = nextThumbUrl ?? job.thumb_url;
+  let resolvedThumbUrl = !isImageEngine && isPlaceholderThumbnail(nextThumbUrl) && !isPlaceholderThumbnail(job.thumb_url)
+    ? job.thumb_url
+    : nextThumbUrl ?? job.thumb_url;
   if (!resolvedThumbUrl) {
     resolvedThumbUrl = fallbackThumbnail(job.aspect_ratio);
   }
@@ -315,6 +294,7 @@ export async function updateJobFromFalWebhook(rawPayload: unknown, copiedVideoFa
   ) {
     const generatedThumb = await ensureJobThumbnail({
       jobId: job.job_id,
+      privateOutput: job.visibility === 'private',
       userId: job.user_id ?? undefined,
       videoUrl: rawVideoSource,
       aspectRatio: job.aspect_ratio ?? undefined,
@@ -369,6 +349,7 @@ export async function updateJobFromFalWebhook(rawPayload: unknown, copiedVideoFa
   ) {
     const generatedThumb = await ensureJobThumbnail({
       jobId: job.job_id,
+      privateOutput: job.visibility === 'private',
       userId: job.user_id ?? undefined,
       videoUrl: finalVideoUrl,
       aspectRatio: job.aspect_ratio ?? undefined,
@@ -382,7 +363,7 @@ export async function updateJobFromFalWebhook(rawPayload: unknown, copiedVideoFa
   const finalThumbUrl = resolvedThumbUrl ?? fallbackThumbnail(job.aspect_ratio);
   const finalPreviewFrame = finalThumbUrl ?? job.preview_frame;
   const isMediaMissing = !finalVideoUrl && !hasImageMedia;
-  const renderIdsJson = hasImageMedia ? JSON.stringify(imageUrls) : null;
+  const renderIdsJson = hasImageMedia ? JSON.stringify(imageOutput?.renders ?? imageUrls) : null;
   const heroRenderId = hasImageMedia
     ? heroImageUrl ?? imageUrls[0] ?? job.hero_render_id ?? null
     : job.hero_render_id ?? null;
@@ -433,17 +414,16 @@ export async function updateJobFromFalWebhook(rawPayload: unknown, copiedVideoFa
     nextStatus === 'failed' &&
     (!nextThumbUrl || !resolvedThumbUrl || (resolvedThumbUrl && isPlaceholderThumbnail(resolvedThumbUrl)));
 
-  let detectedHasAudio: boolean | null = null;
-  if (shouldClearVideo || isImageEngine) {
-    detectedHasAudio = false;
-  } else if (finalVideoUrl && (!job.has_audio || finalVideoUrl !== job.video_url)) {
-    detectedHasAudio = await detectHasAudioStream(finalVideoUrl);
-  }
+  // The stored original can require a read grant. Prefer its local copy probe when available.
+  const measuredVideo = readGeneratedVideoFacts(videoMediaFacts, finalVideoUrl ?? '');
+  const measuredHasAudio = measuredVideo?.hasAudio ?? (measuredVideo?.audioDurationSec != null ? true : null);
+  const detectedHasAudio = shouldClearVideo || isImageEngine ? false : measuredHasAudio ??
+    (finalVideoUrl && (!job.has_audio || finalVideoUrl !== job.video_url) ? await detectHasAudioStream(finalVideoUrl) : null);
 
   let detectedAspectRatio: string | null = null;
   let detectedDimensions: { width: number; height: number } | null = null;
   if (!shouldClearVideo && finalVideoUrl) {
-    const dimensions = await detectVideoDimensions(finalVideoUrl).catch(() => null);
+    const dimensions = await detectVideoDimensions(finalVideoUrl, { userId: job.user_id }).catch(() => null);
     if (dimensions) {
       detectedDimensions = dimensions;
       detectedAspectRatio = formatAspectRatioLabel(dimensions.width, dimensions.height);
@@ -493,7 +473,7 @@ export async function updateJobFromFalWebhook(rawPayload: unknown, copiedVideoFa
     null;
   const shouldAutoRefundFailure =
     nextStatus === 'failed'
-      ? providerVideoCopyFailed
+      ? providerVideoCopyFailed || incompleteImageSet
         ? true
         : explicitAutoRefundEligibility === true
         ? true
@@ -544,6 +524,7 @@ export async function updateJobFromFalWebhook(rawPayload: unknown, copiedVideoFa
          END,
          updated_at = NOW()
      WHERE job_id = $1
+       ${isKlingImage ? "AND status NOT IN ('completed','failed') AND (provider_job_id IS NULL OR provider_job_id = $8)" : ''}
        AND NOT (status = 'completed' AND $2 <> 'completed')
        AND NOT (status = 'failed' AND $2 IN ('pending','queued','running','processing'))
      RETURNING job_id`,
@@ -581,7 +562,7 @@ export async function updateJobFromFalWebhook(rawPayload: unknown, copiedVideoFa
     user_id: job.user_id,
     surface: isImageEngine ? 'image' : 'video',
     video_url: shouldClearVideo ? null : finalVideoUrl ?? job.video_url,
-    video_media_facts: readGeneratedVideoFacts(videoMediaFacts, finalVideoUrl ?? ''),
+    video_media_facts: measuredVideo,
     audio_url: null,
     thumb_url: shouldClearThumb ? null : finalThumbUrl ?? job.thumb_url,
     preview_frame: shouldClearThumb ? null : finalPreviewFrame ?? job.preview_frame,
@@ -599,12 +580,14 @@ export async function updateJobFromFalWebhook(rawPayload: unknown, copiedVideoFa
     await Promise.allSettled([
       generateAndPersistJobPreviewVideo({
         jobId: job.job_id,
+        privateOutput: job.visibility === 'private',
         userId: job.user_id ?? undefined,
         videoUrl: finalVideoUrl,
         existingPreviewVideoUrl: job.preview_video_url,
       }),
       generateAndPersistJobKeyframes({
         jobId: job.job_id,
+        privateOutput: job.visibility === 'private',
         userId: job.user_id ?? undefined,
         videoUrl: finalVideoUrl,
         durationSec: job.duration_sec,

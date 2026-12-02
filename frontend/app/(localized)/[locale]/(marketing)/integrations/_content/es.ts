@@ -1,7 +1,7 @@
 import {
   MAXVIDEOAI_CODEX_MARKETPLACE_ADD_COMMAND,
   MAXVIDEOAI_CODEX_PLUGIN_ADD_COMMAND,
-  MAXVIDEOAI_PUBLIC_PLUGIN_VERSION,
+  MAXVIDEOAI_PUBLIC_PLUGIN_SOURCE_TAG,
 } from '@/config/maxvideoai-plugin-release';
 import { MCP_PRODUCTION_RESOURCE_URL } from '@/server/mcp/config';
 import type { McpClientId } from '../../mcp/_lib/mcp-page-types';
@@ -21,17 +21,17 @@ function buildSpanishGuides(client: McpClientId): IntegrationHostGuide[] {
     return [
       {
         hostId: 'claudeWeb',
-        title: 'Conectar VideoAI con Claude',
-        intro: 'Añade VideoAI como conector remoto personalizado y autoriza tu cuenta en el navegador.',
+        title: 'Conectar Keyvo con Claude',
+        intro: 'Añade Keyvo como conector remoto personalizado y autoriza tu cuenta en el navegador.',
         installInstruction: getIntegrationInstallInstruction('es', 'claudeWeb'),
         steps: [
           { title: 'Abrir los ajustes', body: "Con un plan individual de Claude (Free, Pro o Max), abre Customize → Connectors → Your connectors → Add → Add custom connector. En Team o Enterprise, un propietario usa primero Organization settings → Connectors → Add → Custom → Web." },
-          { title: 'Añadir MaxVideoAI', body: "Introduce MaxVideoAI y la URL de producción indicada, después Continue. Revisa OAuth y el registro automático del cliente, conserva Connect now y pulsa Add. Elige Connect y revisa el consentimiento de MaxVideoAI." },
-          { title: 'Aprobar la conexión', body: 'Inicia sesión o crea tu cuenta MaxVideoAI y revisa el acceso. Los miembros de Team o Enterprise eligen Connect en el conector añadido por su propietario. Vuelve a Claude y activa MaxVideoAI en + → Connectors dentro del chat.' },
+          { title: 'Añadir Keyvo', body: "Introduce Keyvo y la URL de producción indicada, después Continue. Revisa OAuth y el registro automático del cliente, conserva Connect now y pulsa Add. Elige Connect y revisa el consentimiento de Keyvo." },
+          { title: 'Aprobar la conexión', body: 'Inicia sesión o crea tu cuenta Keyvo y revisa el acceso. Los miembros de Team o Enterprise eligen Connect en el conector añadido por su propietario. Vuelve a Claude y activa Keyvo en + → Connectors dentro del chat.' },
         ],
         commands: [],
-        setupValues: [{ label: 'Servidor VideoAI', value: MCP_PRODUCTION_RESOURCE_URL }],
-        limitation: "La cuenta Free probada permitía un conector personalizado. Si la plaza está ocupada, decide cuál conservar antes de eliminarlo. Eliminar un conector en Claude no demuestra la revocación de su autorización en VideoAI.",
+        setupValues: [{ label: 'Servidor Keyvo', value: MCP_PRODUCTION_RESOURCE_URL }],
+        limitation: "La cuenta Free probada permitía un conector personalizado. Si la plaza está ocupada, decide cuál conservar antes de eliminarlo. Eliminar un conector en Claude no demuestra la revocación de su autorización en Keyvo.",
       },
       {
         hostId: 'claudeCode',
@@ -40,7 +40,7 @@ function buildSpanishGuides(client: McpClientId): IntegrationHostGuide[] {
         installInstruction: getIntegrationInstallInstruction('es', 'claudeCode'),
         steps: [
           { title: 'Añadir el servidor', body: 'Ejecuta una vez el comando siguiente con el alcance de proyecto o usuario que prefieras.' },
-          { title: 'Abrir el panel MCP', body: 'Abre /mcp y selecciona VideoAI para iniciar la autorización en el navegador.' },
+          { title: 'Abrir el panel MCP', body: 'Abre /mcp y selecciona Keyvo para iniciar la autorización en el navegador.' },
           { title: 'Empezar por el catálogo', body: 'Consulta el estado de la cuenta o los modelos actuales antes de preparar una generación.' },
         ],
         commandLabel: 'Comandos de Claude Code',
@@ -56,17 +56,17 @@ function buildSpanishGuides(client: McpClientId): IntegrationHostGuide[] {
     return [
       {
         "hostId": "chatgptWeb",
-        "title": "Conectar MaxVideoAI en ChatGPT",
-        "intro": "Añade MaxVideoAI en ChatGPT y conecta la cuenta que ya usas en el sitio.",
+        "title": "Conexión MCP personalizada en ChatGPT",
+        "intro": "Si tu espacio trabaja con una conexión MCP personalizada, añade el servidor de Keyvo y autorízalo mediante OAuth.",
         installInstruction: getIntegrationInstallInstruction('es', 'chatgptWeb'),
         "steps": [
           {
             "title": "Abrir la configuración MCP personalizada",
-            "body": "En Plugins, elige Add → Add custom MCP server. Esta ruta actual no requiere activar antes Developer mode. Se siguen aplicando los permisos de la cuenta y del espacio."
+            "body": "Si tu espacio admite servidores personalizados, abre Plugins → Add → Add custom MCP server."
           },
           {
-            "title": "Crear MaxVideoAI y conectar la cuenta",
-            "body": "Usa el nombre MaxVideoAI y la dirección de producción indicada; conserva OAuth detectado. Revisa el aviso, elige Create as a plugin, después Connect y aprueba el acceso en maxvideoai.com. Evita la entrada Staging."
+            "title": "Crear Keyvo y conectar la cuenta",
+            "body": "Usa el nombre Keyvo y la dirección de producción indicada; conserva OAuth detectado. Revisa el aviso, elige Create as a plugin, después Connect y aprueba el acceso en maxvideoai.com. Evita la entrada Staging."
           },
           {
             "title": "Probar en un chat nuevo",
@@ -80,8 +80,8 @@ function buildSpanishGuides(client: McpClientId): IntegrationHostGuide[] {
             "value": MCP_PRODUCTION_RESOURCE_URL
           }
         ],
-        "authTrigger": "Usa tu cuenta MaxVideoAI existente. Crea una solo si hace falta.",
-        "limitation": "Según tu plan ChatGPT y los permisos del espacio. Esta conexión directa no requiere una ficha en el directorio público."
+        "authTrigger": "Usa tu cuenta Keyvo existente. Crea una solo si hace falta.",
+        "limitation": "Las conexiones personalizadas dependen de las opciones habilitadas en tu espacio de trabajo."
       }
     ];
   }
@@ -89,12 +89,12 @@ function buildSpanishGuides(client: McpClientId): IntegrationHostGuide[] {
   return [
     {
       hostId: 'codexCli',
-      title: 'Instalar el plugin VideoAI en Codex',
-      intro: 'Añade el marketplace etiquetado de VideoAI, instala el plugin y autoriza tu cuenta desde una nueva conversación de Codex.',
+      title: "Instala el paquete versionado en Codex CLI",
+      intro: "En la terminal, añade el repositorio de plugins en la versión indicada, instala el paquete y autoriza tu cuenta en una tarea nueva de Codex.",
       installInstruction: getIntegrationInstallInstruction('es', 'codexCli'),
       steps: [
-        { title: 'Añadir el marketplace', body: `Registra el repositorio público de VideoAI en la etiqueta revisada de la versión ${MAXVIDEOAI_PUBLIC_PLUGIN_VERSION}.` },
-        { title: 'Instalar el plugin', body: 'Instala VideoAI una vez para obtener los skills plan y generate y la conexión MCP de producción.' },
+        { title: 'Añadir el marketplace', body: `Registra el repositorio público de Keyvo en la etiqueta revisada de la versión ${MAXVIDEOAI_PUBLIC_PLUGIN_SOURCE_TAG}.` },
+        { title: 'Instalar el plugin', body: 'Instala Keyvo una vez para obtener los skills plan y generate y la conexión MCP de producción.' },
         { title: 'Iniciar una nueva tarea', body: 'Abre una nueva conversación de Codex, usa $maxvideoai:plan o $maxvideoai:generate y completa OAuth cuando se solicite.' },
       ],
       commandLabel: 'Comandos del plugin de Codex',
@@ -103,7 +103,7 @@ function buildSpanishGuides(client: McpClientId): IntegrationHostGuide[] {
         MAXVIDEOAI_CODEX_PLUGIN_ADD_COMMAND,
       ],
       setupValues: [],
-      authTrigger: 'OAuth comienza cuando la nueva conversación usa VideoAI por primera vez. Inicia sesión o crea la cuenta que quieras conectar.',
+      authTrigger: 'OAuth comienza cuando la nueva conversación usa Keyvo por primera vez. Inicia sesión o crea la cuenta que quieras conectar.',
       limitation: 'El paquete etiquetado de GitHub incluye los skills plan y generate y la conexión MCP de producción. La generación siempre espera un precio exacto y tu aprobación explícita.',
     },
   ];
@@ -114,37 +114,37 @@ export function buildSpanishIntegrationCopy(client: McpClientId): IntegrationPag
   const base = buildEnglishIntegrationCopy(client);
   const clientLabel = getIntegrationLabel(client);
   const term = client === 'chatgpt'
-    ? 'App VideoAI'
+    ? 'App Keyvo'
     : client === 'claude'
-      ? 'Conector VideoAI'
-      : 'Plugin VideoAI';
+      ? 'Conector Keyvo'
+      : 'Plugin Keyvo';
   const setupDescription = client === 'chatgpt'
-    ? "Conecta MaxVideoAI con ChatGPT mediante una app MCP de producción y OAuth; compara modelos, revisa precios y recupera resultados."
+    ? "Instala el plugin Keyvo en ChatGPT para comparar modelos de video para una foto, revisar el precio y encontrar el clip terminado en tu biblioteca."
     : client === 'claude'
       ? 'Configura el conector remoto en Claude para preparar prompts y referencias, comparar modelos de video con IA, revisar el precio y aprobar la generación.'
       : 'Instala el plugin de Codex para preparar prompts y referencias, comparar modelos de video con IA, revisar el precio exacto y aprobar la generación.';
   const setupIntro = client === 'chatgpt'
-    ? "Añade el MCP de producción de MaxVideoAI en ChatGPT y autoriza la cuenta que ya usas en maxvideoai.com. Después abre un chat nuevo con MaxVideoAI seleccionado. La conexión directa es independiente de la publicación en el directorio."
+    ? "Selecciona Keyvo en ChatGPT. Lleva una foto o un brief, compara modelos de video y abre el clip terminado en tu biblioteca de Keyvo."
     : client === 'claude'
-      ? 'Esta página de Claude reúne la configuración del conector remoto y el paso a producción: desarrolla el brief, compara modelos y presupuestos actuales, valida las referencias y aprueba un precio exacto de VideoAI cuando la solicitud esté lista.'
-      : 'Esta página de Codex reúne la instalación del plugin y el paso a producción: desarrolla el brief, compara modelos y presupuestos actuales, valida las referencias y aprueba un precio exacto de VideoAI cuando la solicitud esté lista.';
+      ? 'Esta página de Claude reúne la configuración del conector remoto y el paso a producción: desarrolla el brief, compara modelos y presupuestos actuales, valida las referencias y aprueba un precio exacto de Keyvo cuando la solicitud esté lista.'
+      : 'Esta página de Codex reúne la instalación del plugin y el paso a producción: desarrolla el brief, compara modelos y presupuestos actuales, valida las referencias y aprueba un precio exacto de Keyvo cuando la solicitud esté lista.';
   return {
     ...base,
     meta: {
-      title: `${term} para ${clientLabel} | VideoAI`,
+      title: `${term} para ${clientLabel} | Keyvo`,
       description: setupDescription,
     },
     hero: {
       ...base.hero,
-      eyebrow: client === 'chatgpt' ? 'APP MAXVIDEOAI' : client === 'claude' ? 'CONECTOR MAXVIDEOAI' : 'PLUGIN MAXVIDEOAI',
-      title: `Crea video con IA usando VideoAI en ${clientLabel}`,
+      eyebrow: client === 'chatgpt' ? 'APP KEYVO' : client === 'claude' ? 'CONECTOR KEYVO' : 'PLUGIN KEYVO',
+      title: `Crea video con IA usando Keyvo en ${clientLabel}`,
       intro: setupIntro,
-      unavailable: 'Prepara prompts y referencias, compara modelos, presupuesta el proyecto y revisa el flujo de producción de VideoAI.',
+      unavailable: 'Prepara prompts y referencias, compara modelos, presupuesta el proyecto y revisa el flujo de producción de Keyvo.',
       liveStatus: client === 'chatgpt'
-        ? "La conexión MCP personalizada de MaxVideoAI es gratuita. Usa tu cuenta existente en maxvideoai.com; las generaciones aprobadas usan créditos MaxVideoAI. No hay una ficha publicada en el directorio de OpenAI."
-        : 'Conectar MaxVideoAI es gratis y no añade otra suscripción. Inicia sesión o crea una cuenta; solo los renders aprobados usan créditos de pago por uso.',
-      accountStatus: 'Necesitas una cuenta MaxVideoAI, que puedes crear gratis. La conexión no añade otra suscripción; solo los renders aprobados usan créditos de MaxVideoAI.',
-      setupLabel: client === 'chatgpt' ? 'Conectar MaxVideoAI en ChatGPT' : `Configurar MaxVideoAI en ${clientLabel}`,
+        ? "Recarga tu cuenta de Keyvo en maxvideoai.com. La web y tus asistentes conectados comparten el saldo y la biblioteca."
+        : 'Conectar Keyvo es gratis y no añade otra suscripción. Inicia sesión o crea una cuenta; solo los renders aprobados usan créditos de pago por uso.',
+      accountStatus: 'Necesitas una cuenta Keyvo, que puedes crear gratis. La conexión no añade otra suscripción; solo los renders aprobados usan créditos de Keyvo.',
+      setupLabel: client === 'chatgpt' ? 'Conectar Keyvo en ChatGPT' : `Configurar Keyvo en ${clientLabel}`,
       backLabel: 'Ver el flujo completo en tu asistente de IA',
       backHref: localizedIntegrationPath('es', 'mcp'),
     },
@@ -162,55 +162,57 @@ export function buildSpanishIntegrationCopy(client: McpClientId): IntegrationPag
     setup: {
       ...base.setup,
       eyebrow: 'CONECTA TU CUENTA',
-      title: `Configura VideoAI en ${clientLabel}`,
-      intro: 'Inicia sesión o crea tu cuenta VideoAI durante la configuración. OAuth enlaza el asistente con tus créditos, medios privados y resultados en la biblioteca VideoAI.',
+      title: `Configura Keyvo en ${clientLabel}`,
+      intro: 'Inicia sesión o crea tu cuenta Keyvo durante la configuración. OAuth enlaza el asistente con tus créditos, medios privados y resultados en la biblioteca Keyvo.',
       installAction: getIntegrationInstallAction('es', clientLabel),
       hostGuides: buildSpanishGuides(client),
       oauthTitle: 'Qué ocurre al conectar',
       oauthBody: "Revisa los permisos solicitados, que pueden incluir openid, email, profile y offline_access. El asistente nunca recibe tu contraseña, datos de pago ni acceso directo a la base.",
-      oauthSteps: ["Conecta la misma cuenta MaxVideoAI que usas en la web; crea una solo si hace falta", "Revisa y aprueba los permisos en MaxVideoAI; confirma el correo si acabas de crear una cuenta", `Vuelve a ${clientLabel} y comprueba la cuenta y los modelos sin generar`],
+      oauthSteps: ["Conecta la misma cuenta Keyvo que usas en la web; crea una solo si hace falta", "Revisa y aprueba los permisos en Keyvo; confirma el correo si acabas de crear una cuenta", `Vuelve a ${clientLabel} y comprueba la cuenta y los modelos sin generar`],
     },
     workflow: {
       ...base.workflow,
       eyebrow: 'DE LA IDEA AL RESULTADO',
-      title: `Crea con ${clientLabel}; genera con VideoAI`,
-      intro: 'Mantén la conversación creativa en el asistente. VideoAI aporta datos actuales y controla la ejecución de pago.',
+      title: `Crea con ${clientLabel}; genera con Keyvo`,
+      intro: 'Mantén la conversación creativa en el asistente. Keyvo aporta datos actuales y controla la ejecución de pago.',
       previewSteps: [
         { title: 'Desarrollar el brief', body: `${clientLabel} aclara decisiones, prepara el plan y escribe prompts.` },
-        { title: 'Comparar opciones reales', body: 'VideoAI devuelve capacidades y presupuestos actuales para calidad, ahorro o una mezcla razonada.' },
+        { title: 'Comparar opciones reales', body: 'Keyvo devuelve capacidades y presupuestos actuales para calidad, ahorro o una mezcla razonada.' },
         { title: 'Revisar el precio exacto', body: "Modelo, ajustes, referencias y precio se validan juntos antes de gastar. Especifica duración, resolución, formato y audio cuando el modelo los admita; compara precios solo con los mismos ajustes." },
-        { title: 'Aprobar y seguir', body: 'La generación espera tu aprobación; el resultado queda en la biblioteca VideoAI conectada.' },
+        { title: 'Aprobar y seguir', body: 'La generación espera tu aprobación; el resultado queda en la biblioteca Keyvo conectada.' },
       ],
       liveSteps: [
         { title: 'Desarrollar el brief', body: `${clientLabel} aclara creatividad, formato, calidad y presupuesto.` },
-        { title: 'Comparar modelos actuales', body: 'VideoAI propone la mejor opción y alternativas creíbles con sus diferencias.' },
+        { title: 'Comparar modelos actuales', body: 'Keyvo propone la mejor opción y alternativas creíbles con sus diferencias.' },
         { title: 'Revisar el precio exacto', body: "Comprueba prompt, ajustes, referencias, precio y efecto sobre el saldo. Especifica duración, resolución, formato y audio cuando el modelo los admita; compara precios solo con los mismos ajustes." },
-        { title: 'Generar y seguir', body: 'Aprueba una vez, recupera el estado y encuentra el resultado en tu biblioteca VideoAI.' },
+        { title: 'Generar y seguir', body: 'Aprueba una vez, recupera el estado y encuentra el resultado en tu biblioteca Keyvo.' },
       ],
     },
     references: {
       title: 'Usa referencias de imagen, video o audio cuando el modelo lo permita',
       planningBody: `${clientLabel} puede crear o mejorar ideas de referencia y elegir el activo adecuado para cada plano.`,
-      liveBody: 'Selecciona un medio privado existente en tu biblioteca VideoAI o abre una carga segura. Los tipos y límites proceden de los detalles actuales del modelo.',
-      gatedBody: 'Planifica referencias en la conversación y reúne cargas privadas, generación y resultados en tu cuenta VideoAI.',
+      liveBody: 'Selecciona un medio privado existente en tu biblioteca Keyvo o abre una carga segura. Los tipos y límites proceden de los detalles actuales del modelo.',
+      gatedBody: 'Planifica referencias en la conversación y reúne cargas privadas, generación y resultados en tu cuenta Keyvo.',
     },
     troubleshooting: {
       eyebrow: 'AYUDA',
       title: `Ayuda de conexión para ${clientLabel}`,
       intro: 'El asistente puede explicar el siguiente paso seguro sin inventar el saldo, el estado del trabajo ni una URL de cuenta.',
       items: [
-        { question: "Veo MaxVideoAI Staging o se rechaza mi contraseña de la web", answer: "Staging es un entorno de prueba con cuentas distintas. Comprueba el servidor de la conexión: usa https://api.maxvideoai.com/mcp y el inicio de sesión de producción en maxvideoai.com. No crees una cuenta de prueba para recuperar la de la web. Si falla el acceso en producción, usa tu acceso habitual con Google o restablece la contraseña." },
-        { question: "¿Puede el asistente instalar MaxVideoAI por mí?", answer: client === 'chatgpt' ? "ChatGPT puede guiarte para añadir el MCP personalizado; una petición en el chat no añade por sí sola la conexión. Usa los controles de instalación e inicia sesión en MaxVideoAI en el navegador. Después selecciona MaxVideoAI en un chat nuevo." : client === 'claude' ? "Claude en el chat te guía por Connectors. Claude Code puede ejecutar el comando de configuración si tiene acceso autorizado al terminal. En ambos casos apruebas la conexión de tu cuenta en el navegador." : "Codex puede ejecutar los comandos del plugin con acceso al terminal y tu permiso. Inicia sesión y aprueba los permisos en el navegador; una tarea nueva carga el plugin." },
+        { question: "Veo MaxVideoAI Staging o se rechaza mi contraseña de la web", answer: client === 'chatgpt' ? "Para usar el plugin publicado, elige Keyvo en el directorio y conecta la cuenta que utilizas en maxvideoai.com. MaxVideoAI Staging corresponde a un entorno de pruebas independiente. Si sueles acceder a la web con Google, usa esa misma opción." : "Staging es un entorno de prueba con cuentas distintas. Comprueba el servidor de la conexión: usa https://api.maxvideoai.com/mcp y el inicio de sesión de producción en maxvideoai.com. No crees una cuenta de prueba para recuperar la de la web. Si falla el acceso en producción, usa tu acceso habitual con Google o restablece la contraseña." },
+        { question: "¿Puede el asistente instalar Keyvo por mí?", answer: client === 'chatgpt' ? "Abre la ficha de Keyvo en el directorio de plugins y elige Instalar plugin. Cuando se te pida conectar, revisa los permisos en el navegador e inicia sesión con la cuenta de Keyvo que quieras usar." : client === 'claude' ? "Claude en el chat te guía por Connectors. Claude Code puede ejecutar el comando de configuración si tiene acceso autorizado al terminal. En ambos casos apruebas la conexión de tu cuenta en el navegador." : "En una tarea compatible de Codex, abre Sources → Use plugins y selecciona el plugin Keyvo instalado. En la terminal, Codex puede ejecutar los comandos del paquete con tu permiso." },
         { question: 'El asistente me pide iniciar sesión otra vez', answer: 'Completa OAuth en el navegador y vuelve a la conversación. Nunca pegues tu contraseña o una clave API en el chat.' },
-        { question: 'No tengo saldo suficiente', answer: 'Pide un enlace seguro de recarga. El pago permanece en VideoAI; después comprueba el saldo y prepara un precio nuevo.' },
-        { question: 'No encuentro un resultado terminado', answer: 'Pide las generaciones recientes o abre la biblioteca VideoAI devuelta. No envíes un trabajo de pago duplicado.' },
+        { question: 'No tengo saldo suficiente', answer: client === 'chatgpt' || client === 'codex'
+          ? 'Para añadir créditos, entra en maxvideoai.com con la cuenta que conectaste. Vuelve a la conversación para revisar el precio y confirmar cuando quieras generar.'
+          : 'Pide un enlace seguro de recarga. El pago permanece en Keyvo; después comprueba el saldo y prepara un precio nuevo.' },
+        { question: 'No encuentro un resultado terminado', answer: 'Pide las generaciones recientes o abre la biblioteca Keyvo devuelta. No envíes un trabajo de pago duplicado.' },
       ],
     },
     disconnect: {
       title: `Desconectar ${clientLabel}`,
-      body: 'Elimina la conexión en el asistente y revoca la autorización desde los ajustes de VideoAI.',
-      steps: [`Eliminar VideoAI de ${clientLabel}`, 'Abrir las conexiones de la cuenta VideoAI y revocar el acceso', 'Volver a conectar con una nueva aprobación cuando sea necesario'],
+      body: 'Elimina la conexión en el asistente y revoca la autorización desde los ajustes de Keyvo.',
+      steps: [`Eliminar Keyvo de ${clientLabel}`, 'Abrir las conexiones de la cuenta Keyvo y revocar el acceso', 'Volver a conectar con una nueva aprobación cuando sea necesario'],
     },
-    support: { label: 'Contactar con soporte de VideoAI', href: '/es/contact' },
+    support: { label: 'Contactar con soporte de Keyvo', href: '/es/contact' },
   };
 }

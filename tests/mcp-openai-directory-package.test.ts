@@ -19,7 +19,12 @@ const packagingAssetManifest = join(packagingFixtureDir, 'github-asset-manifest.
 {
   const manifest = JSON.parse(readFileSync(keyvoAssetManifest, 'utf8'));
   for (const asset of manifest.assets) {
-    if (asset.path.startsWith('plugins/maxvideoai/')) asset.state = 'publishable_proof';
+    if (!asset.path.startsWith('plugins/maxvideoai/')) continue;
+    if (asset.id === 'campaign-paper-run') {
+      // Upstream's approved editorial still keeps its draft_editorial approval; its revisions are not Keyvo commits.
+      const head = spawnSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).stdout.trim();
+      Object.assign(asset, { state: 'draft_editorial', placements: ['plugin_readme'], maxvideoaiRevision: head });
+    } else asset.state = 'publishable_proof';
   }
   writeFileSync(packagingAssetManifest, JSON.stringify(manifest));
 }
@@ -151,7 +156,7 @@ test('Keyvo asset manifest keeps the demo reference_only, so the real directory 
   const out = join(temporary, 'out');
   const result = build(out, undefined, keyvoAssetManifest);
   assert.notEqual(result.status, 0);
-  assert.match(result.stderr, /must be publishable_proof/);
+  assert.match(result.stderr, /must be publishable_proof|requires draft_editorial approval/);
   assert.equal(existsSync(out), false);
 });
 

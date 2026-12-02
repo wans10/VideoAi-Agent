@@ -1,6 +1,9 @@
 {
   "slug": "ltx-2-3-fast-vs-ltx-2-5-fast",
   "en": {
+    "decisionLinks": [
+      {"href": "/ai-video-engines/ltx-2-vs-ltx-2-3-fast", "label": "LTX-2 vs LTX 2.3 Fast"}
+    ],
     "decisionSummary": "Compare the Fast tiers: keep LTX 2.3 Fast for established 2.3 prompts, or explore LTX 2.5 Fast for native multi-shot and audio-led generation.",
     "meta": {
       "title": "LTX 2.3 Fast vs LTX 2.5 Fast: Scores & Specs",
@@ -24,6 +27,9 @@
     ]
   },
   "fr": {
+    "decisionLinks": [
+      {"href": "/fr/comparatif/ltx-2-vs-ltx-2-3-fast", "label": "LTX-2 ou LTX 2.3 Fast"}
+    ],
     "decisionSummary": "Comparez les versions Fast : gardez LTX 2.3 Fast pour vos prompts 2.3 existants, ou explorez LTX 2.5 Fast pour le multi-plan natif et la génération à partir d’un audio.",
     "meta": {
       "title": "LTX 2.3 Fast vs LTX 2.5 Fast : notes et specs",
@@ -47,6 +53,9 @@
     ]
   },
   "es": {
+    "decisionLinks": [
+      {"href": "/es/comparativa/ltx-2-vs-ltx-2-3-fast", "label": "LTX-2 o LTX 2.3 Fast"}
+    ],
     "decisionSummary": "Compara las versiones Fast: conserva LTX 2.3 Fast para tus prompts 2.3, o explora LTX 2.5 Fast para multiplano nativo y generación a partir de audio.",
     "meta": {
       "title": "LTX 2.3 Fast vs LTX 2.5 Fast: notas y specs",
@@ -70,6 +79,9 @@
     ]
   },
   "zh": {
+    "decisionLinks": [
+      {"href": "/ai-video-engines/ltx-2-vs-ltx-2-3-fast", "label": "LTX-2 对比 LTX 2.3 Fast"}
+    ],
     "meta": {
       "title": "LTX 2.3 Fast 对比 LTX 2.5 Fast：评分与规格",
       "description": "在 VideoAI 上对比 LTX 2.3 Fast 与 LTX 2.5 Fast 的画质、生成模式、音频、参考素材、时长、分辨率及当前价格。结合本页规格、评分和制作建议，为实际项目选择合适方案。",

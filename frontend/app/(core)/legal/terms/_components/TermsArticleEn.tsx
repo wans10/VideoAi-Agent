@@ -75,10 +75,16 @@ export function TermsArticleEn({
       <section id="generated-media-rights" className="stack-gap-sm scroll-mt-[calc(var(--header-height)+24px)]">
         <h3 className="text-lg font-semibold text-text-primary">6. User content &amp; generated media</h3>
         <p>
-          You own your prompts, uploads, reference frames, captions, and other assets you provide to the Service. We may store, process, and display
+          You retain the rights you hold in the content you provide to the Service. Third parties retain their own rights. We may store, process, and display
           uploaded assets solely to deliver the requested text-to-video or image-to-video renders, route jobs, provide workspace features you enable
           (such as galleries or version history), and meet security obligations. We do not claim ownership of uploaded inputs.
         </p>
+        <div id="reference-rights" className="stack-gap-sm scroll-mt-[calc(var(--header-height)+24px)]">
+          <h4 className="font-semibold text-text-primary">Using a real person’s face or voice.</h4>
+          <p>Before using a photo, video or recording as a reference, you warrant that you have the rights to use the file. For each identifiable person, you warrant that you have obtained their express consent or other lawful authorization for the intended use. A legal guardian or authorized representative may give consent where permitted by law.</p>
+          <p>The authorization must cover using the person’s likeness or voice for the requested creation, sending the reference to Keyvo and the providers carrying out the generation, and their processing of the facial or voice data for that purpose. This also applies to files obtained from the internet, social media or surveillance cameras.</p>
+          <p>You must be able to substantiate the authorization upon reasonable request. If it expires or is withdrawn, stop any further use that relies on it. Any distribution of the result must stay within its authorized uses. Keyvo may reject a reference or suspend its reuse if authorization is disputed.</p>
+        </div>
         <ul className="ml-5 list-disc space-y-2">
           <li>
             <strong>Commercial use.</strong> Users may use their generations commercially, subject to third-party rights, applicable laws, and any
@@ -89,6 +95,7 @@ export function TermsArticleEn({
             transferable, and sublicensable licence to host, reproduce, index, display, and otherwise use that media to (a) operate the Service, (b)
             improve routing, safeguards, and underlying models, (c) run security and abuse investigations, and (d) showcase Examples galleries,
             template pages, case studies, or other marketing placements.
+            {' '}If Keyvo publishes an output featuring an identifiable real person, including in a gallery or advertisement, it must have rights covering that use.
           </li>
           <li>
             <strong>Privacy controls.</strong> New renders are private by default. Public publishing, site-wide indexing, and any Video SEO rollout are
@@ -104,7 +111,7 @@ export function TermsArticleEn({
             and we will honour reasonable requests unless legal obligations prevent removal.
           </li>
           <li>
-            <strong>Uploads vs. generated content.</strong> Uploaded logos, footage, and other inputs remain your property; we only use them to fulfil the
+            <strong>Uploads vs. generated content.</strong> Uploaded logos, footage and other inputs remain the property of their respective owners. We use them as described above to fulfil the
             requested generation or diagnose quality issues. Generated media remains yours subject to the licence above, and you are responsible for any
             third-party rights contained in your inputs or outputs.
           </li>
@@ -170,7 +177,7 @@ export function TermsArticleEn({
 
       <section className="stack-gap-sm">
         <h3 className="text-lg font-semibold text-text-primary">13. Indemnity</h3>
-        <p>You agree to indemnify and hold us harmless from claims arising from your content, your use of outputs, or any breach of these Terms.</p>
+        <p>You agree to indemnify and hold us harmless from claims arising from your content, your use of outputs, or any breach of these Terms. This includes claims arising from a false statement that you have obtained authorization. This obligation is limited to consequences attributable to you. Keyvo remains responsible for its own breaches, and your mandatory consumer rights still apply.</p>
       </section>
 
       <section className="stack-gap-sm">

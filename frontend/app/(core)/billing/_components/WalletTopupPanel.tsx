@@ -37,6 +37,7 @@ type WalletTopupPanelProps = {
   handleTopUp: () => void;
   isTopupStarting: boolean;
   hostedCheckoutStarting: boolean;
+  hostedCheckoutRedirecting?: boolean;
   locale: string;
   llmhubPayEnabled: boolean;
   onAuthRequired: () => void;
@@ -84,6 +85,7 @@ export function WalletTopupPanel(props: WalletTopupPanelProps) {
     handleTopUp,
     isTopupStarting,
     hostedCheckoutStarting,
+    hostedCheckoutRedirecting,
     locale,
     llmhubPayEnabled,
     onAuthRequired,
@@ -186,9 +188,10 @@ export function WalletTopupPanel(props: WalletTopupPanelProps) {
               quoteLoading={quoteLoading}
               quoteError={quoteError}
               isTopupStarting={isTopupStarting}
+              isRedirecting={hostedCheckoutRedirecting}
               onCheckout={handleTopUp}
+              securityCheck={checkoutSecurityCheck}
             >
-              {checkoutSecurityCheck}
 
               {session?.user?.id ? (
                 <WalletExpressCheckout

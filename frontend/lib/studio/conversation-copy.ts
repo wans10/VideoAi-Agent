@@ -166,6 +166,7 @@ export const conversationZhCopy: Record<string, string> = {
   "The response needs a smaller scope or a complex request.": "请缩小请求范围，或选择复杂任务。",
   "The working time is reached. Saved work is preserved.": "已达到处理时间上限，已保存的工作保留。",
   "There is too much material to process together. Choose fewer references or a focused request.": "素材过多，请减少参考素材或聚焦请求。",
+  "Could not verify the reference rules.": "无法验证参考素材的使用规则。",
   "Review your assistance balance or enable your purchased credits.": "请检查助手余额或启用购买积分。",
   "Studio could not finish. Check its saved response before continuing.": "工作室未能完成，请先查看已保存的响应再继续。",
   "The provider usage is not yet verified. No new paid call will be made by recovery.": "供应商用量尚未核实。恢复操作不会发起新的付费调用。",

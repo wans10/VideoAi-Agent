@@ -123,6 +123,15 @@ Studio entry opens the recent supported project or idempotently creates a fresh 
 
 The chat builds intent through the common agent/generation services. Owned media and measured reference facts are resolved before pricing or submission. Every generation requires a current exact quote and explicit confirmation. Request/response journal and assistance usage recovery are durable so lost replies can resume without repeating paid dispatch.
 
+For image references in a Studio message, `conversation-reference-images.ts`
+checks the account's storage key after attachment resolution. The worker reads
+each distinct owned original once and passes the same transient JPEG to both
+the token counter and the director. The shared Create/Studio image reader
+bounds the source, decoded pixels and JPEG size. Studio also caps a batch at
+64 MiB of originals, 16 MiB of encoded input and 45 seconds. Completed response
+checkpoints replay before these reads. Generation references keep their original
+identity, and the journal and review snapshot exclude image bytes and read grants.
+
 Creative guidance belongs to `conversation-director-instructions.ts` and reaches
 all tiers through the active `createStudioConversationDirector`. Clients without
 assets receive concrete native direction, including coherent images then animation
@@ -173,6 +182,14 @@ fingerprint (including input limits). Tariff outages and legacy incomplete evide
 are revalidated. The separate duration cache never applies to film plans: failure
 of one film component is not proof that every cut is impossible. Paid follow-up
 responses remain recoverable in replay-only mode even after a comparison receipt.
+
+Studio resolves references from earlier messages through `project-reference-registry.ts`.
+The original turn owns the attachment and label. On a follow-up, the server checks the
+originating project and current media access before using pixels or preparing a quote.
+Its saved draft records the selected source IDs for retries and renewals. Historical
+labels shared by multiple files require clarification. The mobile journal’s optional
+`referenceOrdinals` counts the highest label of each kind across the complete project,
+including numbers previously assigned to unavailable files.
 
 Server-authored comparison/preparation replies follow the client's conversation
 language, including short confirmations using recent authored history. Requested

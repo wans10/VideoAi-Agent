@@ -9,6 +9,8 @@ import { getFalEngineById } from '../frontend/src/config/falEngines.ts';
 
 const direct = {
   KLING_DIRECT_ENABLED: 'true',
+  // Upstream gates new V3/O3 direct purchases behind an explicit funding declaration.
+  KLING_DIRECT_V3_FUNDED: 'true',
   KLING_DIRECT_PUBLIC_ROUTING_ENABLED: 'true',
   KLING_DIRECT_ADMIN_ONLY: 'false',
 };

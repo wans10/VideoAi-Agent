@@ -13,14 +13,14 @@ import {
 } from '../frontend/src/server/agent-api/generation-status';
 import type { AgentPrincipal } from '../frontend/src/server/agent-api/principal';
 import type { AgentGenerationStatus } from '../frontend/src/server/generations/generation-status';
-import { buildGenerationResultAppHtml } from '../frontend/src/server/mcp/generation-result-app';
+import { buildGenerationResultAppHtml, buildGenerationResultAppV8Html } from '../frontend/src/server/mcp/generation-result-app';
 import * as presentGenerationModule from '../frontend/src/server/mcp/tools/present-generation';
 import {
   createMaxVideoAiMcpServer,
   type MaxVideoAiMcpServices,
 } from '../frontend/src/server/mcp/server';
 
-const TEMPLATE_URI = 'ui://maxvideoai/generation-result-v7.html';
+const TEMPLATE_URI = 'ui://maxvideoai/generation-result-v9.html';
 const LEGACY_TEMPLATE_URIS = [
   'ui://maxvideoai/generation-result-v5.html',
   'ui://maxvideoai/generation-result-v1.html',
@@ -29,6 +29,8 @@ const LEGACY_TEMPLATE_URIS = [
   'ui://maxvideoai/generation-result-v4.html',
   'ui://maxvideoai/generation-result-v5.html',
   'ui://maxvideoai/generation-result-v6.html',
+  'ui://maxvideoai/generation-result-v7.html',
+  'ui://maxvideoai/generation-result-v8.html',
 ] as const;
 
 const principal: AgentPrincipal = {
@@ -201,13 +203,13 @@ test('generation presenter resource is a portable light and dark MCP App with na
   assert.match(html, /ui\/notifications\/tool-result/);
   assert.match(html, /ui\/open-link/);
   assert.match(html, /<button\b[^>]*id=["']download["'][^>]*>Download original<\/button>/is);
-  assert.match(html, /<button\b[^>]*id=["']reuse["'][^>]*>Reuse settings<\/button>/is);
+  assert.doesNotMatch(html, /id="(?:last-frame-download|last-frame-reuse|reuse)"/);
   assert.match(html, /buildResultLibraryUrl\(libraryUrl,\s*result\?\.jobId,\s*result\?\.surface\)/);
   assert.match(html, /searchParams\.set\(['"]view['"],\s*['"]review['"]\)/);
   assert.match(html, /searchParams\.set\(['"]kind['"],\s*resultSurface\)/);
   assert.match(html, /searchParams\.set\(['"]job['"],\s*jobId\)/);
   assert.match(html, /const download\s*=\s*record\(result\?\.download\)/);
-  assert.match(html, /name:\s*['"]get_generation_download['"]/);
+  assert.match(html, /callTool\(['"]get_generation_download['"]/);
   assert.match(html, /downloadButton\.addEventListener\(['"]click['"]/);
   assert.match(html, /prefers-color-scheme:\s*dark/);
   assert.match(html, /result\?\.status === ['"]failed['"]/);
@@ -438,7 +440,7 @@ test('current Audio fixture renders one manual player, measured duration, and ke
   const completed = createDom(audioStatus());
   const audio = completed.window.document.getElementById('audio') as HTMLAudioElement;
   const video = completed.window.document.getElementById('video') as HTMLVideoElement;
-  const reuse = completed.window.document.getElementById('reuse') as HTMLButtonElement;
+  assert.equal(completed.window.document.getElementById('reuse'), null);
   const open = completed.window.document.getElementById('open') as HTMLButtonElement;
   assert.equal(audio.autoplay, false);
   assert.equal(audio.controls, true);
@@ -448,15 +450,12 @@ test('current Audio fixture renders one manual player, measured duration, and ke
   assert.equal(completed.window.document.getElementById('media')?.dataset.surface, 'audio');
   assert.equal((completed.window.document.getElementById('audio-art') as HTMLElement).hidden, false);
   assert.equal(completed.window.document.getElementById('duration')?.textContent, '12.375 s');
-  assert.equal(reuse.disabled, false);
   assert.equal(open.disabled, false);
-  reuse.focus();
-  assert.equal(completed.window.document.activeElement, reuse);
-  reuse.click();
+  open.focus();
+  assert.equal(completed.window.document.activeElement, open);
   open.click();
   await new Promise((resolve) => setImmediate(resolve));
   assert.deepEqual(externalOpens, [
-    'https://maxvideoai-mcp-staging.vercel.app/app/audio?job=completed-audio-job&reuse=1',
     'https://maxvideoai-mcp-staging.vercel.app/app/library?view=review&kind=audio&job=completed-audio-job',
   ]);
   completed.window.close();
@@ -576,7 +575,7 @@ test('Audio soundtrack fallback keeps its durable MIME and filename extension', 
 });
 
 
-test('the actual result widget preserves Audio reuse on the exact dedicated application', async (t) => {
+test('the frozen v8 result widget preserves Audio reuse on the exact dedicated application', async (t) => {
   for (const origin of [
     'https://openai-review.maxvideoai.com', 'https://maxvideoai.com',
     'https://openai-review.maxvideoai.com.attacker.test',
@@ -584,7 +583,7 @@ test('the actual result widget preserves Audio reuse on the exact dedicated appl
   ]) {
     await t.test(origin, async () => {
       const opens: string[] = [];
-      const dom = new JSDOM(buildGenerationResultAppHtml(), {
+      const dom = new JSDOM(buildGenerationResultAppV8Html(), {
         runScripts: 'dangerously', url: 'https://widget.example',
         beforeParse(window) {
           Object.defineProperty(window, 'openai', { configurable: true, value: {

@@ -89,7 +89,7 @@ function describeCandidate(
   if (input.referenceImages === true) reasons.push('Accepts reference image input.');
   if (preferredModelIds.has(model.id)) reasons.push('Matches the user’s preferred public model choice.');
   if (editorial.reviewStatus === 'current') {
-    reasons.push(`MaxVideoAI editorial ${editorial.level} preference: ${editorial.rationale}`);
+    reasons.push(`Keyvo editorial ${editorial.level} preference: ${editorial.rationale}`);
     tradeoffs.push('Editorial preference is not a measured quality score or execution certification.');
   } else if (editorial.reviewStatus === 'unreviewed') {
     tradeoffs.push('This exact version has no editorial review; family membership and release date do not establish quality.');

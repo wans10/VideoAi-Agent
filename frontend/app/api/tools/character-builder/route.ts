@@ -1,5 +1,7 @@
 import { isKeyvoEngineRefusedForRequest } from '@/server/keyvo-engine-access';
 import { getQualityEngineId } from '@/lib/character-builder';
+import { usesReferenceMedia } from '@/lib/reference-rights';
+import { referenceRightsResponse } from '@/server/reference-rights';
 import { CUSTOMER_TARIFF_REVISION_HEADER } from '@/lib/customer-tariff-revision';
 import { requireCurrentWebPricingPolicy } from '@/server/pricing/web-pricing-policy';
 export const runtime = 'nodejs';
@@ -69,6 +71,10 @@ export async function POST(req: NextRequest) {
       } satisfies CharacterBuilderResponse,
       { status: 404 }
     );
+  }
+  if (usesReferenceMedia(body)) {
+    const required = await referenceRightsResponse(req, userId);
+    if (required) return required;
   }
   const pricingPolicyError = requireCurrentWebPricingPolicy(req, 'tool');
   if (pricingPolicyError) return pricingPolicyError;

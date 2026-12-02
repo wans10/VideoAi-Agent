@@ -33,8 +33,6 @@ const unavailableOther = {
 // The merge publishes Seedance 2.5 4K (+1 input, +1 transaction), quotes the registry-only Seedance 2.5 Flash (+2, +2) and
 // Seedream 5.5 (+2, +2) on this unfiltered catalog, and archives Pika (-3, -3). Seedream 5.0 Flash renders 2K only, so it
 // keeps one input. The four Qwen inputs, one LTX-2.5 Fast and one MiniMax-H3 768P input have no public tariff scenario and stay attempt-only.
-const MODEL_QUOTES = 138;
-const TRANSACTIONS = 132;
 const miniInput = { modelId: 'seedance-2-0-mini', mode: 't2v', durationSec: 5, resolution: '720p' };
 const flux3MaxInputs: PublicModelQuoteInput[] = [
   { modelId: 'flux-3-max', mode: 't2v', durationSec: 10, resolution: '720p', audio: false },
@@ -49,6 +47,18 @@ const nano21Inputs: PublicModelQuoteInput[] = [
   { modelId: 'nano-banana-2-1', mode: 't2i', durationSec: 1, resolution: '1k', quantity: 1 },
   { modelId: 'nano-banana-2-1', mode: 't2i', durationSec: 1, resolution: '4k', quantity: 1 },
 ];
+// Keyvo sells Kling 4.0 at 720p/1080p only (the native 4K tier is hidden), so upstream's kling-v4 10s 4K input is not
+// quoted here; the collector below still catches it, so a reappearing 4K quote fails the deepEqual.
+const klingLaunchInputs: PublicModelQuoteInput[] = [
+  { modelId: 'kling-image-v4', mode: 't2i', durationSec: 1, resolution: '2K', quantity: 1 },
+  { modelId: 'kling-image-v4', mode: 't2i', durationSec: 1, resolution: '8K', quantity: 1 },
+];
+// Each new Kling scenario (Kling Image V4 2K/8K) adds one attempt and one transaction on top of the
+// Keyvo baseline above (138 / 132). Upstream's H3 base presets now reach their zero-extra-reference tariff: Keyvo removed
+// H3 4K, so only the existing 768P attempt becomes a transaction (+0 attempts, +1 transaction).
+const h3BaseResolutions = ['768P'];
+const MODEL_QUOTES = 138 + klingLaunchInputs.length;
+const TRANSACTIONS = 132 + klingLaunchInputs.length + h3BaseResolutions.length;
 const actor = '11111111-1111-4111-8111-111111111111';
 const miniAmount = (data: Awaited<ReturnType<typeof buildCurrentPricingHubData>>) =>
   data.video.rows.find(row => row.id === miniInput.modelId)!.quotes['5s-720p'].amountCents;
@@ -105,12 +115,18 @@ test('default Pricing shares one successful policy read while preserving every i
       const nativeInputs: PublicModelQuoteInput[] = [];
       const launchInputs: PublicModelQuoteInput[] = [];
       const removedInputs: PublicModelQuoteInput[] = [];
+      const klingInputs: PublicModelQuoteInput[] = [];
+      const h3Inputs: PublicModelQuoteInput[] = [];
       const baseline = await buildCurrentPricingHubData(locale, async input => {
         attempts++;
         if (['happy-horse-1-0', 'seedream'].includes(input.modelId)
           || (input.modelId === 'minimax-h3' && input.resolution.toLowerCase() === '4k')) removedInputs.push(input);
+        if (input.modelId === 'minimax-h3') h3Inputs.push(input);
         if (input.modelId === 'flux-3-max') maxInputs.push(input);
         if (input.modelId === 'nano-banana-2-1') nativeInputs.push(input);
+        if (input.modelId === 'kling-image-v4' || (input.modelId === 'kling-v4' && input.resolution === '4k')) {
+          klingInputs.push(input);
+        }
         if (['kling-v4-flash', 'gpt-image-2-6-flare', 'gpt-image-2-6-sunburst', 'seedance-2-5-flash', 'seedream-5-5', 'seedream-5-0-flash'].includes(input.modelId)) {
           launchInputs.push(input);
         }
@@ -119,6 +135,11 @@ test('default Pricing shares one successful policy read while preserving every i
       assert.deepEqual(removedInputs, [], 'retired models and the removed H3 4K tier are no longer quoted');
       assert.deepEqual(maxInputs, flux3MaxInputs);
       assert.deepEqual(nativeInputs, nano21Inputs);
+      assert.deepEqual(klingInputs, klingLaunchInputs);
+      assert.deepEqual(h3Inputs.map(input => resolvePublicModelScenario(input)?.selector), h3BaseResolutions.map(resolution => ({
+        engineId: 'minimax-h3', mode: 't2v', durationSec: '10', resolution, referenceImageCount: '0',
+      })));
+      assert.ok(klingInputs.every(input => resolvePublicModelScenario(input)), 'both Kling Image inputs reach canonical pricing');
       for (const modelId of ['kling-v4-flash', 'gpt-image-2-6-flare', 'gpt-image-2-6-sunburst', 'seedance-2-5-flash', 'seedream-5-5']) {
         const inputs = launchInputs.filter(input => input.modelId === modelId);
         assert.equal(inputs.length, 2, `${modelId} adds exactly two native quote transactions`);
@@ -140,10 +161,10 @@ test('default Pricing shares one successful policy read while preserving every i
         'engineId=flux-3-max|mode=t2v|resolution=1080p|durationSec=10',
       ]);
       // Five Max inputs add five independent transactions, even when audio shares a tariff selector.
-      // The two Nano21 reads and the launch reads keep independent transactions. Six inputs (four Qwen, one LTX-2.5 Fast,
-      // one MiniMax-H3 768P) have no public tariff scenario: attempts = MODEL_QUOTES, transactions = TRANSACTIONS.
-      assert.equal(MODEL_QUOTES, 138);
-      assert.equal(TRANSACTIONS, 132);
+      // The two Nano21 reads and the launch reads keep independent transactions. Five inputs (four Qwen, one LTX-2.5 Fast)
+      // have no public tariff scenario: attempts = MODEL_QUOTES, transactions = TRANSACTIONS.
+      assert.equal(MODEL_QUOTES, 140);
+      assert.equal(TRANSACTIONS, 135);
       assert.equal(attempts, MODEL_QUOTES);
       assert.deepEqual(observe.counts, { policy: TRANSACTIONS, begin: TRANSACTIONS, state: TRANSACTIONS, selected: TRANSACTIONS,
         commit: TRANSACTIONS, rollback: 0, other: 0 });

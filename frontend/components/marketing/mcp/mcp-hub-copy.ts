@@ -1,0 +1,83 @@
+import type { AppLocale } from '@/i18n/locales';
+
+const en = {
+  title: 'integrations', brandFirst: true,
+  lead: 'Create video, images and audio with Keyvo in ChatGPT or Codex, or connect another assistant via MCP.',
+  beforeSignIn: 'When your tool asks to connect, ', signIn: 'sign in to Keyvo', or: ' or ', signUp: 'create an account',
+  beforeBilling: '. Credits you add on ', afterBilling: ' are available in every tool connected to that account.',
+  install: 'Install the plugin', guides: 'View setup guides', firstRequest: 'Try a first prompt', directory: 'Choose your integration', other: 'Using another MCP client?', server: 'Get the server URL',
+  inside: 'Inside ChatGPT', capture: 'Full capture', caption: 'Maya’s laptop ad in the conversation',
+  alt: 'The ChatGPT conversation shows Maya presenting a graphite laptop in the Keyvo video player, with the chat sidebar and composer visible.',
+  gallery: 'What can you create?', intro: 'Start with a photo, a clip or a few words. Here’s what a request can look like in your assistant.',
+  examples: [
+    ['Video','Animate a product photo','Give my lamp photo a slow push-in.','Play clip','Light catches the glaze on a sculptural lamp.'],
+    ['Image','Create a campaign image','Make pink pigment burst across a dark background.','View image','Pink pigment bursts across a dark background.'],
+    ['Audio','Design a sound effect','Make soft rain tapping on a copper sheet.','Play sound','A copper surface used as the reference for the sound of rain.'],
+    ['Studio','Add subtitles to a clip','Add English subtitles to the video in my library.','Watch in ChatGPT','The finished Atelier presenter video with English subtitles.'],
+  ],
+  close: 'Close', glama: 'MCP directory', docs: 'MCP documentation', compare: 'Compare video models', more: 'Explore more examples',
+  stepsTitle: 'From your first prompt to a finished file',
+  wallet: 'Your account and credits', balance: 'Your balance and media library follow your Keyvo account.',
+  manage: 'Manage credits', price: 'See pricing',
+};
+const fr: typeof en = {
+  title: 'Intégrations', brandFirst: false,
+  lead: 'Créez des vidéos, des images et du son avec Keyvo dans ChatGPT ou Codex, ou reliez un autre assistant via MCP.',
+  beforeSignIn: 'Quand votre outil vous le demande, ', signIn: 'connectez-vous à Keyvo', or: ' ou ', signUp: 'créez un compte',
+  beforeBilling: '. Les crédits que vous ajoutez sur ', afterBilling: ' sont disponibles dans tous les outils reliés à ce compte.',
+  install: 'Installer le plugin', guides: 'Voir les guides', firstRequest: 'Essayer une première demande', directory: 'Choisissez votre intégration', other: 'Vous utilisez un autre client MCP ?', server: 'Obtenir l’adresse du serveur',
+  inside: 'Dans ChatGPT', capture: 'Agrandir la capture', caption: 'La publicité de Maya dans la conversation',
+  alt: 'La conversation ChatGPT montre Maya présentant un ordinateur portable graphite dans le lecteur Keyvo. La barre latérale et le champ de saisie sont visibles.',
+  gallery: 'Que pouvez-vous créer ?', intro: 'Partez d’une photo, d’un clip ou de quelques mots. Voici quatre demandes à faire dans votre assistant.',
+  examples: [
+    ['Vidéo','Animer une photo de produit','Fais un lent travelling avant sur ma photo de lampe.','Lire le clip','La lumière se reflète sur l’émail d’une lampe sculpturale.'],
+    ['Image','Créer un visuel de campagne','Fais éclater du pigment rose sur un fond sombre.','Voir l’image','Une explosion de pigment rose sur un fond sombre.'],
+    ['Audio','Créer un bruitage','Fais entendre une pluie fine sur une plaque de cuivre.','Écouter','La surface en cuivre qui sert de référence pour le son de la pluie.'],
+    ['Studio','Sous-titrer un clip','Ajoute des sous-titres anglais à la vidéo de ma bibliothèque.','Voir dans ChatGPT','La vidéo de présentation Atelier terminée avec les sous-titres anglais.'],
+  ],
+  close: 'Fermer', glama: 'Annuaire MCP', docs: 'Documentation MCP', compare: 'Comparer les modèles vidéo', more: 'Voir d’autres exemples',
+  stepsTitle: 'De votre première demande au fichier final',
+  wallet: 'Votre compte et vos crédits', balance: 'Votre solde et votre bibliothèque de médias sont rattachés à votre compte Keyvo.',
+  manage: 'Gérer les crédits', price: 'Voir les tarifs',
+};
+const es: typeof en = {
+  title: 'Integraciones', brandFirst: false,
+  lead: 'Crea video, imágenes y audio con Keyvo en ChatGPT o Codex, o conecta otro asistente mediante MCP.',
+  beforeSignIn: 'Cuando tu herramienta te pida conectarte, ', signIn: 'inicia sesión en Keyvo', or: ' o ', signUp: 'crea una cuenta',
+  beforeBilling: '. Los créditos que añades en ', afterBilling: ' están disponibles en todas las herramientas conectadas a esa cuenta.',
+  install: 'Instalar el plugin', guides: 'Ver las guías', firstRequest: 'Prueba una primera petición', directory: 'Elige tu integración', other: '¿Usas otro cliente MCP?', server: 'Obtener la URL del servidor',
+  inside: 'En ChatGPT', capture: 'Ampliar captura', caption: 'El anuncio de Maya en la conversación',
+  alt: 'En la conversación de ChatGPT se ve a Maya presentando un portátil grafito en el reproductor de Keyvo, con el panel lateral y el cuadro de texto.',
+  gallery: '¿Qué puedes crear?', intro: 'Empieza con una foto, un clip o unas palabras. Así se lo puedes pedir a tu asistente.',
+  examples: [
+    ['Video','Animar una foto de producto','Acerca lentamente la cámara a la lámpara de mi foto.','Ver el clip','La luz se refleja en el esmalte de una lámpara escultórica.'],
+    ['Imagen','Crear una imagen de campaña','Haz que estalle pigmento rosa sobre un fondo oscuro.','Ver imagen','Una explosión de pigmento rosa sobre un fondo oscuro.'],
+    ['Audio','Crear un efecto de sonido','Haz que suene una lluvia suave sobre una lámina de cobre.','Escuchar','La superficie de cobre que sirve de referencia para el sonido de la lluvia.'],
+    ['Studio','Subtitular un clip','Añade subtítulos en inglés al video de mi biblioteca.','Ver en ChatGPT','El video final de presentación de Atelier con subtítulos en inglés.'],
+  ],
+  close: 'Cerrar', glama: 'Directorio MCP', docs: 'Documentación MCP', compare: 'Comparar modelos de video', more: 'Ver más ejemplos',
+  stepsTitle: 'De tu primera petición al archivo final',
+  wallet: 'Tu cuenta y tus créditos', balance: 'Tu saldo y tu biblioteca de medios están vinculados a tu cuenta de Keyvo.',
+  manage: 'Gestionar créditos', price: 'Ver precios',
+};
+const zh: typeof en = {
+  title: '集成', brandFirst: false,
+  lead: '在 ChatGPT 或 Codex 中使用 Keyvo 创作视频、图像和音频，或通过 MCP 连接其他助手。',
+  beforeSignIn: '当你的工具提示连接时，', signIn: '登录 Keyvo', or: '或', signUp: '创建账户',
+  beforeBilling: '。你在 ', afterBilling: ' 充值的积分，可在所有连接到该账户的工具中使用。',
+  install: '查看配置指南', guides: '查看配置指南', firstRequest: '试试第一条提示词', directory: '选择你的集成方式', other: '使用其他 MCP 客户端？', server: '获取服务器地址',
+  inside: '在 ChatGPT 中', capture: '查看完整截图', caption: 'Maya 的笔记本电脑广告出现在对话中',
+  alt: 'ChatGPT 对话中，Maya 在 Keyvo 视频播放器里展示一台石墨色笔记本电脑，可见聊天侧边栏和输入框。',
+  gallery: '你可以创作什么？', intro: '从一张照片、一段视频或几句话开始。下面是在助手中提出请求的样子。',
+  examples: [
+    ['视频','让产品照片动起来','给我的台灯照片加一个缓慢推近的镜头。','播放片段','光线映在一盏雕塑感台灯的釉面上。'],
+    ['图像','生成宣传海报图','让粉色颜料在深色背景上迸发。','查看图像','粉色颜料在深色背景上迸发。'],
+    ['音频','设计音效','做出细雨轻敲铜板的声音。','播放声音','以铜质表面作为雨声的参考。'],
+    ['Studio','给片段添加字幕','给我媒体库里的视频添加英文字幕。','在 ChatGPT 中观看','已添加英文字幕的 Atelier 讲解视频成片。'],
+  ],
+  close: '关闭', glama: 'MCP 目录', docs: 'MCP 文档', compare: '对比视频模型', more: '浏览更多案例',
+  stepsTitle: '从第一条提示词到成片文件',
+  wallet: '你的账户与积分', balance: '你的余额和媒体库都跟随你的 Keyvo 账户。',
+  manage: '管理积分', price: '查看价格',
+};
+export const mcpHubCopy = { en, fr, es, zh } satisfies Record<AppLocale, typeof en>;

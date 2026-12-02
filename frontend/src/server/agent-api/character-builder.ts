@@ -29,7 +29,7 @@ export function createAgentCharacterBuilderService(
   createIntegration=createCharacterBuilderAuthoringService,
 ) {
   requireOAuthGenerationActor(principal);
-  if (!principal.clientId) throw new AgentApiError('AUTH_REQUIRED','Connect MaxVideoAI to use Character Builder.');
+  if (!principal.clientId) throw new AgentApiError('AUTH_REQUIRED','Connect Keyvo to use Character Builder.');
   const service=createIntegration(principal,options);
   return {
     prepare:(input:CharacterBuilderAuthoringInput)=>service.prepare(input),

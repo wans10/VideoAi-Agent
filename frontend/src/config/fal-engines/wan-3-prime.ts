@@ -22,7 +22,7 @@ const engine = createWan3Engine({
 export const WAN_3_PRIME_FAL_ENGINE_REGISTRY: RawFalEngineEntry[] = [{
   id: 'wan-3-prime', marketingName: 'Wan 3 Prime', cardTitle: 'Wan 3 Prime', provider: 'Alibaba', brandId: 'wan',
   versionLabel: '3.0 Prime', availability: 'available', logoPolicy: 'textOnly',
-  billingNote: 'Provider cost uses input video plus generated output seconds at the Bailian list price of CNY 0.45 (480p), 0.9 (720p) or 1.8 (1080p) per second. Keyvo customer quotes are 80% of that list price, including verified input-video duration.',
+  billingNote: 'Your quote uses the selected resolution, the generated duration, and the duration of any input video.',
   engine,
   modes: [
     { mode: 't2v', falModelId: WAN_3_PRIME_ENDPOINTS.t2v, ui: WAN_3_MODE_CAPS.t2v! },

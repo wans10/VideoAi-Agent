@@ -91,6 +91,7 @@ function resultFromExactFacts(params: {
   engineId: string;
   currency: string;
   exactCents: number;
+  legacyRetailBasisExactCents?: number;
   quantity: number;
   unit: string;
   compatibilityProfileId?: string;
@@ -105,6 +106,8 @@ function resultFromExactFacts(params: {
       engineId: params.engineId,
       currency: params.currency,
       vendorSubtotalExactCents: params.exactCents,
+      ...(params.legacyRetailBasisExactCents !== undefined && params.legacyRetailBasisExactCents !== params.exactCents
+        ? { legacyRetailBasisExactCents: params.legacyRetailBasisExactCents } : {}),
       unit: params.unit,
       quantity: params.quantity,
     },
@@ -302,6 +305,8 @@ export function buildPublicPricingFacts(context: PublicPricingFactsContext): Pub
 
   if (isMinimaxH3EngineId(engine.id)) {
     // Same official list cost as billing (pricing-billing-facts.ts); public presets usually carry no media.
+    // Keyvo: customer prices are 80% of this official list (keyvo-official-list-pricing.test.ts), so upstream's
+    // fixed Fal commercial reference (minimax-h3-commercial-reference.ts) is not a price basis here.
     const reference = calculateMinimaxH3ProviderPrice({
       durationSec,
       resolution: resolution as '480P' | '768P' | '2K' | '4K',

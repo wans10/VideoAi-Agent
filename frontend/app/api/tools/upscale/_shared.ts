@@ -1,3 +1,5 @@
+import { usesReferenceMedia } from '@/lib/reference-rights';
+import { referenceRightsResponse } from '@/server/reference-rights';
 import { requireCurrentWebPricingPolicy } from '@/server/pricing/web-pricing-policy';
 import { isKeyvoToolDisabled } from '@/config/keyvo-disabled-features';
 import { NextRequest, NextResponse } from 'next/server';
@@ -68,6 +70,10 @@ export async function handleUpscaleToolRequest(
       },
       { status: 401 }
     );
+  }
+  if (usesReferenceMedia(body)) {
+    const required = await referenceRightsResponse(req, userId);
+    if (required) return required;
   }
   const pricingPolicyError = requireCurrentWebPricingPolicy(req, 'tool');
   if (pricingPolicyError) return pricingPolicyError;

@@ -1,9 +1,11 @@
 import { calculateQwenImageCost, isQwenImageEngineId } from '@/lib/image/qwen-image';
+import { isKlingImageV4EngineId, KLING_IMAGE_V4_ENDPOINTS } from '@/lib/image/kling-image-v4';
+import { KLING_IMAGE_V4_LIST_CHECKED_AT, klingImageV4PricingUsage, klingImageV4SupplierCost } from '@/lib/image/kling-image-v4-pricing';
 import { isNewSeedreamEngineId, seedreamNewModelPricingUsage } from '@/lib/image/seedream-pricing';
 import { klingV4FlashPricingUsage, KLING_V4_FLASH_PRICING_SOURCE } from './kling-v4-flash-pricing';
 import { isGptImage26EngineId } from '@/lib/image/gptImage26';
 import { calculateGptImage26ListOutputComponents } from '@/lib/image/gptImage26Pricing';
-import { klingV4PricingUsage, KLING_V4_PRICING_SOURCE } from './kling-v4-pricing';
+import { klingV4PricingUsage, KLING_V4_PRICING_SOURCE, KLING_V4_4K_PRICING_CHECKED_AT } from './kling-v4-pricing';
 import { NANO21_ENGINE_ID } from '@/lib/nano-banana-2-1';
 import { calculateNano21ListImageComponents } from '@/lib/nano-banana-2-1-pricing';
 import { isFluxLtxSourceOperation, fluxLtxReferenceRate, fluxLtxDurationBounds } from '../../lib/flux-ltx-operations';
@@ -82,6 +84,7 @@ function resultFromFacts(params: {
   engineId: string;
   currency: string;
   vendorSubtotalExactCents: number;
+  legacyRetailBasisExactCents?: number;
   base: PricingSnapshot['base'];
   addons?: PricingSnapshot['addons'];
   meta?: Record<string, unknown>;
@@ -93,6 +96,8 @@ function resultFromFacts(params: {
       engineId: params.engineId,
       currency: params.currency,
       vendorSubtotalExactCents: params.vendorSubtotalExactCents,
+      ...(params.legacyRetailBasisExactCents !== undefined && params.legacyRetailBasisExactCents !== params.vendorSubtotalExactCents
+        ? { legacyRetailBasisExactCents: params.legacyRetailBasisExactCents } : {}),
       unit: params.base.unit ?? 'sec',
       quantity: params.base.seconds,
       ...(params.factsMetadata ? { metadata: params.factsMetadata } : {}),
@@ -110,6 +115,24 @@ function buildBillingPricingFactsInternal(
   currency: string
 ): BillingPricingFacts {
   const { engine, durationSec, resolution } = context;
+  if (isKlingImageV4EngineId(engine.id)) {
+    if (currency !== 'USD') throw new Error('Kling Image supplier pricing is stated in USD.');
+    const usage = klingImageV4PricingUsage(context);
+    const { mode, inputImages, outputImages } = usage;
+    const supplier = klingImageV4SupplierCost(usage);
+    return resultFromFacts({
+      engineId: engine.id, currency, vendorSubtotalExactCents: supplier.exactCents,
+      base: { seconds: outputImages, rate: supplier.amountUsd / outputImages, unit: 'image', amountCents: supplier.exactCents },
+      meta: {
+        pricing_model: 'kling_image_v4_fal_usage',
+        provider_cost_source: `https://fal.ai/models/${KLING_IMAGE_V4_ENDPOINTS[mode]}`,
+        provider_cost_checked_at: KLING_IMAGE_V4_LIST_CHECKED_AT, provider_cost_published_output_usd: supplier.outputRateUsd,
+        providerCostKind: 'published_list_estimate', providerCostListUsd: supplier.amountUsd,
+        effective_supplier_charge_verified: false, input_image_count: inputImages, output_image_count: outputImages,
+        image_result_type: outputImages === 1 ? 'single' : 'series',
+      },
+    });
+  }
   if (isNewSeedreamEngineId(engine.id)) {
     const usage = seedreamNewModelPricingUsage(context, currency);
     return resultFromFacts({ engineId: engine.id, currency, vendorSubtotalExactCents: usage.totalUsd * 100,
@@ -137,7 +160,7 @@ function buildBillingPricingFactsInternal(
     return resultFromFacts({engineId:engine.id,currency,vendorSubtotalExactCents:usage.supplierExactCents,
       base:{seconds:usage.outputDurationSec,rate:usage.supplierExactCents/100/usage.outputDurationSec,unit:'sec',amountCents:Math.ceil(usage.supplierExactCents)},
       meta:{pricing_model:'kling_v4_official_cn_list',provider_cost_source:KLING_V4_PRICING_SOURCE,
-        provider_cost_checked_at:'2026-11-13',effective_supplier_charge_verified:false,
+        provider_cost_checked_at:resolution === '4k' ? KLING_V4_4K_PRICING_CHECKED_AT : '2026-11-13',effective_supplier_charge_verified:false,
         input_video_duration_sec:usage.inputVideoDurationSec,output_duration_sec:usage.outputDurationSec,
         billable_seconds:usage.billableSeconds,has_video_input:usage.hasVideoInput}});
   }
@@ -300,6 +323,8 @@ function buildBillingPricingFactsInternal(
   if (isMinimaxH3EngineId(engine.id)) {
     // Official list cost: output seconds, owned reference-video seconds (verified by preflight / MCP owned media)
     // and images beyond five, all billed by Bailian / MiniMax (minimax-h3-pricing.ts).
+    // Keyvo: customer prices are 80% of this official list (keyvo-official-list-pricing.test.ts), so upstream's
+    // fixed Fal commercial reference (minimax-h3-commercial-reference.ts) is not a price basis here.
     const reference = calculateMinimaxH3ProviderPrice({
       durationSec,
       resolution: resolution as '480P' | '768P' | '2K' | '4K',

@@ -21,6 +21,7 @@ import { createProviderJobTracker } from './provider-job-tracker';
 import { submitLlmhubGenerateTask } from './llmhub-submission';
 import { llmhubVideoSize } from '@/server/video-providers/llmhub/video-size';
 import { resolveMinimaxOfficialMedia } from './minimax-official-media';
+import { tryFalBackedVideoRouter } from './fal-backed-videorouter-submission';
 
 type LogMetricFn = Parameters<typeof submitFalGenerateTask>[0]['logMetricFn'];
 
@@ -56,7 +57,7 @@ function toDirectSubmission(result: GenerateProviderSubmissionResult): AlibabaMo
       : { ok: true, kind: 'fal_result', generationResult: result.generationResult };
 }
 
-export async function submitGenerateProviderTask(params: {
+export type GenerateProviderSubmissionParams = {
   lumaGenerationSource?: import('@/server/agent-api/generation-luma-lineage').OwnedLumaGenerationSource;
   providerRoutingPlan: VideoProviderRoutingPlan;
   request?: Record<string, unknown>;
@@ -92,7 +93,9 @@ export async function submitGenerateProviderTask(params: {
   localKey: string | null;
   logMetricFn: LogMetricFn;
   clientErrorPolicy?: ProviderClientErrorPolicy;
-}): Promise<GenerateProviderSubmissionResult> {
+};
+
+export async function submitGenerateProviderTask(params: GenerateProviderSubmissionParams): Promise<GenerateProviderSubmissionResult> {
   const submitLlmhub = (
     modelId: string,
     fallbackFromAttemptId?: number,
@@ -160,6 +163,7 @@ export async function submitGenerateProviderTask(params: {
       pendingReceipt: params.pendingReceipt,
       paymentMode: params.paymentMode,
       walletChargeReserved: params.walletChargeReserved,
+      purchaseCanary: params.providerRoutingPlan.kind === 'alibaba_model_studio_primary' ? params.providerRoutingPlan.purchaseCanary : undefined,
       ...options,
       falPayload: params.falPayload,
       falInputSummary: params.falInputSummary,
@@ -386,6 +390,14 @@ export async function submitGenerateProviderTask(params: {
     return { kind: 'accepted_response', body: googleSubmission.body };
   }
 
+  if (params.providerRoutingPlan.kind === 'fal_only') {
+    const routed = await tryFalBackedVideoRouter(params, (onAccepted) => submitQueuedFal(params, onAccepted));
+    if (routed) return routed;
+  }
+  return submitQueuedFal(params);
+}
+
+async function submitQueuedFal(params: GenerateProviderSubmissionParams, onAccepted?: (id: string) => Promise<void>): Promise<GenerateProviderSubmissionResult> {
   const providerJobTracker = createProviderJobTracker({
     jobId: params.jobId,
     providerKey: params.providerKey,
@@ -407,7 +419,10 @@ export async function submitGenerateProviderTask(params: {
     walletChargeReserved: params.walletChargeReserved,
     getLastProviderJobId: providerJobTracker.getLastProviderJobId,
     setLastProviderJobId: providerJobTracker.setLastProviderJobId,
-    persistProviderJobId: providerJobTracker.persistProviderJobId,
+    persistProviderJobId: onAccepted ? async (id, proof, receipt) => {
+      await providerJobTracker.persistProviderJobId(id, proof, receipt);
+      await onAccepted(id);
+    } : providerJobTracker.persistProviderJobId,
     logMetricFn: params.logMetricFn,
     clientErrorPolicy: params.clientErrorPolicy,
   });

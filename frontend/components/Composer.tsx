@@ -1,6 +1,7 @@
 'use client';
 /* eslint-disable @next/next/no-img-element */
 
+import { DictationButton } from '@/components/composer/DictationButton.client';
 import clsx from 'clsx';
 import { useMemo, useCallback, useRef, useEffect, useState, useId } from 'react';
 import { Card } from '@/components/ui/Card';
@@ -8,6 +9,7 @@ import { Button } from '@/components/ui/Button';
 import { CURRENCY_LOCALE } from '@/lib/intl';
 import type {PromptReferenceManager} from '@/components/composer/PromptAssistanceComposer.client';
 import { WorkspaceReferenceSection } from '@/components/composer/WorkspaceReferenceSection.client';
+import { ReferenceRightsLink } from '@/components/legal/ReferenceRightsLink';
 import { ComposerCommandBar, useComposerWorkspaceControls } from '@/components/composer/ComposerWorkspaceControls.client';
 import { workspaceReferenceCopy } from '@/components/composer/workspace-reference-copy';
 import { ComposerReferenceFields } from '@/components/composer/ComposerReferenceFields';
@@ -31,6 +33,7 @@ import { useComposerGenerationGate } from '@/components/composer/useComposerGene
 import { GenerationActionHelp } from '@/components/composer/GenerationActionHelp.client';
 import { PromptAssistanceComposer } from '@/components/composer/PromptAssistanceComposer.client';
 import { applicationReviewKey } from '@/lib/prompt-assistance/application-review';
+import { availablePickerRoles } from './composer/workspace-reference-commands';
 import { composerAssistanceReferences, composerAssistanceReferenceField, hasResolvingAssistanceReferences } from '@/lib/prompt-assistance/client-context';
 import { PROMPT_ASSISTANCE_PREVIEW } from '@/lib/prompt-assistance/preview-state';
 import assistanceStyles from '@/components/composer/prompt-assistance.module.css';
@@ -152,6 +155,7 @@ export function Composer({
     (negativePromptField && negativePromptRequired && !negativePromptValue) ||
     missingRequiredAsset;
   const showSoraImageWarning = engine.id.startsWith('sora-2') && assetFields.some((entry) => entry.field.type === 'image');
+  const referenceRightsNotice = showSoraImageWarning ? null : <ReferenceRightsLink locale={locale} />;
   const hasReferenceImage = useMemo(() => {
     return assetFields.some((entry) => {
       if (entry.field.type !== 'image') return false;
@@ -303,7 +307,7 @@ export function Composer({
 
   const renderReferences = (insert?: (token: string) => void, manager?:PromptReferenceManager) => workspaceDensity && (sourceControl || assetFields.length > 0 || subjectReferences || parkedReferences?.length) ? <>
           {sourceControl}
-          {assetFields.length > 0 || subjectReferences || parkedReferences?.length ? <WorkspaceReferenceSection managementRef={manager} managementMode={assistance?.live?.mode as import('@/types/engines').Mode|undefined} compact={assistanceEnabled} engine={engine} caps={caps} assetFields={orderedAssetFields} assets={assets}
+          {assetFields.length > 0 || subjectReferences || parkedReferences?.length ? <WorkspaceReferenceSection rightsNotice={referenceRightsNotice} managementRef={manager} managementMode={assistance?.live?.mode as import('@/types/engines').Mode|undefined} compact={assistanceEnabled} engine={engine} caps={caps} assetFields={orderedAssetFields} assets={assets}
             mentions={referenceMentions.mentions} onInsertMention={!multiPromptEnabled && (!engine.activeVideoOperation || promptField) ? insert ?? referenceMentions.insert : undefined}
             extensionWorkflow={extensionWorkflow} videoSourceWorkflow={videoSourceWorkflow}
             referenceAuthAction={referenceAuthAction} subjectReferences={subjectReferences} parkedReferences={parkedReferences}
@@ -327,6 +331,8 @@ export function Composer({
               workspaceDensity ? 'flex-wrap gap-2 pb-2 pt-3' : 'flex-wrap gap-3 pb-2 pt-4'
             )}>
               <ComposerPromptHeader promptId={promptId} promptLabel={promptLabel} hideLabel={assistanceEnabled} prompt={prompt} onPromptChange={onPromptChange}
+                dictation={!assistanceEnabled && !multiPromptEnabled && (!engine.activeVideoOperation || promptField)
+                  ? <DictationButton key={JSON.stringify([assistance?.scopeKey, engine.id, activeManualMode])} getTextField={() => document.getElementById(promptId)} locale={locale} value={prompt} onChange={onPromptChange} maxLength={promptMaxChars} disabled={isLoading} /> : undefined}
                 promptMaxChars={promptMaxChars} promptTooLong={promptTooLong} multiPromptEnabled={multiPromptEnabled} locale={locale}
                 multiPromptAction={multiPrompt ? <Button type="button" size="sm" variant={multiPromptEnabled ? 'primary' : 'ghost'}
                   aria-label={multiPromptEnabled ? 'Multi-prompt on' : 'Multi-prompt'} aria-pressed={multiPromptEnabled}
@@ -361,7 +367,7 @@ export function Composer({
               </div> : null}
             </div>
             {multiPromptEnabled && multiPrompt ? (
-              <ComposerMultiPromptEditor multiPrompt={multiPrompt} labelledBy={`${promptId}-heading`} />
+              <ComposerMultiPromptEditor key={JSON.stringify([assistance?.scopeKey, engine.id, activeManualMode])} locale={locale} disabled={isLoading} multiPrompt={multiPrompt} labelledBy={`${promptId}-heading`} />
             ) : (
               <textarea
                 id={promptId}
@@ -413,7 +419,9 @@ export function Composer({
         {referenceMentions.needsReview ? <ComposerReferenceMentionNotice
           locale={locale} changed={referenceMentions.changed} onReview={referenceMentions.review} /> : null}
 
-        {assistanceEnabled && assistance ? <PromptAssistanceComposer context={{ ...assistance, reviewKey:assistance.reviewKey?applicationReviewKey([assistance.reviewKey,engine.id,engine.activeVideoOperation,activeManualMode,assets,assistanceNegativePrompt,multiPrompt?.scenes]):undefined, live: assistance.live ? { ...assistance.live,
+        {assistanceEnabled && assistance ? <PromptAssistanceComposer context={{ ...assistance,
+          referencePicker: workspaceDensity ? availablePickerRoles(engine, assetFields, videoSourceWorkflow ?? (extensionWorkflow ? 'extend' : undefined)) : undefined,
+          reviewKey:assistance.reviewKey?applicationReviewKey([assistance.reviewKey,engine.id,engine.activeVideoOperation,activeManualMode,assets,assistanceNegativePrompt,multiPrompt?.scenes]):undefined, live: assistance.live ? { ...assistance.live,
           readOnlyText: {...assistance.live.readOnlyText,...(assistanceNegativePrompt?{negativePrompt:assistanceNegativePrompt}:{})},
           references: [...assistance.live.references,...composerAssistanceReferences(engine, assetFields, assets, assistance.live.mode as import('@/types/engines').Mode)] } : undefined, contextKey: JSON.stringify([assistance.contextKey, engine.id, activeManualMode, assets, assistanceNegativePrompt, multiPrompt?.scenes]) }}
           modeControl={<ComposerCommandBar modes={visibleModeToggles} workspaceDensity={workspaceDensity} activeManualMode={activeManualMode} onModeToggle={onModeToggle} compact />}
@@ -437,7 +445,7 @@ export function Composer({
                 onAssetAdd={onAssetAdd} onAssetRemove={onAssetRemove} onNotice={onNotice}
                 onOpenLibrary={onOpenLibrary} onAssetUrlSelect={onAssetUrlSelect} referenceWarning={composerCopy.assetSlots.referenceWarning} />
             </div>
-            {showSoraImageWarning ? <ComposerSoraImageNotice /> : null}
+            {showSoraImageWarning ? <ComposerSoraImageNotice /> : referenceRightsNotice}
             {afterAssets}
           </div>
         ) : null}

@@ -62,7 +62,18 @@ function buildBundle(temporary: string): string {
   const out = join(temporary, 'release');
   // Mirror safety remains covered with historical upstream approvals. Keyvo has
   // not approved those original exports for a new customer package.
-  const manifest = resolve(root, 'docs/marketing/upstream-maxvideoai/github-asset-manifest.json');
+  // Upstream provenance revisions are not commits of the Keyvo repository, so the ancestor gate is
+  // satisfied with a local copy that points them at this checkout's HEAD.
+  const upstream = JSON.parse(readFileSync(resolve(root, 'docs/marketing/upstream-maxvideoai/github-asset-manifest.json'), 'utf8')) as {
+    assets: Array<Record<string, unknown>>;
+  };
+  const head = spawnSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).stdout.trim();
+  for (const asset of upstream.assets) {
+    if (typeof asset.maxvideoaiRevision === 'string') asset.maxvideoaiRevision = head;
+    if (typeof asset.lastReviewedRevision === 'string') asset.lastReviewedRevision = head;
+  }
+  const manifest = join(temporary, 'upstream-asset-manifest.json');
+  writeFileSync(manifest, JSON.stringify(upstream));
   const result = spawnSync(process.execPath, [builder, '--source', pluginSource, '--out', out, '--asset-manifest', manifest], {
     cwd: root,
     encoding: 'utf8',

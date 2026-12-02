@@ -54,9 +54,10 @@ export async function getEngineLocalized(slug: string, locale: AppLocale): Promi
   const base = await readOverlay(slug, 'en');
   const overlay = locale === 'en' ? base : await readOverlay(slug, locale);
   const merged = mergeEngineLocalizedContent(base, overlay);
-  // Chinese overlays inherit the upstream "VideoAI" name; Keyvo pages show only the Keyvo brand.
-  if (locale !== 'zh') return merged;
+  // Overlays inherit the upstream brand names; Keyvo pages show only the Keyvo brand in every locale.
+  const branded = normalizeLegacyBrandDeep(merged);
+  if (locale !== 'zh') return branded;
   // Resolutions in authored Chinese copy come from the engine capabilities, not hand-written numbers.
   const resolutions = getFalEngineBySlug(slug)?.engine?.resolutions as readonly string[] | undefined;
-  return applyCapabilityTokens(normalizeLegacyBrandDeep(merged), resolutions);
+  return applyCapabilityTokens(branded, resolutions);
 }

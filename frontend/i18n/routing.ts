@@ -48,11 +48,13 @@ export const routing = defineRouting({
       en: '/higgsfield-alternative',
       fr: '/higgsfield-alternative',
       es: '/higgsfield-alternative',
+      zh: '/higgsfield-alternative',
     },
     '/openart-alternative': {
       en: '/openart-alternative',
       fr: '/openart-alternative',
       es: '/openart-alternative',
+      zh: '/openart-alternative',
     },
     '/tools': {
       en: '/tools',
@@ -64,26 +66,37 @@ export const routing = defineRouting({
       en: '/tools/subtitles',
       fr: '/outils/subtitles',
       es: '/herramientas/subtitles',
+      zh: '/tools/subtitles',
     },
     '/tools/lip-sync': {
       en: '/tools/lip-sync',
       fr: '/outils/lip-sync',
       es: '/herramientas/lip-sync',
+      zh: '/tools/lip-sync',
     },
     '/tools/product-photo-editor': {
       en: '/tools/product-photo-editor',
       fr: '/outils/product-photo-editor',
       es: '/herramientas/product-photo-editor',
+      zh: '/tools/product-photo-editor',
     },
     '/tools/product-video-editor': {
       en: '/tools/product-video-editor',
       fr: '/outils/product-video-editor',
       es: '/herramientas/product-video-editor',
+      zh: '/tools/product-video-editor',
     },
     '/tools/motion-transfer': {
       en: '/tools/motion-transfer',
       fr: '/outils/motion-transfer',
       es: '/herramientas/motion-transfer',
+      zh: '/tools/motion-transfer',
+    },
+    '/tools/video-focus-fix': {
+      en: '/tools/video-focus-fix',
+      fr: '/outils/corriger-flou-video',
+      es: '/herramientas/corregir-desenfoque-video',
+      zh: '/tools/video-focus-fix',
     },
     '/tools/angle': {
       en: '/tools/angle',
@@ -248,8 +261,8 @@ export const routing = defineRouting({
       es: '/docs/[slug]',
       zh: '/docs/[slug]',
     },
-    '/ai-video-prompt-generator': { en: '/ai-video-prompt-generator', fr: '/ai-video-prompt-generator', es: '/ai-video-prompt-generator' },
-    '/studio': { en: '/studio', fr: '/studio', es: '/studio' },
+    '/ai-video-prompt-generator': { en: '/ai-video-prompt-generator', fr: '/ai-video-prompt-generator', es: '/ai-video-prompt-generator', zh: '/ai-video-prompt-generator' },
+    '/studio': { en: '/studio', fr: '/studio', es: '/studio', zh: '/studio' },
     '/mcp': {
       en: '/mcp',
       fr: '/mcp',
@@ -279,6 +292,12 @@ export const routing = defineRouting({
       fr: '/integrations/openclaw',
       es: '/integraciones/openclaw',
       zh: '/integrations/openclaw',
+    },
+    '/integrations/glama': {
+      en: '/integrations/glama',
+      fr: '/integrations/glama',
+      es: '/integraciones/glama',
+      zh: '/integrations/glama',
     },
     '/integrations/n8n': {
       en: '/integrations/n8n',

@@ -9,7 +9,7 @@ export function seedanceWorkflowDiscovery(modes: readonly AgentGenerationMode[],
     draft: { resolution: '480p' as const, outputCount: 1 as const, constraints: 'Use the selected mode settings and reference limits; native Draft fixes resolution and outputCount.', input: { seedanceWorkflow: { step: 'draft' as const } } },
     final: { resolution: '1080p' as const, resolutions: ['1080p', '4k'] as const, outputCount: 1 as const, source: 'owned_ready_draft_job' as const,
       inherited: ['prompt','mode','duration','framing','audio','references'],
-      input: { seedanceWorkflow: { step: 'final' as const, draftJobId: '<MaxVideoAI Draft job ID>' }, settings: { resolution: '1080p' as const } } },
+      input: { seedanceWorkflow: { step: 'final' as const, draftJobId: '<Keyvo Draft job ID>' }, settings: { resolution: '1080p' as const } } },
     validity: { days: 7, startsAt: 'server_request_started' as const, actualExpiry: 'get_generation_status.seedanceWorkflow.expiresAt' },
     pricing: 'Independent active Draft and final tariffs; each step needs a separate exact quote and explicit approval.',
     guidance: [

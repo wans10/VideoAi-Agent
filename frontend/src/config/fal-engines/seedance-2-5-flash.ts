@@ -279,8 +279,8 @@ export const SEEDANCE_2_5_FLASH_FAL_ENGINE_REGISTRY: RawFalEngineEntry[] = [
     modes: SEEDANCE_2_5_MODES.map(seedance25Mode),
     defaultFalModelId: BYTEPLUS_SEEDANCE_2_5_FLASH_ENDPOINTS.t2v,
     seo: {
-      title: 'Seedance 2.5 Flash — MaxVideoAI',
-      description: 'Seedance 2.5 Flash video generation workflows on MaxVideoAI.',
+      title: 'Seedance 2.5 Flash — Keyvo',
+      description: 'Seedance 2.5 Flash video generation workflows on Keyvo.',
       canonicalPath: '/models/seedance-2-5-flash',
     },
     type: 'textImage',

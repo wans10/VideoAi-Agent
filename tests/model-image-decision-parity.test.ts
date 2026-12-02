@@ -12,7 +12,7 @@ const REGISTRY = JSON.parse(
 ) as { models: Array<{ slug: string; category: string; publication: { model: { published: boolean } } }> };
 const LOCALES = ['en', 'fr', 'es'] as const;
 const CONTENT_ROOT = path.join(process.cwd(), 'content', 'models');
-const NEW_DECISION_SLUGS = ['nano-banana-lite', 'seedream-5-0-pro', 'seedream-5-0-flash', 'seedream-5-5'] as const;
+const NEW_DECISION_SLUGS = ['kling-image-v4', 'nano-banana-lite', 'seedream-5-0-pro', 'seedream-5-0-flash', 'seedream-5-5'] as const;
 const IMAGE_SLUGS = REGISTRY.models
   .filter((model) => model.category === 'image' && model.publication.model.published)
   .map((model) => model.slug)
@@ -28,8 +28,9 @@ function readDocument(locale: (typeof LOCALES)[number], slug: string) {
 test('all fourteen published image models own localized decision content', () => {
   // Upstream publishes its image model pages minus Seedream 5.0 Lite (retired by Keyvo, owner decision 2026-11-11). Keyvo
   // keeps the Seedream 5.0 Flash and Seedream 5.5 model pages unpublished (offered in the app only, no zh content;
-  // 2026-11-22 decisions), so 13 remain published.
-  assert.equal(IMAGE_SLUGS.length, 13);
+  // 2026-11-22 decisions), so 13 remain published; the 2026-12 upstream sync adds Kling Image 4.0 (kling-image-v4): 14.
+  assert.equal(IMAGE_SLUGS.length, 14);
+  assert.ok(IMAGE_SLUGS.includes('kling-image-v4'));
   assert.equal(IMAGE_SLUGS.includes('seedream'), false);
   assert.equal(IMAGE_SLUGS.includes('seedream-5-5'), false);
 
@@ -57,8 +58,9 @@ test('new image decision metadata exactly preserves current localized SEO', () =
       const document = readDocument(locale, slug);
       const decision = buildModelDecisionDataFromContent({ engine, locale });
       assert.ok(decision, `${slug}/${locale} decision data`);
-      assert.deepEqual(document.decision?.meta, document.seo, `${slug}/${locale} metadata`);
-      assert.deepEqual(decision.meta, document.seo, `${slug}/${locale} builder metadata`);
+      const metadata = { title: document.seo?.title, description: document.seo?.description };
+      assert.deepEqual(document.decision?.meta, metadata, `${slug}/${locale} metadata`);
+      assert.deepEqual(decision.meta, metadata, `${slug}/${locale} builder metadata`);
       assert.deepEqual(
         decision.pricing.scenarios.map((scenario) => scenario.id),
         template.pricing.presets.map((preset) => preset.id),

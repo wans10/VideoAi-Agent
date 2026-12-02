@@ -39,6 +39,8 @@ const baseEnv: VideoProviderRoutingEnv = {
   ALIBABA_MODEL_STUDIO_ADMIN_ONLY: 'false',
   ALIBABA_MODEL_STUDIO_FALLBACK_TO_FAL_ENABLED: 'true',
   KLING_DIRECT_ENABLED: 'true',
+  // Upstream's operator declaration for new V3/O3 direct purchases (kling-provider-routing.test.ts).
+  KLING_DIRECT_V3_FUNDED: 'true',
   KLING_API_KEY: 'synthetic-kling-key',
   KLING_ACCESS_KEY: '',
   KLING_SECRET_KEY: '',
@@ -405,6 +407,17 @@ test('an ambiguous Bailian failure never resubmits elsewhere; only this leg is r
   }, {
     queryFn,
     rollbackPendingPaymentFn: async () => { refunds += 1; },
+    // Reserved wallet charges are settled atomically with the failed-job write (withWalletFailureSettlement).
+    withFailureSettlementFn: async (_jobId: string, _context: unknown, persist: (executor: unknown) => Promise<unknown>) => {
+      const result = await persist({
+        query: async (sql: string, params: unknown[]) => {
+          await queryFn(sql, params);
+          return /UPDATE app_jobs[\s\S]*SET status = 'failed'[\s\S]*RETURNING job_id/.test(sql) ? [{ job_id: params[0] }] : [];
+        },
+      });
+      refunds += 1;
+      return result;
+    },
     getAlibabaModelStudioClientFn: () => ({
       createVideo: async () => { throw new AlibabaModelStudioError('timed out', { code: 'ALIBABA_MODEL_STUDIO_TIMEOUT', errorClass: 'timeout' }); },
       getTask: async () => { throw new Error('unused'); },

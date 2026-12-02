@@ -1,3 +1,4 @@
+import { acceptReferenceRights } from '../frontend/server/reference-rights';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
@@ -119,7 +120,11 @@ test('Audio dispatch reserves and runs at most once against durable PostgreSQL s
       "DELETE FROM app_jobs WHERE job_id=(SELECT job_id FROM audio_generation_dispatch WHERE quote_id=$1)"]) {
       await assert.rejects(pg.pool.query(sql, [item.quote.quoteId]));
     }
-    await run();
+    // The worker skips locked rows. Wait for the rejected writes to release this row
+    // before dispatching it, so the next scenario starts with an empty queue.
+    await pg.pool.query('SELECT quote_id FROM audio_generation_dispatch WHERE quote_id=$1 FOR UPDATE', [item.quote.quoteId]);
+    assert.equal(await run(), true);
+    assert.equal((await dispatch(item.quote.quoteId)).state, 'completed');
   });
 
   await t.test('a mismatched billing product cannot dispatch even when job and charge agree with each other', async () => {
@@ -197,6 +202,7 @@ test('Audio dispatch reserves and runs at most once against durable PostgreSQL s
 
   await t.test('a source deleted after confirmation is re-resolved and rejected before provider use', async () => {
     const { principal } = await seed();
+    await acceptReferenceRights(principal.userId, 'en');
     const assetId = 'ma_' + 'a'.repeat(32);
     await pg.pool.query(`INSERT INTO media_assets(id,public_id,user_id,kind,url,mime_type,status,metadata)
       VALUES($1,$1,$2,'audio','https://media.maxvideoai.com/original-voice.mp3','audio/mpeg','ready','{"durationSec":4}')`, [assetId, principal.userId]);

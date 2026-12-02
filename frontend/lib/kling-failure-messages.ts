@@ -40,14 +40,14 @@ const copy: Record<'en' | 'zh' | 'fr' | 'es', Record<Key, string>> = {
   },
   fr: {
     busy: 'Ce modèle Kling est saturé pour le moment (limite de tâches simultanées atteinte). Réessayez dans une minute environ.',
-    unsupportedInputs: 'Cette demande n’est pas compatible avec les entrées sélectionnées. Modifiez le prompt, les médias ou les réglages puis réessayez.',
+    unsupportedInputs: 'Ce modèle ne prend pas en charge cette combinaison de paramètres et de médias. Modifiez les options ou les références avant de réessayer.',
     optionUnavailable: 'Cette option de rendu est temporairement indisponible. Réessayez plus tard.',
     couldNotStart: 'Le rendu n’a pas pu démarrer. Réessayez plus tard.',
     manualReview: 'Le statut du rendu n’a pas pu être confirmé et est en cours de vérification. Ne le soumettez pas à nouveau.',
   },
   es: {
     busy: 'Este modelo de Kling está saturado en este momento (límite de tareas simultáneas alcanzado). Vuelve a intentarlo en un minuto aproximadamente.',
-    unsupportedInputs: 'Esta solicitud no es compatible con las entradas seleccionadas. Ajusta el prompt, los medios o los ajustes e inténtalo de nuevo.',
+    unsupportedInputs: 'Este modelo no admite esta combinación de ajustes y archivos. Cambia las opciones o las referencias antes de volver a intentarlo.',
     optionUnavailable: 'Esta opción de renderizado no está disponible temporalmente. Inténtalo más tarde.',
     couldNotStart: 'No se pudo iniciar el renderizado. Inténtalo más tarde.',
     manualReview: 'No se pudo confirmar el estado del renderizado y se está revisando. No lo vuelvas a enviar.',

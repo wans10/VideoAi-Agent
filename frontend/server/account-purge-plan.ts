@@ -81,6 +81,8 @@ export const ACCOUNT_PURGE_STEPS: PurgeStep[] = [
   del('mcp_audit_events'),
   del('audio_generation_dispatch'),
   del('openai_conversion_outbox'),
+  del('mobile_job_notifications'),
+  del('dictation_session_windows'),
   // Behavioural and analytics records.
   del('app_generate_metrics'),
   del('ga4_payment_outbox'),
@@ -183,6 +185,7 @@ export const ACCOUNT_PURGE_RETAINED_TABLES: Record<string, string> = {
   user_account_restrictions: 'fraud-prevention record, opaque id',
   wallet_fraud_cleanup_audit: 'financial audit (scrubbed above)',
   admin_audit: 'operator audit trail, opaque target id',
+  reference_rights_reviews: 'operator identity/rights review evidence, opaque ids and case references only',
   admin_assistant_review_access: 'operator audit trail',
   admin_assistant_review_annotations: 'operator audit trail',
   admin_studio_review_access: 'operator audit trail',

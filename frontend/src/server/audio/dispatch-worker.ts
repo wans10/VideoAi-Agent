@@ -107,7 +107,7 @@ export async function runAudioGenerationWorkerOnce(overrides: Partial<AudioGener
       if (await observeTerminal(record, job, dependencies)) return true;
       if (!['pending', 'running'].includes(job.status) || job.paymentStatus !== 'paid_wallet') throw new Error('Audio dispatch job requires review.');
       const won = await dependencies.failJob(record.jobId, { progress: 0,
-        message: 'MaxVideoAI could not start this Audio attempt. Prepare a fresh quote after wallet reconciliation.' });
+        message: 'Keyvo could not start this Audio attempt. Prepare a fresh quote after wallet reconciliation.' });
       if (!won) throw new Error('Audio dispatch failure transition lost.');
       await dependencies.refundCharge({ userId: record.userId, jobId: record.jobId });
       await dependencies.markQuoteFailed(record);

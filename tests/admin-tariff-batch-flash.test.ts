@@ -25,7 +25,7 @@ test('Flash has its own 72 canonical classes and supplier provenance', () => {
   assert.equal(facts.sourceDate, '2026-11-13');
   assert.match(facts.source, /klingai\.com\/document-api\/pricing/);
   assert.deepEqual([...new Set(facts.classes.map(row => row.usage.centsPerSecond))].sort((a, b) => a - b), [5, 7.5]);
-  assert.equal(klingBatchClasses().length, 226);
+  assert.equal(klingBatchClasses().length, 339);
 });
 
 test('all Flash batch prices exactly match the 72 approved native previews', async () => {

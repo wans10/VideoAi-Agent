@@ -331,8 +331,8 @@ test('the Spanish creation card retains Spanish labels around its failure explan
 
 for(const [locale,expected] of [
   ['en',[/selected inputs/,/could not read.*reference media/,/processing window/,/queue.*busy/,/prepare.*download/,/without a usable output/,/manual review/]],
-  ['fr',[/entrées sélectionnées/,/média.*référence.*lu/,/délai.*traitement/,/file.*saturée/,/préparer.*téléchargement/,/sans résultat exploitable/,/vérification manuelle/]],
-  ['es',[/entradas seleccionadas/,/leer.*referencia/,/plazo.*procesamiento/,/cola.*saturada/,/preparar.*descarga/,/sin.*resultado utilizable/,/revisión manual/]],
+  ['fr',[/combinaison de paramètres et de médias/,/média.*référence.*lu/,/délai.*traitement/,/file.*saturée/,/préparer.*téléchargement/,/sans résultat exploitable/,/vérification manuelle/]],
+  ['es',[/combinación de ajustes y archivos/,/leer.*referencia/,/plazo.*procesamiento/,/cola.*saturada/,/preparar.*descarga/,/sin.*resultado utilizable/,/revisión manual/]],
 ] as const){
   test(`available public journal reasons reach the actual card (${locale})`,async()=>{
     const inputs=['Unsupported input setting.','Reference media could not be read.','The request timed out.','The queue is temporarily busy.','The output video could not be copied to storage.','The render returned no usable output.','This render needs manual review.'];

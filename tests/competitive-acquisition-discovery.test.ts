@@ -19,7 +19,7 @@ const pages = [
 const locales = ['en', 'fr', 'es'] as const;
 
 test('acquisition pages resolve to their own translated canonical paths', () => {
-  assert.deepEqual(routing.pathnames['/openart-alternative'], { en: '/openart-alternative', fr: '/openart-alternative', es: '/openart-alternative' });
+  assert.deepEqual(routing.pathnames['/openart-alternative'], { en: '/openart-alternative', fr: '/openart-alternative', es: '/openart-alternative', zh: '/openart-alternative' });
   for (const row of pages) for (const [index, locale] of locales.entries()) {
     assert.equal(localizePathFromEnglish(locale, row[0]), row[index]);
   }

@@ -20,7 +20,7 @@ export function buildRecastBrief(input: {
   const dialogue = input.dialogue?.trim();
   return {
     version: 1,
-    service: 'MaxVideoAI Recast',
+    service: 'Keyvo Recast',
     sourceVideo: input.source || null,
     ...(input.resolution && input.aspectRatio ? {resolution:input.resolution,aspectRatio:input.aspectRatio} : {}),
     ...(input.durationSec !== undefined

@@ -38,7 +38,7 @@ export function createAgentCharacterStudioService(
   createIntegration = createCharacterStudioIntegration,
 ) {
   requireOAuthGenerationActor(principal);
-  if (!principal.clientId) throw new AgentApiError('AUTH_REQUIRED', 'Connect MaxVideoAI in your MCP host to use Character Studio.');
+  if (!principal.clientId) throw new AgentApiError('AUTH_REQUIRED', 'Connect Keyvo in your MCP host to use Character Studio.');
   const service = createIntegration(principal, options);
   return {
     async list(input: z.input<typeof characterListInput>) {

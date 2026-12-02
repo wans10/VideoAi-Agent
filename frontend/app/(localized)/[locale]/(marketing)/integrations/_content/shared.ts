@@ -18,20 +18,20 @@ export function getIntegrationLabel(client: McpClientId): IntegrationPageCopy['c
 
 export function getIntegrationInstallInstruction(locale: AppLocale, hostId: McpCompatibilityHostId): string {
   if (hostId === 'codexCli') {
-    if (locale === 'zh') return `请用以下命令为我安装 VideoAI 插件，再指引我连接账户：\n${MAXVIDEOAI_CODEX_MARKETPLACE_ADD_COMMAND}\n${MAXVIDEOAI_CODEX_PLUGIN_ADD_COMMAND}`;
+    if (locale === 'zh') return `请用以下命令为我安装 Keyvo 插件，再指引我连接账户：\n${MAXVIDEOAI_CODEX_MARKETPLACE_ADD_COMMAND}\n${MAXVIDEOAI_CODEX_PLUGIN_ADD_COMMAND}`;
     if (locale === 'fr') {
-      return `Installe le plugin VideoAI pour moi avec ces commandes, puis guide-moi pour connecter mon compte :\n${MAXVIDEOAI_CODEX_MARKETPLACE_ADD_COMMAND}\n${MAXVIDEOAI_CODEX_PLUGIN_ADD_COMMAND}`;
+      return `Installe le plugin Keyvo pour moi avec ces commandes, puis guide-moi pour connecter mon compte :\n${MAXVIDEOAI_CODEX_MARKETPLACE_ADD_COMMAND}\n${MAXVIDEOAI_CODEX_PLUGIN_ADD_COMMAND}`;
     }
     if (locale === 'es') {
-      return `Instala el plugin VideoAI por mí con estos comandos y guíame para conectar mi cuenta:\n${MAXVIDEOAI_CODEX_MARKETPLACE_ADD_COMMAND}\n${MAXVIDEOAI_CODEX_PLUGIN_ADD_COMMAND}`;
+      return `Instala el plugin Keyvo por mí con estos comandos y guíame para conectar mi cuenta:\n${MAXVIDEOAI_CODEX_MARKETPLACE_ADD_COMMAND}\n${MAXVIDEOAI_CODEX_PLUGIN_ADD_COMMAND}`;
     }
-    return `Install the VideoAI plugin for me with these commands, then guide me through connecting my account:\n${MAXVIDEOAI_CODEX_MARKETPLACE_ADD_COMMAND}\n${MAXVIDEOAI_CODEX_PLUGIN_ADD_COMMAND}`;
+    return `Install the Keyvo plugin for me with these commands, then guide me through connecting my account:\n${MAXVIDEOAI_CODEX_MARKETPLACE_ADD_COMMAND}\n${MAXVIDEOAI_CODEX_PLUGIN_ADD_COMMAND}`;
   }
   if (hostId === 'n8nMcpClient' || hostId === 'n8nMcpClientTool') {
-    if (locale === 'zh') return `请根据 VideoAI 配置指南，在自托管 n8n 中手动构建确定性工作流，为 ${MCP_PRODUCTION_RESOURCE_URL} 创建 OAuth2 凭据，并将其分配给各个 MCP Client 节点。`;
-    if (locale === 'fr') return `Construisez manuellement le workflow déterministe dans n8n auto-hébergé à partir du guide VideoAI. Créez ensuite l’identifiant OAuth2 pour ${MCP_PRODUCTION_RESOURCE_URL} et associez-le à chaque nœud MCP Client.`;
-    if (locale === 'es') return `Construye manualmente el flujo determinista en n8n self-hosted siguiendo la guía de VideoAI. Después crea la credencial OAuth2 para ${MCP_PRODUCTION_RESOURCE_URL} y asígnala a cada nodo MCP Client.`;
-    return `Build the deterministic workflow manually in self-hosted n8n from the VideoAI setup guide. Then create the OAuth2 credential for ${MCP_PRODUCTION_RESOURCE_URL} and assign it to every MCP Client node.`;
+    if (locale === 'zh') return `请根据 Keyvo 配置指南，在自托管 n8n 中手动构建确定性工作流，为 ${MCP_PRODUCTION_RESOURCE_URL} 创建 OAuth2 凭据，并将其分配给各个 MCP Client 节点。`;
+    if (locale === 'fr') return `Construisez manuellement le workflow déterministe dans n8n auto-hébergé à partir du guide Keyvo. Créez ensuite l’identifiant OAuth2 pour ${MCP_PRODUCTION_RESOURCE_URL} et associez-le à chaque nœud MCP Client.`;
+    if (locale === 'es') return `Construye manualmente el flujo determinista en n8n self-hosted siguiendo la guía de Keyvo. Después crea la credencial OAuth2 para ${MCP_PRODUCTION_RESOURCE_URL} y asígnala a cada nodo MCP Client.`;
+    return `Build the deterministic workflow manually in self-hosted n8n from the Keyvo setup guide. Then create the OAuth2 credential for ${MCP_PRODUCTION_RESOURCE_URL} and assign it to every MCP Client node.`;
   }
 
   const hostLabels: Partial<Record<McpCompatibilityHostId, string>> = {
@@ -48,39 +48,39 @@ export function getIntegrationInstallInstruction(locale: AppLocale, hostId: McpC
   const guidePath = locale === 'es' ? `/es/integraciones/${integration}` : localizedIntegrationPath(locale, `integrations/${integration}`);
   const setup = {
     zh: {
-      chatgptWeb:'在 Plugins 中选择 Add → Add custom MCP server。当前流程无需先启用 Developer mode，账户与工作区权限仍然适用。命名为 MaxVideoAI，填写下方的生产地址并保留检测到的 OAuth。查看警告后选择 Create as a plugin，再 Connect，并在 maxvideoai.com 上批准访问。请避开 Staging 条目。',
-      claudeWeb:'使用个人 Claude 套餐（Free、Pro 或 Max）时，依次进入 Customize → Connectors → Your connectors → Add → Add custom connector。Team 或 Enterprise 应由所有者先在 Organization settings → Connectors → Add → Custom → Web 中添加。输入 MaxVideoAI 和下方的生产 URL，然后 Continue。检查检测到的 OAuth 与自动客户端注册，保留 Connect now，再 Add。选择 Connect 并查看 MaxVideoAI 授权页面。测试的 Free 账户只允许一个自定义连接器；若名额已被占用，请先决定是否替换，再移除任何内容。在 Claude 中移除连接器并不能证明其在 MaxVideoAI 中的授权已被撤销。',
+      chatgptWeb:'在 Plugins 中选择 Add → Add custom MCP server。当前流程无需先启用 Developer mode，账户与工作区权限仍然适用。命名为 Keyvo，填写下方的生产地址并保留检测到的 OAuth。查看警告后选择 Create as a plugin，再 Connect，并在 maxvideoai.com 上批准访问。请避开 Staging 条目。',
+      claudeWeb:'使用个人 Claude 套餐（Free、Pro 或 Max）时，依次进入 Customize → Connectors → Your connectors → Add → Add custom connector。Team 或 Enterprise 应由所有者先在 Organization settings → Connectors → Add → Custom → Web 中添加。输入 Keyvo 和下方的生产 URL，然后 Continue。检查检测到的 OAuth 与自动客户端注册，保留 Connect now，再 Add。选择 Connect 并查看 Keyvo 授权页面。测试的 Free 账户只允许一个自定义连接器；若名额已被占用，请先决定是否替换，再移除任何内容。在 Claude 中移除连接器并不能证明其在 Keyvo 中的授权已被撤销。',
       claudeCode:`使用以下命令配置 Claude Code：claude mcp add --transport http maxvideoai ${MCP_PRODUCTION_RESOURCE_URL}。再指引我通过 /mcp 授权账户。`,
       openclawGateway:'在 OpenClaw 中使用 Streamable HTTP 和 OAuth 配置远程服务器 maxvideoai，再运行 openclaw mcp login maxvideoai。先检查共享身份与逐请求用户身份的选择。',
     },
     en: {
-      chatgptWeb: "In Plugins, choose Add → Add custom MCP server. This current path does not require enabling Developer mode first. Account and workspace permissions still apply. Name it MaxVideoAI, enter the production address below and retain detected OAuth. Review the warning, choose Create as a plugin, then Connect and approve access on maxvideoai.com. Avoid the Staging entry.",
-      claudeWeb: "On an individual Claude plan (Free, Pro or Max), open Customize → Connectors → Your connectors → Add → Add custom connector. On Team or Enterprise, an owner first uses Organization settings → Connectors → Add → Custom → Web. Enter MaxVideoAI and the production URL below, then Continue. Review detected OAuth and automatic client registration, keep Connect now, then Add. Choose Connect and review the MaxVideoAI consent screen. The Free account tested allowed one custom connector. If that slot is occupied, choose whether to replace it before removing anything. Removing a connector in Claude does not prove that its authorization was revoked in MaxVideoAI.",
+      chatgptWeb: "If your workspace enables custom MCP, open Plugins → Add → Add custom MCP server. Name it Keyvo, enter the production address below and retain detected OAuth. Review the warning, choose Create as a plugin, then Connect and approve access on maxvideoai.com. Avoid the Staging entry.",
+      claudeWeb: "On an individual Claude plan (Free, Pro or Max), open Customize → Connectors → Your connectors → Add → Add custom connector. On Team or Enterprise, an owner first uses Organization settings → Connectors → Add → Custom → Web. Enter Keyvo and the production URL below, then Continue. Review detected OAuth and automatic client registration, keep Connect now, then Add. Choose Connect and review the Keyvo consent screen. The Free account tested allowed one custom connector. If that slot is occupied, choose whether to replace it before removing anything. Removing a connector in Claude does not prove that its authorization was revoked in Keyvo.",
       claudeCode: `Configure Claude Code with: claude mcp add --transport http maxvideoai ${MCP_PRODUCTION_RESOURCE_URL}. Then guide me through /mcp to authorize my account.`,
       openclawGateway: 'Configure the remote server maxvideoai with Streamable HTTP and OAuth in OpenClaw, then run openclaw mcp login maxvideoai. Check shared versus per-requester identity first.',
     },
     fr: {
-      chatgptWeb: "Dans Plugins, choisissez Ajouter → Ajouter un serveur MCP personnalisé. Ce parcours actuel ne nécessite pas d’activer le mode développeur au préalable. Les permissions du compte et de l’espace restent applicables. Nommez-le MaxVideoAI, saisissez l’adresse de production ci-dessous et conservez OAuth détecté. Examinez l’avertissement, choisissez Créer en tant que plugin, puis Connecter et approuvez les accès sur maxvideoai.com. Évitez l’entrée Staging.",
-      claudeWeb: "Avec un compte individuel Claude (Free, Pro ou Max), ouvrez Personnalisation → Connecteurs → Les vôtres → Ajouter → Ajouter un connecteur personnalisé. En Team ou Enterprise, un propriétaire utilise d’abord Organization settings → Connectors → Add → Custom → Web. Saisissez MaxVideoAI et l’URL de production ci-dessous, puis Continuer. Vérifiez OAuth et l’enregistrement automatique du client, gardez Se connecter maintenant, puis Ajouter. Choisissez Connecter et vérifiez le consentement MaxVideoAI. Le compte Free testé autorisait un connecteur personnalisé. Si cette place est occupée, choisissez lequel conserver avant toute suppression. Supprimer un connecteur dans Claude ne prouve pas la révocation de son autorisation dans MaxVideoAI.",
+      chatgptWeb: "Si votre espace autorise les serveurs MCP personnalisés, ouvrez Plugins → Ajouter → Ajouter un serveur MCP personnalisé. Nommez-le Keyvo, saisissez l’adresse de production ci-dessous et conservez OAuth détecté. Examinez l’avertissement, choisissez Créer en tant que plugin, puis Connecter et approuvez les accès sur maxvideoai.com. Évitez l’entrée Staging.",
+      claudeWeb: "Avec un compte individuel Claude (Free, Pro ou Max), ouvrez Personnalisation → Connecteurs → Les vôtres → Ajouter → Ajouter un connecteur personnalisé. En Team ou Enterprise, un propriétaire utilise d’abord Organization settings → Connectors → Add → Custom → Web. Saisissez Keyvo et l’URL de production ci-dessous, puis Continuer. Vérifiez OAuth et l’enregistrement automatique du client, gardez Se connecter maintenant, puis Ajouter. Choisissez Connecter et vérifiez le consentement Keyvo. Le compte Free testé autorisait un connecteur personnalisé. Si cette place est occupée, choisissez lequel conserver avant toute suppression. Supprimer un connecteur dans Claude ne prouve pas la révocation de son autorisation dans Keyvo.",
       claudeCode: `Configure Claude Code avec : claude mcp add --transport http maxvideoai ${MCP_PRODUCTION_RESOURCE_URL}. Guide-moi ensuite dans /mcp pour autoriser mon compte.`,
       openclawGateway: 'Configure le serveur distant maxvideoai avec Streamable HTTP et OAuth dans OpenClaw, puis lance openclaw mcp login maxvideoai. Vérifie d’abord le choix entre identité partagée et identité par demandeur.',
     },
     es: {
-      chatgptWeb: "En Plugins, elige Add → Add custom MCP server. Esta ruta actual no requiere activar antes Developer mode. Se siguen aplicando los permisos de la cuenta y del espacio. Usa el nombre MaxVideoAI y la dirección de producción indicada; conserva OAuth detectado. Revisa el aviso, elige Create as a plugin, después Connect y aprueba el acceso en maxvideoai.com. Evita la entrada Staging.",
-      claudeWeb: "Con un plan individual de Claude (Free, Pro o Max), abre Customize → Connectors → Your connectors → Add → Add custom connector. En Team o Enterprise, un propietario usa primero Organization settings → Connectors → Add → Custom → Web. Introduce MaxVideoAI y la URL de producción indicada, después Continue. Revisa OAuth y el registro automático del cliente, conserva Connect now y pulsa Add. Elige Connect y revisa el consentimiento de MaxVideoAI. La cuenta Free probada permitía un conector personalizado. Si la plaza está ocupada, decide cuál conservar antes de eliminarlo. Eliminar un conector en Claude no demuestra la revocación de su autorización en MaxVideoAI.",
+      chatgptWeb: "Si tu espacio permite servidores MCP personalizados, abre Plugins → Add → Add custom MCP server. Usa el nombre Keyvo y la dirección de producción indicada; conserva OAuth detectado. Revisa el aviso, elige Create as a plugin, después Connect y aprueba el acceso en maxvideoai.com. Evita la entrada Staging.",
+      claudeWeb: "Con un plan individual de Claude (Free, Pro o Max), abre Customize → Connectors → Your connectors → Add → Add custom connector. En Team o Enterprise, un propietario usa primero Organization settings → Connectors → Add → Custom → Web. Introduce Keyvo y la URL de producción indicada, después Continue. Revisa OAuth y el registro automático del cliente, conserva Connect now y pulsa Add. Elige Connect y revisa el consentimiento de Keyvo. La cuenta Free probada permitía un conector personalizado. Si la plaza está ocupada, decide cuál conservar antes de eliminarlo. Eliminar un conector en Claude no demuestra la revocación de su autorización en Keyvo.",
       claudeCode: `Configura Claude Code con: claude mcp add --transport http maxvideoai ${MCP_PRODUCTION_RESOURCE_URL}. Después guíame por /mcp para autorizar mi cuenta.`,
       openclawGateway: 'Configura el servidor remoto maxvideoai con Streamable HTTP y OAuth en OpenClaw y ejecuta openclaw mcp login maxvideoai. Comprueba primero la identidad compartida o por solicitante.',
     },
   };
   const instruction = setup[locale][hostId as keyof typeof setup.en];
-  if (locale === 'zh') return `${instruction ?? `指引我在 ${host} 中连接 MaxVideoAI。`}\n仅使用生产环境：${MCP_PRODUCTION_RESOURCE_URL}。指南：https://maxvideoai.com${guidePath}\n若出现 MaxVideoAI Staging，请不要使用，该环境账户独立。我会自己在浏览器中登录现有账户并确认权限。不要在对话中索要密码。返回后只检查 get_account_status 和 list_models，不报价、不生成、不支付。`;
+  if (locale === 'zh') return `${instruction ?? `指引我在 ${host} 中连接 Keyvo。`}\n仅使用生产环境：${MCP_PRODUCTION_RESOURCE_URL}。指南：https://maxvideoai.com${guidePath}\n若出现 MaxVideoAI Staging，请不要使用，该环境账户独立。我会自己在浏览器中登录现有账户并确认权限。不要在对话中索要密码。返回后只检查 get_account_status 和 list_models，不报价、不生成、不支付。`;
   if (locale === 'fr') {
-    return `${instruction ?? `Guide-moi pour connecter MaxVideoAI dans ${host}.`}\nUtilise uniquement la production : ${MCP_PRODUCTION_RESOURCE_URL}. Guide : https://maxvideoai.com${guidePath}\nSi une entrée MaxVideoAI Staging apparaît, n’utilise pas cette entrée : ses comptes sont distincts. Je me connecterai moi-même avec mon compte MaxVideoAI existant et validerai les accès dans le navigateur. Ne demande jamais mon mot de passe dans le chat. Après le retour, vérifie get_account_status et list_models uniquement, sans devis, génération ni paiement.`;
+    return `${instruction ?? `Guide-moi pour connecter Keyvo dans ${host}.`}\nUtilise uniquement la production : ${MCP_PRODUCTION_RESOURCE_URL}. Guide : https://maxvideoai.com${guidePath}\nSi une entrée MaxVideoAI Staging apparaît, n’utilise pas cette entrée : ses comptes sont distincts. Je me connecterai moi-même avec mon compte Keyvo existant et validerai les accès dans le navigateur. Ne demande jamais mon mot de passe dans le chat. Après le retour, vérifie get_account_status et list_models uniquement, sans devis, génération ni paiement.`;
   }
   if (locale === 'es') {
-    return `${instruction ?? `Guíame para conectar MaxVideoAI en ${host}.`}\nUsa solo producción: ${MCP_PRODUCTION_RESOURCE_URL}. Guía: https://maxvideoai.com${guidePath}\nSi aparece MaxVideoAI Staging, no uses esa entrada: sus cuentas son distintas. Iniciaré sesión con mi cuenta MaxVideoAI existente y aprobaré los permisos en el navegador. No pidas nunca mi contraseña en el chat. Después del regreso, comprueba solo get_account_status y list_models, sin precios, generación ni pagos.`;
+    return `${instruction ?? `Guíame para conectar Keyvo en ${host}.`}\nUsa solo producción: ${MCP_PRODUCTION_RESOURCE_URL}. Guía: https://maxvideoai.com${guidePath}\nSi aparece MaxVideoAI Staging, no uses esa entrada: sus cuentas son distintas. Iniciaré sesión con mi cuenta Keyvo existente y aprobaré los permisos en el navegador. No pidas nunca mi contraseña en el chat. Después del regreso, comprueba solo get_account_status y list_models, sin precios, generación ni pagos.`;
   }
-  return `${instruction ?? `Guide me through connecting MaxVideoAI in ${host}.`}\nUse production only: ${MCP_PRODUCTION_RESOURCE_URL}. Guide: https://maxvideoai.com${guidePath}\nIf MaxVideoAI Staging appears, do not use that entry: its accounts are separate. I will sign in with my existing MaxVideoAI account and approve access in the browser. Never ask for my password in chat. After returning, check get_account_status and list_models only, without quoting, generating or making a payment.`;
+  return `${instruction ?? `Guide me through connecting Keyvo in ${host}.`}\nUse production only: ${MCP_PRODUCTION_RESOURCE_URL}. Guide: https://maxvideoai.com${guidePath}\nIf MaxVideoAI Staging appears, do not use that entry: its accounts are separate. I will sign in with my existing Keyvo account and approve access in the browser. Never ask for my password in chat. After returning, check get_account_status and list_models only, without quoting, generating or making a payment.`;
 }
 
 export function buildIntegrationCopy({
@@ -165,7 +165,7 @@ export function getIntegrationInstallAction(locale: AppLocale, clientLabel: Inte
         ? '按照指南在自托管 n8n 中构建确定性工作流，再手动配置 OAuth2 凭据。'
         : isCodex
           ? '将请求粘贴到 Codex。获得您的批准后，它可以执行安装命令。'
-          : `将请求粘贴到 ${clientLabel}，它会说明在哪里添加 VideoAI，并指引您完成连接。`,
+          : `将请求粘贴到 ${clientLabel}，它会说明在哪里添加 Keyvo，并指引您完成连接。`,
       copyInstructionEnabled: !isN8n,
       showInstruction: isN8n ? '查看手动配置说明' : '查看将复制的内容',
       copyInstruction: isN8n ? '手动配置 n8n' : isCodex ? '复制并在 Codex 中安装' : `复制指令，在 ${clientLabel} 中获取帮助`,
@@ -188,7 +188,7 @@ export function getIntegrationInstallAction(locale: AppLocale, clientLabel: Inte
         ? 'Suivez le guide pour construire le workflow déterministe dans n8n auto-hébergé, puis configurez manuellement son identifiant OAuth2.'
         : isCodex
         ? 'Collez la demande dans Codex : il peut exécuter les commandes après votre autorisation.'
-        : `Collez la demande dans ${clientLabel} : il vous indique exactement où ajouter VideoAI et terminer la connexion.`,
+        : `Collez la demande dans ${clientLabel} : il vous indique exactement où ajouter Keyvo et terminer la connexion.`,
       copyInstructionEnabled: !isN8n,
       showInstruction: isN8n ? 'Voir la configuration manuelle' : 'Voir ce qui sera copié',
       copyInstruction: isN8n ? 'Configurer n8n manuellement' : isCodex ? 'Copier et installer dans Codex' : `Copier pour être guidé dans ${clientLabel}`,
@@ -210,7 +210,7 @@ export function getIntegrationInstallAction(locale: AppLocale, clientLabel: Inte
         ? 'Sigue la guía para construir el flujo determinista en n8n self-hosted y configura manualmente su credencial OAuth2.'
         : isCodex
         ? 'Pega la petición en Codex: podrá ejecutar los comandos después de tu autorización.'
-        : `Pega la petición en ${clientLabel}: te indicará exactamente dónde añadir VideoAI y completar la conexión.`,
+        : `Pega la petición en ${clientLabel}: te indicará exactamente dónde añadir Keyvo y completar la conexión.`,
       copyInstructionEnabled: !isN8n,
       showInstruction: isN8n ? 'Ver la configuración manual' : 'Ver qué se copiará',
       copyInstruction: isN8n ? 'Configurar n8n manualmente' : isCodex ? 'Copiar e instalar en Codex' : `Copiar para recibir ayuda en ${clientLabel}`,
@@ -231,7 +231,7 @@ export function getIntegrationInstallAction(locale: AppLocale, clientLabel: Inte
       ? 'Follow the guide to build the deterministic workflow in self-hosted n8n, then configure its OAuth2 credential manually.'
       : isCodex
       ? 'Paste the request into Codex. It can run the commands after you approve them.'
-      : `Paste the request into ${clientLabel}. It will show you exactly where to add VideoAI and finish connecting.`,
+      : `Paste the request into ${clientLabel}. It will show you exactly where to add Keyvo and finish connecting.`,
     copyInstructionEnabled: !isN8n,
     showInstruction: isN8n ? 'See the manual configuration' : 'See what will be copied',
     copyInstruction: isN8n ? 'Configure n8n manually' : isCodex ? 'Copy and install in Codex' : `Copy for guidance in ${clientLabel}`,

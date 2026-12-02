@@ -42,6 +42,6 @@ export const NANO_BANANA_2_1_FAL_ENGINE_REGISTRY: RawFalEngineEntry[] = [{
       ...(mode === 'i2i' ? { acceptsImageFormats: ['jpg', 'jpeg', 'png', 'webp', 'heic', 'heif'], maxUploadMB: 7 } : {}) } })),
   ...(editorialHero ? {media:{imagePath:editorialHero.display.url,videoUrl:editorialHero.original.url,altText:editorialHero.title}} : {}),
   defaultFalModelId: NANO21_MODEL_ID, type: 'image',
-  seo: { title: 'Nano Banana 2.1 | MaxVideoAI', description: 'Google Vertex image generation and editing with up to 14 references, 1K to 4K output and three reasoning levels.', canonicalPath: '/models/nano-banana-2-1' },
+  seo: { title: 'Nano Banana 2.1 | Keyvo', description: 'Google Vertex image generation and editing with up to 14 references, 1K to 4K output and three reasoning levels.', canonicalPath: '/models/nano-banana-2-1' },
   seoText: 'A distinct Google Vertex AI image model with fixed 1K, 2K and 4K customer prices.', prompts: [],
 }];

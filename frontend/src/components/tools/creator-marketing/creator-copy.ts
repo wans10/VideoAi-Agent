@@ -4,5 +4,6 @@ import { enCopy, enLabels } from './creator-copy.en';
 import { frCopy, frLabels } from './creator-copy.fr';
 import { esCopy, esLabels } from './creator-copy.es';
 import { zhCopy, zhLabels } from './creator-copy.zh';
-export function getCreatorMarketingCopy(locale: AppLocale, id: CreatorToolId) { return ({ en: enCopy, fr: frCopy, es: esCopy, zh: zhCopy })[locale][id]; }
+import { getVideoFocusMarketingCopy } from './video-focus-fix-copy';
+export function getCreatorMarketingCopy(locale: AppLocale, id: CreatorToolId) { return id === 'video-focus-fix' ? (getVideoFocusMarketingCopy(locale) ?? getVideoFocusMarketingCopy('en')) : ({ en: enCopy, fr: frCopy, es: esCopy, zh: zhCopy })[locale][id]; }
 export function getCreatorMarketingLabels(locale: AppLocale) { return ({ en: enLabels, fr: frLabels, es: esLabels, zh: zhLabels })[locale]; }

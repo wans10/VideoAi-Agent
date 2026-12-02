@@ -6,6 +6,7 @@ import test from 'node:test';
 import { buildGenerateValidationPayload } from '../frontend/app/api/generate/_lib/validation-payload';
 import type { ReferenceProvenanceIssue } from '../frontend/app/api/generate/_lib/attachment-references';
 import type { ReferenceBudgetMediaItem } from '../frontend/lib/reference-budget';
+import { MINIMAX_H3_MAX_ENGINE } from '../frontend/src/config/fal-engines/minimax-h3-max';
 import type { EngineInputSchema } from '../frontend/types/engines';
 
 const root = process.cwd();
@@ -48,6 +49,68 @@ const baseParams = {
   referenceMediaItems: [],
   referenceProvenanceIssues: [],
 };
+
+const h3KeyframeSlots = {
+  image_url: ['https://example.test/start.png'],
+  middle_image_url: ['https://example.test/middle.png'],
+  end_image_url: ['https://example.test/end.png'],
+};
+
+const h3ReferenceSlots = {
+  ...h3KeyframeSlots,
+  reference_image_urls: ['https://example.test/character-1.png', 'https://example.test/character-2.png'],
+};
+
+const h3ReferenceParams: Parameters<typeof buildGenerateValidationPayload>[0] = {
+  ...baseParams,
+  engineId: MINIMAX_H3_MAX_ENGINE.id,
+  mode: 'ref2v',
+  effectiveResolution: '768P',
+  audioEnabled: undefined,
+  validationDuration: 10,
+  lastFrameUrl: h3ReferenceSlots.end_image_url[0],
+  normalizedReferenceImages: h3ReferenceSlots.reference_image_urls,
+  inputSchema: MINIMAX_H3_MAX_ENGINE.inputSchema,
+  referenceValuesByField: h3ReferenceSlots,
+  referenceMediaItems: Object.entries(h3ReferenceSlots).flatMap(([fieldId, urls]) =>
+    urls.map((url) => ({ fieldId, kind: 'image', url }))
+  ),
+};
+
+// Keyvo runs H3 Max on MiniMax's own V2 API (minimax-h3-max.ts): reference mode has no start/middle/end frames
+// and no middle-frame time, so upstream's keyframe-in-reference requests are refused during request validation.
+test('MiniMax H3 Max reference mode refuses start, middle and end frames before billing (Keyvo V2 API)', () => {
+  const result = buildGenerateValidationPayload({
+    ...h3ReferenceParams,
+    validatedExtraInputValues: { middle_frame_time: 5 },
+  });
+
+  if (result.ok) assert.fail('Keyframes passed H3 Max reference validation');
+  assert.equal(result.status, 400);
+  assert.match(String(result.body.message ?? result.body.error), /is not supported for this engine mode/);
+});
+
+test('MiniMax H3 Max reference mode accepts character references on their own (Keyvo V2 API)', () => {
+  const result = buildGenerateValidationPayload({
+    ...h3ReferenceParams,
+    lastFrameUrl: null,
+    referenceValuesByField: { reference_image_urls: h3ReferenceSlots.reference_image_urls },
+    referenceMediaItems: h3ReferenceParams.referenceMediaItems.filter(({ fieldId }) => fieldId === 'reference_image_urls'),
+  });
+
+  if (!result.ok) assert.fail(String(result.body.message ?? result.body.error));
+  assert.deepEqual(result.payload.reference_image_urls, h3ReferenceSlots.reference_image_urls);
+  assert.equal(result.payload.middle_image_url, undefined);
+  assert.equal(result.payload.end_image_url, undefined);
+});
+
+test('MiniMax H3 Max schema exposes no middle frame or middle-frame time on Keyvo', () => {
+  const fields = [...(MINIMAX_H3_MAX_ENGINE.inputSchema?.required ?? []), ...(MINIMAX_H3_MAX_ENGINE.inputSchema?.optional ?? [])];
+  assert.equal(fields.some(({ id }) => id === 'middle_image_url' || id === 'middle_frame_time'), false);
+  for (const id of ['image_url', 'end_image_url']) {
+    assert.deepEqual(fields.find((field) => field.id === id)?.modes, ['i2v']);
+  }
+});
 
 test('generate route delegates validation payload and required input checks', () => {
   assert.ok(existsSync(helperPath), 'validation payload building should live in the generate route _lib folder');

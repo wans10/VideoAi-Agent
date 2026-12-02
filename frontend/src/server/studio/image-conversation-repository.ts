@@ -18,12 +18,20 @@ import {
 
 import {automaticallyNameStudioProject,readStudioProjectTitleFallbacks} from './conversation-project-naming';
 import {isUntitledStudioProject} from '@/lib/studio/conversation-project-title';
+import {
+  requestedStudioReplyLanguage, STUDIO_QUOTE_LANGUAGE_HISTORY_LIMIT, STUDIO_REPLY_LANGUAGE_SQL_PREFILTER,
+  type StudioQuoteLanguageContext, type StudioTurnLanguageInput,
+} from './conversation-language';
+
+import {registeredStudioMessage, type StoredStudioDraft, type StudioRecalledReference} from './project-reference-registry';
 
 export type StoredImageTurn = {
+  /** Server-selected sources for this execution, saved only with its draft. */
+  recalledReferences?: StudioRecalledReference[];
   request_id: string;
   request_hash: string;
   input_json: ImageTurnInput;
-  draft_json: ImageDraft | null;
+  draft_json: StoredStudioDraft | null;
   draft_reference_fingerprint: string | null;
   quote_id: string | null;
   state: "thinking" | "ready" | "failed";
@@ -62,17 +70,55 @@ export async function listImageTurns(
   );
 }
 
-async function expirePreparedCreationQuotes(actor: StudioGenerationActor, executor: TransactionQueryExecutor) {
+/** Keep director history anchored at the submitted turn even during a retry of an older segment. */
+export async function listReadyImageHistory(actor: StudioGenerationActor, requestId: string): Promise<StoredImageTurn[]> {
+  return query(`SELECT ${IMAGE_TURN_COLUMNS} FROM studio_image_turns
+    WHERE user_id=$1 AND project_id=$2 AND state='ready' AND (created_at,request_id)<(
+      SELECT created_at,request_id FROM studio_image_turns WHERE user_id=$1 AND project_id=$2 AND request_id=$3
+    ) ORDER BY created_at DESC,request_id DESC LIMIT 30`, [actor.userId, actor.projectId, requestId]);
+}
+
+const priorQuoteLanguageInputs = `FROM studio_image_turns
+    WHERE user_id=$1 AND project_id=$2 AND jsonb_typeof(input_json->'message')='string'
+      AND (created_at,request_id)<(
+        SELECT created_at,request_id FROM studio_image_turns WHERE user_id=$1 AND project_id=$2 AND request_id=$3
+      )`;
+
+/** Read one page prefix. Only actual language commands may outlive the bounded lexical context. */
+export async function readQuoteLanguageContext(actor: StudioGenerationActor, beforeRequestId: string): Promise<StudioQuoteLanguageContext> {
+  const { userId, projectId } = actor;
+  const limit = STUDIO_QUOTE_LANGUAGE_HISTORY_LIMIT;
+  const recent = await query<StudioTurnLanguageInput & { request_id: string }>(`
+    SELECT request_id, input_json->>'message' AS message, input_json->>'locale' AS locale
+    ${priorQuoteLanguageInputs}
+    ORDER BY created_at DESC,request_id DESC LIMIT $4
+  `, [userId, projectId, beforeRequestId, limit]);
+  let precedingCommand = recent.map(turn => requestedStudioReplyLanguage(turn.message)).find(Boolean);
+  let cursor = recent.length === limit ? recent.at(-1)?.request_id : undefined;
+  while (!precedingCommand && cursor) {
+    const candidates = await query<{request_id: string; message: string}>(`
+      SELECT request_id, input_json->>'message' AS message
+      ${priorQuoteLanguageInputs}
+      AND regexp_replace(normalize(input_json->>'message', NFD), U&'[\\0300-\\036F]', '', 'g') ~* $5
+      ORDER BY created_at DESC,request_id DESC LIMIT $4
+    `, [userId, projectId, cursor, limit, STUDIO_REPLY_LANGUAGE_SQL_PREFILTER]);
+    precedingCommand = candidates.map(turn => requestedStudioReplyLanguage(turn.message)).find(Boolean);
+    cursor = candidates.length === limit ? candidates.at(-1)?.request_id : undefined;
+  }
+  return { recent: recent.map(({ message, locale }) => ({ message, locale })), precedingCommand };
+}
+
+async function expirePreparedCreationQuotes(actor: StudioGenerationActor, executor: TransactionQueryExecutor, keep?: string) {
   await executor.query(
-    "UPDATE mcp_generation_quotes SET state = 'expired', updated_at = clock_timestamp() WHERE user_id = $1 AND auth_origin = 'studio-session' AND studio_project_id = $2 AND state = 'prepared'",
-    [actor.userId, actor.projectId],
+    "UPDATE mcp_generation_quotes SET state = 'expired', updated_at = clock_timestamp() WHERE user_id = $1 AND auth_origin = 'studio-session' AND studio_project_id = $2 AND state = 'prepared' AND quote_id IS DISTINCT FROM $3::uuid",
+    [actor.userId, actor.projectId, keep ?? null],
   );
 }
 
 export async function claimImageTurn(
   actor: StudioGenerationActor,
   input: ImageTurnInput,
-  options: {allowRecordedResponseRecovery?: boolean;taskWorkerId?:string} = {},
+  options: {allowRecordedResponseRecovery?: boolean;taskWorkerId?:string;renewalQuoteId?:string} = {},
 ): Promise<{ turn: StoredImageTurn; claimed: boolean; responseReplayOnly?: boolean }> {
   const parsed = imageTurnInputSchema.parse(input);
   const hash = createHash("sha256").update(stableJson(parsed)).digest("hex");
@@ -98,7 +144,7 @@ export async function claimImageTurn(
         WHERE s.user_id=$1 AND s.project_id=$2 AND s.request_id=$3`,[actor.userId,actor.projectId,parsed.requestId]))[0];
       if(task){
         if(!options.taskWorkerId&&existing?.state==='ready')return {turn:existing,claimed:false};
-        if(task.state!=='running'||task.worker_id!==options.taskWorkerId||task.segment_request_id!==parsed.requestId||stableJson({...task.input_json,requestId:parsed.requestId})!==stableJson(parsed))throw new AgentApiError('RATE_LIMITED','This task is queued or has another active worker.');
+        if(task.state!=='running'||task.worker_id!==options.taskWorkerId||task.segment_request_id!==parsed.requestId||stableJson({...registeredStudioMessage(task.input_json),requestId:parsed.requestId})!==stableJson(parsed))throw new AgentApiError('RATE_LIMITED','This task is queued or has another active worker.');
       }else if(parsed.taskBudget)throw new AgentApiError('ENGINE_UNAVAILABLE','Review and enqueue this task before dispatch.');
       const another=await executor.query("SELECT request_id FROM studio_tasks WHERE user_id=$1 AND state IN ('queued','running','unknown') AND request_id IS DISTINCT FROM $2::uuid LIMIT 1",[actor.userId,task?.request_id??null]);
       if(another.length)throw new AgentApiError('RATE_LIMITED','Finish or recover the previous Studio task.');
@@ -154,6 +200,7 @@ export async function claimImageTurn(
         [actor.userId, actor.projectId, parsed.renewedFromRequestId],
       ))[0];
       if (!renewal || !hasDraftCreation(renewal.draft_json) || !renewal.quote_id
+        || (options.renewalQuoteId && renewal.quote_id !== options.renewalQuoteId)
         || renewal.input_json.message !== parsed.message
         || stableJson(renewal.input_json.shotPlanRevision ?? null) !== stableJson(parsed.shotPlanRevision ?? null)
         || stableJson(renewal.input_json.references) !== stableJson(parsed.references)
@@ -167,9 +214,27 @@ export async function claimImageTurn(
       if (!quote || quote.job_id || !(quote.state === "expired" || (quote.state === "prepared" && quote.expires_at <= clock)))
         throw new AgentApiError("QUOTE_EXPIRED", "Only an expired, unconfirmed quote can be renewed. Review the existing generation first.");
     }
+    if (!existing && renewal && options.renewalQuoteId) {
+      // Concurrent clients can hold different retry IDs for the same expired quote.
+      const [successor] = await executor.query<StoredImageTurn>(
+        `WITH RECURSIVE successors(request_id) AS (
+           SELECT request_id FROM studio_image_turns WHERE user_id=$1 AND project_id=$2 AND request_id=$3
+           UNION SELECT child.request_id FROM studio_image_turns child
+             JOIN successors parent ON child.input_json->>'renewedFromRequestId'=parent.request_id::text
+             WHERE child.user_id=$1 AND child.project_id=$2
+         ) SELECT ${IMAGE_TURN_COLUMNS.split(', ').map(column => 't.' + column).join(', ')}
+         FROM successors s JOIN studio_image_turns t ON t.request_id=s.request_id AND t.user_id=$1 AND t.project_id=$2
+         JOIN mcp_generation_quotes q ON q.quote_id=t.quote_id AND q.user_id=t.user_id AND q.studio_project_id=t.project_id
+         WHERE s.request_id<>$3 AND t.state='ready' AND q.auth_origin='studio-session' AND (q.job_id IS NOT NULL
+           OR q.state IN ('accepted','claimed') OR (q.state='prepared' AND q.expires_at>clock_timestamp()))
+         ORDER BY (q.job_id IS NOT NULL OR q.state IN ('accepted','claimed')) DESC,t.created_at DESC,t.request_id DESC LIMIT 1`,
+        [actor.userId, actor.projectId, renewal.request_id],
+      );
+      if (successor) return {turn: successor, claimed: false};
+    }
     // A saved creation retry resumes that intent; a new message has no creation
     // intent yet and may only ask for clarification about the current quote.
-    if (hasDraftCreation(existing?.draft_json ?? renewal?.draft_json ?? null))
+    if (!options.renewalQuoteId && hasDraftCreation(existing?.draft_json ?? renewal?.draft_json ?? null))
       await expirePreparedCreationQuotes(actor, executor);
     const lease = options.taskWorkerId??randomUUID();
     const rows = existing
@@ -200,7 +265,8 @@ export async function persistImageDraft(
   draft: ImageDraft,
   referenceFingerprint: string,
 ) {
-  const parsed = imageDraftSchema.parse(draft);
+  const validated = imageDraftSchema.parse(draft);
+  const parsed: StoredStudioDraft = turn.recalledReferences ? {...validated, recalledReferences: turn.recalledReferences} : validated;
   await withDbTransaction(async executor => {
     await executor.query("SELECT pg_advisory_xact_lock(hashtextextended($1, 0))", [`studio-image:${actor.userId}`]);
     const rows = await executor.query(
@@ -230,7 +296,9 @@ export async function attachImageQuote(
   turn: StoredImageTurn,
   quoteId: string,
   executor: TransactionQueryExecutor,
+  supersedePrevious = false,
 ) {
+  if (supersedePrevious) await expirePreparedCreationQuotes(actor, executor, quoteId);
   const rows = await executor.query(
     `UPDATE studio_image_turns SET quote_id = $5, state = 'ready', updated_at = clock_timestamp() WHERE user_id = $1 AND project_id = $2 AND request_id = $3 AND lease_id = $4 AND state = 'thinking' AND draft_json IS NOT NULL RETURNING request_id`,
     [actor.userId, actor.projectId, turn.request_id, turn.lease_id, quoteId],
