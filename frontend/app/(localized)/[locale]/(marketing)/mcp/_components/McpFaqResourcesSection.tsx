@@ -28,7 +28,7 @@ export function McpFaqResourcesSection({ copy, lastChecked, locale, publication 
     <section id="faq" className="mcp-faq mcp-section">
       <div className="container-page mcp-faq-grid">
         <div>
-          <p className="mcp-eyebrow">MCP · VIDEOAI</p>
+          <p className="mcp-eyebrow">MCP · KEYVO</p>
           <h2>{editorial.faqTitle}</h2>
           <p className="mcp-check-date">{copy.answers.updatedLabel} · <time dateTime={lastChecked}>{formatMcpCheckpointDate(locale, lastChecked)}</time></p>
           <div className="mcp-faq-resources">

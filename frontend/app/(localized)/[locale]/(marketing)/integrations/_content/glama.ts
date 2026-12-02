@@ -8,7 +8,7 @@ export const glamaText = {
     setup: 'Explore the connector in Glama', steps: [
       ['Open the connector', 'In Server Details, check the com.maxvideoai publisher, the remote endpoint and OAuth support.'],
       ['Choose a tool', 'Under Available Tools, select Inspect beside list_models to open the MCP Inspector.'],
-      ['Read the schema', 'Look at the available inputs. When you want to call a tool, connect the MaxVideoAI account that holds your library.'],
+      ['Read the schema', 'Look at the available inputs. When you want to call a tool, connect the Keyvo account that holds your library.'],
     ], tool: 'Inspect list_models', toolHelp: 'This read-only tool lists the models available to the connected account. Open it in the inspector to see the input schema.', docs: 'MCP documentation',
   },
   fr: {
@@ -18,7 +18,7 @@ export const glamaText = {
     setup: 'Explorer le connecteur dans Glama', steps: [
       ['Ouvrir le connecteur', 'Dans Server Details, vérifiez l’éditeur com.maxvideoai, l’adresse du serveur et la prise en charge d’OAuth.'],
       ['Choisir un outil', 'Sous Available Tools, cliquez sur Inspect à côté de list_models pour ouvrir le MCP Inspector.'],
-      ['Lire les paramètres', 'Consultez les entrées disponibles. Pour exécuter un outil, connectez le compte MaxVideoAI qui contient votre bibliothèque.'],
+      ['Lire les paramètres', 'Consultez les entrées disponibles. Pour exécuter un outil, connectez le compte Keyvo qui contient votre bibliothèque.'],
     ], tool: 'Inspecter list_models', toolHelp: 'Cet outil de lecture liste les modèles disponibles pour le compte connecté. Ouvrez-le dans l’inspecteur pour consulter ses paramètres.', docs: 'Documentation MCP',
   },
   es: {
@@ -28,7 +28,7 @@ export const glamaText = {
     setup: 'Explora el conector en Glama', steps: [
       ['Abre el conector', 'En Server Details, comprueba el editor com.maxvideoai, la dirección del servidor y la compatibilidad con OAuth.'],
       ['Elige una herramienta', 'En Available Tools, selecciona Inspect junto a list_models para abrir MCP Inspector.'],
-      ['Lee los parámetros', 'Revisa los campos disponibles. Para ejecutar una herramienta, conecta la cuenta de MaxVideoAI que contiene tu biblioteca.'],
+      ['Lee los parámetros', 'Revisa los campos disponibles. Para ejecutar una herramienta, conecta la cuenta de Keyvo que contiene tu biblioteca.'],
     ], tool: 'Inspeccionar list_models', toolHelp: 'Esta herramienta de lectura enumera los modelos disponibles para la cuenta conectada. Ábrela en el inspector para ver los parámetros.', docs: 'Documentación MCP',
   },
   zh: {

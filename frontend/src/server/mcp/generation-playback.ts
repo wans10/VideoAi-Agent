@@ -30,7 +30,7 @@ export function withSavedVideoLink(recovery: AgentGenerationRecovery): AgentGene
   return {
     ...recovery,
     openUrl: viewer.href,
-    library: { ...recovery.library, url: viewer.href, label: 'Open this saved video in your MaxVideoAI library' },
+    library: { ...recovery.library, url: viewer.href, label: 'Open this saved video in your Keyvo library' },
   };
 }
 

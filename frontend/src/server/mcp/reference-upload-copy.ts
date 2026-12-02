@@ -1,9 +1,9 @@
 export const REFERENCE_UPLOAD_COPY = {
   en: {
     title: 'Import private references',
-    summary: 'Choose up to 8 files. They are saved in your connected MaxVideoAI library.',
+    summary: 'Choose up to 8 files. They are saved in your connected Keyvo library.',
     choose: 'Choose files',
-    add: 'Add to MaxVideoAI',
+    add: 'Add to Keyvo',
     tooMany: 'Choose no more than 8 files.',
     invalidSize: 'Each file must be nonempty and within the upload size limit.',
     selected: '{n} file(s) selected',
@@ -14,9 +14,9 @@ export const REFERENCE_UPLOAD_COPY = {
   },
   fr: {
     title: 'Importer des références privées',
-    summary: 'Choisissez jusqu’à 8 fichiers. Ils seront enregistrés dans la bibliothèque de votre compte MaxVideoAI connecté.',
+    summary: 'Choisissez jusqu’à 8 fichiers. Ils seront enregistrés dans la bibliothèque de votre compte Keyvo connecté.',
     choose: 'Choisir des fichiers',
-    add: 'Ajouter à MaxVideoAI',
+    add: 'Ajouter à Keyvo',
     tooMany: 'Choisissez 8 fichiers au maximum.',
     invalidSize: 'Chaque fichier doit être non vide et respecter la taille maximale autorisée.',
     selected: 'Fichiers sélectionnés : {n}',
@@ -27,9 +27,9 @@ export const REFERENCE_UPLOAD_COPY = {
   },
   es: {
     title: 'Importar referencias privadas',
-    summary: 'Elige hasta 8 archivos. Se guardarán en la biblioteca de la cuenta de MaxVideoAI que has conectado.',
+    summary: 'Elige hasta 8 archivos. Se guardarán en la biblioteca de la cuenta de Keyvo que has conectado.',
     choose: 'Elegir archivos',
-    add: 'Añadir a MaxVideoAI',
+    add: 'Añadir a Keyvo',
     tooMany: 'Elige un máximo de 8 archivos.',
     invalidSize: 'Cada archivo debe tener contenido y respetar el tamaño máximo permitido.',
     selected: 'Archivos seleccionados: {n}',

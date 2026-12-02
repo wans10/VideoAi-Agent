@@ -1,12 +1,12 @@
 {
   "en": {
     "access": {
-      "question": "Where can I use MaxVideoAI?",
-      "answer": "Use the same MaxVideoAI plugin in ChatGPT and Codex. In Claude, add MaxVideoAI as a custom MCP connector. OpenClaw offers a skill, and self-hosted n8n has a workflow template with a human approval step."
+      "question": "Where can I use Keyvo?",
+      "answer": "Use the same Keyvo plugin in ChatGPT and Codex. In Claude, add Keyvo as a custom MCP connector. OpenClaw offers a skill, and self-hosted n8n has a workflow template with a human approval step."
     },
     "installation": {
-      "question": "How do I install MaxVideoAI in ChatGPT or Codex?",
-      "answer": "Install MaxVideoAI from the plugin directory. In ChatGPT, select it in the conversation. In a supported Codex task, open Sources → Use plugins and choose MaxVideoAI. On first use, sign in to MaxVideoAI or create your account on maxvideoai.com. For a standalone Codex CLI, follow the versioned package instructions in the Codex guide.",
+      "question": "How do I install Keyvo in ChatGPT or Codex?",
+      "answer": "Install Keyvo from the plugin directory. In ChatGPT, select it in the conversation. In a supported Codex task, open Sources → Use plugins and choose Keyvo. On first use, sign in to Keyvo or create your account on app.keyvo.cn. For a standalone Codex CLI, follow the versioned package instructions in the Codex guide.",
       "action": "Open the ChatGPT directory listing"
     },
     "automation": {
@@ -16,17 +16,17 @@
     },
     "creation": {
       "question": "Can I add sound or subtitles to a video?",
-      "answer": "Yes. With the MaxVideoAI plugin you can create a voice-over or sound effects, edit images and ask Studio to subtitle a clip from your library. In other MCP clients, the tools available for that connection determine which steps you can run."
+      "answer": "Yes. With the Keyvo plugin you can create a voice-over or sound effects, edit images and ask Studio to subtitle a clip from your library. In other MCP clients, the tools available for that connection determine which steps you can run."
     }
   },
   "fr": {
     "access": {
-      "question": "Où puis-je utiliser MaxVideoAI ?",
-      "answer": "Le même plugin MaxVideoAI s’utilise dans ChatGPT et dans Codex. Dans Claude, ajoutez MaxVideoAI comme connecteur MCP personnalisé. OpenClaw propose un skill et n8n auto-hébergé un modèle de workflow avec validation humaine."
+      "question": "Où puis-je utiliser Keyvo ?",
+      "answer": "Le même plugin Keyvo s’utilise dans ChatGPT et dans Codex. Dans Claude, ajoutez Keyvo comme connecteur MCP personnalisé. OpenClaw propose un skill et n8n auto-hébergé un modèle de workflow avec validation humaine."
     },
     "installation": {
-      "question": "Comment installer MaxVideoAI dans ChatGPT ou Codex ?",
-      "answer": "Installez MaxVideoAI depuis l’annuaire des plugins. Dans ChatGPT, sélectionnez-le dans la conversation. Dans une tâche Codex compatible, ouvrez Sources → Use plugins et choisissez MaxVideoAI. À la première utilisation, connectez-vous à MaxVideoAI ou créez votre compte sur maxvideoai.com. Pour Codex en ligne de commande, le guide Codex indique comment installer le paquet versionné.",
+      "question": "Comment installer Keyvo dans ChatGPT ou Codex ?",
+      "answer": "Installez Keyvo depuis l’annuaire des plugins. Dans ChatGPT, sélectionnez-le dans la conversation. Dans une tâche Codex compatible, ouvrez Sources → Use plugins et choisissez Keyvo. À la première utilisation, connectez-vous à Keyvo ou créez votre compte sur app.keyvo.cn. Pour Codex en ligne de commande, le guide Codex indique comment installer le paquet versionné.",
       "action": "Ouvrir la fiche dans l’annuaire ChatGPT"
     },
     "automation": {
@@ -36,17 +36,17 @@
     },
     "creation": {
       "question": "Puis-je ajouter du son ou des sous-titres à une vidéo ?",
-      "answer": "Oui. Le plugin MaxVideoAI permet de créer une voix off ou des bruitages, de retoucher des images et de demander à Studio de sous-titrer un clip de votre bibliothèque. Dans les autres clients MCP, les étapes disponibles dépendent des outils exposés à la connexion."
+      "answer": "Oui. Le plugin Keyvo permet de créer une voix off ou des bruitages, de retoucher des images et de demander à Studio de sous-titrer un clip de votre bibliothèque. Dans les autres clients MCP, les étapes disponibles dépendent des outils exposés à la connexion."
     }
   },
   "es": {
     "access": {
-      "question": "¿Dónde puedo usar MaxVideoAI?",
-      "answer": "El mismo plugin de MaxVideoAI funciona en ChatGPT y en Codex. En Claude, añade MaxVideoAI como conector MCP personalizado. OpenClaw ofrece una skill y n8n autoalojado dispone de una plantilla de flujo de trabajo con aprobación humana."
+      "question": "¿Dónde puedo usar Keyvo?",
+      "answer": "El mismo plugin de Keyvo funciona en ChatGPT y en Codex. En Claude, añade Keyvo como conector MCP personalizado. OpenClaw ofrece una skill y n8n autoalojado dispone de una plantilla de flujo de trabajo con aprobación humana."
     },
     "installation": {
-      "question": "¿Cómo instalo MaxVideoAI en ChatGPT o en Codex?",
-      "answer": "Instala MaxVideoAI desde el directorio de plugins. En ChatGPT, selecciónalo en la conversación. En una tarea compatible de Codex, abre Sources → Use plugins y elige MaxVideoAI. La primera vez, inicia sesión en MaxVideoAI o crea tu cuenta en maxvideoai.com. Si trabajas con Codex en el terminal, la guía de Codex explica cómo instalar el paquete versionado.",
+      "question": "¿Cómo instalo Keyvo en ChatGPT o en Codex?",
+      "answer": "Instala Keyvo desde el directorio de plugins. En ChatGPT, selecciónalo en la conversación. En una tarea compatible de Codex, abre Sources → Use plugins y elige Keyvo. La primera vez, inicia sesión en Keyvo o crea tu cuenta en app.keyvo.cn. Si trabajas con Codex en el terminal, la guía de Codex explica cómo instalar el paquete versionado.",
       "action": "Abrir la ficha en el directorio de ChatGPT"
     },
     "automation": {
@@ -56,7 +56,7 @@
     },
     "creation": {
       "question": "¿Puedo añadir sonido o subtítulos a un vídeo?",
-      "answer": "Sí. Con el plugin de MaxVideoAI puedes crear una voz en off o efectos de sonido, editar imágenes y pedir a Studio que subtitule un clip de tu biblioteca. En otros clientes MCP, las acciones disponibles dependen de las herramientas que ofrezca la conexión."
+      "answer": "Sí. Con el plugin de Keyvo puedes crear una voz en off o efectos de sonido, editar imágenes y pedir a Studio que subtitule un clip de tu biblioteca. En otros clientes MCP, las acciones disponibles dependen de las herramientas que ofrezca la conexión."
     }
   }
 }

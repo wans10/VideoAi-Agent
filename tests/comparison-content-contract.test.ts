@@ -9,6 +9,7 @@ import {
 } from '../frontend/app/(localized)/[locale]/(marketing)/ai-video-engines/[slug]/_lib/compare-page-overrides.ts';
 import { isPublishedComparisonSlug } from '../frontend/lib/compare-hub/data.ts';
 import { getIndexableComparisonLocales } from '../frontend/lib/compare-hub/indexation.ts';
+import { normalizeLegacyBrandDeep } from '../frontend/lib/seo/brand-text.ts';
 import { buildSeoMetadata } from '../frontend/lib/seo/metadata.ts';
 import { comparisonInvolvesHiddenModel } from './helpers/keyvo-hidden-comparisons.ts';
 import type { ComparePageContentDocument } from '../frontend/app/(localized)/[locale]/(marketing)/ai-video-engines/[slug]/_lib/compare-page-overrides-types.ts';
@@ -205,7 +206,8 @@ test('the stable loader returns every exact requested locale projection', () => 
   for (const fileName of contentFiles()) {
     const document = loadDocument(fileName);
     for (const locale of LOCALES) {
-      assert.deepEqual(getComparePageOverride(locale, document.slug), document[locale], `${locale} ${document.slug}`);
+      // Keyvo deviation: the loader shows the Keyvo name wherever authored copy still carries an upstream brand name.
+      assert.deepEqual(getComparePageOverride(locale, document.slug), normalizeLegacyBrandDeep(document[locale]), `${locale} ${document.slug}`);
     }
   }
 });

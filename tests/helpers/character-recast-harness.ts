@@ -167,7 +167,7 @@ export async function recastHarness(t: TestContext, options: {userId?:string} = 
         ...runtime,
         submitPaidGeneration: provider.submit,
         ...(legacyModelPricing ? { reserveInitialJob: (input, dependencies) =>
-          reservePaidGenerationInitialJob({ ...input, customerProductLabel: 'MaxVideoAI Recast' }, dependencies) } : {}),
+          reservePaidGenerationInitialJob({ ...input, customerProductLabel: 'Keyvo Recast' }, dependencies) } : {}),
       },
     });
 

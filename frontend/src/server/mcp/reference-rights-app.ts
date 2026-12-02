@@ -81,7 +81,7 @@ export function registerReferenceRightsApp(server: McpServer, principal: AgentPr
 
   server.registerTool('record_reference_choice', {
     title: 'Save my reference permissions',
-    description: 'Record the affirmative choice made on the MaxVideoAI reference permissions card.',
+    description: 'Record the affirmative choice made on the Keyvo reference permissions card.',
     inputSchema: z.object({ challenge: z.string().max(128), locale: z.enum(['fr', 'es', 'en']),
       accepted: z.literal(true), version: z.literal(REFERENCE_RIGHTS_VERSION) }).strict(),
     outputSchema: withToolErrorOutput(choiceSchema),

@@ -2,6 +2,8 @@ import Image, { getImageProps } from 'next/image';
 import Link from 'next/link';
 import { ArrowDown, ArrowUpRight } from 'lucide-react';
 import type { AppLocale } from '@/i18n/locales';
+import { PRODUCT_BRAND_NAME } from '@/lib/product-brand';
+import { SITE_ORIGIN } from '@/lib/siteOrigin';
 import type { McpPublicationState } from '@/lib/mcp-publication';
 import { buildLoginHref } from '@/lib/auth-entry-href';
 import { getMcpClientActionConfig } from '@/lib/mcp-integration-registry';
@@ -31,9 +33,9 @@ export function McpHeroSection({ locale, publication, copy }: {
       {live && <link rel="preload" as="image" media="(min-width: 700px)" imageSrcSet={srcSet} imageSizes={sizes} fetchPriority="high" />}
       <div className="container-page hub-opening-grid">
         <div className="hub-arrival">
-          <h1>{labels.brandFirst ? <>MaxVideoAI <span>{labels.title}</span></> : <><span>{labels.title}</span> MaxVideoAI</>}</h1>
+          <h1>{labels.brandFirst ? <>{PRODUCT_BRAND_NAME} <span>{labels.title}</span></> : <><span>{labels.title}</span> {PRODUCT_BRAND_NAME}</>}</h1>
           <p className="hub-lead">{live ? labels.lead : copy.hero.previewIntro}</p>
-          {live && <p className="hub-account">{labels.beforeSignIn}<Link href={buildLoginHref({ mode: 'signin', locale, nextPath })}>{labels.signIn}</Link>{labels.or}<Link href={buildLoginHref({ mode: 'signup', locale, nextPath })}>{labels.signUp}</Link>{labels.beforeBilling}<Link href="/billing">maxvideoai.com</Link>{labels.afterBilling}</p>}
+          {live && <p className="hub-account">{labels.beforeSignIn}<Link href={buildLoginHref({ mode: 'signin', locale, nextPath })}>{labels.signIn}</Link>{labels.or}<Link href={buildLoginHref({ mode: 'signup', locale, nextPath })}>{labels.signUp}</Link>{labels.beforeBilling}<Link href="/billing">{new URL(SITE_ORIGIN).host}</Link>{labels.afterBilling}</p>}
           <div className="hub-actions">
             {installUrl && <McpDirectoryInstallLink client="chatgpt" locale={locale} href={installUrl} className="mcp-button">
               <McpIntegrationMark integration="chatgpt" size={17} className="h-[17px] w-[17px]"/>{labels.install}<ArrowUpRight size={16} aria-hidden="true"/>

@@ -145,7 +145,7 @@ test('ChatGPT reference card requires a personal click and shares one account re
   await expect(chatPage.getByRole('button',{name:'Accepter et continuer'})).toBeVisible();
   await chatPage.getByRole('button',{name:'Accepter et continuer'}).click();
   await expect(chatPage.getByRole('status')).toContainText('Veuillez réessayer');
-  await expect(chatPage.getByRole('link',{name:'Ouvrir mon compte MaxVideoAI'})).toHaveAttribute('href',String(secondCard.structuredContent?.accountUrl));
+  await expect(chatPage.getByRole('link',{name:'Ouvrir mon compte Keyvo'})).toHaveAttribute('href',String(secondCard.structuredContent?.accountUrl));
   assert.equal(await hasReferenceRights(b.userId),false);
   privateToolLive = true;
   await chatPage.getByRole('button',{name:'Accepter et continuer'}).click();

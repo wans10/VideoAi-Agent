@@ -728,7 +728,7 @@ function buildGenerationResultAppV6Html(): string {
         if (frameReuseUrl) await startDownload(frameReuseUrl);
       });
       downloadButton.addEventListener('click', async () => {`)
-    .replace(/\bMaxVideoAI\b/g, PRODUCT_BRAND_NAME);
+    .replace(/\b(?:Max)?VideoAI\b/g, PRODUCT_BRAND_NAME);
 }
 
 // Keep deployed v6 bytes frozen; v7 also supports Audio reuse on the review app.
@@ -742,11 +742,11 @@ function buildGenerationResultAppV7Html(): string {
 }
 
 export function buildGenerationResultAppV8Html(): string {
-  return generationResultDocument(buildGenerationResultAppV7Html(), resultPlayerScriptV8).replace(/\bMaxVideoAI\b/g, PRODUCT_BRAND_NAME);
+  return generationResultDocument(buildGenerationResultAppV7Html(), resultPlayerScriptV8).replace(/\b(?:Max)?VideoAI\b/g, PRODUCT_BRAND_NAME);
 }
 
 export function buildGenerationResultAppHtml(): string {
-  return currentGenerationResultDocument(buildGenerationResultAppV7Html()).replace(/\bMaxVideoAI\b/g, PRODUCT_BRAND_NAME);
+  return currentGenerationResultDocument(buildGenerationResultAppV7Html()).replace(/\b(?:Max)?VideoAI\b/g, PRODUCT_BRAND_NAME);
 }
 
 export function registerGenerationResultApp(server: McpServer, profile: McpDistributionProfile = 'direct'): void {

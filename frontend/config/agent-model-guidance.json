@@ -325,7 +325,7 @@
     ],
     "considerations": [
       "Output duration is 3–20 whole seconds; no final frame, Modify, Extend, structured shot plan, voice binding or FPS control.",
-      "Reference videos and subject videos share 20 seconds total. Video subjects are 3–8 seconds. MaxVideoAI initially limits the request to 15 originals including subject views.",
+      "Reference videos and subject videos share 20 seconds total. Video subjects are 3–8 seconds. Keyvo initially limits the request to 15 originals including subject views.",
       "Describe sound in the prompt. Availability and exact prices come from live details and a current quote."
     ],
     "evidenceUrls": [
@@ -346,7 +346,7 @@
     ],
     "considerations": [
       "Use live model details to select the supported mode and its controls.",
-      "Benchmark scores are provisional editorial estimates from documentation and early external reports, not controlled MaxVideoAI results. No 1080p, 4K or native Draft-to-final workflow.",
+      "Benchmark scores are provisional editorial estimates from documentation and early external reports, not controlled Keyvo results. No 1080p, 4K or native Draft-to-final workflow.",
       "Up to 10 image, 5 video and 5 audio references; audio-only references and MP4/MOV output are supported.",
       "Use the current canonical quote; video inputs affect the billable duration."
     ],

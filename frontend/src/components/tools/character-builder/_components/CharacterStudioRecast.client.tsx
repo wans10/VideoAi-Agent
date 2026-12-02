@@ -234,7 +234,7 @@ function RecastScene({ copy, navigation, active, selection, characterLibrary,
         >
           <div className="pt-1">
             <div className="flex items-center justify-between gap-2">
-              <h2 className="text-sm font-semibold">MaxVideoAI Recast</h2>
+              <h2 className="text-sm font-semibold">Keyvo Recast</h2>
               <button type="button" data-recast-new disabled={locked || clearing} onClick={() => onNew(dirty)}
                 className="flex min-h-9 shrink-0 items-center gap-1 rounded-lg border border-border px-2 text-xs disabled:opacity-50">
                 <Plus size={13} aria-hidden="true" />{sessionCopy.newScene}

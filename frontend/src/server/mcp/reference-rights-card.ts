@@ -3,9 +3,9 @@ import { referenceRightsCopy, REFERENCE_RIGHTS_VERSION } from '@/lib/reference-r
 export const REFERENCE_RIGHTS_CARD = 'ui://maxvideoai/reference-rights-v1.html';
 
 const messages = {
-  fr: { account: 'Ouvrir mon compte MaxVideoAI', saved: 'Accord enregistré pour votre compte MaxVideoAI.', canceled: 'Annulé. Vous pouvez continuer à créer avec du texte seul.', resume: 'Reprenez la préparation de ma demande avec référence. Présentez-moi le devis avant toute dépense.' },
-  en: { account: 'Open my MaxVideoAI account', saved: 'Reference permissions saved for your MaxVideoAI account.', canceled: 'Canceled. You can still create with text alone.', resume: 'Resume preparing my reference request. Show me the quote before any paid action.' },
-  es: { account: 'Abrir mi cuenta MaxVideoAI', saved: 'Aceptación guardada en tu cuenta MaxVideoAI.', canceled: 'Cancelado. Puedes seguir creando solo con texto.', resume: 'Continúa preparando mi solicitud con referencia. Muéstrame el presupuesto antes de cualquier gasto.' },
+  fr: { account: 'Ouvrir mon compte Keyvo', saved: 'Accord enregistré pour votre compte Keyvo.', canceled: 'Annulé. Vous pouvez continuer à créer avec du texte seul.', resume: 'Reprenez la préparation de ma demande avec référence. Présentez-moi le devis avant toute dépense.' },
+  en: { account: 'Open my Keyvo account', saved: 'Reference permissions saved for your Keyvo account.', canceled: 'Canceled. You can still create with text alone.', resume: 'Resume preparing my reference request. Show me the quote before any paid action.' },
+  es: { account: 'Abrir mi cuenta Keyvo', saved: 'Aceptación guardada en tu cuenta Keyvo.', canceled: 'Cancelado. Puedes seguir creando solo con texto.', resume: 'Continúa preparando mi solicitud con referencia. Muéstrame el presupuesto antes de cualquier gasto.' },
 };
 
 export function buildReferenceRightsCard() {
@@ -118,7 +118,7 @@ window.addEventListener('message', event => {
 window.addEventListener('openai:set_globals', readGlobals);
 language(navigator.language);
 readGlobals();
-request('ui/initialize',{appInfo:{name:'MaxVideoAI reference permissions',version:'1.0.0'},appCapabilities:{},protocolVersion:'2026-01-26'})
+request('ui/initialize',{appInfo:{name:'Keyvo reference permissions',version:'1.0.0'},appCapabilities:{},protocolVersion:'2026-01-26'})
   .then(result => { host = result?.hostCapabilities || {}; if(result?.hostContext?.locale) language(result.hostContext.locale);
     window.parent.postMessage({jsonrpc:'2.0',method:'ui/notifications/initialized'}, '*'); }).catch(() => undefined);
 </script></body></html>`;

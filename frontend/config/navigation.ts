@@ -321,7 +321,7 @@ const MARKETING_RESOURCES_SECTION: MarketingNavSection = {
 
 export const MARKETING_NAV_DROPDOWNS: Partial<Record<string, MarketingNavDropdown>> = {
   ...STUDIO_NAV_DROPDOWNS,
-  pipeline: { items: MARKETING_NAV_ASSISTANTS, desktopColumns: 2, heading: "Connect production to your practice.", intro: "Use VideoAI from supported assistants and automation hosts.", allHref: "/mcp", allLabelKey: "nav.dropdown.pipeline.all", allLabelFallback: "Explore connections" },
+  pipeline: { items: MARKETING_NAV_ASSISTANTS, desktopColumns: 2, heading: "Connect production to your practice.", intro: "Use Keyvo from supported assistants and automation hosts.", allHref: "/mcp", allLabelKey: "nav.dropdown.pipeline.all", allLabelFallback: "Explore connections" },
   models: {
     items: MARKETING_NAV_MODELS,
     desktopColumns: 2,

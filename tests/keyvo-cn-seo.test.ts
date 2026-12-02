@@ -30,10 +30,17 @@ test('the legacy VideoAI name never reaches Keyvo titles, descriptions or share 
   assert.equal((metadata.title as { absolute: string }).absolute, 'Kling 3 Pro：价格 | Keyvo');
 });
 
-test('zh model overlays are normalized when loaded', () => {
-  const source = readFileSync('frontend/lib/models/i18n.ts', 'utf8');
-  assert.match(source, /if \(locale !== 'zh'\) return merged;/);
-  assert.match(source, /applyCapabilityTokens\(normalizeLegacyBrandDeep\(merged\), resolutions\)/);
+test('model overlays, articles and comparison content are normalized when loaded', () => {
+  assert.equal(normalizeLegacyBrandText('Bien démarrer avec MaxVideo AI'), 'Bien démarrer avec Keyvo');
+  assert.equal(normalizeLegacyBrandText('https://maxvideoai.com/x'), 'https://maxvideoai.com/x');
+  const models = readFileSync('frontend/lib/models/i18n.ts', 'utf8');
+  assert.match(models, /const branded = normalizeLegacyBrandDeep\(merged\);/);
+  assert.match(models, /applyCapabilityTokens\(branded, resolutions\)/);
+  assert.match(readFileSync('frontend/lib/content/markdown.ts', 'utf8'), /return normalizeLegacyBrandDeep\(\{/);
+  assert.match(
+    readFileSync('frontend/app/(localized)/[locale]/(marketing)/ai-video-engines/[slug]/_lib/compare-page-overrides.ts', 'utf8'),
+    /normalizeLegacyBrandDeep\(parseComparePageContentDocument/,
+  );
 });
 
 test('home and pricing search snippets fit Baidu limits, name the brand and avoid unoffered models', () => {
@@ -102,4 +109,16 @@ test('lastmod falls back to the build date, never to the request time', () => {
   const lastmod = readFileSync('frontend/lib/sitemap/lastmod.ts', 'utf8');
   assert.match(lastmod, /process\.env\.SITEMAP_BUILD_DATE/);
   assert.match(readFileSync('frontend/next.config.js', 'utf8'), /env: \{\s*SITEMAP_BUILD_DATE,/);
+});
+
+test('legacy brand normalization copies plain data but leaves Date and other instances intact', () => {
+  const published = new Date('2026-11-27T00:00:00Z');
+  const input = { title: 'MaxVideoAI guide', date: published, tags: ['VideoAI', 'ok'], nested: { note: 'MaxVideo AI' } };
+  const output = normalizeLegacyBrandDeep(input);
+  assert.deepEqual(output.tags, ['Keyvo', 'ok']);
+  assert.equal(output.title, 'Keyvo guide');
+  assert.equal(output.nested.note, 'Keyvo');
+  assert.ok(output.date instanceof Date);
+  assert.equal(output.date.getTime(), published.getTime());
+  assert.equal(input.title, 'MaxVideoAI guide');
 });

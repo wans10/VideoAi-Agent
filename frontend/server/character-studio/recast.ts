@@ -181,7 +181,7 @@ export async function confirmRecast(
     },
     confirmDependencies: {
       reserveInitialJob: (input, deps) =>
-        reservePaidGenerationInitialJob({ ...input, billingProduct: 'character-recast', customerProductLabel: 'MaxVideoAI Recast' }, deps),
+        reservePaidGenerationInitialJob({ ...input, billingProduct: 'character-recast', customerProductLabel: 'Keyvo Recast' }, deps),
     },
   }).confirm({ quoteId: input.quoteId, confirmed: true });
   return { jobId: job.jobId, status: job.status };

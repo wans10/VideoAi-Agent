@@ -192,7 +192,7 @@ export async function submitOwnedTimelineExport(
     const result = await dependencies.createTimelineExportJobWithReservation({
       userId: params.userId,
       idempotencyKey: request.idempotencyKey,
-      projectName: request.manifest.projectName || 'MaxVideoAI Export',
+      projectName: request.manifest.projectName || 'Keyvo Export',
       durationSec: request.manifest.durationSec,
       resolution,
       fps,

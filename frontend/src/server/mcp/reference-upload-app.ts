@@ -338,7 +338,7 @@ function buildReferenceUploadAppDocument(trustedOrigins: readonly string[]): str
 
 /** Frozen Keyvo-branded v3 bytes, so conversations opened on v3 keep the document they were served. */
 function buildKeyvoReferenceUploadAppV3Html(): string {
-  return buildReferenceUploadAppV3Html().replace(/\bMaxVideoAI\b/g, PRODUCT_BRAND_NAME);
+  return buildReferenceUploadAppV3Html().replace(/\b(?:Max)?VideoAI\b/g, PRODUCT_BRAND_NAME);
 }
 
 /** v2 keeps its original trusted origins (no review origin) so its existing Keyvo-branded document bytes stay frozen. */
@@ -351,7 +351,7 @@ function buildReferenceUploadAppV2Html(): string {
 
 /** v4 adds the browser/host language; older conversations keep their original document bytes. */
 export function buildReferenceUploadAppHtml(): string {
-  return buildReferenceUploadAppDocument(CONNECT_DOMAINS).replace(/\bMaxVideoAI\b/g, PRODUCT_BRAND_NAME);
+  return buildReferenceUploadAppDocument(CONNECT_DOMAINS).replace(/\b(?:Max)?VideoAI\b/g, PRODUCT_BRAND_NAME);
 }
 
 export function registerReferenceUploadApp(server: McpServer, profile: McpDistributionProfile = 'direct'): void {

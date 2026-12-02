@@ -16,7 +16,7 @@ export function GlamaDirectoryGuide({ locale, connectionAvailable }: {locale: Ap
   const listing = getMcpDirectoryGuide('glama');
   const inspector = new URL('https://glama.ai/mcp/inspector');
   inspector.search = new URLSearchParams({
-    servers: JSON.stringify([{ authType: 'oauth', id: MCP_PRODUCTION_RESOURCE_URL, name: 'MaxVideoAI', url: MCP_PRODUCTION_RESOURCE_URL }]),
+    servers: JSON.stringify([{ authType: 'oauth', id: MCP_PRODUCTION_RESOURCE_URL, name: 'Keyvo', url: MCP_PRODUCTION_RESOURCE_URL }]),
     tab: 'tools', tool: 'list_models',
   }).toString();
   return <div className="mcp-redesign mcp-guide"><header className="guide-opening"><div className="container-page">

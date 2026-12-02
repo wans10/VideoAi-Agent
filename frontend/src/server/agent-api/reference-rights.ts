@@ -18,6 +18,6 @@ export function referenceAccountHandoff(userId: string, accountUrl: string) {
 export async function requireAgentReferenceRights(userId: string, accountUrl: string, executor?: QueryExecutor) {
   if (await hasReferenceRights(userId, executor)) return;
   throw new AgentApiError(REFERENCE_RIGHTS_REQUIRED,
-    'Open MaxVideoAI and accept the reference rules once, then retry this action.', false,
+    'Open Keyvo and accept the reference rules once, then retry this action.', false,
     { type: 'open_url', url: referenceAccountHandoff(userId, accountUrl) });
 }

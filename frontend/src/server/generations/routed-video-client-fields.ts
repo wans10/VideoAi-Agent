@@ -196,7 +196,7 @@ export function routedVideoJobMessage(
         failureCode: getVideoFailureCodeFromSettingsSnapshot(settings),
         message,
       }) ??
-      'MaxVideoAI could not complete this render. Contact support with your request ID if the problem continues.'
+      'Keyvo could not complete this render. Contact support with your request ID if the problem continues.'
     );
   }
   if (!message) return undefined;

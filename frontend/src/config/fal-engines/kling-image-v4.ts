@@ -86,7 +86,7 @@ export const KLING_IMAGE_V4_FAL_ENGINE_REGISTRY: RawFalEngineEntry[] = [{
   type: 'image',
   prompts: [],
   seo: {
-    title: 'Kling Image 4.0 — 8K AI images & Image Sets | MaxVideoAI',
+    title: 'Kling Image 4.0 — 8K AI images & Image Sets | Keyvo',
     description: 'Create images at 2K, 4K or 8K. Edit with up to ten references or generate a coordinated Image Set.',
     canonicalPath: '/models/kling-image-v4',
   },

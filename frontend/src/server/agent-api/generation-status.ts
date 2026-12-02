@@ -328,9 +328,9 @@ export function buildGenerationResourceLinks(
   }
   return [
     resource(recovery, recovery.result.videoUrl, 'output'),
-    ...(recovery.result.playbackVideoUrl ? [{ uri: recovery.result.playbackVideoUrl, name: 'MaxVideoAI browser playback',
+    ...(recovery.result.playbackVideoUrl ? [{ uri: recovery.result.playbackVideoUrl, name: 'Keyvo browser playback',
       description: `full-duration compatible playback for generation ${recovery.jobId}`, mimeType: 'video/mp4' }] : []),
-    ...(recovery.result.lastFrameUrl ? [{ uri: recovery.result.lastFrameUrl, name: 'MaxVideoAI last frame',
+    ...(recovery.result.lastFrameUrl ? [{ uri: recovery.result.lastFrameUrl, name: 'Keyvo last frame',
       description: `returned last frame for generation ${recovery.jobId}`, mimeType: 'image/jpeg' }] : []),
     ...(recovery.result.previewUrl ? [resource(recovery, recovery.result.previewUrl, 'preview')] : []),
     ...(recovery.result.thumbnailUrl ? [resource(recovery, recovery.result.thumbnailUrl, 'thumbnail')] : []),

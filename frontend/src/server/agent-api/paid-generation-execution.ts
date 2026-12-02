@@ -132,7 +132,7 @@ export type ReservePaidGenerationInput = {
   /** Server-owned recipe metadata; never copied from generation input settings. */
   imageJob?: TrustedImageJobMetadata;
   billingProduct?: 'character-recast';
-  customerProductLabel?: 'MaxVideoAI Recast';
+  customerProductLabel?: 'Keyvo Recast';
   quote: McpGenerationQuote;
   candidate: AgentPublicGenerationEngine;
   pricingSnapshot: Record<string, unknown>;

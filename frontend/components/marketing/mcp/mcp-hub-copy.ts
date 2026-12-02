@@ -2,12 +2,12 @@ import type { AppLocale } from '@/i18n/locales';
 
 const en = {
   title: 'integrations', brandFirst: true,
-  lead: 'Create video, images and audio with MaxVideoAI in ChatGPT or Codex, or connect another assistant via MCP.',
-  beforeSignIn: 'When your tool asks to connect, ', signIn: 'sign in to MaxVideoAI', or: ' or ', signUp: 'create an account',
+  lead: 'Create video, images and audio with Keyvo in ChatGPT or Codex, or connect another assistant via MCP.',
+  beforeSignIn: 'When your tool asks to connect, ', signIn: 'sign in to Keyvo', or: ' or ', signUp: 'create an account',
   beforeBilling: '. Credits you add on ', afterBilling: ' are available in every tool connected to that account.',
   install: 'Install the plugin', guides: 'View setup guides', firstRequest: 'Try a first prompt', directory: 'Choose your integration', other: 'Using another MCP client?', server: 'Get the server URL',
   inside: 'Inside ChatGPT', capture: 'Full capture', caption: 'Maya’s laptop ad in the conversation',
-  alt: 'The ChatGPT conversation shows Maya presenting a graphite laptop in the MaxVideoAI video player, with the chat sidebar and composer visible.',
+  alt: 'The ChatGPT conversation shows Maya presenting a graphite laptop in the Keyvo video player, with the chat sidebar and composer visible.',
   gallery: 'What can you create?', intro: 'Start with a photo, a clip or a few words. Here’s what a request can look like in your assistant.',
   examples: [
     ['Video','Animate a product photo','Give my lamp photo a slow push-in.','Play clip','Light catches the glaze on a sculptural lamp.'],
@@ -17,17 +17,17 @@ const en = {
   ],
   close: 'Close', glama: 'MCP directory', docs: 'MCP documentation', compare: 'Compare video models', more: 'Explore more examples',
   stepsTitle: 'From your first prompt to a finished file',
-  wallet: 'Your account and credits', balance: 'Your balance and media library follow your MaxVideoAI account.',
+  wallet: 'Your account and credits', balance: 'Your balance and media library follow your Keyvo account.',
   manage: 'Manage credits', price: 'See pricing',
 };
 const fr: typeof en = {
   title: 'Intégrations', brandFirst: false,
-  lead: 'Créez des vidéos, des images et du son avec MaxVideoAI dans ChatGPT ou Codex, ou reliez un autre assistant via MCP.',
-  beforeSignIn: 'Quand votre outil vous le demande, ', signIn: 'connectez-vous à MaxVideoAI', or: ' ou ', signUp: 'créez un compte',
+  lead: 'Créez des vidéos, des images et du son avec Keyvo dans ChatGPT ou Codex, ou reliez un autre assistant via MCP.',
+  beforeSignIn: 'Quand votre outil vous le demande, ', signIn: 'connectez-vous à Keyvo', or: ' ou ', signUp: 'créez un compte',
   beforeBilling: '. Les crédits que vous ajoutez sur ', afterBilling: ' sont disponibles dans tous les outils reliés à ce compte.',
   install: 'Installer le plugin', guides: 'Voir les guides', firstRequest: 'Essayer une première demande', directory: 'Choisissez votre intégration', other: 'Vous utilisez un autre client MCP ?', server: 'Obtenir l’adresse du serveur',
   inside: 'Dans ChatGPT', capture: 'Agrandir la capture', caption: 'La publicité de Maya dans la conversation',
-  alt: 'La conversation ChatGPT montre Maya présentant un ordinateur portable graphite dans le lecteur MaxVideoAI. La barre latérale et le champ de saisie sont visibles.',
+  alt: 'La conversation ChatGPT montre Maya présentant un ordinateur portable graphite dans le lecteur Keyvo. La barre latérale et le champ de saisie sont visibles.',
   gallery: 'Que pouvez-vous créer ?', intro: 'Partez d’une photo, d’un clip ou de quelques mots. Voici quatre demandes à faire dans votre assistant.',
   examples: [
     ['Vidéo','Animer une photo de produit','Fais un lent travelling avant sur ma photo de lampe.','Lire le clip','La lumière se reflète sur l’émail d’une lampe sculpturale.'],
@@ -37,17 +37,17 @@ const fr: typeof en = {
   ],
   close: 'Fermer', glama: 'Annuaire MCP', docs: 'Documentation MCP', compare: 'Comparer les modèles vidéo', more: 'Voir d’autres exemples',
   stepsTitle: 'De votre première demande au fichier final',
-  wallet: 'Votre compte et vos crédits', balance: 'Votre solde et votre bibliothèque de médias sont rattachés à votre compte MaxVideoAI.',
+  wallet: 'Votre compte et vos crédits', balance: 'Votre solde et votre bibliothèque de médias sont rattachés à votre compte Keyvo.',
   manage: 'Gérer les crédits', price: 'Voir les tarifs',
 };
 const es: typeof en = {
   title: 'Integraciones', brandFirst: false,
-  lead: 'Crea video, imágenes y audio con MaxVideoAI en ChatGPT o Codex, o conecta otro asistente mediante MCP.',
-  beforeSignIn: 'Cuando tu herramienta te pida conectarte, ', signIn: 'inicia sesión en MaxVideoAI', or: ' o ', signUp: 'crea una cuenta',
+  lead: 'Crea video, imágenes y audio con Keyvo en ChatGPT o Codex, o conecta otro asistente mediante MCP.',
+  beforeSignIn: 'Cuando tu herramienta te pida conectarte, ', signIn: 'inicia sesión en Keyvo', or: ' o ', signUp: 'crea una cuenta',
   beforeBilling: '. Los créditos que añades en ', afterBilling: ' están disponibles en todas las herramientas conectadas a esa cuenta.',
   install: 'Instalar el plugin', guides: 'Ver las guías', firstRequest: 'Prueba una primera petición', directory: 'Elige tu integración', other: '¿Usas otro cliente MCP?', server: 'Obtener la URL del servidor',
   inside: 'En ChatGPT', capture: 'Ampliar captura', caption: 'El anuncio de Maya en la conversación',
-  alt: 'En la conversación de ChatGPT se ve a Maya presentando un portátil grafito en el reproductor de MaxVideoAI, con el panel lateral y el cuadro de texto.',
+  alt: 'En la conversación de ChatGPT se ve a Maya presentando un portátil grafito en el reproductor de Keyvo, con el panel lateral y el cuadro de texto.',
   gallery: '¿Qué puedes crear?', intro: 'Empieza con una foto, un clip o unas palabras. Así se lo puedes pedir a tu asistente.',
   examples: [
     ['Video','Animar una foto de producto','Acerca lentamente la cámara a la lámpara de mi foto.','Ver el clip','La luz se refleja en el esmalte de una lámpara escultórica.'],
@@ -57,7 +57,7 @@ const es: typeof en = {
   ],
   close: 'Cerrar', glama: 'Directorio MCP', docs: 'Documentación MCP', compare: 'Comparar modelos de video', more: 'Ver más ejemplos',
   stepsTitle: 'De tu primera petición al archivo final',
-  wallet: 'Tu cuenta y tus créditos', balance: 'Tu saldo y tu biblioteca de medios están vinculados a tu cuenta de MaxVideoAI.',
+  wallet: 'Tu cuenta y tus créditos', balance: 'Tu saldo y tu biblioteca de medios están vinculados a tu cuenta de Keyvo.',
   manage: 'Gestionar créditos', price: 'Ver precios',
 };
 const zh: typeof en = {

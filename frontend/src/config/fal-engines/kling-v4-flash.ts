@@ -56,6 +56,6 @@ export const KLING_V4_FLASH_FAL_ENGINE_REGISTRY: RawFalEngineEntry[] = [{
   brandId: 'kling', versionLabel: '4.0 Flash', availability: 'available', logoPolicy: 'logoAllowed', engine: KLING_V4_FLASH_ENGINE,
   modes: modes.map(mode => ({ mode, falModelId: KLING_V4_FLASH_ENDPOINTS[mode], ui: modeCaps[mode]! })),
   defaultFalModelId: KLING_V4_FLASH_ENDPOINTS.t2v,
-  seo: { title: 'Kling 4.0 Flash — 720p video and references | MaxVideoAI', description: 'Create 3–20-second videos with text, an opening image or owned visual references using Kling 4.0 Flash.', canonicalPath: '/models/kling-v4-flash' },
+  seo: { title: 'Kling 4.0 Flash — 720p video and references | Keyvo', description: 'Create 3–20-second videos with text, an opening image or owned visual references using Kling 4.0 Flash.', canonicalPath: '/models/kling-v4-flash' },
   prompts: [],
 }];

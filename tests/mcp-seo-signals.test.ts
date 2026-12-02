@@ -176,9 +176,9 @@ test('MCP metadata matches the approved intent and canonical locale routes', asy
     '../frontend/app/(localized)/[locale]/(marketing)/mcp/_lib/mcp-page-copy.ts'
   );
   const metadata = (['en', 'fr', 'es'] as const).map((locale) => getMcpPageCopy(locale).meta);
-  assert.equal(metadata[0]?.title, 'AI Video MCP: Claude, ChatGPT, Codex & n8n | MaxVideoAI');
-  assert.equal(metadata[1]?.title, 'Vidéo IA par MCP : Claude, ChatGPT, Codex et n8n | MaxVideoAI');
-  assert.equal(metadata[2]?.title, 'Video con IA por MCP: Claude, ChatGPT, Codex y n8n | MaxVideoAI');
+  assert.equal(metadata[0]?.title, 'AI Video MCP: Claude, ChatGPT, Codex & n8n | Keyvo');
+  assert.equal(metadata[1]?.title, 'Vidéo IA par MCP : Claude, ChatGPT, Codex et n8n | Keyvo');
+  assert.equal(metadata[2]?.title, 'Video con IA por MCP: Claude, ChatGPT, Codex y n8n | Keyvo');
   for (const meta of metadata) {
     for (const name of ['Claude', 'ChatGPT', 'Codex', 'OpenClaw', 'n8n', 'MCP']) assert.ok(meta.description.includes(name));
     assert.match(meta.description, /plugin/i);

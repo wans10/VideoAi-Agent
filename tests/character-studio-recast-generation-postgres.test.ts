@@ -146,6 +146,6 @@ test('Recast binds both independently trimmed asset IDs and output format to one
     [quote.quoteId],
   );
   assert.equal(charges.rowCount, 1);
-  assert.match(charges.rows[0].description, /MaxVideoAI Recast/);
+  assert.match(charges.rows[0].description, /Keyvo Recast/);
   assert.equal(Number(charges.rows[0].amount_cents), quote.amountCents);
 });

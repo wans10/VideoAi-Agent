@@ -169,7 +169,7 @@ export async function nextDelivery(
   const response = await transport('send', [
     {
       to: watch.token,
-      title: 'MaxVideoAI',
+      title: 'Keyvo',
       body: bodyCopy[job.status === 'completed' ? 'ready' : 'failed'][watch.locale],
       channelId: 'generations',
       data: { screen: 'library', jobId: job.jobId },

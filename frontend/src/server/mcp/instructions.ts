@@ -18,8 +18,8 @@ export function buildMaxVideoAiMcpInstructions(
   const recastPurchases = capabilities.characterStudio && capabilities.paidGeneration && capabilities.referenceUploads;
   const instructions = [
     capabilities.characterStudio
-      ? 'MaxVideoAI plans and quotes AI video/image work. Use list_saved_characters for identities.'
-      : 'MaxVideoAI plans AI video/image work, compares models, quotes generation and recovers media in one account.',
+      ? 'Keyvo plans and quotes AI video/image work. Use list_saved_characters for identities.'
+      : 'Keyvo plans AI video/image work, compares models, quotes generation and recovers media in one account.',
   ];
   if (capabilities.characterStudio && !recastPurchases) {
     instructions.push('Recast purchases are unavailable. Recover existing Recast with get_recast_status.');

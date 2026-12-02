@@ -49,7 +49,7 @@ export async function mobileResponse<T>(action: () => Promise<T>) {
     }
     console.error('[mobile] request failed', error instanceof Error ? error.name : 'unknown');
     return NextResponse.json(
-      { error: { code: 'SERVICE_UNAVAILABLE', message: 'MaxVideoAI is temporarily unavailable.' } },
+      { error: { code: 'SERVICE_UNAVAILABLE', message: 'Keyvo is temporarily unavailable.' } },
       { status: 503, headers },
     );
   }

@@ -41,7 +41,7 @@ function entry(variant: 'flare' | 'sunburst'): RawFalEngineEntry {
     // OpenAI model ID dispatched by providerMeta, never a fabricated fal route.
     defaultFalModelId: modelId,
     modes: modes.map(mode => ({ mode, falModelId: modelId, ui: { modes: [mode], resolution: [...GPT_IMAGE_26_SIZES], aspectRatio: [], acceptsImageFormats: ['png', 'jpg', 'jpeg', 'webp'] } })),
-    seo: { title: `${label} — image generation and editing | MaxVideoAI`, description: `Generate and edit raster images with ${label}, five quality levels and explicit planning complexity.`, canonicalPath: `/models/${id}` },
+    seo: { title: `${label} — image generation and editing | Keyvo`, description: `Generate and edit raster images with ${label}, five quality levels and explicit planning complexity.`, canonicalPath: `/models/${id}` },
     ...(hero ? { media: { imagePath: hero.display.url, videoUrl: hero.original.url, altText: label } } : {}),
     prompts: [],
   };

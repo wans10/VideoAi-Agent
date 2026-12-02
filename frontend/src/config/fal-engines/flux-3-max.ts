@@ -72,7 +72,7 @@ export const FLUX_3_MAX_FAL_ENGINE_REGISTRY: RawFalEngineEntry[] = [{
   engine: FLUX_3_MAX_ENGINE,
   modes: modes.map((mode) => ({ mode, falModelId: FLUX_3_MAX_ENDPOINTS[mode], ui: modeCaps[mode]! })),
   defaultFalModelId: FLUX_3_MAX_ENDPOINTS.t2v,
-  seo: { title: 'FLUX 3 Max AI Video | MaxVideoAI', description: 'Create 5–20 second FLUX 3 Max videos from a prompt, an opening image, first and last frames, or up to 10 keyframes, with optional generated audio.', canonicalPath: '/models/flux-3-max' },
+  seo: { title: 'FLUX 3 Max AI Video | Keyvo', description: 'Create 5–20 second FLUX 3 Max videos from a prompt, an opening image, first and last frames, or up to 10 keyframes, with optional generated audio.', canonicalPath: '/models/flux-3-max' },
   prompts: [
     { title: 'Describe a scene', prompt: 'A glass bird unfolds its wings in a sunlit greenhouse, with gentle wing sounds and a slow camera move.', mode: 't2v' },
     { title: 'Animate an image', prompt: 'Continue naturally from the supplied opening image with a slow camera move and realistic motion.', mode: 'i2v' },

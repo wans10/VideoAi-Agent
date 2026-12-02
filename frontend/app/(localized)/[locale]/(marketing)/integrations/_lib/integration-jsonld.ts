@@ -20,7 +20,7 @@ export function buildIntegrationWebApplicationJsonLd({
   return {
     '@context': 'https://schema.org',
     '@type': 'WebApplication',
-    name: `VideoAI for ${copy.clientLabel}`,
+    name: `Keyvo for ${copy.clientLabel}`,
     description: copy.meta.description,
     applicationCategory: 'MultimediaApplication',
     inLanguage,

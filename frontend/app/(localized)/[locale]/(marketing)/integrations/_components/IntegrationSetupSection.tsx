@@ -15,28 +15,28 @@ const setupLabels = {
     chatgpt: 'Use this option if your workspace needs a custom server configuration.',
     codex: 'Use these commands to install the plugin in a standalone terminal.',
     release: 'Codex CLI package',
-    openclaw: 'View the VideoAI skill on ClawHub',
+    openclaw: 'View the skill on ClawHub',
   },
   fr: {
     advanced: 'Configuration avancée',
     chatgpt: 'Cette option permet de configurer un serveur personnalisé pour votre espace de travail.',
     codex: 'Utilisez ces commandes pour installer le plugin dans un terminal indépendant.',
     release: 'Paquet pour Codex CLI',
-    openclaw: 'Voir le skill VideoAI sur ClawHub',
+    openclaw: 'Voir le skill sur ClawHub',
   },
   zh: {
     advanced: '高级设置',
     chatgpt: '如果你的工作区需要自定义服务器配置，请使用此选项。',
     codex: '使用这些命令在独立终端中安装插件。',
     release: 'Codex CLI 安装包',
-    openclaw: '在 ClawHub 查看 VideoAI 技能',
+    openclaw: '在 ClawHub 查看该技能',
   },
   es: {
     advanced: 'Configuración avanzada',
     chatgpt: 'Usa esta opción si tu espacio de trabajo necesita un servidor personalizado.',
     codex: 'Usa estos comandos para instalar el plugin en una terminal independiente.',
     release: 'Paquete para Codex CLI',
-    openclaw: 'Ver el skill VideoAI en ClawHub',
+    openclaw: 'Ver el skill en ClawHub',
   },
 };
 
