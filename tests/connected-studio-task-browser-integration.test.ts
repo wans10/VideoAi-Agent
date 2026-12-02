@@ -113,7 +113,7 @@ test('Milo modes preserve model selection, credits, references and explicit cons
     const rights = page.getByRole('dialog',{name:referenceRightsCopy[siteDefaultLocale].title});
     await rights.getByRole('button',{name:referenceRightsCopy[siteDefaultLocale].accept}).click();
     await expect(rights).toHaveCount(0);
-    await expect(page.getByRole('button',{name:'Remove Image 1',exact:true})).toBeVisible();
+    await expect(page.getByRole('button',{name:`${copy('Remove ')}Image 1`,exact:true})).toBeVisible();
     await page.reload({waitUntil:'domcontentloaded'});
     await expect(page.getByRole('button',{name:`${copy('Remove ')}Image 1`,exact:true})).toBeVisible();
     const picker=page.getByRole('group',{name:copy('Work allowance')}),message=page.getByRole('textbox',{name:copy('Message Milo')});
