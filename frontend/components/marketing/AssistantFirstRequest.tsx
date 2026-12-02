@@ -1,23 +1,25 @@
 import { CopyPromptButton } from '@/components/CopyPromptButton';
+import { ReferenceFirstRequests } from '@/components/marketing/mcp/ReferenceFirstRequests';
+import { firstVideoRequest } from '@/components/marketing/mcp/first-video-request';
 import type { AppLocale } from '@/i18n/locales';
 
 type FirstRequestCopy = {
   eyebrow: string;
   title: string;
   intro: string;
-  prompt: string;
   copyLabel: string;
   copiedLabel: string;
   note: string;
   proofLabel: string;
 };
 
+const ZH_FIRST_REQUEST = '我想要一支 Reel 来介绍我的业务。';
+
 const COPY: Record<AppLocale, FirstRequestCopy> = {
   en: {
     eyebrow: 'YOUR FIRST VIDEO',
-    title: 'Start with the project already in your conversation.',
-    intro: 'Once Keyvo is connected, paste this request into the conversation where you are preparing your site, product or campaign.',
-    prompt: 'Use the project we are working on to propose a short launch video with Keyvo. Compare two suitable, currently available models, including their trade-offs and prices for the proposed settings. Ask me for any missing context or references. Wait for my choice, then my approval of the exact quote, before generating anything.',
+    title: 'Turn your project into a Reel.',
+    intro: 'Once Keyvo is connected, try this in the conversation where you described your project. Starting a new chat? Add a sentence about what you do.',
     copyLabel: 'Copy my first request',
     copiedLabel: 'Request copied',
     note: 'Planning is free on Keyvo. Generation uses your Keyvo credits after you approve the exact price.',
@@ -25,9 +27,8 @@ const COPY: Record<AppLocale, FirstRequestCopy> = {
   },
   fr: {
     eyebrow: 'VOTRE PREMIÈRE VIDÉO',
-    title: 'Partez du projet déjà présent dans votre conversation.',
-    intro: 'Une fois Keyvo connecté, collez cette demande dans la discussion où vous préparez votre site, votre produit ou votre campagne.',
-    prompt: 'À partir du projet que nous préparons ici, propose une courte vidéo de lancement avec Keyvo. Compare deux modèles disponibles et adaptés, avec leurs compromis et les prix pour les réglages proposés. Demande-moi le contexte ou les références qui te manquent. Attends mon choix, puis mon accord sur le devis exact, avant toute génération.',
+    title: 'Présentez votre activité en un Reel.',
+    intro: 'Une fois Keyvo connecté, essayez cette demande dans la discussion où vous avez décrit votre projet. Vous partez d’une nouvelle discussion ? Ajoutez une phrase sur votre activité.',
     copyLabel: 'Copier ma première demande',
     copiedLabel: 'Demande copiée',
     note: 'La préparation est gratuite sur Keyvo. La génération utilise vos crédits Keyvo après validation du prix exact.',
@@ -35,9 +36,8 @@ const COPY: Record<AppLocale, FirstRequestCopy> = {
   },
   es: {
     eyebrow: 'TU PRIMER VIDEO',
-    title: 'Parte del proyecto que ya está en tu conversación.',
-    intro: 'Una vez conectado Keyvo, pega esta petición en la conversación donde preparas tu web, producto o campaña.',
-    prompt: 'A partir del proyecto que estamos preparando, propón un video corto de lanzamiento con Keyvo. Compara dos modelos disponibles y adecuados, con sus ventajas, limitaciones y precios para los ajustes propuestos. Pídeme el contexto o las referencias que falten. Espera mi elección y después mi autorización del precio exacto antes de generar nada.',
+    title: 'Presenta lo que haces en un reel.',
+    intro: 'Tras conectar Keyvo, prueba esta petición en la conversación donde describiste tu proyecto. Si empiezas un chat nuevo, añade una frase sobre lo que haces.',
     copyLabel: 'Copiar mi primera petición',
     copiedLabel: 'Petición copiada',
     note: 'La planificación es gratuita en Keyvo. La generación utiliza tus créditos de Keyvo cuando autorizas el precio exacto.',
@@ -45,9 +45,8 @@ const COPY: Record<AppLocale, FirstRequestCopy> = {
   },
   zh: {
     eyebrow: '您的第一支视频',
-    title: '直接从您对话中已有的项目开始。',
-    intro: '连接 Keyvo 后，将此请求粘贴到您正在筹备网站、产品或营销活动的对话中。',
-    prompt: '根据我们正在进行的项目，使用 Keyvo 提议一段简短的发布视频。对比两款当前可用且适合的模型，包括它们在提议设置下的权衡考量与价格。向我索取所需的任何缺失背景或参考资料。等待我的选择以及对确切报价的确认批准后，再进行任何生成。',
+    title: '把您的项目做成一支 Reel。',
+    intro: '连接 Keyvo 后，在您描述过项目的对话中试试这个请求。如果是新对话，请补充一句您的业务介绍。',
     copyLabel: '复制我的第一个请求',
     copiedLabel: '请求已复制',
     note: '在 Keyvo 上规划完全免费。在您批准确切价格后，生成将使用您的 Keyvo 积分。',
@@ -55,7 +54,7 @@ const COPY: Record<AppLocale, FirstRequestCopy> = {
   },
 };
 
-export function AssistantFirstRequest({ locale, proofHref, prompt }: { locale: AppLocale; proofHref?: string; prompt?: string }) {
+export function AssistantFirstRequest({ locale, proofHref, showReferences }: { locale: AppLocale; proofHref?: string; showReferences: boolean }) {
   const copy = COPY[locale] ?? COPY.en;
 
   return (
@@ -72,7 +71,7 @@ export function AssistantFirstRequest({ locale, proofHref, prompt }: { locale: A
           ) : null}
         </div>
         <div className="rounded-2xl border border-hairline bg-bg p-5 sm:p-6" data-assistant-first-request>
-          <p id="assistant-first-request-text" className="select-text text-base leading-7 text-text-primary">{prompt ?? copy.prompt}</p>
+          <p id="assistant-first-request-text" className="select-text text-base leading-7 text-text-primary">{locale === 'zh' ? ZH_FIRST_REQUEST : firstVideoRequest[locale]}</p>
           <div className="mt-5">
             <CopyPromptButton
               promptElementId="assistant-first-request-text"
@@ -80,6 +79,7 @@ export function AssistantFirstRequest({ locale, proofHref, prompt }: { locale: A
               copiedLabel={copy.copiedLabel}
             />
           </div>
+          {showReferences && locale !== 'zh' && <ReferenceFirstRequests locale={locale} copyLabel={copy.copyLabel} copiedLabel={copy.copiedLabel} />}
           <p className="mt-4 text-xs leading-5 text-text-secondary">{copy.note}</p>
         </div>
       </div>

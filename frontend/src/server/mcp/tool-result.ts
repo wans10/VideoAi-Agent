@@ -47,7 +47,15 @@ export async function runAgentTool(
     return successfulToolResult(await operation(), [], policy);
   } catch (error) {
     if (error instanceof AgentApiError) {
-      const failure = projectMcpToolResult(toAgentApiFailure(error), policy);
+      const response = toAgentApiFailure(error);
+      if (error.code === 'REFERENCE_RIGHTS_REQUIRED') {
+        response.error.message = 'Permission to use reference media is required. If review_reference_rights is available, check the current status before asking the user. If already accepted, resume the requested preparation. Otherwise show the permissions card or the account link and wait for the user’s choice. Any paid action requires separate approval.';
+        if (policy?.profile === 'openai-directory' && policy.tool === 'prepare_generation') {
+          response.error.code = 'CONFIRMATION_REQUIRED';
+          response.error.nextAction = { ...error.nextAction, reason: error.code };
+        }
+      }
+      const failure = projectMcpToolResult(response, policy);
       return {
         isError: true,
         content: resultContent(failure),

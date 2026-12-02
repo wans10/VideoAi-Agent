@@ -1,3 +1,4 @@
+import type { NativeGenerationPlatform } from './native-generation-platform';
 import { randomUUID } from 'node:crypto';
 
 import { query, type QueryExecutor, type TransactionQueryExecutor } from '@/lib/db';
@@ -25,11 +26,11 @@ export type McpGenerationQuoteState =
 
 export type GenerationQuoteScope =
   | { origin: 'oauth' }
-  | { origin: 'toolbox-session' }
+  | { origin: 'toolbox-session' | 'mobile-session' }
   | { origin: 'studio-session'; projectId: string };
 
 export type McpGenerationQuote<Request = CanonicalGenerationRequest> = {
-  authOrigin?: 'oauth' | 'studio-session' | 'toolbox-session';
+  authOrigin?: GenerationQuoteScope['origin'];
   studioProjectId?: string | null;
   quoteId: string;
   userId: string;
@@ -80,7 +81,8 @@ type QuoteLockDependencies = {
   executor: TransactionQueryExecutor;
 };
 
-type QuoteClaimDependencies = QuoteLockDependencies & {
+export type QuoteClaimDependencies = QuoteLockDependencies & {
+  confirmationPlatform?: NativeGenerationPlatform;
   claimedAt: Date;
 };
 
@@ -270,7 +272,7 @@ export function createQuoteRepository<Request>(codec: {
   hash(value: Request): string;
   parseFunding(snapshot: Record<string, unknown>, priceCents: number, currency: string, mode: GenerationFundingMode, request: Request, persistedRead?: boolean): IncludedTrialFundingSnapshot | null;
 }, scope: GenerationQuoteScope = { origin: 'oauth' }) {
-  if (scope.origin !== 'oauth' && scope.origin !== 'toolbox-session' && (scope.origin !== 'studio-session' || !isBoundedText(scope.projectId, 128))) {
+  if (scope.origin !== 'oauth' && scope.origin !== 'toolbox-session' && scope.origin !== 'mobile-session' && (scope.origin !== 'studio-session' || !isBoundedText(scope.projectId, 128))) {
     throw new Error('Invalid quote scope.');
   }
   const studio = scope.origin === 'studio-session';
@@ -566,9 +568,15 @@ export function createQuoteRepository<Request>(codec: {
     assertJobInput(input);
     const claimedAt = finiteDate(dependencies.claimedAt);
     if (!claimedAt) throw new Error('Invalid quote claim clock.');
+    const params = scopedParams([input.quoteId, input.userId, input.oauthClientId, input.jobId, claimedAt]);
+    let platformAssignment = '';
+    if (dependencies.confirmationPlatform) {
+      params.push(dependencies.confirmationPlatform);
+      platformAssignment = `, confirmation_platform = $${params.length}`;
+    }
     const rows = await dependencies.executor.query<QuoteRow>(
       `UPDATE mcp_generation_quotes
-          SET state = 'claimed', job_id = $4, claimed_at = $5, updated_at = $5
+          SET state = 'claimed', job_id = $4, claimed_at = $5, updated_at = $5${platformAssignment}
         WHERE quote_id = $1
           AND user_id = $2
           AND oauth_client_id IS NOT DISTINCT FROM $3
@@ -579,7 +587,7 @@ export function createQuoteRepository<Request>(codec: {
           AND job_id IS NULL
           AND claimed_at IS NULL
       RETURNING ${QUOTE_COLUMNS}`,
-      scopedParams([input.quoteId, input.userId, input.oauthClientId, input.jobId, claimedAt]),
+      params,
     );
     return parseOptionalQuote(rows);
   }

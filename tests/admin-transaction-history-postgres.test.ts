@@ -123,6 +123,52 @@ test('history filters before pagination, retains precision and resolves receipts
       assert.equal(receipt.isStudioGeneration, true);
     }
 
+    assert.equal(studioHistory.transactions[0].confirmationPlatform, null);
+    await db.pool.query(`ALTER TABLE mcp_generation_quotes ADD COLUMN confirmation_platform text;
+      UPDATE mcp_generation_quotes SET confirmation_platform='ios' WHERE job_id IN ('studio-image','foreign-studio');
+      UPDATE mcp_generation_quotes SET confirmation_platform='android' WHERE job_id='studio-video';
+      UPDATE mcp_generation_quotes SET auth_origin='mobile-session',confirmation_platform='android' WHERE job_id='toolbox-job'`);
+    for (const [id, platform, create] of [['125','ios',false],['131','ios',false],['126','android',false],
+      ['127',null,false],['128','android',true],['130',null,false]] as const) {
+      const row = await fetchTransactionReceipt(id);
+      assert.equal(row?.confirmationPlatform, platform);
+      assert.equal(row?.isCreateGeneration, create);
+    }
+    await db.pool.query(`INSERT INTO mcp_generation_quotes(job_id,user_id,auth_origin,confirmation_platform)
+      VALUES ('studio-image',$1,'studio-session','android')`, [owner]);
+    assert.equal((await fetchTransactionReceipt('125'))?.confirmationPlatform, null, 'ambiguous provenance');
+    await db.pool.query(`
+      ALTER TABLE mcp_generation_quotes ADD COLUMN oauth_client_id text;
+      UPDATE mcp_generation_quotes SET oauth_client_id='client-a' WHERE job_id IN ('mcp-job','studio-audio','app-job');
+      CREATE TABLE mcp_audit_events (user_id text, oauth_client_id text, event_type text,
+        outcome text, client_family text, created_at timestamptz);
+      CREATE TABLE mcp_funnel_events (user_id text, oauth_client_id text, event_type text,
+        acquisition_client text, occurred_at timestamptz);
+      INSERT INTO app_receipts(id,user_id,type,amount_cents,currency,job_id,created_at) VALUES
+        (132,'${owner}','refund',500,'USD','mcp-job','2026-09-22T10:01:00Z'),
+        (133,'${owner}','topup',500,'USD',NULL,'2026-09-22T10:02:00Z');
+      INSERT INTO mcp_audit_events VALUES
+        ('22222222-2222-4222-8222-222222222222','client-a','connection_initialized','success','claude','2026-09-22T09:58:00Z'),
+        ('${owner}','client-a','connection_initialized','success','codex','2026-09-22T10:00:30Z');
+      INSERT INTO mcp_funnel_events VALUES
+        ('${owner}','client-a','oauth_connection_completed','chatgpt','2026-09-22T09:58:00Z');
+    `);
+    const chatgptHistory = await fetchTransactionHistory({ period: 'all', query: 'mcp-job', type: 'all', limit: 50 }, now);
+    assert.deepEqual(chatgptHistory.transactions.map((row) => [row.type, row.mcpClientFamily]), [
+      ['refund', 'chatgpt'], ['charge', 'chatgpt'],
+    ]);
+    for (const id of ['124', '127', '133']) {
+      assert.equal((await fetchTransactionReceipt(id))?.mcpClientFamily, null);
+    }
+    await db.pool.query(`INSERT INTO mcp_audit_events VALUES
+      ($1,'client-a','connection_initialized','success','codex','2026-09-22T09:59:00Z')`, [owner]);
+    assert.equal((await fetchTransactionReceipt('132'))?.mcpClientFamily, 'codex', 'use host evidence available when the job was submitted');
+    await db.pool.query(`INSERT INTO mcp_generation_quotes(job_id,user_id,auth_origin,oauth_client_id)
+      VALUES ('mcp-job',$1,'oauth','client-b')`, [owner]);
+    assert.equal((await fetchTransactionReceipt('123'))?.mcpClientFamily, null, 'conflicting quotes stay generic');
+    await db.pool.query(`DELETE FROM mcp_generation_quotes WHERE oauth_client_id='client-b';
+      DELETE FROM app_receipts WHERE id=132`);
+
     // The first reader has no product column: historical prefix identity must still work.
     await db.pool.query(`INSERT INTO app_receipts(id,user_id,type,amount_cents,currency,job_id,created_at)
       VALUES (140,$1,'charge',500,'USD','studio-sol-pack:synthetic-pack','2026-09-22T10:05:00Z')`, [owner]);
@@ -151,6 +197,43 @@ test('history filters before pagination, retains precision and resolves receipts
     assert.equal(legacyPack?.canRefund, false);
     assert.equal((await fetchTransactionReceipt('143'))?.canRefund, true, 'real historical missing-media eligibility is unchanged');
     assert.equal((await fetchTransactionReceipt('123'))?.canRefund, true, 'real paid media remains refundable');
+    assert.equal((await fetchTransactionReceipt('123'))?.videoPurchase, null, 'receipts remain readable on a legacy schema');
+    await db.pool.query(`ALTER TABLE app_jobs ADD COLUMN id bigserial UNIQUE, ADD COLUMN user_id text,
+      ADD COLUMN surface text, ADD COLUMN engine_id text, ADD COLUMN final_price_cents int, ADD COLUMN currency text,
+      ADD COLUMN provider text, ADD COLUMN provider_job_id text, ADD COLUMN cost_breakdown_usd jsonb;
+      CREATE TABLE provider_attempts(id bigint PRIMARY KEY, job_id bigint, provider text, provider_job_id text,
+        attempt_index int, status text, accepted_at timestamptz, request_snapshot jsonb, fallback_to_attempt_id bigint)`);
+    await db.pool.query(`UPDATE app_jobs SET user_id=$1, surface='video', engine_id='wan-3-prime',
+      final_price_cents=500, currency='EUR', provider='fal', provider_job_id='fal-task',
+      cost_breakdown_usd='{"provider":"alibaba_model_studio","provider_cost_status":"list_estimate_from_verified_durations","provider_cost_usd":9}'
+      WHERE job_id='mcp-job';
+    `, [owner]);
+    const snapshot = JSON.stringify({purchaseRouting: {mode:'canary', engineId:'wan-3-prime',
+      order:['alibaba_model_studio','fal'],candidates:[
+        {provider:'fal',excluded:null,costMicros:560000},{provider:'alibaba_model_studio',excluded:null,costMicros:300000},
+      ]}});
+    await db.pool.query(`INSERT INTO provider_attempts(id,job_id,provider,attempt_index,status,request_snapshot,fallback_to_attempt_id)
+      SELECT 1,id,'alibaba_model_studio',1,'failed',$1,2 FROM app_jobs WHERE job_id='mcp-job'`, [snapshot]);
+    await db.pool.query(`INSERT INTO provider_attempts(id,job_id,provider,provider_job_id,attempt_index,status)
+      SELECT 2,id,'fal','fal-task',2,'completed' FROM app_jobs WHERE job_id='mcp-job'`);
+    const handoff = await fetchTransactionReceipt('123');
+    assert.equal(handoff?.amountCents, 500);
+    assert.equal(handoff?.currency, 'USD', 'the ledger always displays its own currency');
+    assert.deepEqual(handoff?.videoPurchase, {quote:{cents:500,currency:'EUR'},provider:'fal',
+      estimate:{usd:0.56,basis:'routing_quote'}});
+    assert.equal((await fetchTransactionHistory({period:'all',query:'mcp-job',type:'charge',limit:10},now))
+      .transactions[0]?.videoPurchase, undefined, 'the paginated ledger does not load purchase details');
+    await db.pool.query("UPDATE provider_attempts SET fallback_to_attempt_id=NULL WHERE id=1");
+    assert.equal((await fetchTransactionReceipt('123'))?.videoPurchase?.estimate, null, 'foreign supplier costs and unlinked plans cannot price a fallback');
+    await db.pool.query("UPDATE app_jobs SET provider='apimart',provider_job_id='apimart-task',cost_breakdown_usd=$1 WHERE job_id='mcp-job'", [
+      JSON.stringify({provider:'apimart',provider_cost_status:'list_estimate_from_verified_durations',provider_cost_usd:0.41144})]);
+    assert.equal((await fetchTransactionReceipt('123'))?.videoPurchase?.provider, null, 'conflicting accepted ownership hides supplier economics');
+    await db.pool.query("UPDATE provider_attempts SET provider='apimart',provider_job_id='apimart-task' WHERE id=2");
+    assert.deepEqual((await fetchTransactionReceipt('123'))?.videoPurchase?.estimate, {usd:0.41144,basis:'completed_list'});
+    await db.pool.query("UPDATE app_jobs SET user_id='foreign-account' WHERE job_id='mcp-job'");
+    assert.equal((await fetchTransactionReceipt('123'))?.videoPurchase, null, 'receipt scope must match the generation owner');
+    assert.equal((await fetchTransactionReceipt('141'))?.videoPurchase, null, 'Milo packs do not project a supplier');
+
   } finally {
     await getDb().end();
     await db.cleanup();

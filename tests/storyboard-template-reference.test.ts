@@ -161,3 +161,27 @@ test('publishes a template referenced through the deployed site origin, and noth
   assert.equal(result.urls[2], 'https://app.keyvo.cn/other/storyboard-template-6.png');
   assert.equal(result.urls[3], 'https://elsewhere.example/storyboard/templates/storyboard-template-6.png');
 });
+
+test('direct Storyboard requests only materialize the first local template slot', async () => {
+  const first = 'http://localhost:3000/storyboard/templates/storyboard-template-6.png';
+  const second = 'http://localhost:3000/storyboard/templates/storyboard-template-8.png';
+  const reference = 'https://media.maxvideoai.com/storyboard-template-references/owner/template.png';
+  const uploads: Array<string | null | undefined> = [];
+  const result = await resolveStoryboardTemplateReferenceUrls({
+    userId: 'owner',
+    urls: [first, second],
+    firstSlotOnly: true,
+    deps: {
+      isStorageConfiguredFn: () => true,
+      readFileFn: async () => Buffer.from('png'),
+      uploadImageToStorageFn: async ({ fileName }) => {
+        uploads.push(fileName);
+        return { url: reference, key: 'storyboard-template-references/owner/template.png', size: 3, width: 1600, height: 1000, mime: 'image/png' };
+      },
+      recordUserAssetFn: async () => 'asset_template',
+    },
+  });
+
+  assert.deepEqual(result.urls, [reference, second]);
+  assert.deepEqual(uploads, ['storyboard-template-6.png']);
+});

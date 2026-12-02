@@ -9,6 +9,8 @@ export const CREATOR_TOOL_AVAILABILITY: Readonly<Record<CreatorToolId, { publicR
   'product-photo-editor': { publicReleased: false },
   'product-video-editor': { publicReleased: false },
   'motion-transfer': { publicReleased: false },
+  // Keyvo: new upstream creator tool, hidden like the other creator tools (same USD quote vs CNY wallet reason).
+  'video-focus-fix': { publicReleased: false },
 };
 export function isCreatorToolPublic(id: string): id is CreatorToolId {
   return Object.prototype.hasOwnProperty.call(CREATOR_TOOL_AVAILABILITY, id)

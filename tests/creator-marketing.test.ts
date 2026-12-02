@@ -8,12 +8,12 @@ import { localizePathFromEnglish, englishPathFromLocale } from '../frontend/lib/
 import { routing } from '../frontend/i18n/routing';
 import { isKeyvoToolDisabled } from '../frontend/config/keyvo-disabled-features';
 
-// Keyvo 2026-11-14/16: all five creator tools are hidden (Subtitles: no mainland speech-to-text route; the others: USD quotes vs CNY wallet, execution gate off).
+// Keyvo 2026-11-14/16: all six creator tools are hidden (Subtitles: no mainland speech-to-text route; the others: USD quotes vs CNY wallet, execution gate off).
 // RELEASED_CREATORS is therefore empty; the released-path assertions below stay for the day the flags are flipped back.
-const KEYVO_HIDDEN_CREATORS = ['subtitles', 'lip-sync', 'product-photo-editor', 'product-video-editor', 'motion-transfer'] as const;
+const KEYVO_HIDDEN_CREATORS = ['subtitles', 'lip-sync', 'product-photo-editor', 'product-video-editor', 'motion-transfer', 'video-focus-fix'] as const;
 const RELEASED_CREATORS = CREATOR_TOOL_IDS.filter(id => !(KEYVO_HIDDEN_CREATORS as readonly string[]).includes(id));
 
-test('the four released creators are discoverable without publishing unknown or hidden identities', () => {
+test('the released creators are discoverable without publishing unknown or hidden identities', () => {
   assert.deepEqual(getReleasedCreatorToolIds(), RELEASED_CREATORS);
   for (const id of RELEASED_CREATORS) {
     assert.equal(isCreatorToolPublic(id), true);
@@ -31,7 +31,9 @@ test('the four released creators are discoverable without publishing unknown or 
 test('all creator pages retain exact localized canonical and reciprocal language routes', () => {
   for (const id of CREATOR_TOOL_IDS) {
     const en = `/tools/${id}`;
-    const paths = { en, fr: `/fr/outils/${id}`, es: `/es/herramientas/${id}` };
+    const paths = id === 'video-focus-fix'
+      ? { en, fr: '/fr/outils/corriger-flou-video', es: '/es/herramientas/corregir-desenfoque-video' }
+      : { en, fr: `/fr/outils/${id}`, es: `/es/herramientas/${id}` };
     for (const locale of ['en', 'fr', 'es'] as const) {
       const metadata = buildCreatorToolMetadata(id, locale);
       assert.equal(metadata.alternates?.canonical, `https://app.keyvo.cn${paths[locale]}`);
@@ -75,7 +77,8 @@ test('unreleased route rendering and metadata stop at the same not-found gate', 
     const route = await import(`../frontend/app/(localized)/[locale]/(marketing)/tools/${id}/page.tsx`);
     const props = { params: Promise.resolve({ locale: 'fr' }) };
     assert.ok(await route.default(props));
-    assert.equal((await route.generateMetadata(props)).alternates?.canonical, `https://app.keyvo.cn/fr/outils/${id}`);
+    assert.equal((await route.generateMetadata(props)).alternates?.canonical, id === 'video-focus-fix'
+      ? 'https://app.keyvo.cn/fr/outils/corriger-flou-video' : `https://app.keyvo.cn/fr/outils/${id}`);
     const released = CREATOR_TOOL_AVAILABILITY[id].publicReleased;
     CREATOR_TOOL_AVAILABILITY[id].publicReleased = false;
     try {

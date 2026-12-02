@@ -16,7 +16,7 @@ test('current Keyvo approvals reject a plugin archive containing retired upstrea
   t.after(()=>rmSync(temporary,{recursive:true,force:true}));
   const result=spawnSync(process.execPath,['scripts/build-maxvideoai-plugin-release.mjs','--source','plugins/maxvideoai','--out',path.join(temporary,'release')],{cwd:root,encoding:'utf8'});
   assert.notEqual(result.status,0);
-  assert.match(result.stderr,/exported asset must be publishable_proof/);
+  assert.match(result.stderr,/exported asset must be publishable_proof|requires draft_editorial approval/);
   assert.ok(!existsSync(path.join(temporary,'release','maxvideoai-plugin-release.json')));
 });
 

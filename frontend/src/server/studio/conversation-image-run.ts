@@ -5,8 +5,9 @@ import {trustedAccountUrlFromOrigin} from '@/server/agent-api/account-destinatio
 import {saveStudioConversationCharacter,prepareStudioConversationCharacterBuilder,type StudioCharacterBuilderFactory} from './conversation-character-authoring';
 import {createCharacterBuilderAuthoringService} from '@/server/character-studio/authoring';
 import {createStudioCreatorToolsService,type StudioCreatorFactory} from './conversation-creator';
+import {portraitMisroutedToProduct,studioVideoEditAdvice} from './conversation-video-edit-preference';
 import {isCreatorExecutionEnabled} from '@/server/tools/creator-execution-gates';
-import {STUDIO_TASK_POLICY_VERSION,STUDIO_TASK_V3_POLICY_VERSION} from '@/lib/studio/task-budget-contract';
+import {STUDIO_TASK_POLICY_VERSION,STUDIO_TASK_V3_POLICY_VERSION,studioTaskInputTarget} from '@/lib/studio/task-budget-contract';
 import {createCharacterStudioIntegration} from '@/server/character-studio/integration';
 import {prepareStudioConversationRecast,type StudioCharacterFactory} from './conversation-character';
 import {buildAssistantReviewContext} from '../assistant-review/context';
@@ -20,6 +21,7 @@ import {replayStudioTaskAction} from './tasks/action-replay';
 import {customerDisplayPrice} from '@/lib/customer-price-presentation';
 import OpenAI from 'openai';
 import type {ResponseCreateParamsNonStreaming} from 'openai/resources/responses/responses';
+import {measureStudioRequest} from './conversation-context-pressure';
 import {studioTokenCountInput} from './assistance-token-count';
 import {openStudioAssistanceTurn,type StudioLunaFallback} from './assistance-ledger';
 import {readStudioTaskUsage} from './tasks/repository';
@@ -34,6 +36,7 @@ import type {ResolvedReference} from '@/server/agent-api/reference-types';
 import type {ImageTurnInput,ImageConversationHistoryTurn,StudioConversationHistoryFacts} from '@/lib/studio/image-conversation-contract';
 import type {StudioActionRequest, StudioActionResult} from '@/lib/studio/conversation-action-contract';
 import {createStudioConversationDirector, type StudioResponseCreator} from './conversation-director';
+import {prepareStudioReferenceImages} from './conversation-reference-images';
 import {createStudioActionExecutor} from './conversation-actions';
 import {createStudioAnalysisService} from './media-analysis/service';
 import {studioAnalysisPolicy} from './media-analysis/policy';
@@ -64,9 +67,9 @@ async function prepareMediaAction(options: {
   actor: StudioGenerationActor; turn: StoredImageTurn; input: ImageTurnInput;
   references:ResolvedReference[];
   referenceFingerprint: string; enabled: boolean; factories: StudioMediaFactories;editingEnabled?:boolean;
-}, action: StudioMediaIntent, callId: string) {
+}, action: StudioMediaIntent, callId: string, checked?:Awaited<ReturnType<typeof validateStudioMediaRequest>>) {
   const {actor, turn, factories} = options;
-  const selection = await validateStudioMediaRequest(actor, action, options.input, factories, options.enabled,{reviewedReferences:options.references});
+  const selection = checked ?? await validateStudioMediaRequest(actor, action, options.input, factories, options.enabled,{reviewedReferences:options.references});
   if (!turn.draft_json) {
     const source=selection.extensionSource;
     const extensionAssembly=source&&options.editingEnabled&&selection.extensionOutput==='continuation'?planStudioExtensionAssembly(action,(await readStudioConversationTimeline(actor)).data,source.mediaFacts?.source==='probe'?source.mediaFacts.durationSec??null:null,studioExtensionSourceSnapshot(source)):undefined;
@@ -153,6 +156,8 @@ export async function runStudioImageActions(options: {
   references: ResolvedReference[]; referenceFingerprint: string;
   history: ImageConversationHistoryTurn[]; enabled: boolean;
   historyFacts?:StudioConversationHistoryFacts;
+  selectedModelId?: string;
+  revision?: import('./conversation-quote-revision').StudioQuoteRevision;
   factory: ImageGenerationFactory; createResponse?: StudioResponseCreator;
   responseReplayOnly?: boolean;
   taskExecution?:StudioTaskExecution;
@@ -180,11 +185,19 @@ export async function runStudioImageActions(options: {
     ? (await query<{exists:boolean}>('SELECT EXISTS(SELECT 1 FROM studio_conversation_responses WHERE user_id=$1 AND project_id=$2 AND request_id=$3) exists',[actor.userId,actor.projectId,turn.request_id]))[0].exists:false;
   const creator=(options.creatorFactory??createStudioCreatorToolsService)(actor,{enabled:options.enabled&&(options.creatorEnabled??isCreatorExecutionEnabled()),accountUrl:options.requestOrigin,
     attachedRefs:options.references.map(ref=>({type:'asset' as const,assetId:ref.assetId,kind:ref.mediaKind??'image'}))});
-  const director = createStudioConversationDirector({creatorEnabled:creator.executionEnabled,model: assistance?.model,runtimePolicy:assistance?.tariff_snapshot?.runtime,modelForNextCall:()=>currentModel,createResponse: options.createResponse, mediaEnabled: options.mediaEnabled,characterEnabled:options.characterEnabled,characterBuilderEnabled:options.characterBuilderEnabled,editingEnabled: options.editingEnabled,exportsEnabled: options.exportsEnabled,analysisEnabled,analysisSponsored,analysisProfiles:{video:!!analysisPolicy?.video,audio:!!analysisPolicy?.audio},assistanceCreditsEnabled:policy.credits===true,taskExecution:options.taskExecution,localGreetingEnabled:!options.responseReplayOnly&&!hasGreetingCheckpoint});
+  const director = createStudioConversationDirector({clientSurface: input.clientSurface, creatorEnabled:creator.executionEnabled,model: assistance?.model,runtimePolicy:assistance?.tariff_snapshot?.runtime,modelForNextCall:()=>currentModel,createResponse: options.createResponse, mediaEnabled: options.mediaEnabled,characterEnabled:options.characterEnabled,characterBuilderEnabled:options.characterBuilderEnabled,editingEnabled: options.editingEnabled,exportsEnabled: options.exportsEnabled,analysisEnabled,analysisSponsored,analysisProfiles:{video:!!analysisPolicy?.video,audio:!!analysisPolicy?.audio},assistanceCreditsEnabled:policy.credits===true,taskExecution:options.taskExecution,localGreetingEnabled:!options.responseReplayOnly&&!hasGreetingCheckpoint});
   const character = () => (options.characterFactory ?? createCharacterStudioIntegration)(actor,{executionEnabled:options.characterEnabled===true});
   let currentCallId: string;
-  const execute = createStudioActionExecutor(actor, {accountUrl:options.requestOrigin,referenceFingerprint:options.referenceFingerprint,enabled: options.enabled, generation, factories: options.factories, mediaEnabled: options.mediaEnabled,
-    creator,prepareCreator:action=>creator.prepare(action,async(quote,executor)=>{await completeStudioAction(actor,turn,currentCallId,{ok:true,action:action.action,data:quote},executor);}),
+  // A deterministic revision's preflight and execution share this single turn and action receipt.
+  let revisionImage: Awaited<ReturnType<typeof validateStudioImageRequest>> | undefined;
+  let revisionMedia: Awaited<ReturnType<typeof validateStudioMediaRequest>> | undefined;
+  const execute = createStudioActionExecutor(actor, {clientMessage:input.message,selectedModelId:options.selectedModelId,accountUrl:options.requestOrigin,referenceFingerprint:options.referenceFingerprint,enabled: options.enabled, generation, factories: options.factories, mediaEnabled: options.mediaEnabled,
+    creator,prepareCreator:action=>{
+      if (options.mediaEnabled && portraitMisroutedToProduct(action, [...options.history.slice(-4).map(t=>t.message),input.message].join(' '),options.references)) {
+        throw new AgentApiError('MODE_UNSUPPORTED', 'This is a personal clip edit. Prepare the edit with video_prepare in v2v, using the exact same source, creative direction and requested settings. '+studioVideoEditAdvice,false,{type:'studio_portrait_video_edit'});
+      }
+      return creator.prepare(action,async(quote,executor)=>{await completeStudioAction(actor,turn,currentCallId,{ok:true,action:action.action,data:quote},executor);});
+    },
     character:options.characterEnabled ? character() : undefined,
     saveCharacter:options.characterEnabled?request=>saveStudioConversationCharacter(actor,request,
       (options.characterBuilderFactory??createCharacterBuilderAuthoringService)(actor,{executionEnabled:options.characterBuilderEnabled===true,accountUrl:trustedAccountUrlFromOrigin(options.requestOrigin)}),character()):undefined,
@@ -246,7 +259,7 @@ export async function runStudioImageActions(options: {
     },
     prepareMedia: async action => {
       if (!options.factories) throw new AgentApiError('ENGINE_UNAVAILABLE', 'Studio media tools are unavailable.');
-      return prepareMediaAction({...options, factories: options.factories}, action, currentCallId);
+      return prepareMediaAction({...options, factories: options.factories}, action, currentCallId, revisionMedia);
     },
     recover: async quoteId => {
       const saved = (await listImageTurns(actor)).find(turn => turn.quote_id === quoteId);
@@ -261,7 +274,7 @@ export async function runStudioImageActions(options: {
       const draft = {reply: action.reply,image: imageSelectionStripSchema.parse(action)};
       // Validate selection before saving intent. Catalog/ownership failures remain terminal.
       const catalog = await generation.catalog();
-      const selection = await validateStudioImageRequest({actor,draft,input,catalog,
+      const selection = revisionImage ?? await validateStudioImageRequest({actor,draft,input,catalog,
         reviewedReferences:options.references,resolveReferences:generation.resolveReferences});
       // Once preparation can mutate state, recovery must preserve this exact intent.
       await persistImageDraft(actor, turn, draft, options.referenceFingerprint);
@@ -277,8 +290,26 @@ export async function runStudioImageActions(options: {
       }).prepare(request);
     },
   });
-  const draft = await director({referenceFingerprint:options.referenceFingerprint,message: input.message, shotPlanRevision:input.shotPlanRevision, locale:input.locale, history: options.history, references: options.references, referenceMentions: input.referenceMentions, historyFacts: options.historyFacts,
+  const draft = await director({referenceFingerprint:options.referenceFingerprint,message: input.message, shotPlanRevision:input.shotPlanRevision, locale:input.locale, history: options.history, references: options.references, referenceMentions: input.referenceMentions, historyFacts: options.historyFacts,selectedModelId:options.selectedModelId,revision:!options.responseReplayOnly && !options.taskExecution?.recoveryOnly ? options.revision : undefined,
     project: await readStudioConversationProject(actor,{exportsEnabled:options.editingEnabled&&options.exportsEnabled,...(options.taskExecution?{taskContext:{message:input.message,requestId:options.taskExecution.taskRequestId}}:{})}),
+    validateRevision: async action => {
+      if (options.taskExecution) await assertStudioTaskExecution(actor,options.taskExecution);
+      if (await getActiveAccountRestrictionStrict(actor.userId))
+        throw new AgentApiError('ACCOUNT_RESTRICTED',`This account is temporarily restricted. Open ${PRODUCT_BRAND_NAME} for help.`);
+      try {
+        if (action.action==='image.prepare') {
+          revisionImage = await validateStudioImageRequest({actor,input,draft:{reply:action.reply,image:imageSelectionStripSchema.parse(action)},
+            catalog:await generation.catalog(), reviewedReferences:options.references, resolveReferences:generation.resolveReferences});
+        } else {
+          if (!options.mediaEnabled || !options.factories) throw new AgentApiError('ENGINE_UNAVAILABLE','Studio media tools are unavailable.');
+          revisionMedia = await validateStudioMediaRequest(actor,action,input,options.factories,options.enabled,{reviewedReferences:options.references});
+        }
+      } catch (error) {
+        if (error instanceof AgentApiError && !error.retryable &&
+          ['MODE_UNSUPPORTED','ENGINE_UNAVAILABLE','PARAMETER_INVALID','REFERENCE_INVALID','REFERENCE_REQUIRED'].includes(error.code)) return error;
+        throw error;
+      }
+    },
     checkpoint: async (index, create, params, checkpointOptions) => {
       let solBounds:StudioLunaFallback['solBounds'];
       let lunaFallback:StudioLunaFallback|undefined=currentModel==='gpt-6-luna'&&assistance&&assistance.model!=='gpt-6-luna'?{}:undefined;
@@ -295,13 +326,22 @@ export async function runStudioImageActions(options: {
         params.instructions=(params.instructions??'')+'\nMilo has continued this task in Lite (GPT-6 Luna) because the next credit-funded call could not be funded. Continue the remaining client request from the saved work. This assistance change does not authorize a different generation model, a credit purchase or a media confirmation.';
       }
       if (!options.countInputTokens && options.createResponse) throw new AgentApiError('ENGINE_UNAVAILABLE','Offline Studio metering requires an injected token counter.');
-      const inputTokens = options.countInputTokens ? await options.countInputTokens(params) : (await new OpenAI({apiKey: process.env.OPENAI_API_KEY,maxRetries: 0,timeout: 15000}).responses.inputTokens.count(studioTokenCountInput(params))).input_tokens;
+      const count = options.countInputTokens ?? (async (request:ResponseCreateParamsNonStreaming) =>
+        (await new OpenAI({apiKey:process.env.OPENAI_API_KEY,maxRetries:0,timeout:15000}).responses.inputTokens.count(studioTokenCountInput(request))).input_tokens);
+      const profile = options.taskExecution?.profile;
+      const inputTokens = await measureStudioRequest(params, count, profile?.targetInputTokens
+        ? {targetInputTokens: studioTaskInputTarget(profile), compact: checkpointOptions?.compactHistory} : undefined);
       if (!Number.isSafeInteger(inputTokens) || inputTokens < 0 || inputTokens > 272000) throw new AgentApiError('PARAMETER_INVALID','This Studio context exceeds the supported assistance limit.');
       if(options.taskExecution&&inputTokens>options.taskExecution.profile.maxInputTokens)throw new StudioTaskStop("context","The current context exceeds this task allowance.");
+      checkpointOptions?.setExtendedInput?.(profile?.targetInputTokens !== undefined && inputTokens > profile.targetInputTokens);
       const outputTokens=params.max_output_tokens??2200;
       if(currentModel!=='gpt-6-luna')solBounds={inputTokens,outputTokens,allowCreditCompletion:true};
       return {policy,inputTokens,outputTokens,lunaFallback};
-    },applyReservation:call=>{if(params)params.max_output_tokens=call.output_token_bound;if(readStudioCreditCompletion(call.pricing_snapshot))checkpointOptions?.onCreditCompletion?.();}} : undefined, {replayOnly: options.responseReplayOnly || checkpointOptions?.replayOnly,reviewContext:process.env.ASSISTANT_REVIEW_CONTEXT_ENABLED==='true'&&params?()=>buildAssistantReviewContext(params):undefined});
+    },applyReservation:call=>{if(params)params.max_output_tokens=call.output_token_bound;if(readStudioCreditCompletion(call.pricing_snapshot))checkpointOptions?.onCreditCompletion?.();}} : undefined, {
+        prepareInput: () => prepareStudioReferenceImages(actor.userId, checkpointOptions?.referenceContent ?? []),
+        replayOnly: options.responseReplayOnly || checkpointOptions?.replayOnly,
+        reviewContext: process.env.ASSISTANT_REVIEW_CONTEXT_ENABLED === 'true' && params ? () => buildAssistantReviewContext(params) : undefined,
+      });
       try{return await checkpoint();}
       catch(error){
         const action=error instanceof AgentApiError?error.nextAction:undefined;

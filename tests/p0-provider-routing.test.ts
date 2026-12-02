@@ -30,6 +30,7 @@ const allDirectFlags: VideoProviderRoutingEnv = {
   KLING_DIRECT_ENABLED: 'true',
   KLING_ACCESS_KEY: 'test-access',
   KLING_SECRET_KEY: 'test-secret',
+  KLING_DIRECT_V3_FUNDED: 'true',
   KLING_DIRECT_PUBLIC_ROUTING_ENABLED: 'true',
   KLING_DIRECT_FALLBACK_TO_FAL_ENABLED: 'true',
   KLING_DIRECT_FALLBACK_ON_CREDITS_DEPLETED_ENABLED: 'true',

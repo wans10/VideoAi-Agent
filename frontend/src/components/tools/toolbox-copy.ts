@@ -3,7 +3,8 @@ const en = {
   tools: {
     'restore-video': { title: 'Restore video', body: 'Repair a worn or compressed clip.', tag: 'Video → video' },
     denoise: { title: 'Denoise video', body: 'Reduce noise and grain.', tag: 'Video → video' },
-    'fix-blur': { title: 'Fix motion blur', body: 'Recover clearer movement.', tag: 'Video → video' },
+    'video-focus-fix': { title: 'Fix focus', body: 'Recover detail in a slightly out-of-focus photo or video.', tag: 'Photo and video' },
+  'fix-blur': { title: 'Fix motion blur', body: 'Recover clearer movement.', tag: 'Video → video' },
     'smooth-motion': { title: 'Smooth motion', body: 'Make movement more fluid.', tag: 'Video → video' },
     'upscale-image': { title: 'Upscale image', body: 'Give the details more room.', tag: 'Image → image' },
     'upscale-video': { title: 'Upscale video', body: 'A bigger picture, frame by frame.', tag: 'Video → video' },
@@ -18,7 +19,8 @@ const fr: Copy = { ...en, sourcePreviewUnavailable: 'Aperçu de la source indisp
   'upscale-image': { title: 'Agrandir une image', body: 'Donnez de la place aux détails.', tag: 'Image → image' },
   'restore-video': { title: 'Restaurer une vidéo', body: 'Réparer une vidéo dégradée.', tag: 'Vidéo → vidéo' },
   denoise: { title: 'Débruiter une vidéo', body: 'Réduire le bruit et le grain.', tag: 'Vidéo → vidéo' },
-  'fix-blur': { title: 'Corriger le flou', body: 'Corriger le flou de mouvement.', tag: 'Vidéo → vidéo' },
+  'video-focus-fix': { title: 'Corriger la mise au point', body: 'Récupérez du détail sur une photo ou une vidéo légèrement floue.', tag: 'Photo et vidéo' },
+  'fix-blur': { title: 'Corriger le flou de mouvement', body: 'Corriger le flou de mouvement.', tag: 'Vidéo → vidéo' },
   'smooth-motion': { title: 'Fluidifier une vidéo', body: 'Des mouvements plus fluides.', tag: 'Vidéo → vidéo' },
   'upscale-video': { title: 'Agrandir une vidéo', body: 'Voyez plus grand, image par image.', tag: 'Vidéo → vidéo' },
   'background-removal': { title: 'Détourer une vidéo', body: 'Gardez le sujet. Changez le décor.', tag: 'Vidéo → vidéo' },
@@ -30,7 +32,8 @@ const es: Copy = { ...en, sourcePreviewUnavailable: 'Vista previa de la fuente n
   'upscale-image': { title: 'Ampliar imagen', body: 'Dale espacio a los detalles.', tag: 'Imagen → imagen' },
   'restore-video': { title: 'Restaurar vídeo', body: 'Reparar un vídeo deteriorado.', tag: 'Vídeo → vídeo' },
   denoise: { title: 'Reducir ruido', body: 'Reducir ruido y grano.', tag: 'Vídeo → vídeo' },
-  'fix-blur': { title: 'Corregir desenfoque', body: 'Corregir el desenfoque de movimiento.', tag: 'Vídeo → vídeo' },
+  'video-focus-fix': { title: 'Corregir el enfoque', body: 'Recupera detalle en una foto o un vídeo con un ligero error de enfoque.', tag: 'Foto y vídeo' },
+  'fix-blur': { title: 'Corregir el desenfoque de movimiento', body: 'Corregir el desenfoque de movimiento.', tag: 'Vídeo → vídeo' },
   'smooth-motion': { title: 'Suavizar movimiento', body: 'Movimientos más fluidos.', tag: 'Vídeo → vídeo' },
   'upscale-video': { title: 'Ampliar vídeo', body: 'Una imagen mayor, fotograma a fotograma.', tag: 'Vídeo → vídeo' },
   'background-removal': { title: 'Quitar fondo', body: 'Conserva el sujeto. Cambia la escena.', tag: 'Vídeo → vídeo' },
@@ -39,6 +42,7 @@ const es: Copy = { ...en, sourcePreviewUnavailable: 'Vista previa de la fuente n
   angle: { title: 'Angle', body: 'Mira tu idea desde otra perspectiva.', tag: '03 / Perspectiva' },
 } };
 const zh: Copy = { ...en, workspace: '创意工具箱', title: '工具', subtitle: '完善视频剪辑，优化图片细节，或开启创作的下一个阶段。', quick: '快捷工具', workshops: '工作坊', workshopHint: '让创意更进一步。', filtersLabel: '按媒体类型筛选工具', available: '可用', resultCountSingular: '个工具', results: '个工具', all: '全部', image: '图片', video: '视频', audio: '音频', open: '打开工具', workshopOpen: '进入工作坊', illustration: '插图', noAudio: '暂无音频处理工具。', audioHint: '在音频工作台中创作音乐、配音与音效。', audioOpen: '打开音频', source: '来源', import: '导入', library: '从媒体库选择', url: '粘贴 URL', original: '原始', result: '结果', preserved: '原始文件将保持完好。', advanced: '高级选项', implementation: '处理方法', empty: '聚焦您的媒体内容。', emptyHint: '导入文件或从媒体库中选择。', reuse: '使用此结果', back: '工具箱', settings: '调整设置', retryPrice: '重试获取价格', upscale: '超分辨率提升', removeBackground: '去除背景', priceLoading: '计算价格中…', size: '尺寸', format: '格式', background: '背景', keepAudio: '保留音频', done: '完成', compare: '对比', signIn: '登录', processing: '正在处理您的媒体…', processingHint: '等待生成结果。您可以保持此页面开启。', tools: {
+  'video-focus-fix': { title: '修正对焦', body: '找回轻微失焦的照片或视频中的细节。', tag: '照片和视频' },
   'upscale-image': { title: '图片超分辨率', body: '放大细节，展现更多精彩。', tag: '图片 → 图片' },
   'restore-video': { title: '视频修复', body: '修复受损或压缩的视频片段。', tag: '视频 → 视频' },
   denoise: { title: '视频降噪', body: '减少噪点与颗粒感。', tag: '视频 → 视频' },

@@ -16,6 +16,8 @@ const ALLOWED: ReadonlyArray<readonly [string, string]> = [
   ['frontend/src/server/studio/audio-generation-service.ts', 'passes the trusted MCP account URL to the shared agent service, never rendered'],
   ['frontend/src/server/studio/image-generation-service.ts', 'passes the trusted MCP account URL to the shared agent service, never rendered'],
   ['frontend/src/server/studio/conversation-image-run.ts', 'default internal request origin for export reads, never rendered'],
+  ['frontend/src/server/mobile/quotes.ts', 'trusted MCP account URL passed to the shared agent service, never rendered'],
+  ['frontend/src/server/mobile/audio-quotes.ts', 'trusted MCP account URL passed to the shared agent service, never rendered'],
   ['frontend/src/server/tools/creator-generation-service.ts', 'default trusted MCP account URL for the shared agent service, never rendered'],
   ['frontend/src/server/timeline-exports/', 'internal fetch origin for media access, not a link'],
   ['frontend/src/server/subtitles/sequence-render.ts', 'internal fetch origin fallback, not a link'],

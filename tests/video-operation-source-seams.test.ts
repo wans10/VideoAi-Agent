@@ -155,6 +155,7 @@ for (const [engineId, operation, resolution] of [
   const b = await billing([engineId, 'v2v', operation, resolution]);
   let inserted = 0, prepared = 0, priced = 0;
   const service = (falApiKey: string) => createPrepareGenerationForActorService('https://maxvideoai.com/account', { clientIp: null, userAgent: null }, {
+    requireReferenceRights: async () => {},
     paidGenerationEnabled: () => true, getAccountRestriction: async () => null,
     listPublicEngines: () => catalog(falApiKey),
     resolveRequestExecutability: (request, candidate, refs) => resolveAgentGenerationRequestExecutability(request, candidate.engine, refs, { ...environment, falApiKey }),
@@ -315,7 +316,7 @@ test('operation discovery cannot lend Edit credentials to a historical Reference
   // Keyvo's router selects the direct Kling route only when Kling credentials exist (an API Key or an Access/Secret pair),
   // so the upstream "direct route without credentials" state routes through fal instead. The Edit fal credential is
   // therefore withheld from the Reference submission by removing it, and the direct route is covered with credentials.
-  const directFlags = { KLING_DIRECT_ENABLED: 'true', KLING_DIRECT_PUBLIC_ROUTING_ENABLED: 'true', KLING_DIRECT_ADMIN_ONLY: 'false' };
+  const directFlags = { KLING_DIRECT_ENABLED: 'true', KLING_DIRECT_V3_FUNDED: 'true', KLING_DIRECT_PUBLIC_ROUTING_ENABLED: 'true', KLING_DIRECT_ADMIN_ONLY: 'false' };
   const env = { ...environment, falApiKey: undefined, providerEnv: directFlags };
   const direct = { ...environment, falApiKey: undefined, providerEnv: { ...directFlags, KLING_API_KEY: 'test-no-network' } };
   for (const operation of [undefined, 'kling-reference'] as const) {

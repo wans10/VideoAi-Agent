@@ -1,3 +1,90 @@
+## 1 December 2026 — Simplified generation result card (local candidate)
+
+Result v9 uses the host-provided border. The inner document has no outer padding,
+border, radius or shadow. A completed video offers Open video, Download original
+and Open MaxVideoAI library alongside the inline player. The direct MCP and
+OpenAI directory profiles use the same presentation. Result v8 remains readable
+at its versioned URI with its original bytes and controls. The download tool
+remains app-only. Owned result data can still include the last-frame link.
+
+## 1 December 2026 — Mobile result follow-up candidate
+
+In the published iPhone app a completed portrait showed a crossed play icon, an external download
+and three disabled actions. On the same production job ChatGPT on desktop played all five seconds
+and saved the 5,068,909-byte H.264 original. The publisher portal showed an incomplete scan for
+`present_generation` and kept its previous widget published. A website release and a successful
+desktop download do not demonstrate playback or a native save on an iPhone.
+
+The candidate serves short-lived, owner-bound MP4 range reads on the MaxVideoAI site origin.
+The directory sends the video, poster and original attachment through the same site origin, including refreshed downloads and recent results. Each grant binds its role, file and owner. The route streams the current stored bytes, answers GET/HEAD and single byte ranges, and sets Content-Disposition on attachment responses. The saved original is independent of any playback derivative. An exact-result website link retains the job and
+library filters through login. If no frame was returned for an owned MP4, the directory adapter can
+issue a grant for its final decoded video frame. HEAD checks eligibility. GET decodes the original
+on demand with bounded input and a deadline. An explicit library action imports that JPEG and
+passes the saved asset to Create. Direct MCP clients keep their existing responses. Widget URIs,
+tool schemas and descriptions are unchanged by this follow-up.
+
+On the public ChatGPT profile, recent results, status and presentation supply a stable link to
+the signed-in library viewer for completed saved videos. This URL identifies the job and grants
+no media access by itself. The web session resolves the owned result after login. A single
+matching video opens in the existing player. Multiple video outputs remain available for selection.
+The inline source and the original attachment continue to have separate, time-limited grants.
+
+Local checks covered the iOS initial byte range, account and source binding, the login continuation,
+an audio tail, an exact comparison with frame 150 of the portrait, and playback of that MP4 in
+iPhone WebKit and Android Chromium emulation. Native file saving and reopening in the published
+iPhone app require a device check. Before broad activation, measure Vercel data transfer during
+playback and extraction CPU on a preview. The initial candidate limit is 120 MiB per extraction.
+
+## 1 December 2026 — Private video delivery from ChatGPT
+
+Result widget v8 renews an expired playback grant via an authenticated read of the completed job.
+It also restores late host output. A failed renewal offers manual retry. Open video obtains a fresh
+media URL. Open MaxVideoAI library and Reuse settings open the website and use its own session.
+The frame actions require a returned last-frame asset. The attachment is always the original,
+including when playback uses a separate full-length derivative. Hosts advertising `downloadFile`
+receive `ui/download-file`. Other hosts receive the signed attachment through the open-link bridge.
+An unsuccessful host download leaves retry in the card. Versions 1–7 retain their existing HTML.
+
+The media read path recognizes both the delivery CDN and the configured signer’s exact regional
+S3 origin and checks the owner's key before signing. Declare that origin in the widget resource and
+redirect policies. The first-party Markdown link retains its five-minute limit and cookie-free access.
+The revised presenter description (650 UTF-8 bytes) distinguishes the media link from the signed-in
+workspace. Maximum global instructions remain 1,991 bytes. The local policy fingerprint is
+`2f501b329c33f58d5d7614525b495a055a77f7217eaa5a66c58993d197d575ab`.
+
+Local verification uses a synthetic MP4 with WebKit and Chromium mobile emulation, an MCP host
+fixture and a byte-for-byte check of the saved attachment. The release check is a newly presented
+existing job in the published ChatGPT mobile app, including reopening after expiry and saving the
+original with the website signed out. A past chat card may still resolve the frozen v7 template.
+
+## OpenAI reference permissions during preparation — 1 December 2026
+
+For the one-time reference agreement, the directory adapter returns
+`CONFIRMATION_REQUIRED`, a code in the published `prepare_generation` definition. The response
+includes the account-bound link and sets `nextAction.reason` to
+`REFERENCE_RIGHTS_REQUIRED`, which is also the cause recorded in the audit.
+Read the current receipt with `review_reference_rights` when available. An
+accepted receipt allows preparation to resume. Otherwise the person can choose
+on the card or the linked account page. A paid generation requires its own
+subsequent approval of an exact quote. The direct MCP profile and other
+directory tools retain their existing rights error codes.
+
+The local candidate's SDK discovery matches the 1 December OpenAI export of the
+published preparation title, description (1,692 UTF-8 bytes), input schema and
+output schema. The directory HTTP and reference-card browser tests cover the
+response, account link, audit cause and preparation after a personal click.
+Deployment and the OpenAI portal scan are separate release checks.
+
+## Reference acceptance — 30 November 2026
+
+A media import, upload link or generation using references can return
+`REFERENCE_RIGHTS_REQUIRED` with an account-bound first-party URL. The account
+holder confirms on MaxVideoAI. The receipt is shared across the browser and
+connected hosts. The packaged reference guide explains this handoff. Its reviewed
+policy fingerprint is `269a178e9662e54edfb35a6fdd67302dfe3fe3ae2e04f8f3fec425b4ab271b0d`.
+Preparing a text-only request and recovering an existing job
+do not require this step. Exact-quote confirmation still governs spending.
+
 ## Seedance runtime Edit controls — 16 November 2026
 
 The configured BytePlus runtime projection owns Edit timing and framing for both
@@ -1235,3 +1322,108 @@ declares it in its output schema. It does not copy arbitrary metadata, expose a
 provider/storage URL, or add a new read. The exact DTO and ownership regression
 cover generated assets, uploads and foreign records. Tool descriptions and server
 instructions are unchanged from the measured Audio guidance above.
+
+### First conversation and private library lookups — 29 November 2026
+
+The host uses the conversation's project context for a creative brief. It can
+suggest one idea or ask one focused question. For an existence check, use
+`list_media` with the requested kind, `limit: 1` and `includePreviews: false`.
+The connected owner and normal filters still apply. The service skips preview
+signing for this request and returns a null preview URL. Older callers can omit
+the field and receive the usual controlled previews. Check the next page after
+an empty filtered page when `hasMore` is true. A declined read leaves the answer
+unknown. Use job history for job recovery. Price comparisons name the settings
+and limit a cheapest-price claim to the configurations returned.
+
+Offline discovery measured a maximum of 1,991 UTF-8 bytes across 512 combinations
+of the nine instruction inputs. Measured tool description sizes were 597 bytes
+for `list_media`, 816 for `list_recent_generations`, 833 for
+`import_reference_files`, 1,104 for `create_reference_upload_link` and 1,163 for
+`compare_generation_prices`. Reviewed policy fingerprint
+`636acd4df621e2ddaa6149298eb427b3c1b835975fc3cd2b476304eac4b84377`.
+The 70 curated decisions are unchanged. The in-memory MCP test exercises the
+optional input and the business test verifies that no preview signer runs.
+When a user selects several compatible attachments, import them together. Ask which
+files to use only if the intended selection is unclear.
+On release, check the observed behavior again in a fresh conversation after the
+host has refreshed its tool definitions.
+
+## Comparison diagnostics (30 November 2026, local candidate)
+
+Comparison diagnostics preserve the permissions and input schema. First-use wording
+changes are documented above.
+An unspecified original configuration may arrive as null, an empty object, or
+an object of nulls. When there is no baseline model these all mean the same
+thing. Explicit original settings still need an original model. If every eligible
+option passed validation and failed inside the price lookup, the no-match
+response identifies that stage. Mixed failures retain the broader explanation.
+
+For each comparison and each rejected Luma Ray 3.2 generation preparation, the
+HTTP audit can emit one bounded runtime log tagged `[mcp:comparison]`. Find the
+existing `mcp_audit_events.id` in Neon and match the log's `auditEventId` as a
+string. Compare it to the next successful comparison for the same account and
+OAuth client. A later success does not establish which arguments were retried.
+Read the log within the hosting plan's retention window. Older deployments
+cannot supply this detail retroactively.
+
+The log contains catalog IDs, recognized setting names, selected technical
+values, reference role counts, bounded schema/validation fields and returned
+model IDs. Free text, prompts, media identities, account IDs, tokens and URLs
+are omitted. The database keeps its existing coarse columns. An observation
+failure cannot change the tool result or retry the insert. The directory-tool,
+transport and audit-event tests exercise these boundaries offline.
+
+### Image intent for a single video shot · 30 November 2026, local candidate
+
+An image can identify the subject, setting, product or visual style. One or more images
+can guide the same shot. An opening or ending frame is an explicit timing instruction.
+An attachment's position or filename is insufficient to infer such an instruction.
+
+| Example request | Expected assistant behaviour |
+| --- | --- |
+| “MaxVideoAI, use these four photos for a campaign shot.” | Keep all four as visual references to one shot. Check the selected mode’s limits. |
+| “Use the lighting in this photo.” | Treat the single photo as a visual guide. |
+| “Animate this photo.” | Use the one photo as the opening frame on a compatible model. |
+| “Start on A and end on B.” | Pin A and B to the corresponding roles on a supported mode. |
+| “Start on one of these three photos.” | If the conversation does not identify which photo, ask which one opens the shot. |
+| “Start on A, end on B and keep this third photo for the outfit.” | Check the exact model and combination. If unavailable, explain the choice before dropping a guide or changing a pinned frame. |
+| “Make a separate clip from each photo.” | Follow the requested shot breakdown. |
+| “Edit the colours in these photos.” | Keep the image-edit workflow. |
+
+Use the wording of the request and the existing conversation first. If a frame is
+still ambiguous, or a supported setup requires changing a requested image, ask one
+focused question before preparation. An ordinary set of visual guides can proceed
+without this extra turn.
+
+The English guidance is returned with imported images and relevant model details,
+and is available to the Studio director. New Studio calls resolve roles before
+checkpointing. Old checkpoints retain their recorded decisions. The OAuth
+comparison verifies owned media, preserves model selection, and returns the
+effective mode and reference roles with each option. The standalone prepare tool
+gives a correction when multiple opening frames are sent for one image-to-video clip.
+Native timed keyframes and explicitly supported combinations still use the model’s
+declared input fields.
+
+Image role mapping affects tool results and the Studio director. Local tests cover role mapping,
+capabilities and transport. Whether the published host chooses the right action from
+each natural-language example requires a separate conversation test.
+
+OpenAI recommends labelled prompt sets and checking which arguments real hosts
+send. MCP defines structured results and tool errors that clients can act on.
+The creative defaults above belong to MaxVideoAI.
+[OpenAI metadata evaluation](https://developers.openai.com/plugins/guides/optimize-metadata)
+and [MCP tools specification](https://modelcontextprotocol.io/specification/2025-11-25/server/tools).
+
+## 1 December 2026 — Video Focus Fix candidate
+
+`list_creator_tools` reports the Proteus video and Lens Blur V2 photo profiles
+with independent runtime gates. `prepare_creator_tool` accepts `video-focus-fix`
+and one owned photo or video. Video optionally takes `normal` or `strong`
+strength and an explicit 1–30 second range. Photo uses empty settings. The
+existing scoped confirm and recovery tools remain the purchase and recovery
+paths. Preparation never starts Topaz.
+The local SDK metadata check measures 569 bytes for discovery, 901 bytes for
+preparation and a maximum of 1,991 bytes for global instructions. A disposable
+PostgreSQL check covers the stored quote, OAuth scope, duplicate confirmation
+and refund. MCP host verification and a paid supplier canary are separate
+release checks.

@@ -39,6 +39,7 @@ const en: DetailDictionary = {
       steps: ['Select your passage', 'Set the direction', 'Watch both versions'],
       artAlt: 'Presentation artwork: a blue and chrome sneaker surrounded by golden light and reflective columns.',
     },
+    'video-focus-fix': { action: 'Correct video focus', title: 'How to unblur a video', intro: 'Choose a short passage and compare how the correction holds up in motion.', steps: ['Choose a clip', 'Set the strength', 'Compare and save'], artAlt: 'An illustrative split showing a woman at a coastal train platform, soft on the left and sharp on the right.' },
     'motion-transfer': {
       action: 'Animate my character',
       title: 'Start with a gesture.',
@@ -59,6 +60,7 @@ const en: DetailDictionary = {
 
 const fr: DetailDictionary = {
   tools: {
+    'video-focus-fix': { action: 'Corriger la mise au point', title: 'Comment enlever le flou d’une vidéo ?', intro: 'Pour une mise au point légèrement ratée, commencez par un extrait et comparez les deux versions en lecture.', steps: ['Choisissez un plan', 'Réglez l’intensité', 'Comparez et enregistrez'], artAlt: 'Un exemple illustré montre une femme sur un quai, floue à gauche et nette à droite.' },
     subtitles: {
       action: 'Sous-titrer ma vidéo',
       title: 'Vos mots. Votre style.',
@@ -107,6 +109,7 @@ const fr: DetailDictionary = {
 
 const es: DetailDictionary = {
   tools: {
+    'video-focus-fix': { action: 'Corregir el enfoque', title: 'Recupera detalle en tu plano', intro: 'Elige un fragmento corto y compara la nitidez de las dos versiones durante la reproducción.', steps: ['Elige un plano', 'Ajusta la intensidad', 'Compara y guarda'], artAlt: 'Una mujer en un andén, desenfocada a la izquierda y nítida a la derecha, en una ilustración dividida.' },
     subtitles: {
       action: 'Subtitular mi vídeo',
       title: 'Tus palabras. Tu estilo.',
@@ -155,6 +158,7 @@ const es: DetailDictionary = {
 
 const zh: DetailDictionary = {
   tools: {
+    'video-focus-fix': { action: '修正视频对焦', title: '如何让视频变清晰', intro: '选择一小段，并在播放中对比修正效果。', steps: ['选择片段', '设置强度', '对比并保存'], artAlt: '展示用分屏插图：一位女士站在海边火车站台上，左侧模糊、右侧清晰。' },
     subtitles: {
       action: '为我的视频加字幕',
       title: '文字由你决定，样式也是。',

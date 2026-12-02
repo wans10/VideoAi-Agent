@@ -89,7 +89,7 @@ test('directory profile exposes generation and recovery without a purchase tool,
     const instructions = c.client.getInstructions() ?? '';
     assert.ok(Buffer.byteLength(instructions) <= 2000);
     assert.match(Buffer.from(instructions).subarray(0, 1000).toString(), /exact quote.*explicit user approval.*one paid attempt/);
-    assert.equal(tools.length, 25);
+    assert.equal(tools.length, 27);
     for (const name of ['compare_generation_prices', 'prepare_audio_generation', 'confirm_audio_generation', 'prepare_montage', 'create_studio_montage', 'get_studio_timeline', 'edit_studio_timeline', 'prepare_studio_export', 'confirm_studio_export', 'get_studio_export']) {
       assert.ok(tools.some(tool => tool.name === name), name);
     }
@@ -272,6 +272,42 @@ test('the dedicated HTTP channel projects account data and rejects a purchase ca
   });
 });
 
+test('directory preparation retains the published error contract and audits missing reference permission', async () => {
+  await withDirectoryChannel(async () => {
+    const deps = channelDeps();
+    const accountUrl = 'https://maxvideoai.com/account/reference-rights?account=test';
+    const audit: Array<string | null> = [];
+    deps.services.prepareGeneration = async () => {
+      throw new AgentApiError('REFERENCE_RIGHTS_REQUIRED', 'Review reference permissions.', false,
+        { type: 'open_url', url: accountUrl });
+    };
+    const host = 'openai-mcp.maxvideoai.com';
+    const { result: { tools } } = await httpPayload(await handleMcpHttpRequest(channelRequest(host), deps));
+    for (const name of ['prepare_generation', 'confirm_generation', 'review_reference_rights']) {
+      const { outputSchema } = tools.find((tool: { name: string }) => tool.name === name);
+      for (const schema of [outputSchema, outputSchema.anyOf[1]]) {
+        const codes: string[] = schema.properties.error.properties.code.enum;
+        assert.ok(codes.includes('CONFIRMATION_REQUIRED'));
+        assert.equal(codes.includes('REFERENCE_RIGHTS_REQUIRED'), name !== 'prepare_generation');
+      }
+    }
+
+    const response = await handleMcpHttpRequest(channelRequest(host, 'tools/call', {
+      name: 'prepare_generation', arguments: { surface: 'image', engineId: 'gpt-image-2', mode: 'i2i',
+        prompt: 'A blue poster', references: [{ kind: 'asset', role: 'source', assetId: 'test-image' }] },
+    }), { ...deps, recordEvent: async event => { audit.push(event.errorCode); return true; } });
+    const { result } = await httpPayload(response);
+    assert.equal(result.isError, true);
+    assert.equal(result.structuredContent.error.code, 'CONFIRMATION_REQUIRED');
+    assert.equal(result.structuredContent.error.retryable, false);
+    assert.deepEqual(result.structuredContent.error.nextAction, {
+      type: 'open_url', url: accountUrl, reason: 'REFERENCE_RIGHTS_REQUIRED',
+    });
+    assert.equal(result.structuredContent.quoteId, undefined);
+    assert.deepEqual(audit, ['REFERENCE_RIGHTS_REQUIRED']);
+  });
+});
+
 test('the candidate OAuth challenge names its own resource, while disabled and unknown hosts never authenticate', async () => {
   await withDirectoryChannel(async () => {
     const unauthorizedDeps = { ...channelDeps(), resolvePrincipal: async () => { throw new AgentApiError('AUTH_REQUIRED', 'Reconnect.', false); } };
@@ -388,7 +424,7 @@ test('directory Audio and Studio exports stop on insufficient entitlements witho
   }
 });
 
-test('all ten candidate widgets declare the dedicated origin and preserve direct HTML and CSP', async () => {
+test('directory widgets declare their origin and shared resources preserve direct HTML and CSP', async () => {
   const direct = await connected('direct', { referenceUploads: true });
   const directory = await connected('openai-directory', { referenceUploads: true });
   try {
@@ -402,13 +438,19 @@ test('all ten candidate widgets declare the dedicated origin and preserve direct
       'ui://maxvideoai/generation-result-v5.html',
       'ui://maxvideoai/generation-result-v6.html',
       'ui://maxvideoai/generation-result-v7.html',
+      'ui://maxvideoai/generation-result-v8.html',
+      'ui://maxvideoai/generation-result-v9.html',
+      'ui://maxvideoai/reference-rights-v1.html',
       'ui://maxvideoai/reference-upload-v1.html',
       'ui://maxvideoai/reference-upload-v2.html',
       'ui://maxvideoai/reference-upload-v3.html',
+      'ui://maxvideoai/reference-upload-v4.html',
     ]);
-    assert.deepEqual(resources.map(resource => resource.uri), directResources.map(resource => resource.uri));
+    const shared = resources.filter(resource => resource.uri !== 'ui://maxvideoai/reference-rights-v1.html');
+    assert.deepEqual(shared.map(resource => resource.uri), directResources.map(resource => resource.uri));
     for (const resource of resources) {
       assert.equal((resource._meta?.ui as { domain?: string })?.domain, 'https://openai-mcp.maxvideoai.com');
+      if (resource.uri === 'ui://maxvideoai/reference-rights-v1.html') continue;
       const a = (await direct.client.readResource({ uri: resource.uri })).contents[0];
       const b = (await directory.client.readResource({ uri: resource.uri })).contents[0];
       assert.equal(b.text, a.text, resource.uri);
@@ -430,7 +472,7 @@ test('dedicated HTTP feature switches expose the complete candidate without chan
     try {
       for (const key of keys) process.env[key] = 'true';
       const candidate = await names('openai-mcp.maxvideoai.com');
-      assert.equal(candidate.length, 25);
+      assert.equal(candidate.length, 27);
       assert.ok(candidate.includes('compare_generation_prices'));
       assert.ok(candidate.includes('get_studio_timeline'));
       assert.ok(candidate.includes('confirm_studio_export'));

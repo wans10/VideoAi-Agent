@@ -108,7 +108,10 @@ const nextConfig = {
   // Other hosts retain the existing Next.js output behavior.
   output: process.env.NEXT_OUTPUT_STANDALONE === 'true' ? 'standalone' : undefined,
   reactStrictMode: true,
-  env: { SITEMAP_BUILD_DATE },
+  env: {
+    SITEMAP_BUILD_DATE,
+    NEXT_PUBLIC_SONIOX_DICTATION: process.env.SONIOX_API_KEY?.trim() ? '1' : '0',
+  },
   // Keep loopback auth redirects on the browser's cookie origin in local dev.
   // Production retains Next.js URL normalization and its public routing policy.
   skipMiddlewareUrlNormalize: process.env.NODE_ENV === 'development',
@@ -168,6 +171,7 @@ const nextConfig = {
     '*': [...CONTENT_GLOBS, ...SITEMAP_RUNTIME_GLOBS],
   },
   async redirects() {
+    // Keyvo keeps its own /og cards in place, so upstream's legacy social-image redirects are not installed.
     return [
       {
         source: '/pricing-calculator',

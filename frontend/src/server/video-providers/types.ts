@@ -21,6 +21,8 @@ export type NormalizedVideoProviderTask = {
 };
 
 export type VideoProviderKey =
+  | 'apimart'
+  | 'videorouter'
   | 'fal'
   | 'llmhub'
   | 'alibaba_model_studio'

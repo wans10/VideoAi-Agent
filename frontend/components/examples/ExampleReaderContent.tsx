@@ -21,9 +21,10 @@ type Props = {
   detail: ExampleWatchDetail; copy: ReaderCopy; locale: string; navigation?: ReaderNavigation; onClose?: () => void; headingLevel?: 'h1' | 'h2';
   /** A bundled example has no database job: no Studio/assistant hand-off and no per-model quote table. */
   bundledExample?: boolean;
+  onComparisonPlayback?: () => void;
 };
 
-export function ExampleReaderContent({ detail, copy, locale, navigation, onClose, headingLevel = 'h2', bundledExample = false }: Props) {
+export function ExampleReaderContent({ detail, copy, locale, navigation, onClose, headingLevel = 'h2', bundledExample = false, onComparisonPlayback }: Props) {
   const Heading = headingLevel;
   const SectionHeading = headingLevel === 'h1' ? 'h2' : 'h3';
   const QuoteHeading = headingLevel === 'h1' ? 'h3' : 'h4';
@@ -44,7 +45,7 @@ export function ExampleReaderContent({ detail, copy, locale, navigation, onClose
   const comparisonNote = !detail.scenario ? copy.proposedNote : detail.quotes.some(quote => quote.changed.length > 0) ? copy.compareNote : null;
 
   return <>
-    <PublicVideoAnalytics key={detail.id} videoId={detail.id} watchPath={detail.watchHref} analyticsPath={detail.analyticsPath}/>
+    {!onComparisonPlayback && <PublicVideoAnalytics key={detail.id} videoId={detail.id} watchPath={detail.watchHref} analyticsPath={detail.analyticsPath}/>}
     {navigation && <nav className={styles.playerNavigation} aria-label={copy.reader}>
       <span>{copy.reader}</span>
       <div>
@@ -55,7 +56,7 @@ export function ExampleReaderContent({ detail, copy, locale, navigation, onClose
     </nav>}
     <div className={`${styles.layout} ${portrait ? styles.portrait : ''}`}>
       <div className={styles.media}>
-        <DiscoveryVideoPlayer detail={detail} copy={copy} surface={headingLevel === 'h1' ? 'watch' : 'gallery'}/>
+        <DiscoveryVideoPlayer detail={detail} copy={copy} surface={headingLevel === 'h1' ? 'watch' : 'gallery'} onComparisonPlayback={onComparisonPlayback}/>
         <header className={styles.heading}>
           <Heading id="example-reader-title">{detail.title}</Heading>
           <div className={styles.renderDetails}>

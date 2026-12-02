@@ -50,7 +50,8 @@ test('Alibaba submission and polling reuse shared attempts and durable media own
   assert.match(poll, /provider-output-policy/);
   assert.match(poll, /ensureFastStartVideo/);
   assert.match(poll, /upsertLegacyJobOutputs/);
-  assert.match(poll, /server\/alibaba-job-accounting/);
+  assert.match(poll, /wanTransports\[.*?\]\.estimateCost\(/);
+  assert.match(source(join(providerDirectory, '../wan-transports.ts')), /server\/alibaba-job-accounting/);
   assert.doesNotMatch(poll, /actualUnits - job.duration_sec/);
   assert.match(source(providerAttemptsPath), /sanitizeSnapshotValue/);
 });
@@ -68,7 +69,8 @@ test('Alibaba submissions reserve documented capacity before the paid call and p
   const poll = source(pollPath);
   assert.match(submission, /reserveAlibabaVideoCapacity/);
   assert.ok(
-    submission.indexOf('reserveAlibabaVideoCapacity)({') < submission.indexOf('.createVideo(transport.payload)'),
+    submission.indexOf('reserveAlibabaVideoCapacity)({') < // Upstream's purchase transports now also pass a quote: `createVideo(transport.payload, { ... })`.
+    submission.indexOf('.createVideo(transport.payload'),
     'capacity must be reserved before the provider call',
   );
   assert.match(source(join(providerDirectory, 'capacity.ts')), /'qwen-image-3\.0-pro': \{ limit: 5, windowMs: 60_000 \}/);

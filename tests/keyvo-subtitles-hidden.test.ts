@@ -12,7 +12,7 @@ import {
 } from '../frontend/src/lib/toolbox/creator-availability';
 
 test('no creator tool is released', () => {
-  assert.equal(CREATOR_TOOL_IDS.length, 5);
+  assert.equal(CREATOR_TOOL_IDS.length, 6);
   for (const id of CREATOR_TOOL_IDS) {
     assert.equal(CREATOR_TOOL_AVAILABILITY[id].publicReleased, false, id);
     assert.equal(isCreatorToolPublic(id), false, id);

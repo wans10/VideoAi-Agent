@@ -217,7 +217,8 @@
           "lip-sync": "口型同步",
           "product-photo-editor": "商品图编辑",
           "product-video-editor": "商品视频编辑",
-          "motion-transfer": "动作迁移"
+          "motion-transfer": "动作迁移",
+          "video-focus-fix": "视频模糊修复"
         },
         "heading": "打造生动故事的下一个画面。",
         "intro": "创建参考角色、微调镜头角度并完善画面细节。",
@@ -3777,6 +3778,7 @@
         "presetsHint": "点击预设 · 每次运行 1–8 张",
         "numImagesLabel": "生成张数",
         "numImagesCount": "{count} {unit}",
+        "klingImageSetCount": "{count} 张一组",
         "numImagesUnit": {
           "singular": "张图像",
           "plural": "张图像"
@@ -4250,6 +4252,7 @@
         "quickAmount": "{amount}",
         "selectedAmount": "已选金额",
         "checkoutCta": "银行卡或其他支付方式",
+        "checkoutOpening": "正在打开支付页面…",
         "checkoutSecure": "安全支付由以下机构提供",
         "checkoutNote": "充值金额将在支付确认后到账；您的收据将保存在此处。",
         "llmhubTitle": "支付宝或微信支付",
@@ -4360,6 +4363,10 @@
         "pendingConfirmAction": "我已完成支付，点击确认到账",
         "pendingHint": "如果您已经付款，请点击上方按钮确认；如果还没有付款，可点击「取消本次支付」重新选择。",
         "pendingCancelAction": "取消本次支付",
+        "verifyingTitle": "正在核实您的支付…",
+        "creditedTitle": "已到账 {amount}",
+        "creditedDetail": "积分已进入您的钱包，可立即使用。",
+        "verifyAgain": "再次检查",
         "cancelledTitle": "结账已取消",
         "refreshingDetail": "正在刷新您的余额和支付流水…",
         "refreshedDetail": "已加载最新的钱包余额与支付历史。",

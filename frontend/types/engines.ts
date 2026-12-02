@@ -33,6 +33,7 @@ export type Resolution =
   | '2K'
   | '3K'
   | '4K'
+  | '8K'
   | '1024x1024'
   | '1024x1536'
   | '1536x1024'
@@ -262,7 +263,7 @@ export interface EngineModeUiCaps {
 export type EngineModeAvailability = Readonly<{
   available: boolean;
   inheritsSourceVideo?: boolean;
-  reason: 'available' | 'provider_disabled' | 'provider_credentials_missing' | 'provider_admin_only' | 'profile_invalid';
+  reason: 'available' | 'unavailable' | 'provider_disabled' | 'provider_credentials_missing' | 'provider_admin_only' | 'profile_invalid';
 }>;
 
 export interface EngineCaps {

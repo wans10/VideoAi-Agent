@@ -1,3 +1,5 @@
+import { referenceRightsResponse } from '@/server/reference-rights';
+import { usesReferenceMedia } from '@/lib/reference-rights';
 import { NextRequest, NextResponse } from 'next/server';
 import { isKeyvoAudioWorkspaceDisabled } from '@/config/keyvo-disabled-features';
 import { isCurrentAudioPricingPolicy } from '@/lib/audio-pricing-policy';
@@ -36,6 +38,10 @@ export async function POST(req: NextRequest) {
   const refused = refuseUnavailableAudioRequest(body);
   if (refused) return refused;
 
+  if (usesReferenceMedia(body)) {
+    const required = await referenceRightsResponse(req, userId);
+    if (required) return required;
+  }
   try {
     const response = await generateAudioRun({
       body: body as Parameters<typeof generateAudioRun>[0]['body'],

@@ -1,5 +1,6 @@
 import { basename, join, normalize, sep } from 'node:path';
 import { readFile } from 'node:fs/promises';
+import { CANONICAL_PRODUCTION_ORIGIN, SITE_ORIGIN } from '@/lib/siteOrigin';
 import {
   isStorageConfigured,
   recordUserAsset,
@@ -44,21 +45,26 @@ function resolveSiteHostname(siteUrl: string | undefined): string | null {
   }
 }
 
-/**
- * The browser sends the blank template as an absolute URL on the origin it was loaded from, so on a deployed
- * site that is the site's own host rather than localhost. Both resolve to the same repository file, and the
- * path must still match an exact template name, so no other host or path is ever read from disk.
- */
-function getLocalStoryboardTemplatePathname(url: string, siteHostname: string | null): string | null {
+function parseStoryboardTemplateUrl(url: string): URL | null {
   try {
     const parsed = new URL(url);
-    const ownHost = isLocalTemplateHost(parsed.hostname) || (siteHostname !== null && parsed.hostname.toLowerCase() === siteHostname);
-    return ownHost && STORYBOARD_TEMPLATE_PATH_PATTERN.test(parsed.pathname)
-      ? parsed.pathname
-      : null;
+    if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return null;
+    return url === `${parsed.origin}${parsed.pathname}` && STORYBOARD_TEMPLATE_PATH_PATTERN.test(parsed.pathname)
+      ? parsed : null;
   } catch {
     return null;
   }
+}
+
+/** Project an exact browser template choice to the pinned public PNG. */
+export function getPublicStoryboardTemplateReferenceUrl(url: string): string | null {
+  const parsed = parseStoryboardTemplateUrl(url);
+  if (!parsed || parsed.protocol !== 'https:') return null;
+  const trustedOrigins = [CANONICAL_PRODUCTION_ORIGIN, SITE_ORIGIN];
+  for (const host of [process.env.VERCEL_URL, process.env.VERCEL_BRANCH_URL]) {
+    if (host) trustedOrigins.push(`https://${host}`);
+  }
+  return trustedOrigins.includes(parsed.origin) ? `${CANONICAL_PRODUCTION_ORIGIN}${parsed.pathname}` : null;
 }
 
 function getStoryboardTemplatePublicRoots(cwd: string): string[] {
@@ -129,15 +135,20 @@ async function uploadStoryboardTemplateReference(params: {
 export async function resolveStoryboardTemplateReferenceUrls(params: {
   urls: string[];
   userId: string;
+  firstSlotOnly?: boolean;
   deps?: ResolveDeps;
 }): Promise<StoryboardTemplateReferenceResolution> {
   const storedAssetInfoByUrl = new Map<string, StoredAssetInfo>();
   const recordUserAssetFn = params.deps?.recordUserAssetFn ?? recordUserAsset;
   const siteHostname = resolveSiteHostname(params.deps?.siteUrl ?? process.env.NEXT_PUBLIC_SITE_URL);
   const urls = await Promise.all(
-    params.urls.map(async (url) => {
-      const pathname = getLocalStoryboardTemplatePathname(url, siteHostname);
-      if (!pathname) return url;
+    params.urls.map(async (url, index) => {
+      if (params.firstSlotOnly && index > 0) return url;
+      const template = parseStoryboardTemplateUrl(url);
+      // A deployed browser sends the template on the site's own origin rather than localhost; the exact
+      // template path pattern still restricts what can be read from disk.
+      if (!template || !(isLocalTemplateHost(template.hostname) || (siteHostname !== null && template.hostname.toLowerCase() === siteHostname))) return url;
+      const { pathname } = template;
 
       const upload = await uploadStoryboardTemplateReference({
         pathname,

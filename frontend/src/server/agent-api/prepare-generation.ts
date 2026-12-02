@@ -1,3 +1,5 @@
+import { requireAgentReferenceRights } from './reference-rights';
+import { usesReferenceMedia } from '@/lib/reference-rights';
 import { prepareOwnedFluxDraftSource } from '@/server/prepare-flux-draft-source';
 import { validateGenerationPricingCapabilities } from './generation-pricing-read';
 import { resolveVideoOperationEngine } from '@/lib/video-operation';
@@ -13,7 +15,7 @@ import {
 import { getWalletSummary, type WalletSummary } from '@/server/wallet-summary';
 
 import { AgentApiError } from './errors';
-import {readGenerationPricing} from './generation-pricing-read';
+import { assertReferenceBindingChannel, readGenerationPricing } from './generation-pricing-read';
 export {buildGenerationPricingSnapshot} from './generation-pricing-read';
 import {
   hashCanonicalGenerationRequest,
@@ -104,6 +106,7 @@ type QuoteInsertDependencies = {
 };
 
 export type PrepareGenerationDependencies = {
+  requireReferenceRights?: typeof requireAgentReferenceRights;
   prepareFluxDraftSource?: typeof prepareOwnedFluxDraftSource;
   resolveFluxLineage?: typeof import('./generation-flux-lineage').resolveCanonicalFluxLineage;
   paidGenerationEnabled(): boolean;
@@ -302,6 +305,12 @@ export async function prepareGenerationForActor(
     );
   }
 
+  if (principal.authMethod === 'oauth' && input.surface === 'video' && input.mode === 'i2v'
+    && Array.isArray(input.references) && input.references.length > 1 && input.references.every(ref => ref?.role === 'first_frame')) {
+    throw new AgentApiError('REFERENCE_INVALID',
+      'A clip has one opening frame. For images guiding the same shot, check the selected model’s ref2v support and reference limit, then use role reference for each guide. Keep an explicitly requested start and end as first_frame and last_frame. If the conversation asks for an opening frame without identifying which image, ask which one.',
+      false, { type: 'check_image_roles', tool: 'get_model_details' });
+  }
   let request = originalTrialCandidate;
   if (!request) {
     try {
@@ -311,6 +320,10 @@ export async function prepareGenerationForActor(
     }
   }
 
+  assertReferenceBindingChannel(request, principal);
+  if (usesReferenceMedia(request)) {
+    await (dependencies.requireReferenceRights ?? requireAgentReferenceRights)(principal.userId, dependencies.accountUrl);
+  }
   let prospectiveTrial = false;
   if (originalTrialCandidate && principal.authMethod === 'oauth' && principal.clientId !== null) {
     try {

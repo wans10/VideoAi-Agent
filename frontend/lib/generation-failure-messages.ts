@@ -1,3 +1,4 @@
+import { findGenerationIssue, generationIssues } from './generation-issue-guidance';
 import { getSeedanceFailureMessage } from './seedance-failure-messages';
 import { getWanImageFailureMessage } from './wan-image-failure-messages';
 import { getAlibabaFailureMessage } from './alibaba-failure-messages';
@@ -13,11 +14,15 @@ const copy = {
     combined: 'The combined duration of the reference videos exceeds the input limit of 15 seconds. Shorten or remove a reference video before trying again.',
     safety: 'This request was blocked by safety checks. Review the prompt and any reference images, video, or audio before trying again.',
     googleSafety: 'Google blocked this request during safety checks. Review the prompt and reference media before trying again.',
+    googleImageOutputBlocked: 'Google blocked the generated image during its moderation checks.',
+    googleImageRequestBlocked: 'Google stopped image generation during its moderation checks.',
+    googleImageRefunded: 'The amount was returned to your wallet.',
     unverified: 'We could not verify the duration of a reference video. Upload it again before generating.',
     measured: 'Measured duration: {duration} seconds.',
     noCharge: 'No credits were charged.',
     connection: 'The connection to the model service was interrupted, so this render did not complete. Please try again later.',
     timeout: 'The connection to the model service timed out, so this render did not complete. Please try again later.',
+    referenceDownload: 'The video model could not download the reference image. Select the image again or upload it before retrying.',
     referenceLink: 'This reference link cannot be used. Import the original file into Keyvo before preparing a new request.',
     imageSmall: 'The reference image is too small. Use an image with each side at least 256 pixels before trying again.',
     imageRatio: 'The reference image is too wide or too tall. Crop or pad it to a width/height ratio between 0.4 and 2.5 before trying again.',
@@ -26,6 +31,8 @@ const copy = {
     generic: 'Keyvo could not complete this render. Contact support with your request ID if the problem continues.',
     promptBlocked: 'The prompt was blocked by safety checks. Change the prompt before trying again.',
     referenceBlocked: 'A reference image was blocked by safety checks. Replace the reference image before trying again.',
+    videoBlocked: 'A reference video was blocked by safety checks. Replace the reference video before trying again.',
+    audioBlocked: 'A reference audio file was blocked by safety checks. Replace the audio reference before trying again.',
     image: 'image',
     images: 'images',
   },
@@ -41,6 +48,10 @@ const copy = {
     connection: '与模型服务的连接中断，本次生成未能完成，请稍后重试。',
     timeout: '与模型服务的连接超时，本次生成未能完成，请稍后重试。',
     googleSafety: 'Google 在安全检查中拒绝了此请求。请检查提示词和参考媒体后重试。',
+    googleImageOutputBlocked: 'Google 在审核检查中拦截了生成的图片。',
+    googleImageRequestBlocked: 'Google 在审核检查中中止了图片生成。',
+    googleImageRefunded: '该金额已退回你的钱包。',
+    referenceDownload: '视频模型无法下载该参考图片。请重新选择图片或先上传，再重试。',
     referenceLink: '该参考链接无法使用。请先将原始文件导入 Keyvo，再准备新的请求。',
     imageSmall: '参考图片尺寸过小。请使用每边至少 256 像素的图片后重试。',
     imageRatio: '参考图片过宽或过高。请裁剪或添加边距，使宽高比介于 0.4 到 2.5 之间后重试。',
@@ -49,6 +60,8 @@ const copy = {
     generic: 'Keyvo 无法完成此次渲染。如问题持续，请联系客服并提供请求 ID。',
     promptBlocked: '提示词被安全检查拦截。请修改提示词后重试。',
     referenceBlocked: '参考图片被安全检查拦截。请更换参考图片后重试。',
+    videoBlocked: '参考视频被安全检查拦截。请更换参考视频后重试。',
+    audioBlocked: '参考音频被安全检查拦截。请更换音频参考后重试。',
     image: '张',
     images: '张',
   },
@@ -59,11 +72,15 @@ const copy = {
     combined: 'La durée cumulée des vidéos de référence dépasse la limite d’entrée de 15 secondes. Raccourcissez ou retirez une vidéo de référence avant de réessayer.',
     safety: 'Cette demande a été bloquée par les contrôles de sécurité. Vérifiez le prompt et les images, vidéos ou fichiers audio de référence avant de réessayer.',
     googleSafety: 'Google a refusé cette demande lors de ses contrôles de modération. Vérifiez le prompt et les médias de référence avant de réessayer.',
+    googleImageOutputBlocked: 'Google a bloqué l’image générée lors de ses contrôles de modération.',
+    googleImageRequestBlocked: 'Google a interrompu la génération lors de ses contrôles de modération.',
+    googleImageRefunded: 'Le montant a été recrédité sur votre portefeuille.',
     unverified: 'Nous n’avons pas pu vérifier la durée d’une vidéo de référence. Importez-la à nouveau avant de générer.',
     measured: 'Durée mesurée : {duration} secondes.',
     noCharge: 'Aucun crédit n’a été débité.',
     connection: 'La connexion au service du modèle a été interrompue, la génération n’a pas abouti. Réessayez plus tard.',
     timeout: 'La connexion au service du modèle a expiré, la génération n’a pas abouti. Réessayez plus tard.',
+    referenceDownload: 'Le modèle vidéo n’a pas pu télécharger l’image de référence. Sélectionnez-la à nouveau ou importez-la avant de réessayer.',
     referenceLink: 'Ce lien de référence ne peut pas être utilisé. Importez le fichier original dans Keyvo avant de préparer une nouvelle demande.',
     imageSmall: 'L’image de référence est trop petite. Utilisez une image dont chaque côté mesure au moins 256 pixels avant de réessayer.',
     imageRatio: 'L’image de référence est trop large ou trop haute. Recadrez-la ou ajoutez des marges pour obtenir un rapport largeur/hauteur compris entre 0,4 et 2,5 avant de réessayer.',
@@ -72,6 +89,8 @@ const copy = {
     generic: 'Keyvo n’a pas pu terminer ce rendu. Contactez le support avec l’identifiant de la demande si le problème persiste.',
     promptBlocked: 'Le prompt a été bloqué par les contrôles de sécurité. Modifiez le prompt avant de réessayer.',
     referenceBlocked: 'Une image de référence a été bloquée par les contrôles de sécurité. Remplacez cette image avant de réessayer.',
+    videoBlocked: 'Une vidéo de référence a été bloquée par les contrôles de sécurité. Remplacez cette vidéo avant de réessayer.',
+    audioBlocked: 'Un fichier audio de référence a été bloqué par les contrôles de sécurité. Remplacez ce fichier avant de réessayer.',
     image: 'image',
     images: 'images',
   },
@@ -82,11 +101,15 @@ const copy = {
     combined: 'La duración total de los vídeos de referencia supera el límite de entrada de 15 segundos. Recorta o elimina un vídeo de referencia antes de intentarlo de nuevo.',
     safety: 'Esta solicitud ha sido bloqueada por los controles de seguridad. Revisa el prompt y las imágenes, los vídeos o el audio de referencia antes de intentarlo de nuevo.',
     googleSafety: 'Google ha rechazado esta solicitud durante sus controles de moderación. Revisa el prompt y los medios de referencia antes de intentarlo de nuevo.',
+    googleImageOutputBlocked: 'Google bloqueó la imagen generada durante sus controles de moderación.',
+    googleImageRequestBlocked: 'Google detuvo la generación de la imagen durante sus controles de moderación.',
+    googleImageRefunded: 'El importe se ha devuelto a tu monedero.',
     unverified: 'No hemos podido verificar la duración de un vídeo de referencia. Vuelve a subirlo antes de generar.',
     measured: 'Duración medida: {duration} segundos.',
     noCharge: 'No se han descontado créditos.',
     connection: 'Se interrumpió la conexión con el servicio del modelo, por lo que la generación no se completó. Vuelve a intentarlo más tarde.',
     timeout: 'La conexión con el servicio del modelo ha expirado, por lo que la generación no se completó. Vuelve a intentarlo más tarde.',
+    referenceDownload: 'El modelo de vídeo no pudo descargar la imagen de referencia. Vuelve a seleccionarla o súbela antes de intentarlo de nuevo.',
     referenceLink: 'Este enlace de referencia no se puede utilizar. Importa el archivo original en Keyvo antes de preparar una nueva solicitud.',
     imageSmall: 'La imagen de referencia es demasiado pequeña. Utiliza una imagen con al menos 256 píxeles por lado antes de intentarlo de nuevo.',
     imageRatio: 'La imagen de referencia es demasiado ancha o alta. Recórtala o añade márgenes para obtener una relación de ancho/alto entre 0,4 y 2,5 antes de intentarlo de nuevo.',
@@ -95,10 +118,17 @@ const copy = {
     generic: 'Keyvo no ha podido completar este renderizado. Contacta con soporte con el identificador de la solicitud si el problema persiste.',
     promptBlocked: 'El prompt ha sido bloqueado por los controles de seguridad. Cambia el prompt antes de intentarlo de nuevo.',
     referenceBlocked: 'Una imagen de referencia ha sido bloqueada por los controles de seguridad. Sustituye esa imagen antes de intentarlo de nuevo.',
+    videoBlocked: 'Los controles de seguridad han bloqueado un vídeo de referencia. Sustitúyelo antes de volver a intentarlo.',
+    audioBlocked: 'Los controles de seguridad han bloqueado un archivo de audio de referencia. Sustitúyelo antes de volver a intentarlo.',
     image: 'imagen',
     images: 'imágenes',
   },
 } satisfies Record<Locale, Record<string, string>>;
+
+export const GOOGLE_IMAGE_MODERATION_MESSAGES = {
+  output: copy.en.googleImageOutputBlocked,
+  request: copy.en.googleImageRequestBlocked,
+};
 
 function localeKey(locale = 'en'): Locale {
   return locale.startsWith('zh') ? 'zh' : locale.startsWith('fr') ? 'fr' : locale.startsWith('es') ? 'es' : 'en';
@@ -116,7 +146,27 @@ export function getTransportFailureMessage(message: string | null | undefined, l
   return null;
 }
 
+export function localizeGoogleImageModerationMessage(
+  message: string | null | undefined,
+  locale = 'en',
+  refundRecorded = false,
+): string | null {
+  const normalized = message?.trim() ?? '';
+  // Agent status can append recovery instructions. Match the fixed first sentence.
+  const sentenceEnd = normalized.indexOf('. ');
+  const reason = sentenceEnd < 0 ? normalized : normalized.slice(0, sentenceEnd + 1);
+  const key = reason === GOOGLE_IMAGE_MODERATION_MESSAGES.output ? 'googleImageOutputBlocked'
+    : reason === GOOGLE_IMAGE_MODERATION_MESSAGES.request ? 'googleImageRequestBlocked' : null;
+  if (!key) return null;
+  const includesRefund = normalized === `${reason} ${copy.en.googleImageRefunded}`;
+  const text = copy[localeKey(locale)];
+  return includesRefund || refundRecorded ? `${text[key]} ${text.googleImageRefunded}` : text[key];
+}
+
 export function getGeneratedImageFailureMessage(message: string | null | undefined, locale = 'en'): string | null {
+  if (message?.trim() === 'Seedream blocked the generated image during safety checks. Review the prompt and any reference images before trying again.') {
+    return copy[localeKey(locale)].outputImage;
+  }
   return /^(?:Green net check rejected image \(output\)|(?:A )?generated image was blocked by safety checks\.(?: Change the prompt before trying again\.)?)$/i.test(message?.trim() ?? '')
     ? copy[localeKey(locale)].outputImage : null;
 }
@@ -126,8 +176,10 @@ export function localizeGenerationRefundDescription(description: string | null, 
   if (!description) return description;
   const match = description.match(/^Refund (.+?)(?: - (\d+)s| - (\d+) images?)? - (.+)$/);
   if (!match) return description;
-  // Short Seedance reasons need the model context; exact output-image reasons must stay unprefixed.
-  const reason = getSeedanceFailureMessage({ failureCode, message: `${match[1]} ${match[4]}`, locale })
+  // A field-level refusal does not establish why a model blocked the reference.
+  const input = !failureCode ? getInputFailureMessage({ message: match[4], locale }) : null;
+  // Short legacy Seedance reasons need the model context.
+  const reason = input ?? getSeedanceFailureMessage({ failureCode, message: `${match[1]} ${match[4]}`, locale })
     ?? getKnownGenerationFailureMessage({ failureCode, message: match[4], locale })
     ?? getGenerationFailureFallbackMessage(locale);
   const language = localeKey(locale);
@@ -141,6 +193,38 @@ export function getGenerationFailureFallbackMessage(locale = 'en'): string {
   return copy[localeKey(locale)].generic;
 }
 
+/** Only fields with an unambiguous input role can identify a rejected reference. */
+export function contentCheckInputCode(field: string) {
+  const key = field.replace(/^input\./, '').replace(/(_urls)\.\d+$/, '$1');
+  if (key === 'prompt') return 'prompt_blocked';
+  if (/^(?:image_urls?|start_image_url|end_image_url|reference_image_urls?)$/.test(key)) return 'reference_image_blocked';
+  if (/^(?:video_urls?|reference_video_urls?)$/.test(key)) return 'reference_video_blocked';
+  if (/^(?:audio_urls?|reference_audio_urls?)$/.test(key)) return 'reference_audio_blocked';
+  return null;
+}
+
+export function contentCheckCodeFromMessage(message: string) {
+  const match = /^(?:((?:input\.)?[a-z_]+(?:\.\d+)?):\s*)?The content could not be processed because it contained material flagged by a content checker\.$/i.exec(message);
+  return match ? contentCheckInputCode(match[1]?.toLowerCase() ?? '') ?? 'moderation' : null;
+}
+
+export function getInputFailureMessage(params: {
+  message?: string | null;
+  failureCode?: string | null;
+  locale?: string;
+}): string | null {
+  const message = params.message?.trim() ?? '';
+  const text = copy[localeKey(params.locale)];
+  if (params.failureCode === 'prompt_blocked' || /^Green net check rejected text \(input\)$/i.test(message)
+    || /^(?:Seedream blocked the prompt during safety checks\.|Prompt was blocked by safety checks\.|The prompt was blocked by safety checks\.)/i.test(message)) return text.promptBlocked;
+  if (params.failureCode === 'reference_image_blocked' || /^Green net check rejected image \(input\)$/i.test(message)
+    || /^(?:Seedream blocked the reference image during safety checks\.|Reference image was blocked by safety checks\.|A reference image was blocked by safety checks\.)/i.test(message)) return text.referenceBlocked;
+  if (params.failureCode === 'reference_video_blocked' || message === copy.en.videoBlocked) return text.videoBlocked;
+  if (params.failureCode === 'reference_audio_blocked' || message === copy.en.audioBlocked) return text.audioBlocked;
+  if (params.failureCode === 'reference_download_failed' || message === copy.en.referenceDownload) return text.referenceDownload;
+  return null;
+}
+
 /** Return public templates only; known diagnostics may supply validated numeric measurements. */
 export function getKnownGenerationFailureMessage(params: {
   failureCode?: string | null;
@@ -151,6 +235,8 @@ export function getKnownGenerationFailureMessage(params: {
   if (seedance) return seedance;
   const wanImage = getWanImageFailureMessage(params.message, params.locale);
   if (wanImage) return wanImage;
+  const googleImage = localizeGoogleImageModerationMessage(params.message, params.locale);
+  if (googleImage) return googleImage;
   const alibaba = getAlibabaFailureMessage(params.message, params.locale);
   if (alibaba) return alibaba;
   const minimax = getMinimaxFailureMessage(params.message, params.locale);
@@ -161,14 +247,15 @@ export function getKnownGenerationFailureMessage(params: {
   if (outputImage) return outputImage;
   const text = copy[localeKey(params.locale)];
   const message = params.message?.trim() ?? '';
-  const contentChecker = /^(?:([a-z_]+(?:\.\d+)*):\s*)?The content could not be processed because it contained material flagged by a content checker\.$/i.exec(message);
-  if (contentChecker) {
-    if (contentChecker[1]?.toLowerCase() === 'prompt') return text.promptBlocked;
-    if (/^(?:image_url|image_urls|reference_image_urls)(?:\.\d+)?$/i.test(contentChecker[1] ?? '')) return text.referenceBlocked;
-    return text.safety;
-  }
-  if (/^Green net check rejected text \(input\)$/i.test(message)) return text.promptBlocked;
-  if (/^Green net check rejected image \(input\)$/i.test(message)) return text.referenceBlocked;
+  if (params.failureCode === 'moderation') return text.safety;
+  const inputFailure = getInputFailureMessage(params);
+  if (inputFailure) return inputFailure;
+  if (params.failureCode === 'output_video_blocked') return generationIssues.outputVideo[localeKey(params.locale)];
+  if (params.failureCode === 'output_image_blocked') return text.outputImage;
+  const issue = findGenerationIssue(message, params.failureCode);
+  if (issue) return issue[localeKey(params.locale)];
+  const contentCode = contentCheckCodeFromMessage(message);
+  if (contentCode) return getInputFailureMessage({ failureCode: contentCode, locale: params.locale }) ?? text.safety;
   if (['reference_link_unsupported', 'IMAGE_HOST_NOT_ALLOWED'].includes(params.failureCode ?? '')
     || /^This reference link cannot be used\./i.test(message)) return text.referenceLink;
   if (params.failureCode === 'LUMA_MODE_UNAVAILABLE'
@@ -177,8 +264,6 @@ export function getKnownGenerationFailureMessage(params: {
     || /^The reference image is too small\./i.test(message)) return text.imageSmall;
   if (/^The aspect ratio of the image should be between 0\.4 and 2\.5\.$/i.test(message)
     || /^The reference image is too wide or too tall\./i.test(message)) return text.imageRatio;
-  if (/^(?:Seedream blocked the prompt during safety checks\.|Prompt was blocked by safety checks\.|The prompt was blocked by safety checks\.)/i.test(message)) return text.promptBlocked;
-  if (/^(?:Seedream blocked the reference image during safety checks\.|Reference image was blocked by safety checks\.|A reference image was blocked by safety checks\.)/i.test(message)) return text.referenceBlocked;
   if (/^(?:MaxVideoAI|Keyvo) could not start this render\.|^Render could not start\./i.test(message)) return text.start;
   if (/^(?:MaxVideoAI|Keyvo) could not complete this render\.|^Render could not be completed\./i.test(message)) return text.generic;
   // Known historical H3 input rejection; no conclusion about a stored clip's actual duration.

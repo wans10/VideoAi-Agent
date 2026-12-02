@@ -82,6 +82,15 @@ export function estimateBailianHostedCost(route: AlibabaModelRoute, input: Baili
   };
 }
 
+export function alibabaListCost(engineId: string, resolution: string | null, seconds: number | null): ProviderCostEstimate {
+  const rate = resolution === null ? undefined : RATES_BY_ENGINE[engineId]?.[resolution];
+  return {
+    providerCostUnits: seconds,
+    providerCostUsd: seconds !== null && typeof rate === 'number' ? roundUsd(seconds * rate) : null,
+    source: SOURCE,
+  };
+}
+
 export function estimateAlibabaProviderCost(input: BailianHostedCostInput): ProviderCostEstimate {
   const mode = input.mode ?? 't2v';
   const route = resolveAlibabaModelRoute(input.engineId, mode);
@@ -91,20 +100,15 @@ export function estimateAlibabaProviderCost(input: BailianHostedCostInput): Prov
   if (isAlibabaThirdPartyRoute(route)) return estimateBailianHostedCost(route, input);
 
   const resolution = (input.resolution ?? '1080p').toLowerCase();
-  const rate = RATES_BY_ENGINE[input.engineId]?.[resolution];
-  if (rate === undefined) {
-    throw new Error(`Unsupported Alibaba resolution: ${input.resolution ?? 'null'}.`);
-  }
-
   const outputSeconds = Math.max(0, input.durationSec);
   const inputSeconds = input.engineId.startsWith('wan-3')
     ? Math.max(0, input.inputVideoDurationSec ?? 0)
     : 0;
   const billableSeconds = outputSeconds + inputSeconds;
 
-  return {
-    providerCostUnits: billableSeconds,
-    providerCostUsd: roundUsd(billableSeconds * rate),
-    source: SOURCE,
-  };
+  const estimate = alibabaListCost(input.engineId, resolution, billableSeconds);
+  if (estimate.providerCostUsd === null) {
+    throw new Error(`Unsupported Alibaba resolution: ${input.resolution ?? 'null'}.`);
+  }
+  return estimate;
 }

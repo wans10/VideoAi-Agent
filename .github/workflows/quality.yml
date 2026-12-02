@@ -44,7 +44,8 @@ jobs:
   fast:
     name: Fast checks
     runs-on: ubuntu-latest
-    # The complete fast suite exceeded 20 minutes on the hosted runner.
+    # Setup, type/lint checks and 1,700+ test files share this job budget.
+    # PR #701 reached file 1,638 of 1,760 before the previous 30-minute limit.
     timeout-minutes: 40
     steps:
       - name: Checkout

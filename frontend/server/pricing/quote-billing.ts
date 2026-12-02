@@ -1,3 +1,4 @@
+import { isKlingImageV4EngineId } from '@/lib/image/kling-image-v4';
 import { isNewSeedreamEngineId } from '@/lib/image/seedream-pricing';
 import { isGptImage26EngineId } from '@/lib/image/gptImage26';
 import { isKlingV4FalQueueEngineId } from '@/lib/kling-v4-family';
@@ -94,7 +95,8 @@ export async function computeCanonicalBillingSnapshot(
       { ...context, aspectRatio: highest.meta?.billed_aspect_ratio as string }, 'highest_current_tariff') } };
   }
   assertSeedanceWorkflowPricing(context);
-  const pricingDetails = context.engine.pricingDetails ?? (isKlingV4FalQueueEngineId(context.engine.id) || isGptImage26EngineId(context.engine.id) ? undefined : await getPricingDetails(context.engine.id));
+  const requiresKlingImageV4Tariff = isKlingImageV4EngineId(context.engine.id);
+  const pricingDetails = context.engine.pricingDetails ?? (requiresKlingImageV4Tariff || isKlingV4FalQueueEngineId(context.engine.id) || isGptImage26EngineId(context.engine.id) ? undefined : await getPricingDetails(context.engine.id));
   const { policy, vendorAccountId } = await resolveServerBillingPolicy(
     {
       engineId: context.engine.id,
@@ -122,7 +124,7 @@ export async function computeCanonicalBillingSnapshot(
   const requiresNano21Tariff = context.engine.id === NANO21_ENGINE_ID;
   const requiresGpt26Tariff = isGptImage26EngineId(context.engine.id);
   const requiresNewSeedreamTariff = isNewSeedreamEngineId(context.engine.id) && !isOfficialListPricedEngine(context.engine.id);
-  if (requiresSeedance4kTariff || requiresSeedanceFlashTariff || requiresNewSeedreamTariff || requiresGpt26Tariff || requiresKlingV4Tariff || requiresNano21Tariff || requiresOperationTariff || requiresEditTariff || context.workflowStep || dependencies.loadCustomerTariffState || dependencies.loadCustomerTariffQuoteState || customerTariffsEnabledByCode()) {
+  if (requiresKlingImageV4Tariff || requiresSeedance4kTariff || requiresSeedanceFlashTariff || requiresNewSeedreamTariff || requiresGpt26Tariff || requiresKlingV4Tariff || requiresNano21Tariff || requiresOperationTariff || requiresEditTariff || context.workflowStep || dependencies.loadCustomerTariffState || dependencies.loadCustomerTariffQuoteState || customerTariffsEnabledByCode()) {
     const selector = buildManualTariffScenario(context, billingFacts.facts).selector;
     const tariffState = await (dependencies.loadCustomerTariffState
       ? dependencies.loadCustomerTariffState()
@@ -160,6 +162,7 @@ export async function computeCanonicalBillingSnapshot(
       }));
     }
   }
+    if (requiresKlingImageV4Tariff) throw new CustomerTariffUnavailableError('An active reviewed Kling Image 4.0 customer tariff is required.', '该模型暂时无法报价，请稍后再试或联系支持。');
     if (requiresNewSeedreamTariff) throw new CustomerTariffUnavailableError('An active reviewed Seedream customer tariff is required.', '该模型暂时无法报价，请稍后再试或联系支持。');
     if (requiresSeedanceFlashTariff) throw new CustomerTariffUnavailableError('An active reviewed Seedance 2.5 Flash tariff is required.', '该模型暂时无法报价，请稍后再试或联系支持。');
     if (requiresSeedance4kTariff) throw new CustomerTariffUnavailableError('An active reviewed Seedance 2.5 4K tariff is required.', '该模型暂时无法报价，请稍后再试或联系支持。');
@@ -284,6 +287,7 @@ export type CanonicalStoryboardSnapshotInput = {
   snapshot: PricingSnapshot;
   operation: StoryboardPricingOperation;
   tier?: StoryboardTier;
+  legacySupplierCostCents?: number;
 };
 
 export async function computeCanonicalStoryboardBillingSnapshot(
@@ -304,18 +308,29 @@ export async function computeCanonicalStoryboardBillingSnapshot(
   const profileId = policy.rule.compatibilityProfile ?? 'standard';
   const compatibilityProfile = policyDocument.compatibilityProfiles.find((profile) => profile.id === profileId);
   if (!compatibilityProfile) throw new Error(`Missing pricing compatibility profile ${profileId}`);
+  const facts = { ...projection.facts, currency: policy.rule.currency };
+  const scenario = {
+    id: `billing:${STORYBOARD_BILLING_ENGINE_ID}:${input.operation}:${projection.resolution}`,
+    engineId: STORYBOARD_BILLING_ENGINE_ID,
+    mode: input.operation,
+    resolution: projection.resolution,
+    membershipTier: LIVE_MEMBERSHIP_POLICY.tier,
+    discountPercent: LIVE_MEMBERSHIP_POLICY.discountPercent,
+  };
+  const priceFloorCents = input.legacySupplierCostCents === undefined ? undefined : quoteCanonicalPricing({
+    facts: { ...facts, vendorSubtotalExactCents: input.legacySupplierCostCents },
+    scenario,
+    policy,
+    compatibilityProfile,
+  }).customerTotalCents;
   const quote = quoteCanonicalPricing({
-    facts: {
-      ...projection.facts,
-      currency: policy.rule.currency,
-    },
-    scenario: {
-      id: `billing:${STORYBOARD_BILLING_ENGINE_ID}:${input.operation}:${projection.resolution}`,
-      engineId: STORYBOARD_BILLING_ENGINE_ID,
-      mode: input.operation,
-      resolution: projection.resolution,
-      membershipTier: LIVE_MEMBERSHIP_POLICY.tier,
-      discountPercent: LIVE_MEMBERSHIP_POLICY.discountPercent,
+    facts,
+    scenario: priceFloorCents === undefined ? scenario : {
+      ...scenario,
+      commercialAdjustment: {
+        pricingBasisExactCents: facts.vendorSubtotalExactCents,
+        minimumCustomerTotalCents: priceFloorCents,
+      },
     },
     policy,
     compatibilityProfile,
@@ -325,6 +340,9 @@ export async function computeCanonicalStoryboardBillingSnapshot(
     base: projection.base,
     addons: projection.addons,
     vendorAccountId,
-    meta: projection.meta,
+    meta: {
+      ...projection.meta,
+      ...(priceFloorCents === undefined ? {} : { storyboard_legacy_price_floor_cents: priceFloorCents }),
+    },
   }));
 }

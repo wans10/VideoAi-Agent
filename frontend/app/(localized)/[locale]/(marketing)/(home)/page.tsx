@@ -1,3 +1,4 @@
+import { pageSocialImage } from '@/lib/seo/social-preview-images';
 import '@/styles/marketing-home.css';
 import { Suspense } from 'react';
 import { HomePricingSection } from '@/components/marketing/home/HomePricingSection';
@@ -35,7 +36,7 @@ export async function generateMetadata(props: { params: Promise<{ locale: string
     title: t('title'),
     description: t('description'),
     hreflangGroup: 'home',
-    image: '/og/home-2026-09-25.png',
+    image: pageSocialImage('home', locale),
     imageAlt: t('title'),
   });
 }

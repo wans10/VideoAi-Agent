@@ -4,7 +4,7 @@ import { VideoExcerptControl } from '@/components/media/VideoExcerptControl.clie
 import {videoWorkflowNotices} from '@/lib/video-workflow-capabilities';
 /* eslint-disable @next/next/no-img-element */
 
-import { useCallback, useEffect, useId, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { Pencil } from 'lucide-react';
 import { flushSync } from 'react-dom';
 import { AssetDropzone } from '@/components/AssetDropzone';
@@ -14,21 +14,21 @@ import { useI18n } from '@/lib/i18n/I18nProvider';
 import { getLocalizedAssetDropzoneCopy, normalizeUiLocale } from '@/lib/ltx-localization';
 import type { ComposerProps } from './composer-types';
 import { getReferenceCommandAvailability } from './workspace-reference-availability';
-import { getWorkspaceFrameCommand } from './workspace-reference-commands';
+import { getWorkspaceFrameCommand, showCompactPickerField } from './workspace-reference-commands';
 import { WorkspaceReferenceInventory } from './WorkspaceReferenceInventory.client';
 import { WorkspaceReferencePopup } from './WorkspaceReferencePopup.client';
 import { resolveWorkspaceReferenceFieldTitle, workspaceReferenceCopy } from './workspace-reference-copy';
 import { videoExtensionCopy } from '@/lib/video-extension';
-import { getVideoWorkflowSourceField, isVideoSourceWorkflow, videoModifyCopy, type VideoSourceWorkflow } from '@/lib/video-source-workflow';
+import { getVideoWorkflowSourceField, videoModifyCopy, type VideoSourceWorkflow } from '@/lib/video-source-workflow';
 import type {PromptReferenceManager} from './PromptAssistanceComposer.client';
 import {composerAssistanceReferenceField} from '@/lib/prompt-assistance/client-context';
 import type {Mode} from '@/types/engines';
 import { ReferenceThumbnail } from './ReferenceThumbnail.client';
 import { buildReferenceMentions, selectedReferenceLabel, referenceMentionCopy, type ReferenceMention } from './workspace-reference-mentions';
 
-type Props = Pick<ComposerProps, 'engine' | 'caps' | 'assetFields' | 'assets' | 'onPrepareVideoExcerpt' | 'onVideoExcerptEditorChange' | 'onAssetAdd' | 'onAssetRemove' | 'onNotice' | 'onOpenLibrary' | 'onAssetUrlSelect' | 'referenceAuthAction' | 'subjectReferences' | 'parkedReferences'> & { managementRef?:PromptReferenceManager; managementMode?:Mode; referenceWarning: string; compact?: boolean; extensionWorkflow?: boolean; videoSourceWorkflow?: VideoSourceWorkflow; mentions?: ReferenceMention[]; onInsertMention?: (token: string) => void };
+type Props = Pick<ComposerProps, 'engine' | 'caps' | 'assetFields' | 'assets' | 'onPrepareVideoExcerpt' | 'onVideoExcerptEditorChange' | 'onAssetAdd' | 'onAssetRemove' | 'onNotice' | 'onOpenLibrary' | 'onAssetUrlSelect' | 'referenceAuthAction' | 'subjectReferences' | 'parkedReferences'> & { rightsNotice?: ReactNode; managementRef?:PromptReferenceManager; managementMode?:Mode; referenceWarning: string; compact?: boolean; extensionWorkflow?: boolean; videoSourceWorkflow?: VideoSourceWorkflow; mentions?: ReferenceMention[]; onInsertMention?: (token: string) => void };
 
-export function WorkspaceReferenceSection({ managementRef, managementMode, compact = false, assetFields, assets, engine, caps, onPrepareVideoExcerpt, onVideoExcerptEditorChange, onAssetAdd, onAssetRemove, onNotice, onOpenLibrary, onAssetUrlSelect, referenceWarning, referenceAuthAction, subjectReferences, parkedReferences, extensionWorkflow = false, videoSourceWorkflow, mentions, onInsertMention }: Props) {
+export function WorkspaceReferenceSection({ rightsNotice, managementRef, managementMode, compact = false, assetFields, assets, engine, caps, onPrepareVideoExcerpt, onVideoExcerptEditorChange, onAssetAdd, onAssetRemove, onNotice, onOpenLibrary, onAssetUrlSelect, referenceWarning, referenceAuthAction, subjectReferences, parkedReferences, extensionWorkflow = false, videoSourceWorkflow, mentions, onInsertMention }: Props) {
   const { locale } = useI18n();
   const copy = workspaceReferenceCopy(locale);
   const mentionCopy = referenceMentionCopy(locale);
@@ -79,8 +79,7 @@ export function WorkspaceReferenceSection({ managementRef, managementMode, compa
   const activeFrame = frames.find((entry) => entry.field.id === activeCommand);
   const activeSource = sourceEntry?.field.id === activeCommand ? sourceEntry : null;
   const popupFields = (activeCommand === 'all' ? assetFields : activeSource ? [activeSource] : activeCommand === 'collections' ? collections : activeFrame ? [activeFrame] : [])
-    .filter(({ field }) => !compact || Boolean(sourceMode) || field.type !== 'video'
-      || !field.modes?.length || !field.modes.every(isVideoSourceWorkflow));
+    .filter(({ field }) => !compact || showCompactPickerField(field, sourceMode));
   const popupTitle = activeSource ? sourceLabel : activeFrame ? copy[getWorkspaceFrameCommand(activeFrame, engine)!] : sourceMode && !collectionRequired.length ? extensionCopy.references : copy.title;
   const close = () => setActiveCommand(null);
   const open = useCallback((command: string, trigger: HTMLButtonElement, target?: { fieldId: string; slotIndex: number }) => {
@@ -239,6 +238,7 @@ export function WorkspaceReferenceSection({ managementRef, managementMode, compa
       </button>
       <p id={`${subjectPanelId}-description`} className="text-xs text-text-muted">{copy.subjectsHint}</p>
       </div> : null}
+      {rightsNotice}
     </WorkspaceReferencePopup> : null}
   </section>;
 }

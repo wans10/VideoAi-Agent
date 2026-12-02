@@ -1,4 +1,6 @@
 import { isKeyvoEngineRefusedForRequest } from '@/server/keyvo-engine-access';
+import { referenceRightsResponse } from '@/server/reference-rights';
+import { usesReferenceMedia } from '@/lib/reference-rights';
 import { requireCurrentWebPricingPolicy } from '@/server/pricing/web-pricing-policy';
 import { CUSTOMER_TARIFF_REVISION_HEADER } from '@/lib/customer-tariff-revision';
 export const runtime = 'nodejs';
@@ -45,6 +47,10 @@ export async function POST(req: NextRequest) {
   const { userId } = await getRouteAuthContext(req);
   if (!userId) {
     return respondError('t2i', 'auth_required', 'Authentication required.', 401);
+  }
+  if (usesReferenceMedia(body)) {
+    const required = await referenceRightsResponse(req, userId);
+    if (required) return required;
   }
   const pricingPolicyError = requireCurrentWebPricingPolicy(req, 'image');
   if (pricingPolicyError) return pricingPolicyError;

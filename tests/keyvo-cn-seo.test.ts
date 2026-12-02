@@ -101,5 +101,5 @@ test('every dated Keyvo route is an ISO date that is not in the future', () => {
 test('lastmod falls back to the build date, never to the request time', () => {
   const lastmod = readFileSync('frontend/lib/sitemap/lastmod.ts', 'utf8');
   assert.match(lastmod, /process\.env\.SITEMAP_BUILD_DATE/);
-  assert.match(readFileSync('frontend/next.config.js', 'utf8'), /env: \{ SITEMAP_BUILD_DATE \}/);
+  assert.match(readFileSync('frontend/next.config.js', 'utf8'), /env: \{\s*SITEMAP_BUILD_DATE,/);
 });

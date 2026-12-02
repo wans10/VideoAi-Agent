@@ -10,6 +10,7 @@ import { withArchivedPikaPricingCatalogue } from './helpers/historical-customer-
 
 test('cutover derives all ordinary, workflow and real input duration checkpoints with unique identities', async () => withArchivedPikaPricingCatalogue(() => {
   const cases = collectCustomerTariffCutoverCheckpoints();
+  assert.ok(cases.every(row => row.scenario.modelId !== 'kling-image-v4'));
   const novemberModels = ['kling-v4-flash', 'gpt-image-2-6-flare', 'gpt-image-2-6-sunburst'];
   // Keyvo provider work (2026-11-11): HappyHorse 1.0 (104) and Seedream 5.0 Lite (90) retired, H3 528 -> 288 cells
   // (480P/4K removed, 4 s added), new Hailuo 2.3 (6), Hailuo 2.3 Fast (3) and Seedream 5.0 Flash (2) cells.

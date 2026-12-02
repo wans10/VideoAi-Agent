@@ -9,6 +9,7 @@ import { coerceFormState } from '../frontend/app/(core)/(workspace)/app/_lib/wor
 import { buildMinimaxH3MaxFalRequestFromPayload } from '../frontend/src/lib/minimax-h3-max';
 import type { Mode } from '../frontend/types/engines';
 import { prepareGenerationInputs } from '../frontend/app/(core)/(workspace)/app/_lib/workspace-generation-inputs';
+import { buildWorkspacePreflightRequest } from '../frontend/app/(core)/(workspace)/app/_lib/workspace-preflight-request';
 import { getGenerationIterationGuardMessage } from '../frontend/app/(core)/(workspace)/app/_lib/workspace-generation-guards';
 
 const ids = ['wan-3', 'wan-3-prime', 'minimax-h3', 'minimax-h3-max'];
@@ -114,7 +115,7 @@ test('unsupported audio slots still trigger the guard instead of gaining a famil
   }
 });
 
-function generationGuard(id: string, inputAssets: Record<string, (ReferenceAsset | null)[]>, mode: Mode = 't2v', extraInputValues: Record<string, unknown> = {}) {
+function prepareWorkspaceInputs(id: string, inputAssets: Record<string, (ReferenceAsset | null)[]>, mode: Mode, extraInputValues: Record<string, unknown>) {
   const { engine, workflow, summary } = project(id, inputAssets, mode, extraInputValues);
   const fieldsWithRole = (role: string) => new Set(summary.assetFields.filter((entry) => entry.role === role).map(({ field }) => field.id));
   const form = { ...coerceFormState(engine, workflow.submissionMode, null), extraInputValues };
@@ -123,6 +124,11 @@ function generationGuard(id: string, inputAssets: Record<string, (ReferenceAsset
     primaryAssetFieldIds: fieldsWithRole('primary'), referenceAssetFieldIds: fieldsWithRole('reference'),
     genericImageFieldIds: new Set(), frameAssetFieldIds: fieldsWithRole('frame'),
     referenceAudioFieldIds: new Set(['reference_audio_urls']), klingElements: [], multiPromptActive: false, multiPromptScenes: [] });
+  return { engine, workflow, prepared };
+}
+
+function generationGuard(id: string, inputAssets: Record<string, (ReferenceAsset | null)[]>, mode: Mode = 't2v', extraInputValues: Record<string, unknown> = {}) {
+  const { engine, workflow, prepared } = prepareWorkspaceInputs(id, inputAssets, mode, extraInputValues);
   if (!prepared.ok) return prepared.message;
   return getGenerationIterationGuardMessage({ selectedEngineId: id, inputSchema: engine.inputSchema, ...workflow, ...prepared,
     primaryAssetFieldLabel: 'Start image', extendOrRetakeSourceVideoMessage: 'Add a source video' });

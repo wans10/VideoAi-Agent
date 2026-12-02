@@ -11,6 +11,7 @@ import {
   getMcpIntegration,
   getMcpIntegrationIds,
   getMcpPublicIntegrationPaths,
+  getMcpDirectoryGuidePaths,
 } from '@/lib/mcp-integration-registry';
 import { isKeyvoToolDisabled } from '@/config/keyvo-disabled-features';
 import { filterKeyvoVisibleEntries } from '@/config/keyvo-model-visibility';
@@ -53,10 +54,11 @@ const HIDDEN_ROUTE_PREFIXES = [
 const MCP_PUBLIC_INDEXABLE_PATHS = new Set<string>([
   '/mcp',
   ...getMcpPublicIntegrationPaths(),
+  ...getMcpDirectoryGuidePaths(true),
   '/docs/mcp',
 ]);
 const MCP_INTEGRATION_PATHS = new Set<string>(
-  getMcpIntegrationIds().map((id) => getMcpIntegration(id).englishPath),
+  [...getMcpIntegrationIds().map((id) => getMcpIntegration(id).englishPath), ...getMcpDirectoryGuidePaths()],
 );
 const MCP_INDEXABLE = getMcpPublicationState(mcpPublication).indexable;
 let cachedAppPathsManifest: Record<string, string> | null = null;

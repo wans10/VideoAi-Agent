@@ -107,10 +107,13 @@ test.describe('admin critical flows', () => {
     page.on('request', (request) => {
       if (request.url().includes('/api/admin/pricing/confirm')) confirmRequests.push(request.url());
     });
-    const inventoryResponse = page.waitForResponse(response =>
-      new URL(response.url()).pathname === '/api/admin/pricing/inventory', { timeout: 90_000 });
-    await openAdminRoute(page, '/admin/pricing');
-    expect((await inventoryResponse).status()).toBe(200);
+    const [inventoryResponse] = await Promise.all([
+      page.waitForResponse(response => new URL(response.url()).pathname === '/api/admin/pricing/inventory'
+        && response.request().method() === 'GET', { timeout: 90_000 }),
+      openAdminRoute(page, '/admin/pricing'),
+    ]);
+    expect(inventoryResponse.status()).toBe(200);
+    expect((await inventoryResponse.json()).ok).toBe(true);
     await expect(page.getByRole('heading', { level: 1, name: 'Pricing', exact: true })).toBeVisible();
     await expect(page.getByText('Supplier cost and customer price', { exact: true })).toBeVisible();
     await page.getByRole('tab', { name: 'Pricing', exact: true }).focus();

@@ -64,6 +64,7 @@ const CREATOR_TOOL_ITEMS: Record<CreatorToolId, AppNavItem> = {
   'product-photo-editor': { id: 'product-photo-editor', label: 'Product Photo Editor', href: '/app/tools/product-photo-editor', glyph: 'image' },
   'product-video-editor': { id: 'product-video-editor', label: 'Product Video Editor', href: '/app/tools/product-video-editor', glyph: 'video' },
   'motion-transfer': { id: 'motion-transfer', label: 'Motion Transfer', href: '/app/tools/motion-transfer', glyph: 'video' },
+  'video-focus-fix': { id: 'video-focus-fix', label: 'Fix Focus', href: '/app/tools/video-focus-fix', glyph: 'video' },
 };
 export function canShowStudioNavigation(): boolean {
   return FEATURES.studio.maxVideoAiEditor;
@@ -114,11 +115,12 @@ export function getAppNavigationSelection(
 const LOCAL_LABELS: Record<string, [string, string, string]> = {
   subtitles: ['Sous-titres', 'Subtítulos', '字幕'], 'lip-sync': ['Lip Sync', 'Lip Sync', '口型同步'],
   'product-photo-editor': ['Photo produit', 'Foto de producto', '产品图编辑'], 'product-video-editor': ['Vidéo produit', 'Vídeo de producto', '产品视频编辑'], 'motion-transfer': ['Motion Transfer', 'Transferencia de movimiento', '动作迁移'],
+  'video-focus-fix': ['Corriger la mise au point', 'Corregir el enfoque', '修复视频对焦'],
   create: ['Créer', 'Crear', '创作'], media: ['Médias', 'Medios', '媒体库'], tools: ['Outils', 'Herramientas', '工具'], activity: ['Activité', 'Actividad', '生成历史'], account: ['Compte', 'Cuenta', '账户'],
   studio: ['Studio', 'Studio', '工作台'],
   video: ['Vidéo', 'Vídeo', '视频'], image: ['Image', 'Imagen', '图像'], audio: ['Audio', 'Audio', '音频'], library: ['Médias', 'Medios', '媒体库'], jobs: ['Activité', 'Actividad', '生成历史'], billing: ['Facturation', 'Facturación', '充值账单'], settings: ['Paramètres', 'Ajustes', '设置'], connections: ['Connexions', 'Conexiones', 'AI 助手连接'],
   'character-builder': ['Créateur de personnages', 'Creador de personajes', '角色构建器'], storyboard: ['Storyboard', 'Guion gráfico', '分镜脚本'], angle: ['Angle / Perspective', 'Ángulo / Perspectiva', '视角变换'], upscale: ['Améliorer la résolution', 'Mejorar resolución', '超分辨率增强'], 'background-removal': ['Supprimer le fond', 'Eliminar fondo', '背景移除'],
-  'restore-video': ['Restaurer une vidéo', 'Restaurar vídeo', '视频修复'], denoise: ['Débruiter une vidéo', 'Reducir ruido', '视频降噪'], 'fix-blur': ['Corriger le flou', 'Corregir desenfoque', '修复动态模糊'], 'smooth-motion': ['Fluidifier une vidéo', 'Suavizar movimiento', '动态平滑'],
+  'restore-video': ['Restaurer une vidéo', 'Restaurar vídeo', '视频修复'], denoise: ['Débruiter une vidéo', 'Reducir ruido', '视频降噪'], 'fix-blur': ['Corriger le flou de mouvement', 'Corregir el desenfoque de movimiento', '修复运动模糊'], 'smooth-motion': ['Fluidifier une vidéo', 'Suavizar movimiento', '动态平滑'],
 };
 export function appNavLabel(item: Pick<AppNavItem, 'id' | 'label'>, locale: string): string {
   return (locale === 'fr' ? LOCAL_LABELS[item.id]?.[0] : locale === 'es' ? LOCAL_LABELS[item.id]?.[1] : locale === 'zh' ? LOCAL_LABELS[item.id]?.[2] : undefined) ?? item.label;

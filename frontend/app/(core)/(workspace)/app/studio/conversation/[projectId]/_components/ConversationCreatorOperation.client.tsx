@@ -17,7 +17,7 @@ export function ConversationCreatorOperation({turn,projectId,accountKey,locale,b
   if(!toolId)return null;
   const names={subtitles:t('Subtitles','Sous-titres','字幕'),'lip-sync':'Lip Sync',
     'product-photo-editor':t('Product Photo Editor','Retouche produit','商品图修图'),
-    'product-video-editor':t('Product Video Editor','Vidéo produit','商品视频编辑'),'motion-transfer':t('Motion Transfer','Transfert de mouvement','动作迁移')};
+    'product-video-editor':t('Product Video Editor','Vidéo produit','商品视频编辑'),'motion-transfer':t('Motion Transfer','Transfert de mouvement','动作迁移'),'video-focus-fix':t('Fix Video Focus','Corriger la mise au point','修复视频对焦')};
   const amount=quote?new Intl.NumberFormat(locale,{style:'currency',currency:quote.price.currency}).format(quote.price.amountCents/100):null;
   const includedExport=quote?.toolId==='subtitles'&&quote.kind==='render'&&quote.price.amountCents===0;
   const completed=operation?.state==='completed';

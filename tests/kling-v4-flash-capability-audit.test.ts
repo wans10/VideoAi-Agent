@@ -20,7 +20,7 @@ test('Kling direct flags never reroute Flash or V4 to the legacy V3 API; without
     for (const mode of ['t2v', 'i2v', 'ref2v']) {
       for (const isAdmin of [false, true]) {
         const env = {
-          KLING_DIRECT_ENABLED: 'true', KLING_DIRECT_PUBLIC_ROUTING_ENABLED: 'true',
+          KLING_DIRECT_ENABLED: 'true', KLING_DIRECT_V3_FUNDED: 'true', KLING_DIRECT_PUBLIC_ROUTING_ENABLED: 'true',
           KLING_DIRECT_ADMIN_ONLY: 'false', KLING_DIRECT_FALLBACK_TO_FAL_ENABLED: 'true',
           KLING_DIRECT_FALLBACK_ON_CREDITS_DEPLETED_ENABLED: 'true', KLING_DIRECT_ELEMENT_REGISTRATION_ENABLED: 'true',
           KLING_ACCESS_KEY: 'legacy-only', KLING_SECRET_KEY: 'legacy-only', KLING_API_KEY: '',

@@ -243,6 +243,7 @@ export async function executeVideoGeneration(params: ExecuteVideoGenerationOptio
     seed,
     safetyChecker,
     inputSchema: engine.inputSchema,
+    operationCaps: engine.activeVideoOperation === 'kling-edit' ? engine.modeCaps?.[mode] : undefined,
     referenceValuesByField,
     referenceMediaItems,
     referenceProvenanceIssues,
@@ -311,14 +312,7 @@ export async function executeVideoGeneration(params: ExecuteVideoGenerationOptio
     loop,
     hasVideoInput,
     referenceImageCount: normalizedReferenceImages.length,
-    inputImageCount:
-      mode === 'i2v'
-        ? 1
-        : mode === 'fl2v'
-          ? 2
-          : mode === 'ref2v'
-            ? normalizedReferenceImages.length
-            : 0,
+    inputImageCount: mode === 'i2v' ? 1 : mode === 'fl2v' ? 2 : mode === 'ref2v' ? normalizedReferenceImages.length : 0,
     inputVideoDurationSec:
       isWan3 || isBytePlus || isKlingV4 || isMinimaxH3Reference
         ? inputVideoDurationSec

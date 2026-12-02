@@ -45,6 +45,7 @@ const env: VideoProviderRoutingEnv = {
   KLING_API_KEY: 'synthetic-kling-key',
   KLING_ACCESS_KEY: '',
   KLING_SECRET_KEY: '',
+  KLING_DIRECT_V3_FUNDED: 'true',
   KLING_DIRECT_PUBLIC_ROUTING_ENABLED: 'true',
   KLING_DIRECT_ADMIN_ONLY: 'false',
   KLING_DIRECT_FALLBACK_TO_FAL_ENABLED: 'true',

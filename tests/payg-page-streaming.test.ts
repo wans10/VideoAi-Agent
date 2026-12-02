@@ -10,6 +10,7 @@ import { JSDOM } from 'jsdom';
 const requireFrontend = createRequire(resolve('frontend/package.json'));
 const route = resolve('frontend/app/(localized)/[locale]/(marketing)/pay-as-you-go-ai-video-generator');
 const tick = () => new Promise<void>(done => setImmediate(done));
+const CURRENT_VIDEO_SCENARIO_COUNT = 125;
 
 // Keep the actual route, video quote queue, pure projections and sections. Only
 // canonical price I/O and the public showcase read are held at their boundaries.
@@ -70,7 +71,7 @@ function projection(document: Document) {
 // entry-route preset (+1); Wan 2.6, Kling 2.5 Turbo and Kling 2.6 Pro went offline without a mainland route (-9).
 // Keyvo owner allowlist: 45 current video quote calls for the hero and details (the allowlist removed 11 of the 56 upstream-visible scenarios).
 const KEYVO_VIDEO_QUOTE_CALLS = 45;
-const UPSTREAM_VIDEO_QUOTE_CALLS = 125;
+const UPSTREAM_VIDEO_QUOTE_CALLS = CURRENT_VIDEO_SCENARIO_COUNT;
 
 test('PAYG emits its hero before held current prices, then preserves the settled localized page', async t => {
   // Next App Router uses this bundled React 19 renderer; package tests use React 18.
@@ -132,6 +133,9 @@ test('PAYG emits its hero before held current prices, then preserves the settled
         assert.ok(h.calls.every((input: { mode: string }) => input.mode !== 't2i'));
         assert.ok(h.calls.every((input: { modelId: string }) => input.modelId !== 'pika-text-to-video'), 'Archived Pika has no current PAYG quote');
         assert.equal(h.calls.filter((input: { modelId: string }) => input.modelId === 'kling-v4-flash').length, 2, 'Only two new Flash video scenarios are added');
+        assert.equal(h.calls.filter((input: { modelId: string; resolution?: string }) =>
+          input.modelId === 'kling-v4' && input.resolution?.toLowerCase() === '4k').length, 0,
+        'Keyvo offers Kling 4.0 only at 720p/1080p, so no native 4K scenario joins the video projection');
         const final = new JSDOM(shell + tail, { runScripts: 'dangerously', pretendToBeVisual: true });
         await new Promise(done => setTimeout(done, 60));
         const expectedData = h.buildPayAsYouGoPageData({ locale, content, pricingHub: await h.buildCurrentVideoPricingData(locale) });

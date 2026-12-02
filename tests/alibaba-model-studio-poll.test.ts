@@ -4,6 +4,8 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import test from 'node:test';
 
+import type { TransactionQueryExecutor } from '../frontend/src/lib/db';
+import type { WalletFailureSettlementDependencies } from '../frontend/server/fal-webhook-refunds';
 import { ALIBABA_UNKNOWN_TASK_MESSAGE, evaluateAlibabaUnknownStatus, runAlibabaModelStudioPoll } from '../frontend/server/alibaba-model-studio-poll';
 import { getKnownGenerationFailureMessage } from '../frontend/lib/generation-failure-messages';
 
@@ -34,6 +36,22 @@ const baseJob = {
   created_at: new Date(Date.now() - 60_000).toISOString(),
 };
 
+function failureSettlement(
+  job: typeof baseJob,
+  queries: Array<{ sql: string; params?: unknown[] }>,
+): WalletFailureSettlementDependencies {
+  return { withTransaction: callback => callback({ query: async (sql: string, params: unknown[]) => {
+    queries.push({ sql, params });
+    if (sql.includes('SELECT status, payment_status')) return [{ ...job, status: 'failed' }];
+    if (sql.includes("type = 'charge'")) return [{ id: 1, user_id: job.user_id, wallet_funded: true,
+      amount_cents: job.final_price_cents, pricing_snapshot: job.pricing_snapshot, currency: 'USD', surface: 'video' }];
+    if (sql.includes("SET status = 'failed'")) return [{ job_id: job.job_id }];
+    if (sql.includes('INSERT INTO app_receipts')) return [{ id: 2 }];
+    if (sql.includes('RETURNING payment_status')) return [{ payment_status: 'refunded_wallet' }];
+    return [];
+  } } as unknown as TransactionQueryExecutor) };
+}
+
 test('Alibaba poll copies the expiring provider output before completing the existing job', async () => {
   const queries: Array<{ sql: string; params?: unknown[] }> = [];
   const actions: string[] = [];
@@ -44,8 +62,8 @@ test('Alibaba poll copies the expiring provider output before completing the exi
       claimPollFn: allowGenerationPoll,
       queryFn: async (sql, params) => {
         queries.push({ sql, params });
-        if (/FROM app_jobs/.test(sql) && /provider = \$1/.test(sql)) return [baseJob] as never;
-        if (/FROM provider_attempts/.test(sql)) return [{ id: 31, attempt_index: 1 }] as never;
+        if (/FROM app_jobs/.test(sql) && /provider = \$1/.test(sql)) return [{ ...baseJob, settings_snapshot: null }] as never;
+        if (/FROM provider_attempts/.test(sql)) return [{ id: 31, attempt_index: 1, request_snapshot: { mode: 'v2v', resolution: '720p' } }] as never;
         if (/SET status = 'completed'/.test(sql)) {
           actions.push('completed');
           return [{ job_id: baseJob.job_id }] as never;
@@ -61,7 +79,7 @@ test('Alibaba poll copies the expiring provider output before completing the exi
             video_url: signedOutput,
             diagnostic: `Result ready at ${signedOutput}`,
           },
-          usage: { duration: 15, input_video_duration: 5, output_video_duration: 10 },
+          usage: { SR: 1080, duration: 20, input_video_duration: 10, output_video_duration: 10 },
         }),
       }),
       ensureFastStartVideoFn: async (payload) => {
@@ -83,17 +101,21 @@ test('Alibaba poll copies the expiring provider output before completing the exi
   assert.equal(completed?.params?.[1], 'https://cdn.maxvideoai.com/renders/job_alibaba_123-faststart.mp4');
   const cost = JSON.parse(String(completed?.params?.[3]));
   assert.equal(cost.provider, 'alibaba_model_studio');
-  assert.equal(cost.provider_cost_units, 15);
-  // Keyvo 2026-11-13: Bailian cn-beijing list, Wan 3 1080p CNY 1.2/s = USD 0.15/s x 15 s (was Singapore USD 0.20/s).
-  assert.equal(cost.provider_cost_usd, 2.25);
+  assert.equal(cost.provider_cost_units, 20);
+  // Keyvo 2026-11-13: Bailian cn-beijing list, Wan 3 1080p CNY 1.2/s = USD 0.15/s x 20 billed s (was Singapore USD 0.20/s).
+  assert.equal(cost.provider_cost_usd, 3);
+  assert.equal(cost.resolution, '1080p');
+  assert.equal(cost.resolution_source, 'provider_usage');
+  assert.equal(cost.mode, 'v2v');
   assert.equal(cost.provider_cost_status, 'list_estimate_from_provider_usage');
-  assert.equal(cost.input_video_duration_sec, 5);
+  assert.equal(cost.input_video_duration_sec, 10);
   assert.equal(cost.output_video_duration_sec, 10);
   assert.equal(cost.provider_cost_usd_effective, null, 'LIST is not account or invoice evidence');
   assert.match(JSON.stringify(outputs[0]), /cdn\.maxvideoai\.com/);
   const attempt = queries.find((entry) => /provider_cost_usd/.test(entry.sql));
   assert.equal(attempt?.params?.[0], 31);
-  assert.equal(attempt?.params?.[4], 2.25);
+  assert.equal(attempt?.params?.[4], 3);
+  assert.ok(queries.every(entry => !/app_receipts|UPDATE app_wallet/i.test(entry.sql)));
   assert.doesNotMatch(JSON.stringify({ queries, outputs }), /X-Amz-|output-private-signature|output-private-access/,
     'persisted output diagnostics must not retain the temporary provider grant');
 });
@@ -105,13 +127,12 @@ for (const engineId of ['wan-3', 'wan-3-prime']) {
     const source = 'https://source.example/video-excerpts-private-v3-source.mp4?X-Amz-Signature=source-private-signature&X-Amz-Credential=source-private-access&X-Amz-Expires=3600';
     let copies = 0;
     const response = await runAlibabaModelStudioPoll({ deps: {
+      settlement: failureSettlement(job, queries),
       claimPollFn: allowGenerationPoll,
       queryFn: async (sql, params) => {
         queries.push({ sql, params });
         if (/FROM app_jobs/.test(sql) && /provider = \$1/.test(sql)) return [job] as never;
         if (/FROM provider_attempts/.test(sql)) return [{ id: 33, attempt_index: 1 }] as never;
-        if (/SET status = 'failed'/.test(sql)) return [{ job_id: job.job_id }] as never;
-        if (/INSERT INTO app_receipts/.test(sql)) return [{ id: 'reference_refund' }] as never;
         return [] as never;
       },
       getAlibabaModelStudioClientFn: () => ({ getTask: async () => ({ output: {
@@ -142,13 +163,12 @@ for (const engineId of ['wan-3', 'wan-3-prime']) {
     const job = { ...baseJob, engine_id: engineId };
     const signedSource = 'https://s.example/input.mp4?X-Amz-Signature=secret&X-Amz-Expires=3600';
     const response = await runAlibabaModelStudioPoll({ deps: {
+      settlement: failureSettlement(job, queries),
       claimPollFn: allowGenerationPoll,
       queryFn: async (sql, params) => {
         queries.push({ sql, params });
         if (/FROM app_jobs/.test(sql) && /provider = \$1/.test(sql)) return [job] as never;
         if (/FROM provider_attempts/.test(sql)) return [{ id: 35, attempt_index: 1 }] as never;
-        if (/SET status = 'failed'/.test(sql)) return [{ job_id: job.job_id }] as never;
-        if (/INSERT INTO app_receipts/.test(sql)) return [{ id: 'bad_media_refund' }] as never;
         return [] as never;
       },
       getAlibabaModelStudioClientFn: () => ({ getTask: async () => ({ output: {
@@ -170,6 +190,41 @@ for (const engineId of ['wan-3', 'wan-3-prime']) {
       'generic failures must sanitize the user message and refund description as well as attempt diagnostics');
   });
 }
+
+test('VideoRouter accounts for the purchased host even without a current routing profile', async () => {
+  const job = { ...baseJob, provider: 'videorouter', engine_id: 'minimax-h3-max', engine_label: 'MiniMax H3 Max', settings_snapshot: null };
+  const purchasedModel = 'minimax/h3-max/sandbase';
+  let breakdown: { provider_model: string | null; provider_cost_usd_effective: number; resolution: string; resolution_source: string } | undefined;
+  const response = await runAlibabaModelStudioPoll({ provider: 'videorouter', deps: {
+    claimPollFn: allowGenerationPoll,
+    queryFn: async (sql, params) => {
+      if (sql.includes('ORDER BY updated_at ASC')) return [job] as never;
+      if (sql.includes('FROM provider_attempts pa')) {
+        assert.deepEqual(params, [job.job_id, job.provider, job.provider_job_id]);
+        return [{ id: 34, attempt_index: 1, provider_model: purchasedModel, request_snapshot: { resolution: '768p' } }] as never;
+      }
+      if (sql.includes("SET status = 'completed'")) {
+        breakdown = JSON.parse(String(params?.[3]));
+        return [{ job_id: job.job_id }] as never;
+      }
+      return [] as never;
+    },
+    getVideoRouterClientFn: () => ({
+      createVideo: async () => assert.fail('Accounting must not create a video'),
+      getTask: async () => ({ providerJobId: job.provider_job_id, status: 'completed', rawStatus: 'completed',
+        videoUrl: 'https://provider.example/output.mp4', usage: null, message: null, raw: {}, providerCostUsd: 0.648 }),
+    }),
+    ensureFastStartVideoFn: async () => 'https://media.example/owned.mp4',
+    detectVideoDimensionsFn: async () => null, ensureJobThumbnailFn: async () => null,
+    upsertLegacyJobOutputsFn: async () => {}, generateAndPersistJobPreviewVideoFn: async () => null,
+    generateAndPersistJobKeyframesFn: async () => null,
+  } });
+  assert.equal((await response.json()).updates, 1);
+  assert.equal(breakdown?.provider_model, purchasedModel);
+  assert.equal(breakdown.provider_cost_usd_effective, 0.648);
+  assert.equal(breakdown.resolution, '768p');
+  assert.equal(breakdown.resolution_source, 'provider_request');
+});
 
 test('HappyHorse completion still copies the original output and accounts only for generated seconds', async () => {
   const job = { ...baseJob, engine_id: 'happy-horse-1-1', engine_label: 'HappyHorse 1.1', duration_sec: 5,
@@ -216,13 +271,12 @@ test('Alibaba poll refunds a terminally failed paid-wallet job once', async () =
   const queries: Array<{ sql: string; params?: unknown[] }> = [];
   const response = await runAlibabaModelStudioPoll({
     deps: {
+      settlement: failureSettlement(baseJob, queries),
       claimPollFn: allowGenerationPoll,
       queryFn: async (sql, params) => {
         queries.push({ sql, params });
         if (/FROM app_jobs/.test(sql) && /provider = \$1/.test(sql)) return [baseJob] as never;
         if (/FROM provider_attempts/.test(sql)) return [{ id: 32, attempt_index: 1 }] as never;
-        if (/SET status = 'failed'/.test(sql)) return [{ job_id: baseJob.job_id }] as never;
-        if (/INSERT INTO app_receipts/.test(sql)) return [{ id: 'refund_1' }] as never;
         return [] as never;
       },
       getAlibabaModelStudioClientFn: () => ({
@@ -258,13 +312,12 @@ for (const engineId of ['wan-3', 'wan-3-prime']) {
     const queries: Array<{ sql: string; params?: unknown[] }> = [];
     const job = { ...baseJob, engine_id: engineId };
     const response = await runAlibabaModelStudioPoll({ deps: {
+      settlement: failureSettlement(job, queries),
       claimPollFn: allowGenerationPoll,
       queryFn: async (sql, params) => {
         queries.push({ sql, params });
         if (/FROM app_jobs/.test(sql) && /provider = \$1/.test(sql)) return [job] as never;
         if (/FROM provider_attempts/.test(sql)) return [{ id: 36, attempt_index: 1 }] as never;
-        if (/SET status = 'failed'/.test(sql)) return [{ job_id: job.job_id }] as never;
-        if (/INSERT INTO app_receipts/.test(sql)) return [{ id: 'dimensions-refund' }] as never;
         return [] as never;
       },
       getAlibabaModelStudioClientFn: () => ({ getTask: async () => ({ output: {
@@ -302,8 +355,10 @@ test('Alibaba polling is isolated from Fal and protected by its own cron route',
   assert.equal(existsSync(pollPath), true);
   assert.equal(existsSync(routePath), true);
   const source = readFileSync(pollPath, 'utf8');
-  assert.match(source, /getAlibabaModelStudioClient/);
-  assert.match(source, /normalizeAlibabaTask/);
+  assert.match(source, /wanTransports\[provider\]\.readTask/);
+  const transports = readFileSync(join(root, 'frontend/src/server/video-providers/wan-transports.ts'), 'utf8');
+  assert.match(transports, /getAlibabaModelStudioClient/);
+  assert.match(transports, /normalizeAlibabaPolledTask/);
   assert.match(source, /ensureFastStartVideo/);
   assert.doesNotMatch(source, /submitFalGenerateTask/);
   const route = readFileSync(routePath, 'utf8');
@@ -314,6 +369,7 @@ test('Alibaba polling is isolated from Fal and protected by its own cron route',
 
 function unknownPollDeps(job: typeof baseJob, queries: Array<{ sql: string; params?: unknown[] }>) {
   return {
+    settlement: failureSettlement(job, queries),
     claimPollFn: allowGenerationPoll,
     queryFn: async (sql: string, params?: unknown[]) => {
       queries.push({ sql, params });
@@ -381,4 +437,65 @@ test('Alibaba progress updates clear a previous UNKNOWN marker', async () => {
   } });
   const progress = queries.find((entry) => /SET status = \$2/.test(entry.sql));
   assert.match(String(progress?.sql), /settings_snapshot - 'alibabaUnknownStatus'/);
+});
+
+test('APIMart completed clip uses its own ID, cost basis and durable delivery after the canary is off', async () => {
+  const job = {
+    ...baseJob,
+    provider: 'apimart',
+    provider_job_id: 'task_pilot',
+    engine_id: 'wan-3-prime',
+    duration_sec: 15,
+    settings_snapshot: { inputMode: 't2v', core: { resolution: '480p' } },
+  };
+  const sqlCalls: Array<{ sql: string; values: unknown[] }> = [];
+  const queryFn = async <T>(sql: string, values: unknown[] = []): Promise<T[]> => {
+    sqlCalls.push({ sql, values });
+    if (sql.includes('SELECT job_id, user_id')) return [job] as T[];
+    if (sql.includes("SET status = 'completed'")) return [{ job_id: job.job_id }] as T[];
+    return [];
+  };
+  const copied: string[] = [];
+  const response = await runAlibabaModelStudioPoll({
+    provider: 'apimart',
+    jobId: job.job_id,
+    deps: {
+      queryFn,
+      claimPollFn: allowGenerationPoll,
+      getApimartClientFn: () => ({
+        createVideo: async () => {
+          throw new Error('unexpected submit');
+        },
+        getTask: async (id: string) => {
+          assert.equal(id, 'task_pilot');
+          return {
+            providerJobId: id,
+            rawStatus: 'completed',
+            status: 'completed',
+            videoUrl: 'https://supplier.test/clip',
+            message: null,
+            usage: null,
+            raw: { status: 'completed' },
+          };
+        },
+      }),
+      ensureFastStartVideoFn: async ({ videoUrl }) => {
+        copied.push(videoUrl);
+        return 'https://local.test/persisted.mp4';
+      },
+      detectVideoDimensionsFn: async () => null,
+      ensureJobThumbnailFn: async () => null,
+      upsertLegacyJobOutputsFn: async () => {},
+      generateAndPersistJobPreviewVideoFn: async () => null,
+      generateAndPersistJobKeyframesFn: async () => [],
+    },
+  });
+  assert.equal((await response.json()).updates, 1);
+  assert.deepEqual(copied, ['https://supplier.test/clip']);
+  const cost = JSON.parse(
+    String(sqlCalls.find((call) => call.sql.includes("SET status = 'completed'"))?.values[3])
+  );
+  assert.equal(cost.provider, 'apimart');
+  assert.equal(cost.provider_cost_usd, 0.77145);
+  assert.equal(cost.provider_cost_usd_effective, null);
 });

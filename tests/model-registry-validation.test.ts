@@ -226,6 +226,7 @@ test('canonical registry validates the committed document', () => {
   // Keyvo keeps the model pages of Seedream 5.0 Flash, Seedream 5.5 and Seedance 2.5 Flash unpublished (offered in the app
   // via the allowlist, no zh content, not in the sitemap; 2026-11-22 owner decision), where upstream publishes the 5.5 page.
   for (const [id, category, modelPublished] of [
+    ['kling-image-v4', 'image', true],
     ['seedream-5-0-flash', 'image', false],
     ['seedream-5-5', 'image', false],
     ['seedance-2-5-flash', 'video', false],
