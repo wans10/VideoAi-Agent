@@ -28,6 +28,8 @@ export const cinematicDiscoveryCopy = {
 const alternativesPosters: Readonly<Record<string, string>> = {
   'seedance-2-5-flash': flashMedia.create.poster,
   'seedance-2-5': '/hero/showcase-seedance-2-5-cat-15s.webp',
+  // Public Kling 4.0 model-page example (poster of the published Kling 4.0 film in model-cinematic-public-proofs.json).
+  'kling-v4': '/assets/model-examples/kling-v4/f2db6fbd5a8f3645aaebf60cf1adebe29127bbdcbe82f4a87df5731650b240e7.webp',
   // Compartment 9, the published Kling 4.0 Flash hero (job_external_fal_6712f839e8fdd81095934387795fdac464ae58ac).
   'kling-v4-flash': '/assets/model-examples/kling-v4-flash/80010ee9e26bd73f0a921255ebe90621d342c857bfab746cba2a9699c49d212d.webp',
   // Public MiniMax H3 model-page poster, b9aec85c-9114-4bc0-a8e7-2cf990c3490f.jpg.

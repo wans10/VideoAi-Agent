@@ -94,7 +94,7 @@
     },
     {
       "q": "我可以从这个页面使用 Seedance 2.5 生成吗？",
-      "a": "Seedance 2.5 生成功能对 VideoAI 用户开放，价格在每次渲染前计算并显示。"
+      "a": "Seedance 2.5 生成功能对 Keyvo 用户开放，价格在每次渲染前计算并显示。"
     }
   ],
   "decision": {
@@ -132,7 +132,7 @@
     },
     "media": {
       "caption": "Seedance 2.5 真实渲染",
-      "description": "使用 VideoAI 创作的较长电影感序列",
+      "description": "使用 Keyvo 创作的较长电影感序列",
       "renderLabel": "查看完整渲染",
       "badges": [
         "24s",
@@ -301,14 +301,41 @@
         "altContext": "Seedance 2.5 定时电影场景演示"
       }
     },
-    "imageExamples": null
+    "imageExamples": null,
+    "recipe": {
+      "label": "这个场景背后的构思",
+      "excerpt": "一个橙色圆形把篮球、车轮、唱片和眼睛串联起来。Hard Bounce 用重复的形状与动作驱动这部 24 秒的音乐短片。提示词把撞击与声音相连，并走向最后的停顿。",
+      "note": "这是该公开示例的原始提示词。复用会打开创作页供你检查，不会直接发起生成。",
+      "factors": [
+        {
+          "icon": "subject",
+          "title": "视觉锚点",
+          "body": "重复一个可辨认的母题。这里，橙色圆形把不断变化的物体与地点连接起来。"
+        },
+        {
+          "icon": "motion",
+          "title": "剪辑",
+          "body": "描述通向下一个镜头的连接：弹跳、匹配的旋转，或让某个形状充满画面。"
+        },
+        {
+          "icon": "framing",
+          "title": "镜头",
+          "body": "为每个节拍设定具体视角：低位鱼眼、微距细节或向前冲的运动。切换时保持运动的连贯。"
+        },
+        {
+          "icon": "sound",
+          "title": "声音",
+          "body": "让物理撞击与节奏相呼应。说明音轨如何推进、在哪里停止；此示例不需要对白。"
+        }
+      ]
+    }
   },
   "examples": {
     "modelSlug": "seedance-2-5",
     "showWhenEmpty": false,
     "section": {
       "title": "Seedance 2.5 真实生成案例",
-      "intro": "查看经过筛选的 VideoAI 渲染作品，测试更长的故事叙述、受控镜头运动、物理连贯性和自然人物表演。",
+      "intro": "查看经过筛选的 Keyvo 渲染作品，测试更长的故事叙述、受控镜头运动、物理连贯性和自然人物表演。",
       "defaultCtaLabel": "查看所有 Seedance 案例",
       "recreateLabel": null
     },
@@ -358,6 +385,405 @@
         "body": "以下为该模型的生成样片，供你查看画面表现与相关设置。"
       }
     ],
-    "fallbackItems": null
+    "fallbackItems": null,
+    "cinematic": {
+      "title": "Seedance 2.5 真实生成作品",
+      "intro": "打开片段即可查看原始提示词和设置。看完整段动作，然后选择一处你会为自己的场景改动的内容。",
+      "gallery": {
+        "navLabel": "作品库",
+        "title": "Seedance 2.5 真实生成作品",
+        "intro": "打开片段即可查看原始提示词和设置。看完整段动作，然后选择一处你会为自己的场景改动的内容。",
+        "linkLabel": "查看所有 Seedance 案例",
+        "previewLabel": "浏览公开案例"
+      },
+      "assetTitles": [
+        {
+          "id": "sd25-hero",
+          "title": "地图之外的城市"
+        },
+        {
+          "id": "sd25-create",
+          "title": "一次点击改变一切"
+        },
+        {
+          "id": "sd25-prompt",
+          "title": "Hard Bounce —— 一个母题，多重世界"
+        },
+        {
+          "id": "sd25-detail",
+          "title": "深入火山峡谷"
+        }
+      ],
+      "provenance": "精选由 Keyvo 用户生成的公开 Seedance 2.5 作品。案例附有原始提示词和实际输出尺寸。这些是创意示例，并非受控基准测试。",
+      "panels": [
+        {
+          "id": "create",
+          "layout": "shots",
+          "eyebrow": "创建 · 指导场景",
+          "title": "一个场景，完整的递进。",
+          "body": "一只淘气的光标把阳光明媚的街道变成流行喜剧场景：冰淇淋不断增殖，面包车变了颜色，小狗突然变得巨大。把每个视觉惊喜都与角色的下一个反应联系起来。",
+          "note": "跟随这部 30 秒文生视频影片中逐步升级的视觉笑点与反应，带生成音效。",
+          "assetIds": [
+            "sd25-create"
+          ]
+        },
+        {
+          "id": "prompt-guide",
+          "placement": "prompting",
+          "layout": "shots",
+          "eyebrow": "提示词指南",
+          "title": "Seedance 2.5",
+          "body": "从能把整段序列串联起来的核心创意开始。对于故事，它可以是一个角色或目标；对于音乐影片，它可以是一个形状、动作或声音。描述连接每个镜头的是什么，然后为关键时刻设定各自的时间点。",
+          "note": "这是该公开示例的原始提示词。复用会打开创作页供你检查，不会直接发起生成。",
+          "assetIds": [
+            "sd25-prompt"
+          ]
+        },
+        {
+          "id": "output-details",
+          "placement": "details",
+          "layout": "shots",
+          "eyebrow": "详情",
+          "title": "Seedance 2.5",
+          "body": "使用文本、图像或多模态参考创建最高 4K 的 4–30 秒视频，可选生成音频。先以 480p 草稿探索场景，再选择 1080p 或 4K 正式版。",
+          "note": "这是该公开示例的原始提示词。复用会打开创作页供你检查，不会直接发起生成。",
+          "assetIds": [
+            "sd25-detail"
+          ]
+        }
+      ],
+      "shotPlans": [
+        {
+          "assetId": "sd25-prompt",
+          "motion": "对比反复出现的橙色圆形、运动方向以及镜头之间的转场。",
+          "sound": "撞击声与电子节奏驱动剪辑。对比生成的配乐与原始方向。",
+          "prompt": "Create a 24-second ultra-stylized experimental underground music film.\n\nTITLE / CONCEPT:\nHARD BOUNCE\n\nOne fluorescent orange ball drives the entire edit.\n\nEvery impact, bounce, spin or circular motion creates the next shot.\n\nThe film becomes progressively faster, stranger and more visually aggressive.\n\nThe ORANGE CIRCLE is the recurring graphic motif:\nbasketball,\nwheel,\nvinyl record,\nspeaker,\nwashing-machine window,\nhuman eye,\ntunnel light,\nmoon,\nthen basketball again.\n\nEvery transition must be visually motivated by:\nSHAPE,\nMOTION,\nDIRECTION,\nor IMPACT.\n\nThis is NOT a story.\nThis is visual rhythm.\n\nDark, raw, underground, tactile, energetic.\nPhotorealistic but highly art-directed.\n\nNo text.\nNo logos.\nNo subtitles.\n\n--------------------------------\nSHOT 1 — 0:00–0:02\n--------------------------------\n\nTOTAL BLACK.\n\nA fluorescent orange basketball drops from above into a single hard spotlight.\n\nConcrete floor.\n\nBOOM.\n\nOne massive dry impact.\n\nOn the first bounce, camera drops violently with the ball.\n\nSecond bounce:\n\nBOOM.\n\nHARD CUT EXACTLY ON IMPACT.\n\n--------------------------------\nSHOT 2 — 0:02–0:04\n--------------------------------\n\nNighttime underground basketball court.\n\nWet black asphalt.\nChain-link fencing.\nSodium-vapor lights.\nSteam in the distance.\n\nEXTREME LOW FISHEYE CAMERA only centimeters above the floor.\n\nA player in black sneakers dribbles the orange ball directly toward camera.\n\nBOOM.\nBOOM.\nBOOM.\n\nEach bounce becomes part of the beat.\n\nOn the final bounce, the ball completely fills frame.\n\nMATCH CUT.\n\n--------------------------------\nSHOT 3 — 0:04–0:05.7\n--------------------------------\n\nThe orange circle becomes the glowing hub of a motorcycle wheel.\n\nCamera mounted inches beside the spinning wheel.\n\nThe motorcycle races through a wet concrete tunnel.\n\nReflections streak across the road.\n\nExtreme speed.\nStrong parallax.\nRealistic vibration.\n\nThe wheel spins faster.\n\nMATCH CUT ON ROTATION.\n\n--------------------------------\nSHOT 4 — 0:05.7–0:07.3\n--------------------------------\n\nA BLACK VINYL RECORD spins at exactly the same speed.\n\nOrange center label.\n\nExtreme macro.\n\nNeedle violently drops.\n\nCRACK.\n\nBass enters.\n\nRapid macro details:\ngrooves,\ndust,\nneedle vibration,\nchrome reflections.\n\nCamera dives INTO the spinning grooves.\n\n--------------------------------\nSHOT 5 — 0:07.3–0:09\n--------------------------------\n\nThe vinyl grooves become curved concrete lines inside a brutalist skate bowl.\n\nA skateboarder drops in at extreme speed.\n\nWide fisheye lens.\n\nCamera races backward directly in front of the skateboard.\n\nWheels scream across concrete.\n\nSkater launches over camera.\n\nThe underside of the board wipes the entire frame.\n\nWHIP TRANSITION.\n\n--------------------------------\nSHOT 6 — 0:09–0:10.7\n--------------------------------\n\nUnderground rave.\n\nAlmost total darkness.\n\nHard white strobe.\n\nBodies appear only for fractions of a second.\n\nSweat.\nChrome jewelry.\nBlack clothing.\nCondensation.\nHands in the air.\n\nIn the center:\n\na giant circular orange speaker cone pulses.\n\nEvery bass hit physically moves the cone.\n\nPUSH IN violently on the speaker.\n\nBOOM.\n\nBOOM.\n\nBOOM.\n\nOn the third hit—\n\ncamera passes through it.\n\n--------------------------------\nSHOT 7 — 0:10.7–0:12.3\n--------------------------------\n\nInside a fluorescent laundromat at 2AM.\n\nPerfect symmetrical composition.\n\nRows of washing machines.\n\nAll machine windows are black...\n\nexcept ONE glowing orange circular door.\n\nCamera crash-zooms toward it.\n\nInside, orange fabric spins violently.\n\nSPINNING MOTION MATCH CUT.\n\n--------------------------------\nSHOT 8 — 0:12.3–0:14\n--------------------------------\n\nEXTREME MACRO HUMAN EYE.\n\nThe orange washing-machine circle becomes a vivid amber iris.\n\nNatural skin.\nTiny eyelashes.\nWet eye reflections.\n\nThe pupil rapidly contracts.\n\nReflected inside the pupil:\n\na subway train approaches.\n\nCamera pushes directly through the pupil.\n\n--------------------------------\nSHOT 9 — 0:14–0:16\n--------------------------------\n\nSUBWAY PLATFORM.\n\nTrain blasts past camera at enormous speed.\n\nHandheld.\nHarsh fluorescent light.\nWind hits clothing and newspapers.\n\nVery fast cuts:\n\ntrain wheel —\nshoe hitting platform —\ndoor slamming —\nhand grabbing metal rail —\norange emergency light —\neyes —\nmoving tunnel lights.\n\nEach shot lasts only fractions of a second.\n\nCLACK.\nCLACK.\nCLACK.\nCLACK.\n\nThe rhythm accelerates.\n\n--------------------------------\nSHOT 10 — 0:16–0:18\n--------------------------------\n\nCAMERA IS NOW ATTACHED TO THE FRONT OF THE TRAIN.\n\nWe rocket through a black subway tunnel.\n\nCircular tunnel lights flash directly toward camera.\n\nEach light appears for one frame:\n\nWHITE.\nBLACK.\nORANGE.\nBLACK.\nWHITE.\nBLACK.\n\nSpeed increases impossibly.\n\nThen the final tunnel light becomes enormous.\n\nMATCH CUT.\n\n--------------------------------\nSHOT 11 — 0:18–0:20\n--------------------------------\n\nThe circle is now the FULL MOON.\n\nHuge orange moon above brutalist apartment towers.\n\nCamera drops vertically from the moon toward the city at extreme speed.\n\nDown past rooftops,\nbalconies,\nneon,\nfire escapes,\nstreetlights.\n\nFPV dive.\n\nAt street level—\n\nsomeone throws the orange basketball upward directly toward camera.\n\n--------------------------------\nSHOT 12 — 0:20–0:22\n--------------------------------\n\nBALL FLIES PAST CAMERA.\n\nULTRA-FAST RHYTHMIC MONTAGE.\n\n0.2–0.4 second fragments:\n\nbasketball bounce\n\nmotorcycle wheel\n\nvinyl needle\n\nskateboard landing\n\nspeaker pumping\n\nwashing machine spinning\n\neye blinking\n\nsubway wheel\n\ntunnel light\n\nmoon\n\nball\n\nEvery circular image perfectly aligned in the center of frame.\n\nFaster.\n\nFaster.\n\nFaster.\n\nThe soundtrack becomes a brutal synchronized audiovisual crescendo.\n\n--------------------------------\nSHOT 13 — 0:22–0:24\n--------------------------------\n\nSuddenly:\n\nSILENCE.\n\nBack to the exact dark concrete room from the opening.\n\nThe fluorescent orange ball drops into frame.\n\nBut this time—\n\na hand catches it ONE CENTIMETER before it hits the ground.\n\nNo impact.\n\nAbsolute silence.\n\nHold.\n\nThe fingers slowly release the ball.\n\nIt begins falling again.\n\nCUT TO BLACK\n\none frame BEFORE impact.\n\nBOOM.\n\nEND.\n\n--------------------------------\n\nAUDIO DESIGN:\n\nBuild an original underground electronic track entirely around PHYSICAL IMPACT.\n\nThe basketball bounce is the kick drum.\n\nMotorcycle vibration becomes bass texture.\n\nVinyl crackle becomes high-frequency percussion.\n\nSkateboard wheels become rhythmic noise.\n\nSpeaker cone becomes sub-bass.\n\nSubway wheels become industrial percussion.\n\nTrain-door impacts become snares.\n\nTunnel lights introduce sharp electronic pulses.\n\nThe track must progressively accelerate from minimal rhythm into an aggressive experimental club beat.\n\nEvery important edit must land precisely on sound.\n\nUse aggressive stereo movement during fast camera passages.\n\nAt 22 seconds:\nREMOVE EVERYTHING.\n\nAbsolute silence.\n\nFinal BOOM occurs only after picture cuts to black.\n\n--------------------------------\n\nCAMERA LANGUAGE:\n\nextreme fisheye\nmacro cinematography\ncamera mounted to moving objects\nFPV flight\ncrash zooms\nwhip pans\nsnap zooms\nrapid tracking\nextreme low angles\nDutch camera rolls\nhard handheld\nspeed ramps\none-frame inserts\nperfect graphic match cuts\n\nAvoid generic slow floating AI camera movement.\n\nCamera movement should feel physical, dangerous and intentional.\n\n--------------------------------\n\nVISUAL LANGUAGE:\n\nunderground editorial cinema\nbrutalist architecture\nlate-night city culture\nwet concrete\nblack asphalt\nsteel\nchrome\nsweat\nsteam\nfluorescent practical lights\nhard flash photography\n16mm texture mixed with sharp modern digital cinematography\ndeep blacks\ncontrolled highlights\nstrong grain\ndirty lens moments\nrealistic motion blur\n\nPALETTE:\nalmost monochrome world,\nblack,\nconcrete gray,\ncold white,\ndirty metallic tones.\n\nFLUORESCENT ORANGE is the only strong recurring color.\n\nKeep orange visually dominant only in the circular motif.\n\n--------------------------------\n\nEDITING RULE:\n\nThe audience should constantly anticipate the next impact.\n\nBOUNCE = CUT.\nROTATION = MATCH CUT.\nCIRCLE = NEW WORLD.\nIMPACT = MUSIC.\n\nDo not create random beautiful shots.\n\nEvery shot must visually or rhythmically connect to the previous one.\n\nThe video should feel edited by an exceptional human music-video editor:\nfast,\nprecise,\ndirty,\ncool,\ngraphic,\nunpredictable.\n\nAvoid generic cyberpunk.\nAvoid glossy sci-fi.\nAvoid random morphing.\nAvoid fantasy imagery.\nAvoid excessive slow motion.\n\nMake it PHYSICAL.\nMake it LOUD.\nMake it UNDERGROUND.",
+          "proofNote": "这是该公开示例的原始提示词。复用会打开创作页供你检查，不会直接发起生成。"
+        },
+        {
+          "assetId": "sd25-detail",
+          "motion": "观察整段 24 秒序列中的列车、光线与画面方向。",
+          "sound": "查看确切的提示词和输出。",
+          "prompt": "SEEDANCE | TEXT TO VIDEO | SINGLE CONTINUOUS TAKE | 15s | HORIZONTAL 16:9 SCENE AND LOCATION A hidden volcanic spring canyon deep in a Pacific Northwest pine forest on a bright summer day. A narrow deep gorge with high walls of dark gray basalt columns, tan and rust streaks, bright green moss and ferns. At the bottom is a crystal-clear natural spring pool: turquoise shallow edges, deep sapphire center, honeycomb volcanic rock, mossy boulders and two pale submerged logs. Two white waterfalls, one at the far back and one spilling from the right cliff. Tall pine trees line the rim under a clear blue sky. The same canyon layout throughout. THE JUMPER First-person view only. Tanned bare feet, lightly hairy shins and loose navy-blue swim shorts with a mustard-yellow hibiscus pattern. Bare hands and forearms naturally enter frame. No face, shoes or gloves. CAMERA AND REALISM Forehead-mounted action-camera POV with a natural ultra-wide lens. Breathing micro-jitter, head bob, fast exposure shifts between sky and shade, water droplets after immersion, wind buffeting during the fall. Authentic action-camera footage. The drop is about 35 meters. Continuous real-time motion, gravity and water behaviour; keep the same limbs and shorts. 0-2s | THE EDGE AND TAKEOFF Look steeply down at the turquoise pool from the basalt ledge: feet at the bottom of frame and a pink-and-white inflatable tube already floating far below. One sharp breath and a quick \"Let's go!\" Two quick steps and a decisive push off the edge. The pool and the two waterfalls remain in view as the cliff edge falls away. 2-5s | THE FALL Fast uninterrupted descent. Arms briefly spread at frame edges, then tuck in; legs straighten for a feet-first pencil dive. Basalt and moss rush upward past the lens, right-side waterfall spray catches the sun, wind builds and the camera shakes naturally. The pool and pink tube grow quickly without changing position. One breathless \"Wooo!\" No pause or slow motion. 5-6s | IMPACT The water fills frame. Feet-first entry: one hard splash, then white bubbles swallow the lens. Audio immediately becomes muffled underwater. 6-10s | UNDERWATER AND ASCENT The bubbles clear into transparent blue water, sun shafts, the same pale logs and basalt bottom. One strong arm pull enters frame, then upward kicks towards the bright surface; bubbles stream past. Keep the ascent fast and purposeful. 10-12s | SURFACE BREAK Burst through the surface. Droplets slide down the lens, wind and waterfall sound return clearly, one hand grabs the pink-and-white tube beside the camera. 12-15s | REWARD Bob on the turquoise water holding the tube. Tilt up to show the towering basalt cliff, the tiny takeoff ledge, pines and right-side waterfall. A real breath, then natural spoken English: \"That was insane!\" Finish on the cliff view with the water gently bobbing. AUDIO AND CONTINUITY Wind, breathing, waterfall roar, one clear impact splash, bubbles underwater, water movement on resurfacing and the three brief English reactions. One continuous upbeat chill electronic instrumental beneath the real sounds: build through the fall, muffled underwater, then restore clarity with a small beat drop on surfacing. No narration or sung lyrics. One continuous first-person shot, no third-person cut, hovering, extra slow motion, morphing cliffs, changing water colour, extra limbs, titles, subtitles, borders or watermarks.",
+          "proofNote": "这是该公开示例的原始提示词。复用会打开创作页供你检查，不会直接发起生成。"
+        }
+      ]
+    }
+  },
+  "cinematic": {
+    "intro": "使用文本、图像或多模态参考创建最高 4K 的 4–30 秒视频，可选生成音频。先以 480p 草稿探索场景，再选择 1080p 或 4K 正式版。",
+    "caption": "Seedance 2.5 真实渲染",
+    "proofLabel": "从首帧到成片",
+    "examplesLabel": "浏览镜头",
+    "pricingLabel": "价格与对比",
+    "modelSlug": "seedance-2-5",
+    "variant": "video",
+    "heroAssetId": "sd25-hero",
+    "facts": [
+      {
+        "label": "时长",
+        "value": "4–30 秒"
+      },
+      {
+        "label": "输出",
+        "value": "480p / 720p / 1080p / 4K"
+      },
+      {
+        "label": "音频",
+        "value": "可选生成音频"
+      }
+    ],
+    "titleLines": [
+      "Seedance 2.5"
+    ],
+    "subtitle": "给故事留出展开的空间。",
+    "primaryLabel": "使用 Seedance 2.5 生成",
+    "byline": "Keyvo 上的 AI 视频生成器",
+    "overviewLabel": "概览",
+    "detailsLabel": "详情",
+    "promptingLabel": "提示词指南",
+    "workflows": {
+      "eyebrow": "创建 · 延伸 · 修改",
+      "title": "Seedance 2.5",
+      "intro": "使用文本、图像或多模态参考创建最高 4K 的 4–30 秒视频，可选生成音频。先以 480p 草稿探索场景，再选择 1080p 或 4K 正式版。",
+      "note": "草稿与正式版分别报价生成。正式版会保留草稿的提示词、时长、构图、声音和参考素材。此工作流涵盖文本、图像、参考素材、修改与延伸；普通 480p 渲染不等同于原生草稿。",
+      "action": "打开视频工作区",
+      "items": [
+        {
+          "id": "create",
+          "title": "一个场景，完整的递进。",
+          "body": "一只淘气的光标把阳光明媚的街道变成流行喜剧场景：冰淇淋不断增殖，面包车变了颜色，小狗突然变得巨大。把每个视觉惊喜都与角色的下一个反应联系起来。",
+          "input": "文本 / 图像",
+          "output": "视频",
+          "steps": [
+            "480p 草稿",
+            "检查该条成片",
+            "1080p 或 4K 正式版"
+          ],
+          "action": "使用 Seedance 2.5 生成",
+          "prompt": "30-second live-action POP COMEDY commercial, 16:9, set in present-day Southern California. A mischievous giant DESKTOP MOUSE CURSOR edits the real world around a young woman. Nine short, connected comic beats with a beginning, escalating playful chaos and a cute final punchline. Preserve the playful abundance: ice cream, duplication, a fluffy dog, candy-colored paint, an eraser, a rescue and a surprise hairstyle. Bright, youthful, funny and charming.\n\nLOOK AND PLACE\nA sunny Santa Monica neighborhood shopping street: broad American concrete sidewalks, low pastel-pink and mint storefronts, a small ice-cream shop with a striped awning, palm trees, a turquoise bench, a parked compact white delivery van, a coral-brick side alley. Real California street proportions and contemporary American summer styling. Midday sunshine, clear cobalt sky, vivid candy colors, clean whites, crisp faces, colorful details and real tactile materials. Light, buoyant commercial photography with kinetic tracking and comic reaction cuts. No muted sepia palette, brown grading, bleak backstreet or solemn luxury-ad mood. No readable brands or lettering.\n\nCHARACTER CONTINUITY\nOne fictional 23-year-old woman, called MAYA only for prompt clarity: lively expressive face, shoulder-length dark-brown hair in a high ponytail, small silver hoop earrings, coral-pink fitted short-sleeve T-shirt, white wide-leg jeans, clean white-and-pink sneakers. Natural young-adult American streetwear. Keep her face, body, clothes and accessories identical in every shot. Only her hairstyle changes near the end. She reacts with surprise, mischievous amusement and comic exasperation, never terror.\nOne small fluffy white bichon with round dark eyes, a tiny pink bandana and a happy wagging tail, initially on a slack coral leash held by a young adult dog walker in a mint sweatshirt. Its later enlarged form is exactly the same adorable dog, with proportional paws and soft detailed curls, never monstrous.\n\nTHE CURSOR MUST LOOK LIKE A REAL COMPUTER POINTER\nUse the unmistakable classic desktop mouse-pointer silhouette: a broad asymmetric white arrowhead pointing diagonally UPPER LEFT, an inward notch on the lower-right edge and a short diagonal tail. Thin black outline, matte white face, shallow solid thickness. It is NOT an upright street-direction arrow, not a spear, not a signpost. It floats at waist-to-head height, normally about 1.2 meters tall, with accurate shadows, perspective and occlusion in the street. It has an impish personality expressed by quick tilts and bouncy motion, but no face, eyes or limbs.\nEVERY click is visible and audible: the pointer tip jabs forward a few centimeters, a crisp mechanical mouse CLICK is clearly heard, and the edit happens immediately in the same shot. A black-and-white dotted selection rectangle and small square transform handles briefly make the operation legible. These are physical graphic shapes embedded in the scene, not a full-screen software interface. For the paint and eraser beats the cursor snaps briefly into those recognizable tool icons, then returns to the same diagonal mouse pointer.\n\nSOUND IS ESSENTIAL\nDeliver a clearly audible soundtrack from the first second: original upbeat playful electro-funk/pop instrumental around 116 BPM, bouncy bass, handclaps, tight drums and little sparkling synth accents. Mix sound effects forward so each mouse click and comic action remains unmistakable above the music. Add real footsteps, street ambience, ice-cream pops, a soft elastic enlargement, happy dog barks, paint swoosh, eraser squeaks, rubber-toy squeaks, a splash shake and a final springy BOING. Briefly cut the music before the final hairstyle gag, then bring back a playful ending sting. No dialogue, voice-over, singing or subtitles. Let expressions and synchronized sounds tell the story.\n\nSHOT 1 | 0.0–3.5 s | A DELIGHTFUL LITTLE FAVOR\nMedium close shot, slight upward camera tilt following the action. Maya sits on the turquoise bench about to lick a single scoop of strawberry-pink ice cream. Within the first second the classic diagonal mouse cursor swoops into frame and selects the scoop with a tiny dotted rectangle. Four fast visible clicks, each with a distinct CLICK-POP, duplicate the scoop upward into a wobbly five-scoop tower. Each scoop physically rests on the one below. Glossy creamy texture, little melting drips catching the sun. Her eyes follow the growing tower; she breaks into a delighted grin and gives the cursor an appreciative nod. Immediate cute surprise, no static introduction.\n\nSHOT 2 | 3.5–7.0 s | NOW IT GETS CHEEKY\nSame bench and screen direction. The cursor pivots toward Maya; CLICK: a dotted rectangle encloses her and the bench. Her grin turns into a suspicious side-eye. Keeping her ice cream upright, she carefully scoots sideways out of the rectangle. CLICK-THUMP: the empty bench duplicates beside the original. The bump makes the upper scoops tumble onto the pavement with soft SPLATS. She looks at her sad remaining scoop, then at the cursor: an unmistakable “really?” look. She leaves the cone on the bench and springs into a playful run toward screen right. Pan with her.\n\nSHOT 3 | 7.0–11.0 s | THE CUTEST ACCIDENT\nLateral tracking shot. Maya nimbly runs around the small bichon and its walker. The cursor's selection misses Maya and lands on the fluffy dog. CLICK: corner handles pull outward, and the dog scales smoothly and proportionally to small-pony size. Elastic BOOP, then one happy low WOOF. Its paws stay grounded; its fur and pink bandana remain identical. The walker lets go of the slack leash in surprised delight, safely staying clear. The giant dog wags its tail enthusiastically and focuses on the cursor as if it were an irresistible toy. Maya does a quick comic double take while continuing right. Make the dog endearing and huggable.\n\nSHOT 4 | 11.0–14.0 s | COLOR FLOOD\nMaya ducks alongside the parked white delivery van. The cursor instantly becomes a paint-bucket icon, tips toward the van and CLICKS. A vivid glossy LILAC color races across the van's painted panels with a satisfying liquid SWOOSH. The windows, wheels and headlights remain unchanged. Maya hops clear just before the color reaches where she was leaning, checks her spotless white jeans, gives a tiny relieved smile and keeps moving. Rich purple against pink storefronts and blue sky; clean, instantaneous visual comedy.\n\nSHOT 5 | 14.0–17.5 s | THE ERASER\nTracking alongside the coral-brick wall. The cursor snaps into a chunky white eraser and sweeps toward Maya; she ducks beneath it in one smooth motion. SQUEAK-SQUEAK: the eraser rubs a square of brick into a flat gray-and-white transparency checkerboard, still in perspective on the wall. Maya stops for a fraction of a second, pokes the flat checkerboard with one finger, raises an eyebrow, then darts away as the eraser comes back. The checkerboard is a solid flat surface, not a glowing portal. Keep this curious reaction light and quick.\n\nSHOT 6 | 17.5–22.0 s | THE FLUFFY RESCUE\nMaya reaches the end of the colorful side alley and turns. At the entrance, the cursor becomes the diagonal arrow again, briefly scales larger and prepares a selection. Before it can click Maya, the huge happy bichon bounds in from behind it and gently catches the cursor's tail like a rubber dog toy. WOOF, then a clear toy SQUEAK. Cut to a side view of the whole playful action: the dog settles onto its paws, cursor reduced to its usual size, gently chewing it while its tail thumps the sidewalk. Maya exhales and laughs silently with relief. No biting a person, no aggression, no harm.\n\nSHOT 7 | 22.0–25.0 s | FALSE VICTORY\nMedium two-shot, warm faces and fluffy texture. Maya scratches the dog's chin, delighted with her rescuer. The dog opens its mouth to pant; the soggy cursor slips onto the pavement. Behind Maya, it bobs back into the air and shakes droplets off with a little PRRR-SPLASH, straightening back into its pristine diagonal pointer shape. She is busy cuddling the dog and does not notice. The audience sees the mischievous comeback.\n\nSHOT 8 | 25.0–27.5 s | ONE LAST CLICK\nThe music stops for a comic beat. A loud, clean CLICK: a small dotted selection frames ONLY Maya's hair. POP-BOING: her ponytail instantly becomes a huge fluffy BUBBLEGUM-PINK curly hairstyle, a round cloud of springy, individual curls. Keep her exact face, clothing and earrings. She freezes, slowly pats the top of the new hair; it bounces twice with a soft spring sound. Her expression is deadpan disbelief, not distress. The cursor gives an innocent little tilt.\n\nSHOT 9 | 27.5–30.0 s | THE LOOK\nClose group composition with the entire pink hairstyle visible, Maya in the middle, the diagonal mouse cursor beside her and the giant bichon's face entering from below. Maya side-eyes the cursor. The adorable dog notices the round bouncy pink hair, tilts its head, wags faster and lowers its front paws into a playful bow. Maya's eyes slide toward the dog: “don't even think about it.” The cursor innocently rocks twice to two little electronic BLIPS. End on this funny three-way reaction with a bright musical button and tail THUMP-THUMP. The dog does not jump on Maya. Hold the expression for the final half-second.\n\nDIRECTING PRIORITIES\nEach edit must show target selection, a visible click, a sharp audible click and an immediate result. Keep the cheerful pop energy throughout, with enough reaction time for every joke. Camera tracking carries Maya consistently left to right until the alley; normal clean cuts maintain geography. Physical effects are crisp and harmless, with shadows and material detail. Preserve natural live-action actors and a realistic fluffy dog rather than plastic 3D characters. No text, logos, watermark, unrelated landscape cutaways, beach, doorway or spoken slogan. The final brand title will be added later; generate only the complete colorful comedy with sound.\n",
+          "inspect": "跟随这部 30 秒文生视频影片中逐步升级的视觉笑点与反应，带生成音效。",
+          "limits": [
+            {
+              "label": "时长",
+              "value": "4–30 秒"
+            },
+            {
+              "label": "输出",
+              "value": "480p / 720p / 1080p / 4K"
+            },
+            {
+              "label": "音频",
+              "value": "可选生成音频"
+            }
+          ],
+          "compactFacts": "4–30 秒 · 480p / 720p / 1080p / 4K",
+          "promptLabel": "提示词与设置",
+          "proofLabel": "由 Seedance 2.5 生成",
+          "proofNote": "这是该公开示例的原始提示词。复用会打开创作页供你检查，不会直接发起生成。"
+        }
+      ],
+      "conceptLabel": "概念画面 · 视频演示即将推出",
+      "briefLabel": "剪辑",
+      "limitsLabel": "创作前须知",
+      "inspectLabel": "观看重点",
+      "source": {
+        "label": "模型参考",
+        "href": "https://docs.byteplus.com/en/docs/ModelArk/seedance-2-5"
+      },
+      "promptNote": "这是该公开示例的原始提示词。复用会打开创作页供你检查，不会直接发起生成。",
+      "imageDetailsLabel": "关于起始图像"
+    },
+    "promptAssistant": {
+      "title": "Milo —— AI 提示词助手",
+      "action": "帮我把创意变成电影感场景。",
+      "body": "在创作提示词编辑器内的聊天框中描述你的想法。Milo 会帮你把它整理成可检查、可应用的提示词。生成前可先查看价格。"
+    },
+    "highlights": [
+      {
+        "target": "proof-create",
+        "title": "搭建场景",
+        "body": "文本、画面与多模态参考。"
+      },
+      {
+        "target": "model-workflow",
+        "title": "在草稿中探索",
+        "body": "480p 预览 → 1080p 或 4K 正式版。"
+      },
+      {
+        "target": "capabilities",
+        "title": "创作、修改、延伸。",
+        "body": "选择你的起点。继续创作、修改镜头或延续故事。"
+      }
+    ],
+    "specialty": {
+      "kind": "draft",
+      "eyebrow": "原生草稿 → 正式版",
+      "title": "把预算留给正确的那条成片。",
+      "intro": "在为 1080p 或 4K 正式版付费之前，先用原生 480p 草稿试验你的想法。先完善方向，再只为保留的成片定稿。",
+      "steps": [
+        {
+          "label": "创建草稿",
+          "body": "在创作页选择 Seedance 2.5，并开启原生草稿。"
+        },
+        {
+          "label": "保留满意的成片",
+          "body": "检查片段，然后在素材库中打开其定稿控件。"
+        },
+        {
+          "label": "选择 1080p 或 4K",
+          "body": "查看单独的报价并确认正式版。草稿会保留在素材库中。"
+        }
+      ],
+      "note": "草稿与正式版分别报价生成。正式版会保留草稿的提示词、时长、构图、声音和参考素材。此工作流涵盖文本、图像、参考素材、修改与延伸；普通 480p 渲染不等同于原生草稿。使用草稿可避免每次试验都定稿。总花费取决于你生成的草稿与正式版数量及其当前报价。",
+      "action": "打开创作 · 选择草稿",
+      "mode": "t2v",
+      "source": {
+        "label": "来源：BytePlus · 草稿工作流",
+        "href": "https://docs.byteplus.com/en/docs/ModelArk/seedance-2-5"
+      },
+      "workspacePreview": {
+        "alt": "Seedance 2.5 草稿定稿界面位于 Keyvo 素材库中，已选择 4K，1080p 也可用。",
+        "caption": "在素材库中 · 选择正式版分辨率，然后检查其单独报价。你的草稿仍可使用。"
+      },
+      "draftPreview": {
+        "draftLabel": "480p 草稿",
+        "draftLocation": "创作 · 原生草稿",
+        "draftHint": "尝试不同构图，选择值得完成的成片。",
+        "finalLabel": "正式版",
+        "finalLocation": "素材库 · 你选择的成片",
+        "finalHint": "为你选择的成片提供高分辨率。",
+        "resolutionLabel": "查看正式版分辨率选项",
+        "continuity": "在草稿中探索，为你喜欢的成片定稿。",
+        "illustration": "工作流示意图 · 使用 ImageGen 制作的图像，并非 Seedance 草稿或正式版输出。",
+        "imageAlt": "阳光下的地中海酒店露台上，一只信封换了手。",
+        "detailsLabel": "哪些内容会延续到正式版？",
+        "quoteNote": "草稿与正式版分别计价。生成前请检查每个报价。",
+        "selectionLabel": "选择一个镜头角度以探索工作流",
+        "selectedLabel": "已选成片",
+        "angles": [
+          {
+            "id": "wide",
+            "label": "全景",
+            "description": "建立场景并呈现三位角色。"
+          },
+          {
+            "id": "close",
+            "label": "近景双人镜头",
+            "description": "让对话与反应保留在同一画面中。"
+          },
+          {
+            "id": "overhead",
+            "label": "俯拍",
+            "description": "探索走位与靠近的角色。"
+          }
+        ]
+      }
+    },
+    "specsReviewedAt": "2026-11-17",
+    "capabilities": {
+      "title": "一个模型，三种塑造影片的方式。",
+      "intro": "选择你的起点。继续创作、修改镜头或延续故事。",
+      "diagramLabel": "工作流一览",
+      "items": [
+        {
+          "id": "create",
+          "label": "创建",
+          "title": "从一个创意开始，或带上你的参考素材。",
+          "body": "从零开始撰写场景、让开场图像动起来，或用图像、视频和音频参考引导结果。为每个参考指定角色：人物、运动、镜头、场景或声音。",
+          "stages": [
+            "文本 / 图像 / 视频 / 音频",
+            "你的指令",
+            "全新场景"
+          ],
+          "uses": [
+            "首帧 + 尾帧：引导以图像为主的镜头从哪里开始、在哪里结束。",
+            "运动参考：借用一个动作或镜头路径，然后描述要使用的角色和场景。",
+            "多模态：最多组合 30 张图像、10 段视频和 10 段音频参考。"
+          ],
+          "note": "4–30 秒或自动时长，最高 4K。视频参考共享 30 秒；音频参考有单独的 30 秒额度。原生草稿可定稿为 1080p 或 4K。",
+          "actions": [
+            {
+              "label": "从文本创建",
+              "mode": "t2v"
+            },
+            {
+              "label": "从图像开始",
+              "mode": "i2v"
+            },
+            {
+              "label": "使用参考",
+              "mode": "ref2v"
+            }
+          ],
+          "proof": {
+            "kind": "create",
+            "caption": "示意示例：一个角色加一个场景，融入同一画面。",
+            "note": "工作流示意图由 Sunburst 制作；Seedance 2.5 视频演示仍待渲染。请结合你自己的参考素材使用此方向，不会自动导入任何参考素材。",
+            "prompt": "Use Image 1 for the fictional adult character and Image 2 for the location. Create a cinematic medium shot of the character walking through the sunlit stone arcade, carrying a paper parcel. Preserve the character’s face, short dark hair and beige coat from Image 1; use the architecture and daylight of Image 2. Track gently beside the character as they look toward the open square, then slow as they stop. Keep the walk readable, with natural fabric movement and consistent screen direction. Sound: footsteps on stone, light city ambience and a soft breeze. No dialogue, music, captions or logos.",
+            "labels": [
+              "角色参考",
+              "场景参考"
+            ],
+            "detailsLabel": "更多创作方式",
+            "previewLabel": "预览延伸",
+            "resetLabel": "重置时间线"
+          }
+        },
+        {
+          "id": "modify",
+          "label": "修改",
+          "title": "保留镜头，改变关键之处。",
+          "body": "导入现有片段并描述编辑内容。可更换角色或服装、替换背景、调整光线与氛围，或添加、移除场景元素。既要说明应改变什么，也要说明应保持一致的部分。",
+          "stages": [
+            "源片段",
+            "编辑指令 + 参考素材",
+            "重做后的镜头"
+          ],
+          "uses": [
+            "角色与造型：更改表演者的外观、服装或物件。",
+            "世界与氛围：重做地点、光线、天气或视觉处理。",
+            "声音与参考：引导音频变化，并用图像、视频或音频说明预期的编辑。"
+          ],
+          "note": "编辑后请检查面部、手部、动作和连续性。标准修改提供 480p/720p；原生修改草稿可定稿为 1080p 或 4K。",
+          "actions": [
+            {
+              "label": "打开修改",
+              "mode": "v2v"
+            }
+          ],
+          "proof": {
+            "kind": "modify",
+            "caption": "服装编辑示意 · 拖动以对比完整画面。",
+            "note": "工作流示意图由 Sunburst 制作；Seedance 2.5 视频演示仍待渲染。请结合你自己的参考素材使用此方向，不会自动导入任何参考素材。",
+            "prompt": "Edit the supplied source video. Change only the ivory coat to deep petrol blue, retaining its cut, fabric texture and movement. Preserve the fictional adult character’s face, hair, black outfit, walking action, camera framing and timing, stone columns, daylight and background. Let the new coat follow the original movement and shadows. Keep the source sound and do not add dialogue, titles or new scene elements. Review face, hands and coat edges throughout the result.",
+            "labels": [
+              "源素材",
+              "修改后"
+            ],
+            "detailsLabel": "还能修改哪些内容？",
+            "previewLabel": "预览延伸",
+            "resetLabel": "重置时间线"
+          }
+        },
+        {
+          "id": "extend",
+          "label": "延伸",
+          "title": "为场景增加新的节拍。",
+          "body": "在片段之后继续，在其之前创建铺垫，或描述所提供镜头之间的过渡。说明跨越衔接处的动作，以及应延续的镜头和声音。",
+          "stages": [
+            "现有素材",
+            "下一个动作",
+            "全新片段"
+          ],
+          "uses": [
+            "之后：让动作完成、呈现场景或停留在某个反应上。",
+            "之前：建立接近过程，或为原镜头做铺垫。",
+            "之间：使用多个源片段引导衔接段落。"
+          ],
+          "note": "最多 10 个源片段，总计 30 秒。可请求最高 4K、与源画面比例一致的 4–30 秒新片段，或在 1080p/4K 正式版之前探索草稿。请用你的素材检查并组合延续内容。",
+          "actions": [
+            {
+              "label": "打开延伸",
+              "mode": "extend"
+            }
+          ],
+          "proof": {
+            "kind": "extend",
+            "caption": "延续示意 · 将新片段与你的源素材组合。",
+            "note": "工作流示意图由 Sunburst 制作；Seedance 2.5 视频演示仍待渲染。请结合你自己的参考素材使用此方向，不会自动导入任何参考素材。",
+            "prompt": "Continue after the supplied clip of a skateboarder at a sunlit coastal skatepark. Carry the existing movement into a smooth roll down the transition and toward the open flat. Keep the same character, loose grey shirt, beige trousers, board, daylight, coastal setting and camera direction. Let the camera follow the rider, opening slightly as the action settles. Sound: continuous wheel rumble, a soft concrete scrape and distant sea ambience. No dialogue or music. The first moment of the new segment should connect to the end of the source; do not restart the action.",
+            "labels": [
+              "原始片段",
+              "新的延续"
+            ],
+            "detailsLabel": "镜头之前、之后或之间",
+            "previewLabel": "预览延伸",
+            "resetLabel": "重置时间线"
+          }
+        }
+      ],
+      "controls": {
+        "title": "完善方向",
+        "body": "添加对白、环境音和音效，或关闭生成音频。使用图像和音频参考来固定细节。在创作页选择时长、画面比例和分辨率；每次生成前请检查当前报价。"
+      }
+    },
+    "alternatives": {
+      "title": "哪个模型适合你的镜头？",
+      "models": [
+        {
+          "slug": "kling-v4",
+          "reason": "当你想要以参考素材为主导的渲染时，可在 720p 或 1080p 下将同一镜头与 Kling 4.0 对比。"
+        },
+        {
+          "slug": "wan-3",
+          "reason": "用混合参考规划 2–30 秒的镜头，然后编辑或延伸该片段。"
+        },
+        {
+          "slug": "minimax-h3-max",
+          "reason": "围绕你自己的配乐或生成音频，构建 5–15 秒的序列。"
+        }
+      ]
+    }
   }
 }
