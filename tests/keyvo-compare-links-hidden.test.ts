@@ -140,7 +140,10 @@ test('the seedance 2.5 zh copy lists the engine resolutions and the flash engine
   assert.equal(formatMaxResolution(full), '4K');
   assert.equal(formatZhResolutionList(flash), '480p 或 720p');
   assert.equal(formatMaxResolution(flash), '720p');
-  const raw = zhDoc('seedance-2-5')!;
+  // The cinematic blocks are reviewed fixed copy for the Seedance 2.5 page only (as in en); the capability tokens cover the rest.
+  const { cinematic: _cinematic, ...zhRest } = zhDoc('seedance-2-5')! as Record<string, any>;
+  const { cinematic: _examplesCinematic, ...zhExamples } = (zhRest.examples ?? {}) as Record<string, unknown>;
+  const raw = { ...zhRest, examples: zhExamples } as ReturnType<typeof zhDoc>;
   assert.doesNotMatch(JSON.stringify(raw), /1080p/, 'no hand-written resolution is left in the authored copy');
   const rendered = JSON.stringify(applyCapabilityTokens(raw, full));
   assert.match(rendered, /在 480p、720p、1080p 或 4K、24 FPS 下创建 4–30 秒视频/);
