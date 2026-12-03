@@ -15,10 +15,11 @@ import videoPack from '../docs/model-launch/kling-v4-video-example-pack.json';
 import imageRecipes from '../frontend/config/model-kling-image-4-recipes.json';
 
 const locales = ['en', 'fr', 'es'] as const;
+const klingV4Locales = [...locales, 'zh'] as const;
 const jacketEditId = 'kling-image-4-jacket-back-mark';
 const posterEditId = 'kling-image-4-bus-shelter-sole-print';
 
-function localizedPage(slug: string, locale: typeof locales[number]) {
+function localizedPage(slug: string, locale: typeof klingV4Locales[number]) {
   const raw = JSON.parse(readFileSync(`content/models/${locale}/${slug}.json`, 'utf8'));
   const content = parseModelCinematicContent(raw.cinematic, slug);
   assert.ok(content, `${locale}/${slug} must opt in to the cinematic page`);
@@ -32,7 +33,7 @@ function localizedPage(slug: string, locale: typeof locales[number]) {
 }
 
 test('Kling 4.0 video surfaces the full mode matrix alongside its own original 720p films', () => {
-  for (const locale of locales) {
+  for (const locale of klingV4Locales) {
     const { content, presentation, decision, prompting } = localizedPage('kling-v4', locale);
     assert.equal(content.variant, 'video');
     assert.ok(presentation.hero);
@@ -82,7 +83,9 @@ test('Kling 4.0 video surfaces the full mode matrix alongside its own original 7
       assert.equal(asset.prompt, job?.prompt);
       assert.equal(new URL(asset.videoCreation?.href ?? '', 'https://maxvideoai.com').searchParams.get('from'), job?.jobId);
     }
-    assert.match(content.intro, /4K/);
+    // Keyvo offers Kling 4.0 at 720p/1080p only, so the zh copy must not promise 4K.
+    if (locale === 'zh') assert.doesNotMatch(content.intro, /4K/);
+    else assert.match(content.intro, /4K/);
   }
   const template = getModelPageTemplateConfig('kling-v4');
   assert.equal(template?.pricing.enabled, true);

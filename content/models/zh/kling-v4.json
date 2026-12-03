@@ -242,13 +242,10 @@
   "prompting": {
     "modelSlug": "kling-v4",
     "section": {
-      "title": "提示词实验室 —— Kling 4.0",
-      "intro": "选自已拍摄 Kling 4.0 场景的两条提示词，分别展示一场演唱会表演和一个参考引导的故事。图像与编辑标签页提供可改编的起步配方。",
+      "title": "写下把镜头串在一起的那个动作。",
+      "intro": "在《下一个》中，电车门口伸出的一只手套开启了场景。经过两段想象，提示词又把我们带回同一个动作。",
       "tip": "明确主体、动作、镜头和声音。定时分镜用于引导序列，但不保证精确的剪辑点。",
-      "guide": {
-        "label": "阅读服务商概览",
-        "href": "https://fal.ai/kling-4"
-      },
+      "guide": null,
       "referencesTitle": "准备一致的参考素材"
     },
     "tabs": [
@@ -339,7 +336,34 @@
         "altContext": "下一个 —— Kling 4.0 电车场景"
       }
     },
-    "imageExamples": null
+    "imageExamples": null,
+    "recipe": {
+      "label": "提示词如何把我们带回原点",
+      "excerpt": "Hard cut back to the exact cool platform composition and almost unchanged extended glove from the first shot.",
+      "note": "摘自原创影片的提示词。",
+      "factors": [
+        {
+          "icon": "subject",
+          "title": "谁应该看起来眼熟？",
+          "body": "Leon 的外套和蓝色铅笔、Adele 的橙色发夹和提包，帮助两个角色贯穿不同场景。"
+        },
+        {
+          "icon": "motion",
+          "title": "哪个动作会重现？",
+          "body": "回到站台时，她的手仍然递着手套。从镜头停下的地方接着来。"
+        },
+        {
+          "icon": "framing",
+          "title": "镜头要去哪里？",
+          "body": "回到电车敞开车门的同一个角度，让我们认出这一刻。"
+        },
+        {
+          "icon": "sound",
+          "title": "剪切处能听到什么？",
+          "body": "提示词要求用一声电车提示音，把我们从想象的场景带回站台。"
+        }
+      ]
+    }
   },
   "examples": {
     "modelSlug": "kling-v4",
@@ -388,6 +412,328 @@
         "body": "在选定结果之前，请完整查看视频并聆听配乐。"
       }
     ],
-    "fallbackItems": null
+    "fallbackItems": null,
+    "cinematic": {
+      "provenance": "已审核的 Kling 4.0 参考生视频示例，两条原片均为 720p，带原生声音。",
+      "assetTitles": [
+        {
+          "id": "kling-v4-hero",
+          "title": "黑白演唱会 —— Kling 4.0"
+        },
+        {
+          "id": "kling-v4-create",
+          "title": "《下一个》—— Kling 4.0"
+        }
+      ],
+      "panels": [
+        {
+          "id": "create",
+          "layout": "feature",
+          "eyebrow": "用参考素材创作",
+          "title": "两张参考图，五个镜头，一个故事。",
+          "body": "两张图像参考让角色贯穿一次电车邂逅和两段想象中的未来。",
+          "note": "已审核的 Kling 4.0 成片 · 28 秒 · 720p · 16:9",
+          "assetIds": [
+            "kling-v4-create"
+          ]
+        },
+        {
+          "id": "prompt-guide",
+          "placement": "prompting",
+          "layout": "feature",
+          "eyebrow": "提示词指南",
+          "title": "《下一个》，回到电车站",
+          "body": "在《下一个》中，电车门口伸出的一只手套开启了场景。经过两段想象，提示词又把我们带回同一个动作。",
+          "note": "取自 Kling 4.0 原创影片的静帧 · 720p",
+          "assetIds": [
+            "kling-v4-prompt-guide"
+          ]
+        }
+      ]
+    }
+  },
+  "cinematic": {
+    "modelSlug": "kling-v4",
+    "variant": "video",
+    "heroAssetId": "kling-v4-hero",
+    "titleLines": [
+      "Kling 4.0"
+    ],
+    "subtitle": "从第一个镜头到声音，由你来导演。",
+    "byline": "Keyvo 上的 AI 视频生成器",
+    "intro": "用提示词、起始图像或一组参考素材导演一个场景。Kling 4.0 可生成 3–30 秒带声音的视频，也能编辑你带来的素材。在创作台查看 720p 与 1080p 的报价。",
+    "primaryLabel": "使用 Kling 4.0 生成",
+    "caption": "已审核的 Kling 4.0 参考生视频示例，两条原片均为 720p，带原生声音。",
+    "proofLabel": "用参考素材创作",
+    "overviewLabel": "概览",
+    "examplesLabel": "观看影片",
+    "detailsLabel": "规格参数",
+    "promptingLabel": "提示词指南",
+    "pricingLabel": "价格与对比",
+    "facts": [
+      {
+        "label": "时长",
+        "value": "3–30 秒"
+      },
+      {
+        "label": "分辨率",
+        "value": "720p · 1080p"
+      },
+      {
+        "label": "声音",
+        "value": "由提示词控制的原生音频"
+      }
+    ],
+    "highlights": [
+      {
+        "target": "capabilities",
+        "title": "四种起步方式",
+        "body": "从文字、起始画面或多张参考图导演新场景；修改模式则从一段源视频开始。"
+      },
+      {
+        "target": "specs",
+        "title": "720p 与 1080p 输出",
+        "body": "对比 720p 与 1080p，并在创作台查看你所需分辨率的报价。"
+      },
+      {
+        "target": "shot-breakdown",
+        "title": "定时分镜与原生声音",
+        "body": "描述动作、剪切，以及观众听到的声音。"
+      }
+    ],
+    "specsReviewedAt": "2026-11-20",
+    "capabilities": {
+      "title": "选一个主导场景的输入。",
+      "intro": "使用与你手头素材相符的创作或修改入口。",
+      "diagramLabel": "用途与设置",
+      "items": [
+        {
+          "id": "text",
+          "label": "文字生视频",
+          "title": "给场景一个动作和一句台词。",
+          "body": "侧幕里，舞台监督拦住一位演员。写下她做什么、说什么，以及灯光何时变化。",
+          "stages": [
+            "描述场景",
+            "选择时长与画幅",
+            "生成视频"
+          ],
+          "uses": [
+            "对白",
+            "短片",
+            "产品揭幕"
+          ],
+          "note": "横屏 16:9、竖屏 9:16、方形 1:1 与宽银幕 21:9。",
+          "actions": [
+            {
+              "label": "从文字开始",
+              "mode": "t2v"
+            }
+          ],
+          "visual": {
+            "labels": [
+              "舞台监督在幕布旁拦住演员"
+            ],
+            "caption": "由 ImageGen 绘制的分镜，展示从文字构思出的场景。"
+          }
+        },
+        {
+          "id": "image",
+          "label": "图生视频",
+          "title": "从远景推到一次眼神。",
+          "body": "设定起始画面。可再添加一张尾帧，说明你希望动作在哪里结束。",
+          "stages": [
+            "添加首帧",
+            "指导运动",
+            "需要时添加尾帧"
+          ],
+          "uses": [
+            "让静图动起来",
+            "产品转场",
+            "可控的结尾"
+          ],
+          "note": "画面构图由图像决定。",
+          "actions": [
+            {
+              "label": "从图像开始",
+              "mode": "i2v"
+            }
+          ],
+          "visual": {
+            "labels": [
+              "起始画面",
+              "目标构图"
+            ],
+            "caption": "《下一个》中的两张静帧，说明如何在图像之间规划镜头。"
+          }
+        },
+        {
+          "id": "references",
+          "label": "参考生视频",
+          "title": "让同一批角色贯穿多个场景。",
+          "body": "给每张参考图一个任务。在《下一个》中，一张肖像负责 Leon 和他的外套，另一张负责 Adele 和她的橙色发夹。",
+          "stages": [
+            "按顺序添加参考图",
+            "说明每张提供什么",
+            "指导动作与声音"
+          ],
+          "uses": [
+            "重复出现的角色",
+            "场景中的产品",
+            "按参考运镜"
+          ],
+          "note": "视频参考与视频元素共用 30 秒额度。",
+          "actions": [
+            {
+              "label": "从参考素材开始",
+              "mode": "ref2v"
+            }
+          ],
+          "visual": {
+            "labels": [
+              "站台上",
+              "厨房里"
+            ],
+            "caption": "Kling 4.0 影片中的两个场景，使用同样的角色参考图制作。",
+            "filmLinkLabel": "观看影片"
+          }
+        },
+        {
+          "id": "edit",
+          "label": "视频编辑",
+          "title": "改变现有镜头里的光线。",
+          "body": "添加源视频，要求柔和的傍晚光线，并说明要保留什么，从构图到动作。",
+          "stages": [
+            "选择源视频",
+            "描述修改",
+            "选择输出质量"
+          ],
+          "uses": [
+            "风格重塑",
+            "产品更换",
+            "场景更换"
+          ],
+          "note": "编辑沿用源视频的构图，报价包含源视频与所选输出。",
+          "actions": [
+            {
+              "label": "打开修改",
+              "mode": "v2v"
+            }
+          ],
+          "visual": {
+            "labels": [
+              "源画面",
+              "拟用光线"
+            ],
+            "caption": "原片静帧，以及用 ImageGen 做的光线示意。"
+          }
+        }
+      ],
+      "controls": {
+        "title": "时长、分辨率与声音",
+        "body": "可选择 3 到 30 秒之间的整数秒时长。对白、音乐或环境声请直接写进提示词。"
+      }
+    },
+    "alternatives": {
+      "title": "比较下一个选择",
+      "models": [
+        {
+          "slug": "kling-v4-flash",
+          "reason": "了解 Flash 模型，用 720p 快速迭代。"
+        },
+        {
+          "slug": "seedance-2-5",
+          "reason": "先出 480p 草稿，看过后再选定最终分辨率。"
+        },
+        {
+          "slug": "wan-3-prime",
+          "reason": "了解混合参考与独立的延长功能。"
+        }
+      ]
+    },
+    "promptAssistant": {
+      "title": "和 Milo 一起构思下一个镜头。",
+      "body": "在提示词编辑器里向 Milo 描述场景，查看结果并应用到你自己的提示词，再请求报价。",
+      "action": "在创作台打开 Milo"
+    },
+    "workflows": {
+      "eyebrow": "用参考素材创作",
+      "title": "Kling 4.0",
+      "intro": "用提示词、起始图像或一组参考素材导演一个场景。Kling 4.0 可生成 3–30 秒带声音的视频，也能编辑你带来的素材。在创作台查看 720p 与 1080p 的报价。",
+      "note": "请在创作台核对最终报价，准备好后再确认。",
+      "action": "使用 Kling 4.0 生成",
+      "conceptLabel": "素材与输出",
+      "briefLabel": "阅读提交的提示词",
+      "limitsLabel": "示例设置",
+      "inspectLabel": "留意影片如何在电车门口回到同一个动作。",
+      "promptNote": "已审核的 Kling 4.0 参考生视频示例，两条原片均为 720p，带原生声音。",
+      "imageDetailsLabel": "素材与输出",
+      "items": [
+        {
+          "id": "create",
+          "title": "两张参考图，五个镜头，一个故事。",
+          "body": "两张图像参考让角色贯穿一次电车邂逅和两段想象中的未来。",
+          "input": "参考素材",
+          "output": "视频",
+          "steps": [
+            "使用两张参考图",
+            "规划五个镜头",
+            "设计环境声"
+          ],
+          "action": "复用这套参考设置",
+          "prompt": "Create a 28-second romantic live-action scene in five shots: a brief encounter at a tram doorway, two imagined fragments of a shared future, then a return to the same unfinished gesture and a real choice. Use @Image1 only for Leon's identity, worn coat and blue pencil; use @Image2 only for Adele's identity, orange hair clip and dented insulated bag. They are character references, not first frames or locations. Both original adult characters keep the same face and age through all three settings. No narrator, dialogue, written titles or explanatory montage graphics.\n\nLeon is 37, a furniture restorer with untidy brown hair, thoughtful eyes, a worn charcoal coat and a blue carpenter's pencil behind his right ear. He rehearses sentences before daring to speak. Adele is 41, a nurse leaving a night shift, tired lively eyes, chestnut hair held with one orange clip, a practical olive coat and a dented small insulated lunch bag on her left shoulder. She has a quick smile despite her fatigue. At a quiet tram stop in cool early-morning light, Leon has just boarded; Adele remains on the platform. The tram is stationary, its doors fully open, floor level close to the platform. She holds one grey wool glove he has dropped. Keep the threshold, their hand positions and the single glove consistent on returning to the present. Avoid readable route labels or advertisements.\n\n0–6s: a medium two-shot from the platform at a three-quarter angle shows the open door and both bodies. Leon stands just inside, facing outward; Adele stands a safe step back on the platform. She extends the glove in her right hand toward him. He notices it, then meets her eyes and pauses. She is simply returning a glove, not inviting an imagined future. End close enough to read his hesitant expression, the glove still held between them.\n\n6–11s: a clean hard cut into his imagined future. In a tiny warm morning kitchen, the same two people, now in simple sweaters, stand close at a cramped counter. One piece of burnt toast is between them. Adele passes it to Leon; he accepts it, inspects the blackened edge and they laugh together. Show one clear transfer, with the toast ending in his hand. Their ease suggests intimacy without any explanatory wedding or age-change montage.\n\n11–17s: hard cut to a second imagined fragment. In a modest apartment being renovated, with covered furniture, plaster patches and one warm work lamp, they wear the same simple sweaters. A full-body two-shot holds their hands and feet in view. Adele places one foot lightly on top of Leon's planted foot to demonstrate a slow dance step. He looks down, understands, and shifts gently with her. The weight change is small and affectionate, not a spin or acrobatic move. Hold their shared smile. Keep the orange clip and the blue pencil as quiet identity anchors.\n\n17–22s: a sharp tram warning chime interrupts. Hard cut back to the exact cool platform composition and almost unchanged extended glove from the first shot. The imagined warmth ends instantly. Leon is still just inside the open doorway; Adele still stands outside. He takes the glove from her right hand. He hesitates for one beat, then deliberately steps completely out onto the platform, both feet clearing the threshold while the doors remain fully open. Show the entire step and its completion in one unobstructed view. The doors only begin to close after he is safely beside her. No squeezing through moving doors or dangerous last-second leap.\n\n22–28s: medium two-shot on the platform, the tram doors now closed behind them. The tram pulls away slowly, opening the space around the two strangers. Leon lifts his free hand toward the blue pencil behind his right ear with a small embarrassed half-smile, as if it could explain his distraction; the pencil stays there. Adele looks at him and smiles back. They remain side by side with the recovered glove in his hand. Hold the awkward, hopeful first real moment; do not show a kiss or assert that the imagined relationship comes true.\n\nPhotography: natural faces, tactile cloth and practical environments; restrained 35mm-like grain. Cool diffuse dawn on the platform contrasts with warm ordinary domestic light in the two imagined fragments. Clean cuts carry the time shifts, never dissolves, magic particles, mirrors or transformations. Keep the screen direction and body positions of the platform encounter stable.\n\nSound: gentle tram machinery and distant city air in the present; toast scraping and a spontaneous shared laugh in the kitchen; soft feet on the renovation floor during the dance. A sparse original instrumental piano motif may connect the two imagined fragments, stopping decisively at the tram chime. Final tram departure and human breathing remain audible. No speech, singing, voice-over or recognisable existing music.\n\nProduction language: English for any incidental language that is permitted; this scene contains no dialogue or readable text. Do not add French announcements, subtitles, captions, titles, logos or labels. Preserve the difference between an imagined future and a first real encounter.",
+          "inspect": "留意电车门口的手套，以及回到同一动作的剪切。",
+          "compactFacts": "已审核的 Kling 4.0 成片 · 28 秒 · 720p · 16:9",
+          "proofLabel": "《下一个》",
+          "promptLabel": "阅读提交的提示词",
+          "proofNote": "已审核的 Kling 4.0 参考生视频示例，两条原片均为 720p，带原生声音。",
+          "limits": [
+            {
+              "label": "时长",
+              "value": "28 秒"
+            },
+            {
+              "label": "分辨率",
+              "value": "720p · 16:9"
+            },
+            {
+              "label": "参考素材",
+              "value": "使用两张参考图"
+            }
+          ],
+          "createMode": "ref2v",
+          "shotBreakdown": {
+            "title": "跟着剪切，从站台回到站台。",
+            "caption": "同一部 28 秒 Kling 4.0 影片中的五帧。看两段想象如何回到电车门口那个未完成的动作。",
+            "shots": [
+              {
+                "id": "platform",
+                "title": "掉落的手套",
+                "detail": "她隔着电车门口递出他的手套。"
+              },
+              {
+                "id": "kitchen",
+                "title": "厨房",
+                "detail": "画面跳到温暖的厨房，两人分享一片烤焦的吐司。"
+              },
+              {
+                "id": "dance",
+                "title": "舞步",
+                "detail": "他们在客厅里一起试一个慢舞步。"
+              },
+              {
+                "id": "return",
+                "title": "回到电车",
+                "detail": "同一只手和同一只手套，把我们带回站台。"
+              },
+              {
+                "id": "departure",
+                "title": "一个选择",
+                "detail": "他们最终并肩站在站台上。"
+              }
+            ]
+          }
+        }
+      ]
+    }
   }
 }
