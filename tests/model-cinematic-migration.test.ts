@@ -31,11 +31,14 @@ import { buildModelPageSpecProjection } from '../frontend/app/(localized)/[local
 
 (globalThis as typeof globalThis & { React: typeof React }).React = React;
 const locales = ['en', 'fr', 'es'] as const;
+// Seedance 2.5 ships Chinese cinematic copy; other slugs keep the upstream locale set.
+const seedanceLocales = [...locales, 'zh'] as const;
+const localesFor = (slug: string) => (slug === 'seedance-2-5' ? seedanceLocales : locales);
 const slugs = ['seedance-2-5', 'flux-3-max'];
 const read = (slug: string, locale: string) => JSON.parse(readFileSync(`content/models/${locale}/${slug}.json`, 'utf8'));
 
 test('capability illustrations retain the full localized copy and reuse only the intended model and mode', () => {
-  for (const locale of locales) {
+  for (const locale of seedanceLocales) {
     const content = read('seedance-2-5', locale);
     const presentation = buildCinematicPresentation(parseModelCinematicContent(content.cinematic, 'seedance-2-5'), parseModelExamplesContent(content.examples, 'seedance-2-5', locale), [], locale)!;
     const copy = buildCinematicCapabilities(presentation.content.capabilities, 'seedance-2-5', locale)!;
@@ -73,7 +76,7 @@ test('capability illustrations retain the full localized copy and reuse only the
 });
 
 test('compact workflow coverage explains every creation mode without inventing Max editing support', () => {
-  for (const slug of slugs) for (const locale of locales) {
+  for (const slug of slugs) for (const locale of localesFor(slug)) {
     const content = parseModelCinematicContent(read(slug, locale).cinematic, slug)!;
     const copy = buildCinematicCapabilities(content.capabilities, slug, locale)!;
     const modes = copy.items.flatMap(item => item.actions.map(action => action.mode));
@@ -103,7 +106,7 @@ test('compact workflow coverage explains every creation mode without inventing M
 });
 
 test('migrated models retain exact identity, localized destinations and model-owned public recipes', () => {
-  for (const slug of slugs) for (const locale of locales) {
+  for (const slug of slugs) for (const locale of localesFor(slug)) {
     const copy = read(slug, locale);
     const content = parseModelCinematicContent(copy.cinematic, slug)!;
     const examples = parseModelExamplesContent(copy.examples, slug, locale);
@@ -129,7 +132,8 @@ test('migrated models retain exact identity, localized destinations and model-ow
     }
     assert.equal(copy.prompting.tabs.length, slug === 'flux-3-max' ? 4 : 3);
     assert.ok(decision.hero.quickLinks.some(link => link.href.includes(slug === 'flux-3-max' ? 'flux-3-vs-flux-3-max' : 'seedance-2-0-vs-seedance-2-5')));
-    assert.ok(decision.hero.quickLinks.some(link => link.href.includes(slug === 'flux-3-max' ? '/benchmarks#review-flux-3-max' : 'seedance-2-5-vs-seedance-2-5-flash')));
+    // Keyvo does not publish seedance-2-5-flash comparisons, so the zh quick links keep the Seedance 2.0 comparison instead.
+    if (locale !== 'zh') assert.ok(decision.hero.quickLinks.some(link => link.href.includes(slug === 'flux-3-max' ? '/benchmarks#review-flux-3-max' : 'seedance-2-5-vs-seedance-2-5-flash')));
     const doc = new JSDOM(renderToStaticMarkup(React.createElement(NextIntlClientProvider, {locale,messages:{},timeZone:'UTC'},
       React.createElement(ModelCinematicWorkflowProofs, {presentation, workspaceHref:`/app?engine=${slug}`})))).window.document;
     assert.equal(doc.querySelectorAll('.cinema-create-visual video').length, 1);
@@ -158,7 +162,7 @@ test('migrated models retain exact identity, localized destinations and model-ow
 });
 
 test('specialties distinguish the Draft illustration from actual localized controls and preserve factual handoffs', () => {
-  for (const slug of slugs) for (const locale of locales) {
+  for (const slug of slugs) for (const locale of localesFor(slug)) {
     const copy = read(slug, locale);
     const presentation = buildCinematicPresentation(parseModelCinematicContent(copy.cinematic, slug), parseModelExamplesContent(copy.examples, slug, locale), [], locale)!;
     const doc = new JSDOM(renderToStaticMarkup(React.createElement(ModelCinematicSpecialty, {presentation}))).window.document;
@@ -227,11 +231,12 @@ test('the 4K editorial candidate carries its codec into exports without relabell
   // target capability here without changing generation or price configuration.
   const engine = structuredClone(getFalEngineBySlug('seedance-2-5')!);
   engine.engine.resolutions = [...new Set([...engine.engine.resolutions, '4k'])];
-  for (const locale of locales) {
+  for (const locale of seedanceLocales) {
     const copy = read('seedance-2-5', locale);
     const content = parseModelCinematicContent(copy.cinematic, 'seedance-2-5')!;
     const presentation = buildCinematicPresentation(content, parseModelExamplesContent(copy.examples, 'seedance-2-5', locale), [], locale)!;
-    assert.match(copy.seo.title, /4K/);
+    // zh SEO titles use the {{maxResolution}} token, which resolves to 4K because Keyvo offers seedance-2-5 at 4k.
+    assert.match(copy.seo.title, locale === 'zh' ? /\{\{maxResolution\}\}/ : /4K/);
     assert.match(content.intro, /4K/);
     assert.match(content.specialty!.steps[2].label, /1080p.*4K/);
     assert.match(content.capabilities!.items.find(item => item.id === 'modify')!.note, /480p\/720p.*1080p.*4K/);
@@ -246,17 +251,18 @@ test('the 4K editorial candidate carries its codec into exports without relabell
     assert.equal(proof.video?.width, 1280);
     assert.equal(proof.video?.height, 720);
     assert.doesNotMatch(proof.metadataLabel, /4K/);
-    assert.equal(copy.prompting.demo.prompt, proof.prompt);
+    // zh keeps its Chinese demo description; the submitted proof prompt stays the original English.
+    assert.equal(locale === 'zh' ? read('seedance-2-5', 'en').prompting.demo.prompt : copy.prompting.demo.prompt, proof.prompt);
     assert.ok(proof.videoCreation!.href.includes('from=job_ff94f180-0a2f-4f2b-acb2-bda8352fa9d9'));
   }
 });
 
 test('video closing sections link to model-specific alternatives, published comparisons and the localized tariff row', () => {
-  for (const slug of [...slugs, 'seedance-2-5-flash']) for (const locale of locales) {
+  for (const slug of [...slugs, 'seedance-2-5-flash']) for (const locale of localesFor(slug)) {
     const page = read(slug, locale);
     const choices = parseModelCinematicContent(page.cinematic, slug)!.alternatives!.models;
     const links = buildCinematicAlternatives(slug, locale, [...choices, { slug, reason: 'self' }, { slug: 'missing-model', reason: 'missing' }]);
-    const compareBase = { en: '/ai-video-engines/', fr: '/fr/comparatif/', es: '/es/comparativa/' }[locale];
+    const compareBase = { en: '/ai-video-engines/', fr: '/fr/comparatif/', es: '/es/comparativa/', zh: '/zh/ai-video-engines/' }[locale];
     if (slug === 'flux-3-max') {
       // Keyvo does not offer FLUX 3 (non-mainland family), so the FLUX 3 alternative drops out of the closing links.
       assert.deepEqual(links.map(link => link.slug), ['seedance-2-5', 'minimax-h3-max']);
@@ -265,6 +271,14 @@ test('video closing sections link to model-specific alternatives, published comp
       assert.deepEqual(links.map(link => link.slug), ['seedance-2-5', 'kling-v4-flash', 'minimax-h3']);
       // Keyvo does not publish seedance-2-5-flash, so comparisons that involve it carry no compare href (upstream: compareBase + pair).
       assert.deepEqual(links.map(link => link.compareHref), [null, null, null]);
+    } else if (locale === 'zh') {
+      // zh replaces the unpublished Flash alternative with kling-v4 (offered and published on Keyvo).
+      assert.deepEqual(links.map(link => link.slug), ['kling-v4', 'wan-3', 'minimax-h3-max']);
+      assert.deepEqual(links.map(link => link.compareHref), [
+        compareBase + 'kling-v4-vs-seedance-2-5',
+        compareBase + 'seedance-2-5-vs-wan-3',
+        compareBase + 'minimax-h3-max-vs-seedance-2-5?order=seedance-2-5',
+      ]);
     } else {
       // Keyvo does not offer seedance-2-5-flash (registry-only), so its alternative drops out of the closing links.
       assert.deepEqual(links.map(link => link.slug), ['wan-3', 'minimax-h3-max']);
@@ -273,8 +287,13 @@ test('video closing sections link to model-specific alternatives, published comp
         compareBase + 'minimax-h3-max-vs-seedance-2-5?order=seedance-2-5',
       ]);
     }
-    const tariff = { en: '/pricing', fr: '/fr/tarifs', es: '/es/precios' }[locale];
-    assert.equal(page.decision.pricingCopy.ctaHref, tariff + '#' + slug + '-pricing');
+    const tariff = { en: '/pricing', fr: '/fr/tarifs', es: '/es/precios', zh: '/zh/pricing' }[locale];
+    if (locale === 'zh') {
+      // The existing zh pricingCopy CTA opens the generator; its localized tariff row is the pricing quick link.
+      assert.ok(page.decision.hero.quickLinks.some((link: { href: string }) => link.href === tariff + '#' + slug + '-pricing'));
+    } else {
+      assert.equal(page.decision.pricingCopy.ctaHref, tariff + '#' + slug + '-pricing');
+    }
     assert.equal(new Set(links.map(link => link.poster)).size, links.length);
     for (const link of links) assert.ok(readFileSync('frontend/public' + link.poster).length > 0);
   }
