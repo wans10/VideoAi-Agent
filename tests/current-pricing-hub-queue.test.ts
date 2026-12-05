@@ -26,8 +26,10 @@ const flush = () => new Promise<void>((resolve) => setImmediate(resolve));
 // (seedance-2-5 t2v 10s 4k, audio off). The owner then offered Seedance 2.5 Flash and Seedream 5.5 (public tier, CNY list
 // prices, pages unpublished): measured 46 -> 48 video inputs (Flash) and 6 -> 8 text-to-image inputs (Seedream 5.5).
 // 2026-12: upstream adds native 4K to Kling 4.0, but Keyvo offers only 720p/1080p (no 4K route), so no row is added. Kling Image V4 is outside the Keyvo allowlist (no hub rows).
+// 2026-12-05: Kling Image 4.0 is offered on Keyvo; the hub quotes its 2K and 8K text-to-image presets (+2 image inputs).
+const KLING_IMAGE_T2I_QUOTES = 2;
 const VIDEO_QUOTES = 72 - 4 - 3 - 1 + 1 - 9 - 11 + 1 + 2;
-const T2I_IMAGE_QUOTES = 7 - 2 + 1 + 2;
+const T2I_IMAGE_QUOTES = 7 - 2 + 1 + 2 + KLING_IMAGE_T2I_QUOTES;
 const MODEL_QUOTES = VIDEO_QUOTES + T2I_IMAGE_QUOTES;
 // Keyvo 2026-11-14: the Character Builder rows quote the Seedream image price, so the two fixed Character products (draft/final) are no longer quoted: 12 -> 10 product quotes, 21 -> 19 other quotes.
 const TOTAL_QUOTES = MODEL_QUOTES + 19;
@@ -78,9 +80,9 @@ test('a hub quotes each authored exact input once through at most eight distinct
     assert.deepEqual(new Set(requests.map(key)), new Set(authored.map(key)), 'every exact authored input remains quoted');
     assert.equal(requests.length, new Set(requests.map(key)).size, 'identical matrix inputs share one quote');
     assert.ok(requests.every(input => input.modelId !== 'pika-text-to-video'), 'archived Pika never enters the current quote queue');
-    assert.ok(requests.every(input => input.modelId !== 'kling-image-v4'), 'Kling Image V4 is not on the Keyvo allowlist');
+    assert.equal(requests.filter(input => input.modelId === 'kling-image-v4' && input.mode === 't2i').length, KLING_IMAGE_T2I_QUOTES, 'Kling Image 4.0 is offered on Keyvo');
     assert.equal(requests.filter((input) => input.mode !== 't2i').length, VIDEO_QUOTES);
-    assert.equal(MODEL_QUOTES, 56);
+    assert.equal(MODEL_QUOTES, 58);
     for (const retired of ['happy-horse-1-0', 'seedream']) {
       assert.equal(requests.some((input) => input.modelId === retired), false, retired);
     }

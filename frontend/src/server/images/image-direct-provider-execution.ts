@@ -3,6 +3,8 @@ import { executeBytePlusSeedreamGeneration } from './byteplus-seedream-execution
 import { executeGoogleVertexImageGeneration, assertGoogleVertexImageAvailable } from './google-vertex-image-execution';
 import { executeAlibabaQwenImageGeneration } from './alibaba-qwen-image-execution';
 import { getQwenImageConfig } from './alibaba-qwen-image-client';
+import { executeAlibabaKlingImageGeneration } from './alibaba-kling-image-execution';
+import { getAlibabaKlingImageConfig } from './alibaba-kling-image-client';
 import type { EngineCaps } from '@/types/engines';
 export { assertQwenImageRequest } from './alibaba-qwen-image-client';
 
@@ -10,6 +12,7 @@ export function assertDirectImageProviderAvailable(engine: EngineCaps) {
   assertGoogleVertexImageAvailable(engine);
   assertOpenAIImageAvailable(engine);
   if (engine.providerMeta?.provider === 'alibaba_qwen_image') getQwenImageConfig();
+  if (engine.providerMeta?.provider === 'alibaba_kling_image') getAlibabaKlingImageConfig();
 }
 import { assertOpenAIImageAvailable, executeOpenAIImageGeneration, type OpenAIImageExecutionParams } from './openai-image-execution';
 
@@ -27,6 +30,9 @@ export async function executeDirectImageProviderIfAvailable(
   }
   if (params.engine.providerMeta?.provider === 'alibaba_qwen_image') {
     return executeAlibabaQwenImageGeneration(params);
+  }
+  if (params.engine.providerMeta?.provider === 'alibaba_kling_image') {
+    return executeAlibabaKlingImageGeneration(params);
   }
   if (params.engine.providerMeta?.provider === 'google_vertex_image') {
     return executeGoogleVertexImageGeneration(params);

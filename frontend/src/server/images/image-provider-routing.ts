@@ -12,6 +12,7 @@ import { isBytePlusModelArkEnabled } from '@/server/video-providers/byteplus-mod
 import { ENV } from '@/lib/env';
 import { parseGoogleVertexServiceAccount } from '@/server/video-providers/google-vertex-auth';
 import type { EngineCaps } from '@/types/engines';
+import { usesAlibabaBailianKlingImage, BAILIAN_KLING_IMAGE_V4_MODEL } from '@/lib/image/alibaba-kling-image';
 
 const VERTEX_IMAGE_MODELS: Readonly<Record<string, string>> = {
   'nano-banana': 'gemini-2.5-flash-image',
@@ -29,6 +30,12 @@ export function resolveImageProviderSelection(
   engine: EngineCaps,
   env: NodeJS.ProcessEnv = process.env,
 ): ImageProviderSelection {
+  // Explicit, server-only switch: Keyvo routes Kling Image 4.0 to Bailian with no Fal fallback; Fal stays the default.
+  if (usesAlibabaBailianKlingImage(engine.id, env)) {
+    return { kind: 'direct', engine: {
+      ...engine, providerMeta: { ...engine.providerMeta, provider: 'alibaba_kling_image', modelSlug: BAILIAN_KLING_IMAGE_V4_MODEL },
+    } };
+  }
   const vertexModel = VERTEX_IMAGE_MODELS[engine.id];
   let vertexCredentialsValid = false;
   if (vertexModel && isGoogleVertexImageConfigured(env)) {

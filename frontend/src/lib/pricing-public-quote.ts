@@ -16,6 +16,7 @@ import { getVersionedPricingPolicy, resolveLiveAudioPricingProfile } from '@/lib
 import { selectPricingRule, type PricingRuleLite } from '@/lib/pricing-rules';
 import { customerQuote, USD_TO_CNY_CUSTOMER_RATE } from '@/lib/customer-currency';
 import { isOfficialListPricedAudio, OFFICIAL_LIST_PRICE_PROFILE_ID, resolveOfficialListCompatibilityProfile } from '@/lib/official-list-pricing';
+import { usesAlibabaBailianKlingImage } from '@/lib/image/alibaba-kling-image';
 
 export type PublicPricingMembershipTier = 'member' | 'plus' | 'pro';
 
@@ -61,7 +62,7 @@ export function quotePublicPricing(input: QuotePublicPricingInput): CanonicalPri
   if (input.scenario.engineId === 'seedance-2-5-flash') {
     throw new Error('An active reviewed Seedance 2.5 Flash customer tariff is required.');
   }
-  if (isKlingImageV4EngineId(input.scenario.engineId)) {
+  if (isKlingImageV4EngineId(input.scenario.engineId) && !usesAlibabaBailianKlingImage(input.scenario.engineId)) {
     throw new Error('An active reviewed Kling Image 4.0 customer tariff is required.');
   }
   // Partial output-only supplier facts cannot define the approved customer grid.

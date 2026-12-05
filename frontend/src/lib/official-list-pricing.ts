@@ -43,6 +43,8 @@ export const OFFICIAL_LIST_PRICED_ENGINE_IDS: ReadonlySet<string> = new Set([
   'happy-horse-1-1',
   'qwen-image-3-0',
   'qwen-image-3-0-pro',
+  // Kling Image 4.0 on Bailian (cn-beijing) only; the Fal route keeps its exact tariff cells.
+  'kling-image-v4',
   // Kling 3 / 3 Omni / 3 Turbo: Bailian list (primary route); Kling 4.0 / Flash: Kling API list
   'kling-3-standard',
   'kling-3-pro',

@@ -7,6 +7,7 @@ import {
   BAILIAN_MINIMAX_H3_MODEL,
 } from './bailian-models';
 import { ALIBABA_MODEL_STUDIO_PROVIDER } from './model-map';
+import { BAILIAN_KLING_IMAGE_V4_MODEL } from '@/lib/image/alibaba-kling-image';
 
 /**
  * Documented Beijing (cn-beijing) Model Studio limits, checked 2026-11-11:
@@ -42,6 +43,8 @@ export const ALIBABA_SUBMIT_RATE_LIMITS: Readonly<Record<string, RateWindow>> = 
   // Kling 4.0 (docs checked 2026-11-22): 5 RPS per model; 10 concurrent tasks shared by the 7 Kling models.
   [BAILIAN_KLING_V4_MODEL]: { limit: 5, windowMs: 1_000 },
   [BAILIAN_MINIMAX_H3_MODEL]: { limit: 300, windowMs: 60_000 },
+  // Kling Image 4.0 (cn-beijing, checked 2026-12-05): 300 RPM; the shared 10-task concurrency is enforced by Alibaba's 429.
+  [BAILIAN_KLING_IMAGE_V4_MODEL]: { limit: 300, windowMs: 60_000 },
 };
 
 export const ALIBABA_VIDEO_CONCURRENCY_LIMITS: Readonly<Record<string, number>> = {
