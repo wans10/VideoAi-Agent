@@ -16,6 +16,8 @@ import imageRecipes from '../frontend/config/model-kling-image-4-recipes.json';
 
 const locales = ['en', 'fr', 'es'] as const;
 const klingV4Locales = [...locales, 'zh'] as const;
+// Keyvo renders zh only and requires zh content for every offered model; zh is included for the image page too.
+const klingImageLocales = [...locales, 'zh'] as const;
 const jacketEditId = 'kling-image-4-jacket-back-mark';
 const posterEditId = 'kling-image-4-bus-shelter-sole-print';
 
@@ -93,7 +95,7 @@ test('Kling 4.0 video surfaces the full mode matrix alongside its own original 7
 });
 
 test('Kling Image 4.0 keeps exact briefs for missing renders and shows the reviewed native edits', () => {
-  for (const locale of locales) {
+  for (const locale of klingImageLocales) {
     const { content, examples, presentation: ready, decision, prompting } = localizedPage('kling-image-v4', locale);
     const presentation = buildCinematicPresentation(content, examples, [], locale);
     assert.ok(presentation);

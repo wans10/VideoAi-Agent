@@ -28,6 +28,8 @@ const OWNER_OFFERED_ENGINE_IDS = [
   'wan-3', 'wan-3-prime', 'happy-horse-1-1',
   'minimax-h3', 'minimax-h3-max',
   'qwen-image-3-0', 'qwen-image-3-0-pro',
+  // Owner 2026-12-05: Kling Image 4.0 is public and runs on Alibaba Bailian (no Fal fallback).
+  'kling-image-v4',
   // Owner 2026-11-22: Seedance 2.5 flash (480p/720p) and Seedream 5.5 are public.
   'seedance-2-5', 'seedance-2-5-flash', 'seedream-5-5', 'seedream-5-0-pro', 'seedream-5-0-flash',
   'nano-banana-2-1', 'nano-banana-2', 'nano-banana-lite', 'gemini-omni-flash',

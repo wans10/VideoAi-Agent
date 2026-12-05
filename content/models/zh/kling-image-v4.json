@@ -1,0 +1,432 @@
+{
+  "marketingName": "Kling Image 4.0",
+  "versionLabel": "4.0",
+  "seo": {
+    "title": "Kling Image 4.0 —— 创作、编辑与生成图像系列 | Keyvo",
+    "description": "使用 Kling Image 4.0 创作与编辑图像。依据一份简报规划图像系列，最多使用 10 张有序参考图，并可选择最高 8K 的尺寸。"
+  },
+  "hero": {
+    "title": "Kling Image 4.0",
+    "intro": "生成一张单独的画面，用参考图润色，或围绕同一主体规划一组系列图像。根据项目需要选择 2K、4K 或 8K 的细节。",
+    "badge": "2K · 4K · 8K",
+    "cta": {
+      "label": "使用 Kling Image 4.0 创作",
+      "href": "/app/image?engine=kling-image-v4"
+    }
+  },
+  "overview": "生成一张单独的画面，用参考图润色，或围绕同一主体规划一组系列图像。根据项目需要选择 2K、4K 或 8K 的细节。",
+  "bestUseCases": [
+    "产品静物与风格统一的营销图像",
+    "概念画面与分镜",
+    "参考图引导的编辑，以及带短文案的版式"
+  ],
+  "pricingNotes": [
+    "报价取决于模式、分辨率、输出数量和参考图。创作台会在你确认前显示所选设置能否报价。",
+    "生成前请查看所选设置的确切报价。"
+  ],
+  "faqs": [
+    {
+      "q": "Kling Image 4.0 是什么？",
+      "a": "Kling Image 4.0 是快手推出的图像生成与编辑模型。它可以根据提示词生成单张图像或有序的图像系列；在编辑模式中，还可以添加可选的参考图。"
+    },
+    {
+      "q": "可以选择哪些输出尺寸和画幅？",
+      "a": "两种模式都提供 2K、4K 和 8K。可选画幅包括自动、16:9、9:16、1:1、4:3、3:4、3:2、2:3 和 21:9。"
+    },
+    {
+      "q": "图像参考如何工作？",
+      "a": "在编辑模式中可添加一到十张图像，并按添加顺序以 @Image1 至 @Image10 引用。请说明哪张图像决定产品、主体、构图或风格。"
+    },
+    {
+      "q": "什么是图像系列？",
+      "a": "从一个主体开始，在创作图像中将数量设为 2 到 10，然后在提示词中为每个镜头单独写一行。MCP 也接受系列设置。在 Studio 中，每次 Kling Image 请求只生成一张图像。"
+    },
+    {
+      "q": "Kling Image 4.0 的费用是多少？",
+      "a": "报价取决于模式、分辨率、输出数量和参考图。创作台会在你确认前显示所选设置能否报价。"
+    },
+    {
+      "q": "可以把 Kling Image 画面用作视频的开场画面吗？",
+      "a": "可以。先保存该画面，再在 Kling 4.0 的图生视频中将其选为开场图像。视频有自己的设置和报价。"
+    }
+  ],
+  "custom": {
+    "specTitle": "规格参数",
+    "specNote": "两种模式都提供 2K、4K 和 8K。可选画幅包括自动、16:9、9:16、1:1、4:3、3:4、3:2、2:3 和 21:9。",
+    "safetyNote": "请只使用你有权使用的参考图。发布前请核查人脸、文字和宣传内容。"
+  },
+  "decision": {
+    "modelSlug": "kling-image-v4",
+    "hero": {
+      "eyebrow": "Keyvo 上的 AI 图像生成器",
+      "title": "Kling Image 4.0",
+      "subtitle": "一份简报，一组系列图像，最高 8K。",
+      "subtitleHighlights": [
+        "8K"
+      ],
+      "paragraph": "生成一张单独的画面，用参考图润色，或围绕同一主体规划一组系列图像。根据项目需要选择 2K、4K 或 8K 的细节。",
+      "primaryCta": {
+        "label": "使用 Kling Image 4.0 创作",
+        "href": "/app/image?engine=kling-image-v4"
+      },
+      "secondaryCta": {
+        "label": "查看规格参数",
+        "href": "#specs"
+      },
+      "quickLinks": [
+        {
+          "label": "探索提示词指南",
+          "href": "#prompting"
+        },
+        {
+          "label": "查看规格参数",
+          "href": "#specs"
+        }
+      ]
+    },
+    "media": {
+      "caption": "Kling Image 4.0 作品",
+      "description": "一张公交候车亭海报、一组街头服装试穿、一件夹克标志和一张图形化美妆特写。",
+      "renderLabel": "查看图像",
+      "badges": [
+        "Kling Image 4.0"
+      ],
+      "altContext": "Kling Image 4.0"
+    },
+    "features": [
+      {
+        "title": "直接生成单张图像",
+        "body": "描述主体、位置与光线，再选择适合版式的画幅。",
+        "tone": "quality"
+      },
+      {
+        "title": "为每张参考图指定角色",
+        "body": "按顺序添加图像。用 @Image1 指定产品造型，用 @Image2 指定光线。说明哪些要保留，哪些要改变。",
+        "tone": "reference"
+      },
+      {
+        "title": "规划图像系列",
+        "body": "设定 2 到 10 的数量。为整组系列确定同一主体与艺术方向，再按顺序为每个画面或视角命名。",
+        "tone": "continuity"
+      }
+    ],
+    "decisionCards": [
+      {
+        "title": "把定稿画面变成视频",
+        "body": "保存画面，在单独的 Kling 4.0 视频生成中将其用作开场画面。",
+        "cta": {
+          "label": "探索 Kling 4.0 视频",
+          "href": "/zh/models/kling-v4"
+        }
+      },
+      {
+        "title": "了解 Seedream 5.0 Pro",
+        "body": "需要专业的最终成品、密集信息图表或复杂编辑时，可以了解 Seedream 5.0 Pro。",
+        "cta": {
+          "label": "查看 Seedream 5.0 Pro",
+          "href": "/zh/models/seedream-5-0-pro"
+        }
+      }
+    ],
+    "referenceWorkflows": [
+      {
+        "title": "直接生成单张图像",
+        "body": "描述主体、位置与光线，再选择适合版式的画幅。"
+      },
+      {
+        "title": "为每张参考图指定角色",
+        "body": "按顺序添加图像。用 @Image1 指定产品造型，用 @Image2 指定光线。说明哪些要保留，哪些要改变。"
+      },
+      {
+        "title": "规划图像系列",
+        "body": "设定 2 到 10 的数量。为整组系列确定同一主体与艺术方向，再按顺序为每个画面或视角命名。"
+      }
+    ],
+    "pricingCopy": {
+      "title": "Kling Image 4.0 价格",
+      "subtitle": "查看每种分辨率下单张图像的当前价格。创作台会按你选择的数量为整个图像系列报价。",
+      "footnote": "生成前请查看所选设置的确切报价。",
+      "ctaLabel": "查看完整图像价格",
+      "ctaHref": "/zh/pricing#kling-image-v4-pricing"
+    },
+    "meta": {
+      "title": "Kling Image 4.0 —— 创作、编辑与生成图像系列 | Keyvo",
+      "description": "使用 Kling Image 4.0 创作与编辑图像。依据一份简报规划图像系列，最多使用 10 张有序参考图，并可选择最高 8K 的尺寸。"
+    }
+  },
+  "prompting": {
+    "modelSlug": "kling-image-v4",
+    "section": {
+      "title": "如何为 Kling Image 4.0 写提示词",
+      "intro": "做街头广告时，请把准确的文字交给模型，并说明标牌在画面中应如何摆放。",
+      "tip": null,
+      "guide": null,
+      "referencesTitle": "指导图像生成"
+    },
+    "tabs": [],
+    "recipe": {
+      "label": "公交候车亭广告上的文字",
+      "excerpt": "\"I CAN WALK FROM HERE.\" / \"SHOE REPAIR\"",
+      "note": "在公交候车亭图像下方打开“提示词与设置”，查看完整简报。",
+      "factors": [
+        {
+          "icon": "subject",
+          "title": "把广告放在街头。",
+          "body": "让候车亭框架、路缘和路人都在画面中，使广告牌属于真实的地点。"
+        },
+        {
+          "icon": "text",
+          "title": "让每一行文字各司其职。",
+          "body": "标题用大字分两行排列，较小的 SHOE REPAIR 放在底部。"
+        },
+        {
+          "icon": "framing",
+          "title": "让文字保持清晰。",
+          "body": "尽量正对广告牌拍摄，并确保玻璃上没有遮挡任何字母的反光。"
+        }
+      ]
+    },
+    "tabNotes": [],
+    "globalPrinciples": [
+      "在引号中写明准确的文字，并在成片中逐字核对。",
+      "检查图像系列中的每一帧，确保导出前视觉连贯。"
+    ],
+    "engineWhy": [],
+    "demo": null,
+    "imageExamples": {
+      "title": "如何为 Kling Image 4.0 写提示词",
+      "intro": "为一张画面撰写简报，用有序图像指导编辑，或描述图像系列中的各个镜头。",
+      "workspaceLabel": "使用 Kling Image 4.0 创作",
+      "items": [
+        {
+          "id": "kling-image-4-bus-shelter-sole-print",
+          "title": "I CAN WALK FROM HERE.",
+          "badge": "公交候车亭 · 海报设计",
+          "kind": "typography",
+          "prompt": "Use @Image1 as the exact street photograph and edit only the printed artwork inside the existing bus-shelter ad panel. Keep the camera, framing, metal shelter, glass, brick walls, bench, passer-by and bag exactly in place. The existing shadows and subtle reflections still fall naturally over the new artwork.\n\nRedesign the ad on warm chalk-cream matte stock. Use near-black plum ink and vivid vermilion thread. The central image is a single oversized shoe-tread print, like an ink impression on paper, split at midfoot and visibly sewn back together. Three thick vermilion stitches cross the opening. Use a clean graphic silhouette and a few broad tread shapes, with enough space around the stitches for the repair to read in one glance. Fit the whole illustration below the headline and above the service line. Make the finished print feel like a real independent shoe repair campaign.\n\nKeep the following headline once, large and bold, over these exact two lines. Print the words without quotation marks.\n\n\"I CAN WALK\nFROM HERE.\"\n\nPlace \"SHOE REPAIR\" once at the bottom in smaller bold capitals, aligned with the headline. Use strong contrast and generous outer margins. Keep the period after HERE. The headline, the tread print and the service line are the three elements of the new ad. Add no other words or logos."
+        },
+        {
+          "id": "kling-image-4-pop-up-series",
+          "title": "快闪店试穿",
+          "badge": "系列 · 视觉连贯",
+          "kind": "image",
+          "prompt": "Deliver exactly three separate 3:2 campaign images in the order below. They follow Inès, a 28-year-old designer, during an impromptu fitting at an independent streetwear pop-up. Inès has a short blunt black bob with one apricot-coloured strand over her left brow, a silver ear cuff on her right ear, freckles across her nose and a direct gaze. She wears the same original cobalt-blue cropped jacket in every shot: matte fabric, three broad horizontal quilt channels, a visibly off-centre silver zip and plain unmarked sleeves. Keep the face, ear cuff and jacket construction consistent across all views. The styling is deliberate and current, with wide charcoal trousers and boxy white shoes, no visible branding.\n\n1. Wide, low 24 mm shot outside the gallery. Inès steps off an orange shipping crate as if testing the jacket in motion. Photograph the full outfit in clear afternoon sun. A sharp cast shadow cuts across the pale concrete steps. Use strong geometric diagonals and plenty of room around the body.\n\n2. Steep overhead view from above the cutting table. Inès sits on an orange stool with both forearms on the matte orange tabletop, taking a folded paper pattern out of a sleeve cuff. Put her face and the plain outer panel of her left sleeve in the same frame. Use diffuse north-window light, soft shadows and clean, readable fabric seams. This is the source image for the later sleeve edit.\n\n3. Tight angle just below eye height at the entrance after dark. Inès glances back towards someone arriving, her face and asymmetric collar caught by direct white flash against a deep plum entrance. Keep the apricot strand, collar construction and silver cuff recognizable. Compose a confident diagonal running from the collar towards her eye.\n\nEach result is a single complete image. Clear faces, purposeful gestures, dry surfaces and contemporary editorial finish. Keep the scene free of writing, brand marks and extra outfits."
+        },
+        {
+          "id": "kling-image-4-jacket-back-mark",
+          "title": "Inès 夹克上的象牙白标志",
+          "badge": "编辑 · 夹克标志",
+          "kind": "edit",
+          "prompt": "Edit @Image1 in place. Apply one large ivory screen-printed emblem to the centre of the upper back of Inès's cobalt jacket, between the shoulder blades. Draw a single, wide asymmetrical silhouette that looks like a strip of sewing pattern paper folded back onto itself. Use a bold continuous shape with one sharp diagonal notch. The emblem spans about three fifths of the visible width of the back and reads clearly at phone size. Its placement and proportions feel like the main graphic on a designer's jacket.\n\nPrint the emblem flat onto the textile. Let the cobalt jacket's surface, quilt seams and existing folds remain legible under the ink. Keep the sleeves plain. Preserve the original overhead camera angle, cropping, cobalt colour, haircut, ear cuff, hands, paper, orange cutting table, light and background. All creative change is confined to the single emblem. Add no letters, extra graphics or hardware."
+        },
+        {
+          "id": "kling-image-4-pixel-makeup",
+          "title": "PIXEL CUT",
+          "badge": "微距 · 4K 细节",
+          "kind": "quality",
+          "prompt": "Create a single 4:3 beauty editorial image in extreme close-up. An adult makeup creator applies the last of three small squared lilac decals underneath one eye before going live. Show one eye, the outer brow, the cheek, and one fingertip carefully seating the last matte square. The three squares follow the cheekbone like pixels that slipped out of a screen. A broad, precise warm-red shadow around the lash line echoes the common shape. Use an intentional off-centre composition: eye toward upper left, three crisp square edges crossing towards lower right.\n\nLight the real skin with one neutral-white strip light from the left. A matte coral bounce lifts the far edge of the face without flattening the skin. Use a short macro focus falloff, with the eyelashes, fine skin texture, powder grains and all three decals in clear focus. Show precise line work and tiny geometric edges. Dry matte surfaces, natural skin and bold colour separation. No glamour smoothing, watermark, text, overlays or branded cosmetics."
+        }
+      ]
+    }
+  },
+  "examples": {
+    "modelSlug": "kling-image-v4",
+    "showWhenEmpty": false,
+    "section": {
+      "title": "Kling Image 4.0 图像灵感",
+      "intro": "浏览人像、产品静物与版式，然后在创作台改编你的简报。",
+      "defaultCtaLabel": null,
+      "recreateLabel": "使用 Kling Image 4.0 创作"
+    },
+    "filters": [
+      {
+        "id": "all",
+        "label": "全部"
+      }
+    ],
+    "proofItems": [
+      {
+        "id": "image-proof-image",
+        "icon": "image",
+        "title": "文生图像",
+        "body": "描述一张单独的画面。"
+      },
+      {
+        "id": "image-proof-pen",
+        "icon": "pen",
+        "title": "参考编辑",
+        "body": "按顺序使用一到十张图像。"
+      },
+      {
+        "id": "image-proof-maximize",
+        "icon": "maximize",
+        "title": "分辨率",
+        "body": "选择 2K、4K 或 8K。"
+      },
+      {
+        "id": "image-proof-sparkles",
+        "icon": "sparkles",
+        "title": "图像系列",
+        "body": "生成两到十张相关图像。"
+      },
+      {
+        "id": "image-proof-shield",
+        "icon": "shield",
+        "title": "当前价格",
+        "body": "在创作台查看你的报价。"
+      }
+    ],
+    "fallbackItems": null,
+    "cinematic": {
+      "provenance": "Kling Image 4.0 作品",
+      "panels": [
+        {
+          "id": "image-series",
+          "layout": "series",
+          "showWhenReady": true,
+          "assetIds": [
+            "kling-image-4-pop-up-wide",
+            "kling-image-4-pop-up-overhead",
+            "kling-image-4-pop-up-flash"
+          ],
+          "eyebrow": "图像系列",
+          "title": "同一件夹克，三个视角。",
+          "body": "Inès 在快闪店外、裁剪桌旁和夜晚的门口，都穿着同一件钴蓝色夹克。",
+          "note": "在三张原始图像中对比她的面部、拉链和夹克接缝。",
+          "recipe": {
+            "id": "kling-image-4-pop-up-series",
+            "label": "使用三张图像的提示词"
+          }
+        },
+        {
+          "id": "sleeve-edit",
+          "layout": "edit",
+          "showWhenReady": true,
+          "assetIds": [
+            "kling-image-4-pop-up-overhead",
+            "kling-image-4-jacket-back-mark"
+          ],
+          "eyebrow": "图像编辑",
+          "title": "夹克背后一枚醒目的标志。",
+          "body": "象牙白标志顺着 Inès 钴蓝色夹克的绗缝排布。拖动滑块查看新增标志的位置。",
+          "note": "将编辑结果与原始俯拍画面对比。"
+        },
+        {
+          "id": "street-poster",
+          "layout": "poster",
+          "showWhenReady": true,
+          "assetIds": [
+            "kling-image-4-bus-shelter-sole-print"
+          ],
+          "eyebrow": "画面中的文字",
+          "title": "让修补工作一目了然的海报。",
+          "body": "鞋底印花以红线缝合。无需阅读“SHOE REPAIR”，画面已经告诉人们这家店做什么。",
+          "note": "打开原图可阅读标题与小字。"
+        }
+      ],
+      "imageBriefs": {
+        "title": "可尝试的提示词",
+        "intro": "每条提示词都会带着对应的模型和设置在创作台打开。",
+        "items": [
+          {
+            "recipeId": "kling-image-4-bus-shelter-sole-print",
+            "use": "公交候车亭 · 海报设计",
+            "title": "I CAN WALK FROM HERE.",
+            "body": "将原始公交候车亭照片作为 @Image1 添加。围绕缝合的鞋底印花重新设计广告，保留标题和服务信息的位置。"
+          },
+          {
+            "recipeId": "kling-image-4-pop-up-series",
+            "use": "系列 · 视觉连贯",
+            "title": "快闪店试穿",
+            "body": "Inès 在三个镜头中穿着同一件钴蓝色夹克。先用低角度拍摄全日照下的全身，再转到裁剪桌上方的俯拍，最后以闪光灯下的近景收尾。"
+          },
+          {
+            "recipeId": "kling-image-4-jacket-back-mark",
+            "use": "编辑 · 夹克标志",
+            "title": "Inès 夹克上的象牙白标志",
+            "body": "将 Inès 的俯拍画面作为 @Image1 添加。在她钴蓝色夹克的背面加一个象牙白标志，并让它顺着绗缝排布。"
+          },
+          {
+            "recipeId": "kling-image-4-pixel-makeup",
+            "use": "微距 · 4K 细节",
+            "title": "PIXEL CUT",
+            "body": "一位化妆师贴上最后一块淡紫色方片。侧光突出睫毛、皮肤纹理以及图案的边缘。"
+          }
+        ]
+      }
+    },
+    "editorialImages": [
+      {
+        "id": "kling-image-4-bus-shelter-poster",
+        "title": "I CAN WALK FROM HERE. · 公交候车亭中的补鞋广告"
+      },
+      {
+        "id": "kling-image-4-pixel-makeup",
+        "title": "PIXEL CUT · 4K 美妆特写"
+      },
+      {
+        "id": "kling-image-4-pop-up-wide",
+        "title": "Inès 在快闪店外"
+      },
+      {
+        "id": "kling-image-4-pop-up-overhead",
+        "title": "Inès 在裁剪桌旁"
+      },
+      {
+        "id": "kling-image-4-pop-up-flash",
+        "title": "Inès 在夜晚的门口"
+      },
+      {
+        "id": "kling-image-4-jacket-back-mark",
+        "title": "Inès 夹克上的象牙白标志"
+      },
+      {
+        "id": "kling-image-4-bus-shelter-sole-print",
+        "title": "I CAN WALK FROM HERE. · 候车亭中的缝合鞋底印花"
+      }
+    ]
+  },
+  "cinematic": {
+    "modelSlug": "kling-image-v4",
+    "variant": "image",
+    "heroAssetId": "kling-image-4-pixel-makeup",
+    "titleLines": [
+      "Kling Image 4.0"
+    ],
+    "subtitle": "创作一张图像，围绕它打造整套宣传。",
+    "byline": "Keyvo 上的 AI 图像生成与编辑工具",
+    "intro": "生成一张完整的视觉作品，让一个角色贯穿系列画面，或借助参考图编辑某个细节。",
+    "primaryLabel": "使用 Kling Image 4.0 创作",
+    "caption": "Kling Image 4.0 作品",
+    "proofLabel": "探索图像灵感",
+    "overviewLabel": "概览",
+    "detailsLabel": "规格参数",
+    "examplesLabel": "示例与提示词",
+    "promptingLabel": "提示词指南",
+    "pricingLabel": "价格",
+    "specsReviewedAt": "2026-11-20",
+    "facts": [
+      {
+        "label": "分辨率",
+        "value": "2K · 4K · 8K"
+      },
+      {
+        "label": "参考图",
+        "value": "最多 10 张"
+      },
+      {
+        "label": "图像系列",
+        "value": "2–10 张相关图像"
+      },
+      {
+        "label": "画幅",
+        "value": "9 种，含自动"
+      }
+    ],
+    "promptAssistant": {
+      "title": "和 Milo 一起梳理你的构想。",
+      "body": "向 Milo 描述你想要的图像。在创作台查看建议的提示词，并在符合你的构想时应用。",
+      "action": "在创作台打开 Milo"
+    }
+  }
+}

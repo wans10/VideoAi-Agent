@@ -321,6 +321,68 @@ The separate direct image adapter and Docker configuration are documented in
 [Qwen Image deployment](../deployment/qwen-image.md). It uses synchronous image
 generation; the video polling endpoint does not poll image requests.
 
+## Kling Image 4.0 on Bailian (Keyvo, 2026-12-05)
+
+`kling-image-v4` (Kling Image 4.0) runs on Bailian `kling/kling-v4-image-generation` (cn-beijing) when
+`KLING_IMAGE_V4_PROVIDER=alibaba_bailian`. The default `fal` keeps the upstream Fal queue route and its exact
+tariff cells unchanged. Any other value throws, so nothing selects a route by accident. Keyvo has no Fal
+account, so the Bailian value is required in Keyvo production and there is no Fal fallback.
+
+| Responsibility | Owner |
+| --- | --- |
+| Engine id, Bailian model, credit schedule, customer price, provider switch | `frontend/src/lib/image/alibaba-kling-image.ts` |
+| Payload and every limit (prompt, count, references, resolution, aspect ratio) | `frontend/src/server/images/alibaba-kling-image-payload.ts` |
+| Create, poll loop, rate slot, cn-beijing config | `frontend/src/server/images/alibaba-kling-image-client.ts` |
+| Response extraction, partial series, `credits_consumed` | `frontend/src/server/images/alibaba-kling-image-response.ts` |
+| Reserve, persist task ID, copy outputs, complete, refund | `frontend/src/server/images/alibaba-kling-image-execution.ts` |
+| Route selection and direct dispatch | `image-provider-routing.ts`, `image-direct-provider-execution.ts` |
+
+Parameter contract (checked 2026-12-05): one user message with one `text` item (up to 50,000 characters, or 21,000
+when the prompt contains any non-ASCII character) and optional HTTPS `image` items. `n` 1 is sent for a single image;
+2–10 images are one series with `series_amount`. `result_type`, `aspect_ratio` (`auto`, `9:16`, `2:3`, `3:4`, `1:1`,
+`4:3`, `3:2`, `16:9`, `21:9`), `resolution` (`2k`, `4k`, `8k`) and `watermark: false` are always sent. `image_type` and
+`element_list` are never sent. Text-to-image takes no references; editing takes 1–10 references, validated by the
+existing reference qualification (format, size, minimum side, aspect ratio). Keyvo offers 2K, 4K and 8K because the
+engine definition already offers 8K.
+
+Lifecycle: the create call sends `X-DashScope-Async: enable`. The rate slot is reserved first (300 RPM for this model,
+`capacity.ts`). After acceptance the task ID is written to `app_jobs.provider_job_id` before polling. The poll
+(`GET /api/v1/tasks/{task_id}`) runs every 5 seconds for at most 9 minutes. `SUCCEEDED` copies the owned outputs, then
+completes; the supplier's `usage.credits_consumed` is stored in the job cost breakdown. Partial series (fewer images
+than requested) complete with the images delivered; the customer is not refunded automatically for the missing images,
+which is an owner decision.
+
+Failure and ambiguity: a 429, or a coded 400/401/402/403/404/413/422 before acceptance, refunds once through the
+shared failure path (the "definitive" class). `FAILED` and `CANCELED` tasks are also definitive, because Alibaba bills
+failed requests nothing. A timeout, network error, 5xx, a 200 without a task ID, `UNKNOWN`, or the poll deadline is
+ambiguous. The job then stays `pending` with the accepted task ID and the message "do not submit another paid request".
+It is never resubmitted or refunded blindly. No automatic reconciler exists for this image route yet (see below).
+
+Pricing (Bailian list, 1 credit = CNY 0.025): output 2K 16 / 4K 24 / 8K 40 credits per image; each reference 0.8 credit.
+Series and single images use the same schedule. The customer pays 80% of the official list (`official-list-80`, the
+Keyvo owner rule). The supplier USD cents are converted at 8 CNY/USD, and the quote rounds `0.8 x supplier` to the
+nearest USD cent. Estimate and charge share the same facts (`buildBillingPricingFactsInternal` via
+`calculateAlibabaKlingImageCost`). On the Bailian route the Fal-route tariff requirement and its DB cells are bypassed
+(`quote-billing.ts`, `pricing-public-quote.ts`, `quote-public-model-scenario.ts`, `image-generation-pricing.ts`).
+
+| Quote | Supplier credits | Supplier CNY | Customer (exact 0.8 x list) | Customer charged |
+| --- | --- | --- | --- | --- |
+| 1 image, 2K, no references | 16 | 0.400 | 0.320 CNY | 4 USD cents = 0.32 CNY |
+| 1 image, 4K, 3 references | 26.4 | 0.660 | 0.528 CNY | 7 USD cents = 0.56 CNY (nearest cent) |
+| Series of 4, 2K | 64 | 1.600 | 1.280 CNY | 16 USD cents = 1.28 CNY |
+
+Region and configuration: `ALIBABA_MODEL_STUDIO_API_KEY` (secret) and either the Beijing workspace host
+(`ALIBABA_MODEL_STUDIO_WORKSPACE_ID`, a private value) or the public Beijing DashScope endpoint. The region must be
+cn-beijing; the same rules as the Qwen image client apply. Production must set `KLING_IMAGE_V4_PROVIDER=alibaba_bailian`.
+
+Gaps, explicit decisions for the owner: (1) an ambiguous outcome after acceptance has no automatic reconciler, so the
+job waits for manual review; the Alibaba video poller owns only `alibaba_model_studio` jobs; (2) BLOCKER for production: the 9-minute poll runs
+inside `app/api/images/generate/route.ts`, which sets no `maxDuration`. A platform timeout would end the request after
+acceptance and leave the job pending without a reconciler. Set a `maxDuration` that covers the poll, or move the poll
+to a background owner, before enabling the route; (3) the pricing hub shows Kling Image 2K and 8K
+quotes from the official-list rule, and the hub test counts them; (4) zh model pages are not authored, and the loader
+falls back to English copy (see the Keyvo zh note in `content/models`).
+
 ## Kling 4.0 Omni Reference on Bailian: analysis only (2026-11-22)
 
 `kling/kling-v4-omni-reference-video-generation` is **not mapped** and no public engine exists for it (the

@@ -19,6 +19,7 @@
     "minimax-h3-max",
     "qwen-image-3-0",
     "qwen-image-3-0-pro",
+    "kling-image-v4",
     "seedance-2-5",
     "seedance-2-5-flash",
     "seedream-5-5",
@@ -83,6 +84,9 @@
     ],
     "qwen-image-3-0-pro": [
       "qwen-image-3.0-pro (Alibaba Bailian)"
+    ],
+    "kling-image-v4": [
+      "kling/kling-v4-image-generation (Alibaba Bailian cn-beijing, async; no Fal fallback in Keyvo)"
     ],
     "seedance-2-5": [
       "doubao-seedance-2.5 (Volcengine official)"
@@ -155,6 +159,7 @@
     "minimax-h3-max": "public",
     "qwen-image-3-0": "public",
     "qwen-image-3-0-pro": "public",
+    "kling-image-v4": "public",
     "seedance-2-5": "public",
     "seedance-2-5-flash": "public",
     "seedream-5-5": "public",

@@ -36,10 +36,9 @@ function payload(mode: 't2i' | 'i2i', numImages: number, providerImageSize: stri
 test('Kling Image is a separate image model with two schema-derived modes', () => {
   const model = getRuntimeModelById(id);
   const entry = getFalEngineById(id);
-  // Keyvo: Kling Image (fal-only) is not on the owner allowlist (keyvo-model-allowlist.json), so the runtime
-  // projection is unpublished on every customer surface while the registry keeps upstream's publication.
+  // Keyvo: Kling Image is on the owner allowlist (keyvo-model-allowlist.json, 2026-12-05) and runs on Bailian.
   assert.ok(model);
-  assert.equal(model.publication.app.published, false);
+  assert.equal(model.publication.app.published, true);
   assert.equal(model.category, 'image');
   assert.ok(entry);
   assert.deepEqual(entry.modes.map(({ mode, falModelId }) => [mode, falModelId]), [

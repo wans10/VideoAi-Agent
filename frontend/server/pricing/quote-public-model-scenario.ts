@@ -1,4 +1,5 @@
 import { isKlingImageV4EngineId } from '@/lib/image/kling-image-v4';
+import { usesAlibabaBailianKlingImage } from '@/lib/image/alibaba-kling-image';
 import { isNewSeedreamEngineId } from '@/lib/image/seedream-pricing';
 import { isSeedance25EngineId } from '@/lib/seedance-model-variants';
 import { videoOperationTariffContexts } from '@/lib/pricing-audit/video-operation-tariff-inventory';
@@ -153,7 +154,8 @@ export function resolvePublicModelScenario(input: PublicModelQuoteInput): Manual
       `${model.id}:${input.mode}:${input.resolution}`);
     } catch { return null; }
   }
-  if (isKlingImageV4EngineId(model.id)) {
+  // Bailian-routed Kling Image has no Fal-route tariff coverage scenario; it takes the official-list quote path.
+  if (isKlingImageV4EngineId(model.id) && !usesAlibabaBailianKlingImage(model.id)) {
     const engine = getFalEngineById(model.id)?.engine;
     const mode = input.mode;
     if (!engine || (mode !== 't2i' && mode !== 'i2i') || input.audio || input.voiceControl || input.hdr || input.exrExport || input.hasVideoInput

@@ -124,7 +124,8 @@ test('initial cutover is atomic, validates the actual reader, and rollback prese
     // price changes) the reviewed seed tooling must refuse to freeze those prices into customer tariff cells.
     const officialList = coverage.scenarios.filter(row => OFFICIAL_LIST_PRICED_ENGINE_IDS.has(row.modelId));
     assert.deepEqual([...new Set(officialList.map(row => row.modelId))].sort(), [...OFFICIAL_LIST_PRICED_ENGINE_IDS]
-      .filter(id => !['kling-v4', 'kling-v4-flash'].includes(id)).sort(), 'every published official-list engine is in the cutover inventory');
+      // Kling 4.0 / Flash / Kling Image 4.0 are priced from the official list in code (Bailian route), not from tariff cells.
+      .filter(id => !['kling-v4', 'kling-v4-flash', 'kling-image-v4'].includes(id)).sort(), 'every published official-list engine is in the cutover inventory');
     // The complete seed (the upstream rehearsal's first step) is refused before any margin review: Seedance 2.5 Flash's
     // 324 v2v video-input cells have no historical baseline quote, so the baseline reports gaps (see the Flash check below).
     await assert.rejects(auditReviewedCustomerTariffSeed(await seedInput(coverage.scenarios)), { message: 'Incomplete baseline coverage' });

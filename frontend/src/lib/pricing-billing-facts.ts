@@ -1,4 +1,5 @@
 import { calculateQwenImageCost, isQwenImageEngineId } from '@/lib/image/qwen-image';
+import { calculateAlibabaKlingImageCost, usesAlibabaBailianKlingImage } from '@/lib/image/alibaba-kling-image';
 import { isKlingImageV4EngineId, KLING_IMAGE_V4_ENDPOINTS } from '@/lib/image/kling-image-v4';
 import { KLING_IMAGE_V4_LIST_CHECKED_AT, klingImageV4PricingUsage, klingImageV4SupplierCost } from '@/lib/image/kling-image-v4-pricing';
 import { isNewSeedreamEngineId, seedreamNewModelPricingUsage } from '@/lib/image/seedream-pricing';
@@ -115,6 +116,20 @@ function buildBillingPricingFactsInternal(
   currency: string
 ): BillingPricingFacts {
   const { engine, durationSec, resolution } = context;
+  if (isKlingImageV4EngineId(engine.id) && usesAlibabaBailianKlingImage(engine.id)) {
+    const mode = context.mode === 'i2i' ? 'i2i' : 't2i';
+    const cost = calculateAlibabaKlingImageCost({ resolution, mode, referenceImageCount: context.inputImageCount ?? context.referenceImageCount ?? 0,
+      numImages: durationSec });
+    return resultFromFacts({
+      engineId: engine.id, currency, vendorSubtotalExactCents: cost.supplierUsdCents,
+      base: { seconds: cost.numImages, unit: 'image', rate: cost.outputUsdCents / 100 / cost.numImages, amountCents: cost.outputUsdCents },
+      addons: cost.referenceUsdCents > 0 ? [{ type: 'reference_images', amountCents: cost.referenceUsdCents }] : [],
+      meta: { pricing_model: 'kling_image_v4_bailian_official_list', provider_cost_source: cost.source,
+        provider_currency: 'CNY', output_cny: cost.supplierCny, billing_tier: cost.resolution,
+        accounting_cny_per_usd: cost.accountingCnyPerUsd, reference_image_count: cost.referenceCount,
+        image_result_type: cost.resultType, total_credits: cost.totalCredits },
+    });
+  }
   if (isKlingImageV4EngineId(engine.id)) {
     if (currency !== 'USD') throw new Error('Kling Image supplier pricing is stated in USD.');
     const usage = klingImageV4PricingUsage(context);
