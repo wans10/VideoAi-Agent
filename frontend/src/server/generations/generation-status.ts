@@ -1,5 +1,5 @@
 import { customerPricingSnapshot } from '@/lib/customer-pricing-snapshot';
-import { isPurchaseRoutingEngine } from '@/lib/video-purchase-decision';
+import { usesCustomerVideoProjection } from '@/lib/customer-engine-catalog';
 import { projectRoutedVideoSettings, routedVideoJobMessage } from './routed-video-client-fields';
 import { readOwnedSeedanceWorkflowView } from '@/server/seedance-workflow-view';
 import { agentSeedanceWorkflowEnabled } from '@/server/agent-api/seedance-workflow';
@@ -159,8 +159,8 @@ export async function getGenerationStatus(params: {
   return { ...status, paymentStatus: 'included_trial', ...trial };
 }
 
-function buildFallbackSettingsSnapshot(record: GenerationStatusRecord): unknown {
-  const surface = deriveJobSurface({
+export function getGenerationStatusRecordSurface(record: GenerationStatusRecord) {
+  return deriveJobSurface({
     surface: record.surface,
     settingsSnapshot: record.settings_snapshot,
     jobId: record.job_id,
@@ -168,6 +168,10 @@ function buildFallbackSettingsSnapshot(record: GenerationStatusRecord): unknown 
     videoUrl: record.video_url,
     renderIds: record.render_ids,
   });
+}
+
+function buildFallbackSettingsSnapshot(record: GenerationStatusRecord): unknown {
+  const surface = getGenerationStatusRecordSurface(record);
   if (surface !== 'video') {
     const renderIds = extractRenderIds(parseStoredImageRenders(record.render_ids).entries) ?? [];
     return {
@@ -230,15 +234,8 @@ export function mapGenerationStatusRecordToWeb(
   overrides: GenerationStatusWebOverrides = {}
 ) {
   const parsedRenders = parseStoredImageRenders(record.render_ids);
-  const surface = deriveJobSurface({
-    surface: record.surface,
-    settingsSnapshot: record.settings_snapshot,
-    jobId: record.job_id,
-    engineId: record.engine_id,
-    videoUrl: record.video_url,
-    renderIds: record.render_ids,
-  });
-  const routed = isPurchaseRoutingEngine(record.engine_id);
+  const surface = getGenerationStatusRecordSurface(record);
+  const routed = usesCustomerVideoProjection(record.engine_id);
   const settings = record.settings_snapshot && typeof record.settings_snapshot === 'object' ? record.settings_snapshot
     : overrides.useFallbackSettingsSnapshot !== false ? buildFallbackSettingsSnapshot(record) : undefined;
   const override = <K extends keyof GenerationStatusWebOverrides>(

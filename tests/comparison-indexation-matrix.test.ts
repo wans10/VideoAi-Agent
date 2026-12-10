@@ -241,7 +241,7 @@ test('a noindex candidate with observed low demand gets an accurate rationale', 
   assert.deepEqual(english?.rationale, ['low_demand_outside_top_10']);
 });
 
-test('the generated inventory covers all 966 localized published comparison URLs', () => {
+test('the generated inventory covers all 981 localized published comparison URLs', () => {
   const artifacts = generateComparisonIndexationArtifacts() as {
     document: {
       summary: {
@@ -262,22 +262,31 @@ test('the generated inventory covers all 966 localized published comparison URLs
     markdown: string;
   };
 
-  assert.equal(artifacts.document.summary.publishedSlugs, 322);
-  assert.equal(artifacts.document.summary.totalUrls, 966);
+  assert.equal(artifacts.document.summary.publishedSlugs, 327);
+  assert.equal(artifacts.document.summary.totalUrls, 981);
   assert.equal(artifacts.document.summary.gscRowsOutsidePublishedSet, 21);
   assert.equal(artifacts.document.summary.gscRowsOutsidePublishedSetWithClicks, 2);
   assert.equal(artifacts.document.legacyGscRows.length, 21);
-  assert.equal(artifacts.document.rows.length, 966);
+  assert.equal(artifacts.document.rows.length, 981);
+  for (const slug of [
+    'happywan-vs-seedance-2-5',
+    'happywan-vs-happywan-prime',
+    'happywan-vs-wan-3',
+    'happywan-vs-kling-v4',
+    'happy-horse-1-1-vs-happywan',
+  ]) {
+    assert.deepEqual(artifacts.document.rows.filter(row => row.slug === slug).map(row => row.locale).sort(), ['en', 'es', 'fr']);
+  }
   assert.equal(
     new Set(artifacts.document.rows.map((row) => `${row.locale}:${row.slug}`)).size,
-    966,
+    981,
   );
   assert.equal(
     Object.values(artifacts.document.summary.byClassification).reduce(
       (sum, count) => sum + count,
       0,
     ),
-    966,
+    981,
   );
   assert.ok(
     artifacts.document.rows
@@ -313,5 +322,5 @@ test('the generator CLI writes the JSON and Markdown audit artifacts', () => {
   assert.equal(result.status, 0, result.stderr);
   assert.ok(existsSync('docs/seo/comparison-indexation-matrix-2026-07-08.json'));
   assert.ok(existsSync('docs/seo/comparison-indexation-matrix-2026-07-08.md'));
-  assert.match(result.stdout, /"totalUrls": 966/);
+  assert.match(result.stdout, /"totalUrls": 981/);
 });

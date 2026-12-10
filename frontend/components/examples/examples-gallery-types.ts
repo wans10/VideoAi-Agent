@@ -3,6 +3,7 @@ import type { Mode } from '@/types/engines';
 export type ExampleGalleryVideo = {
   id: string;
   href: string;
+  title?: string;
   engineLabel: string;
   engineIconId: string;
   engineBrandId?: string;
@@ -21,6 +22,7 @@ export type ExampleGalleryVideo = {
   rawPosterUrl?: string | null;
   videoUrl?: string | null;
   previewVideoUrl?: string | null;
+  hoverPreviewVideoUrl?: string | null;
   recreateHref?: string | null;
   modelHref?: string | null;
   sourceIndex?: number;

@@ -1,22 +1,22 @@
 import Link from 'next/link';
+import { formatAdminReportingTime as time } from '@/lib/admin/reporting-window';
+import { buildAdminUsersHref } from '@/lib/admin/registration-reporting';
 import type { AdminOverview } from '@/server/admin-overview';
 import { AdminPageHeader } from '@/components/admin-system/shell/AdminPageHeader';
 import { AdminMetricGrid } from '@/components/admin-system/surfaces/AdminMetricGrid';
 import { AdminDataTable } from '@/components/admin-system/surfaces/AdminDataTable';
 
-const time = (value: string) =>
-  new Intl.DateTimeFormat('en-GB', {
-    timeZone: 'Europe/Madrid',
-    day: '2-digit',
-    month: 'short',
-    hour: '2-digit',
-    minute: '2-digit',
-  }).format(new Date(value));
 const money = (cents: number, currency: string) =>
   new Intl.NumberFormat('en-US', { style: 'currency', currency }).format(cents / 100);
 
 export function AdminDashboardView({ data }: { data: AdminOverview }) {
   const topups = data.finance?.totals.filter((row) => row.type === 'topup');
+  const usersHref = buildAdminUsersHref(data.window, data.excludeInternal);
+  const insightsParams = new URLSearchParams({
+    range: data.window.period,
+    asOf: data.window.to,
+    excludeAdmin: data.excludeInternal ? '1' : '0',
+  });
   return (
     <div className="space-y-5">
       <AdminPageHeader
@@ -55,7 +55,7 @@ export function AdminDashboardView({ data }: { data: AdminOverview }) {
         <Link className="border-b-2 border-brand pb-3 font-semibold text-brand" href="/admin" aria-current="page">
           Today
         </Link>
-        <Link className="pb-3 text-text-secondary" href={`/admin/insights?excludeAdmin=${data.excludeInternal ? '1' : '0'}`}>
+        <Link className="pb-3 text-text-secondary" href={`/admin/insights?${insightsParams}`} prefetch={false}>
           Insights
         </Link>
         <Link className="pb-3 text-text-secondary" href="/admin/mcp">
@@ -66,9 +66,13 @@ export function AdminDashboardView({ data }: { data: AdminOverview }) {
         columnsClassName="sm:grid-cols-3"
         items={[
           {
-            label: 'New users',
-            value: data.users?.count ?? 'Unavailable',
-            helper: data.excludeInternal ? 'Registered customer accounts' : 'Registered accounts · includes internal users',
+            label: 'Accounts created',
+            value: data.users?.registrations ?? 'Unavailable',
+            helper: data.users ? (
+              <Link href={usersHref} prefetch={false} className="hover:text-brand">
+                {data.users.confirmed} confirmed · {data.users.syncedProfiles === null ? 'Profiles unavailable' : `${data.users.syncedProfiles} profiles synced`}
+              </Link>
+            ) : 'Registration data unavailable',
           },
           {
             label: 'Wallet top-ups',
@@ -88,15 +92,15 @@ export function AdminDashboardView({ data }: { data: AdminOverview }) {
         ]}
       />
       <p className="text-xs text-text-secondary">
-        {time(data.window.from)} – {time(data.window.to)} · Europe/Madrid · Loaded {time(data.loadedAt)} · Reload to
+        {time(data.window.from)} – {time(data.window.to)} · {data.window.timeZone} · Loaded {time(data.loadedAt)} · Reload to
         update
       </p>
       <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_300px]">
         <section className="min-w-0">
           <div className="mb-3 flex items-center justify-between">
             <h2 className="text-sm font-semibold">New users</h2>
-            <Link href="/admin/users" className="text-xs font-medium text-brand">
-              Open directory
+            <Link href={usersHref} prefetch={false} className="text-xs font-medium text-brand">
+              View accounts in period
             </Link>
           </div>
           <AdminDataTable>

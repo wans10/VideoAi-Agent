@@ -1,7 +1,10 @@
+import { continuousHappyWanTariffSelector, happyWanPricesInputVideo } from '@/lib/happywan-pricing';
+import { isHappyWanEngineId } from '@/lib/happywan';
 import { isKlingImageV4EngineId } from '@/lib/image/kling-image-v4';
 import { klingImageV4ManualTariffScenario, klingImageV4QuantityTariffSelector } from '@/lib/image/kling-image-v4-pricing';
 import { isNewSeedreamEngineId, seedreamNewModelPricingUsage } from '@/lib/image/seedream-pricing';
 import { NANO21_ENGINE_ID, normalizeNano21Settings, assertNano21Scenario } from '@/lib/nano-banana-2-1';
+import { NANO_BANANA_3_ENGINE_ID, assertNanoBanana3Scenario, normalizeNanoBanana3Settings } from '@/lib/image/nano-banana-3';
 import { isFluxLtxSourceOperation, fluxLtxDurationBounds } from '../../lib/flux-ltx-operations';
 import { isH3SourceOperation } from '../../lib/h3-source-operations';
 import { videoOperationTariffIdentity } from '@/lib/video-operation';
@@ -30,6 +33,7 @@ export function continuousWan3TariffSelector(selector: ManualTariffSelector): Ma
 
 /** Reviewed continuous classes only; every other model keeps exact matching. */
 export function continuousInputTariffSelector(selector: ManualTariffSelector): ManualTariffSelector | null {
+  if (isHappyWanEngineId(selector.engineId)) return continuousHappyWanTariffSelector(selector);
   if (isKlingImageV4EngineId(selector.engineId)) return klingImageV4QuantityTariffSelector(selector);
   if (isGptImage26EngineId(selector.engineId)) return gptImage26ContinuousTariffSelector(selector);
   if (['kling-v4', 'kling-v4-flash'].includes(selector.engineId) && selector.billingInputType === 'video_input') {
@@ -123,6 +127,14 @@ export function buildManualTariffScenario(context: PricingContext, facts: Pricin
     return { selector: { engineId: NANO21_ENGINE_ID, mode: context.mode!, resolution: settings.imageSize, durationSec: '1' },
       quantities: { output_units: 1, reference_images: context.referenceImageCount ?? 0 } };
   }
+  if (facts.engineId === NANO_BANANA_3_ENGINE_ID) {
+    const { resolution } = normalizeNanoBanana3Settings(context);
+    assertNanoBanana3Scenario({ ...context, outputCount: context.durationSec });
+    return {
+      selector: { engineId: facts.engineId, mode: context.mode!, resolution: resolution.toUpperCase(), durationSec: '1' },
+      quantities: { output_units: 1, reference_images: context.referenceImageCount ?? 0 },
+    };
+  }
   // GPT billing already maps arbitrary sizes/orientations to six factual tiers.
   // Keep the requested pixels in the quote context, never as separately authored prices.
   const gptImage = isGptImageFamilyEngineId(facts.engineId);
@@ -179,6 +191,7 @@ export function buildManualTariffScenario(context: PricingContext, facts: Pricin
       ? {input_video_seconds:billedDuration} : {}),
     output_units: facts.quantity,
     ...(media.inputVideoDurationSec !== undefined || (isWan3EngineId(facts.engineId) && context.mode === 'ref2v')
+      || (isHappyWanEngineId(facts.engineId) && happyWanPricesInputVideo(selector.mode))
       ? { input_video_seconds: media.inputVideoDurationSec ?? 0 } : {}),
     ...(media.inputAudioDurationSec !== undefined ? { input_audio_seconds: media.inputAudioDurationSec } : {}),
     ...(media.referenceTokenBudget !== undefined ? { reference_tokens: media.referenceTokenBudget } : {}),

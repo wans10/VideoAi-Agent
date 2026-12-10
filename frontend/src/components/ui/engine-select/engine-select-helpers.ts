@@ -271,7 +271,7 @@ export function engineMatchesBrowseResolution(engine: EngineCaps, resolution: Re
 }
 
 function getEngineDiscoveryRank(engineId: string, registryMeta: EngineRegistryMeta | null): number {
-  return registryMeta?.meta.get(engineId)?.surfaces.app.discoveryRank ?? Number.MAX_SAFE_INTEGER;
+  return getEngineSelectAppMetadata(engineId, registryMeta)?.discoveryRank ?? Number.MAX_SAFE_INTEGER;
 }
 
 function getEngineScoreValue(engine: EngineCaps, engineScores?: EngineScoreMap): number | null {
@@ -300,6 +300,7 @@ function toTitleCase(value: string): string {
 function getFallbackFamilyId(engine: EngineCaps, meta: FalEngineEntry | undefined): string {
   const raw =
     meta?.family ??
+    getRuntimeModelById(engine.id)?.family ??
     meta?.brandId ??
     engine.brandId ??
     engine.providerMeta?.provider ??

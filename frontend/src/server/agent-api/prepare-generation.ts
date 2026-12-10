@@ -1,4 +1,6 @@
 import { requireAgentReferenceRights } from './reference-rights';
+import { isHappyWanEngineId } from '@/lib/happywan';
+import { recordedGenerationOutputDuration } from '@/lib/generation-output-duration';
 import { usesReferenceMedia } from '@/lib/reference-rights';
 import { prepareOwnedFluxDraftSource } from '@/server/prepare-flux-draft-source';
 import { validateGenerationPricingCapabilities } from './generation-pricing-read';
@@ -15,6 +17,7 @@ import {
 import { getWalletSummary, type WalletSummary } from '@/server/wallet-summary';
 
 import { AgentApiError } from './errors';
+import { assertWalletHasCredits } from './zero-credit-balance';
 import { assertReferenceBindingChannel, readGenerationPricing } from './generation-pricing-read';
 export {buildGenerationPricingSnapshot} from './generation-pricing-read';
 import {
@@ -86,6 +89,7 @@ export type PreparedGeneration = {
   notices?: readonly VideoWorkflowNotice[];
   seedanceWorkflowPrices?: SeedanceWorkflowPrices;
   sourceVideoOutput?: import('@/lib/seedance-edit-source').SeedanceEditSourceFacts;
+  outputDurationSec?: number;
   quoteId: string;
   expiresAt: string;
   requestHash: string;
@@ -110,6 +114,7 @@ export type PrepareGenerationDependencies = {
   prepareFluxDraftSource?: typeof prepareOwnedFluxDraftSource;
   resolveFluxLineage?: typeof import('./generation-flux-lineage').resolveCanonicalFluxLineage;
   paidGenerationEnabled(): boolean;
+  requireExistingCredits?: boolean;
   getAccountRestriction(userId: string): Promise<AccountRestriction>;
   listPublicEngines(): Promise<AgentPublicGenerationEngine[]>;
   resolveMembershipPricing(userId: string): Promise<MembershipPricingContext>;
@@ -399,6 +404,7 @@ export async function prepareGenerationForActor(
 
   const wallet = await dependencies.getWalletSummary(principal.userId);
   const balanceBefore = requireWallet(wallet, pricing.currency);
+  if (dependencies.requireExistingCredits && fundingMode === 'wallet') assertWalletHasCredits(balanceBefore);
 
   const quote = await dependencies.withTransaction(async (executor) => {
     if (fundingMode === 'wallet') {
@@ -450,12 +456,15 @@ export async function prepareGenerationForActor(
   const topupRequired = fundingMode === 'wallet' && balanceBefore < pricing.priceCents;
   const seedanceWorkflowPrices = await readSeedanceWorkflowPrices(request, principal.userId, pricing,
     { resolvedReferences, resolvedEngine }, dependencies);
+  const outputDurationSec = isHappyWanEngineId(request.engineId) && request.mode === 'v2v'
+    ? recordedGenerationOutputDuration(pricingSnapshot) : undefined;
   return {
     ...(seedanceWorkflowPrices ? { seedanceWorkflowPrices } : {}),
     quoteId: quote.quoteId,
     expiresAt: quote.expiresAt.toISOString(),
     requestHash,
     summary: request,
+    ...(outputDurationSec === undefined ? {} : { outputDurationSec }),
     ...(videoWorkflowNotices(request.engineId,request.mode).length ? {notices:videoWorkflowNotices(request.engineId,request.mode)} : {}),
     ...(pricing.pricingSnapshot.meta && typeof pricing.pricingSnapshot.meta === 'object'
       && (pricing.pricingSnapshot.meta as Record<string, unknown>).seedanceEditSource

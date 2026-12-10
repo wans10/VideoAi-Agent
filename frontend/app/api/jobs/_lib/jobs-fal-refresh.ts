@@ -4,6 +4,9 @@ import { resolveFalModelId } from '@/lib/fal-catalog';
 import { getFalClient } from '@/lib/fal-client';
 import { deriveJobSurface } from '@/lib/job-surface';
 import { updateJobFromFalWebhook } from '@/server/fal-webhook-handler';
+import { readHappyWanFalQueueTimeout } from '@/server/fal-webhook-status';
+import { isHappyWanEngineId } from '@/lib/happywan';
+import { hasProviderVideoCopyCheckpoint } from '@/server/provider-output-policy';
 import { APP_JOBS_SELECT, type JobRow } from './jobs-route-types';
 
 const FAILURE_STATES = new Set(['FAILED', 'FAIL', 'ERROR', 'ERRORED', 'CANCELLED', 'CANCELED', 'NOT_FOUND', 'MISSING', 'UNKNOWN']);
@@ -24,6 +27,7 @@ function getStaleFalJobs(rows: JobRow[]): JobRow[] {
     }
     if (!row.provider_job_id) return false;
     if ((row.provider ?? 'fal') !== 'fal') return false;
+    if (row.visibility === 'private' && isHappyWanEngineId(row.engine_id) && hasProviderVideoCopyCheckpoint(row.settings_snapshot)) return false;
     const status = (row.status ?? '').toLowerCase();
     if (status === 'failed' || status === 'cancelled' || status === 'canceled' || status === 'error') return false;
     const missingVideo = !row.video_url;
@@ -132,6 +136,7 @@ export async function refreshStaleFalJobs({
   const falClient = getFalClient();
   const refreshedIds: string[] = [];
   for (const jobRow of staleJobs) {
+    let isHappyWan = isHappyWanEngineId(jobRow.engine_id);
     const markJobFailed = async (
       reason: string,
       options: { autoRefundEligible?: boolean; failureOrigin?: 'provider_terminal' | 'stale_refresh_internal' } = {}
@@ -147,6 +152,7 @@ export async function refreshStaleFalJobs({
         continue;
       }
 
+      isHappyWan = isHappyWanEngineId(engineIdForLookup);
       const falModel = (await resolveFalModelId(engineIdForLookup)) ?? engineIdForLookup;
       const queue = await resolveFalJobQueue({jobId:jobRow.job_id,engineId:engineIdForLookup,
         requestId:jobRow.provider_job_id!,legacyModel:falModel},{client:falClient});
@@ -158,6 +164,13 @@ export async function refreshStaleFalJobs({
 
       if (!statusInfo) {
         // A failed status read does not establish a terminal provider outcome.
+        continue;
+      }
+
+      const confirmedTimeout = readHappyWanFalQueueTimeout(engineIdForLookup, jobRow.provider_job_id, statusInfo);
+      if (confirmedTimeout) {
+        await updateJobFromFalWebhook(confirmedTimeout, undefined, { jobId: jobRow.job_id, engineId: engineIdForLookup });
+        refreshedIds.push(jobRow.job_id);
         continue;
       }
 
@@ -185,7 +198,7 @@ export async function refreshStaleFalJobs({
 
       const queueResult = await queue.result();
       if (!queueResult) {
-        await markJobFailed(providerError ?? 'Fal returned no result for this job.');
+        if (!isHappyWan) await markJobFailed(providerError ?? 'Fal returned no result for this job.');
         continue;
       }
       const previousStatus = (jobRow.status ?? '').toLowerCase();
@@ -214,6 +227,8 @@ export async function refreshStaleFalJobs({
       refreshedIds.push(jobRow.job_id);
     } catch (error) {
       console.warn('[api/jobs] failed to refresh job from Fal', jobRow.job_id, error);
+      // A transport or settlement error leaves HappyWan eligible for the next poll.
+      if (isHappyWan) continue;
       await markJobFailed(
         error instanceof Error ? error.message : 'Fal job could not be refreshed and was marked as failed.'
       );

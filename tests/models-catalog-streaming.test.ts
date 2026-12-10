@@ -106,8 +106,14 @@ test('catalogue streams the complete stable hero before prices and reveals exact
         const catalogBase={en:'/models',fr:'/fr/modeles',es:'/es/modelos'}[locale as 'en'|'fr'|'es'];
         const targets=new Set([...initial.window.document.querySelectorAll('a[href]')].map(a=>a.getAttribute('href')));
         for (const suffix of ['/video','/image']) assert.ok(targets.has(catalogBase+suffix), `Missing hub ${catalogBase}${suffix}`);
-        if(scope!=='video')for(const slug of ['nano-banana-2','gpt-image-2-5-sunburst']) {
-          assert.ok(targets.has(`${catalogBase}/${slug}`), `Missing initial image model ${slug}`);
+        if (scope !== 'video') {
+          const directorySlugs = [...discovery.querySelectorAll('a[href]')].map(link => link.getAttribute('href')?.split('/').at(-1));
+          for (const slug of ['nano-banana-3', 'nano-banana-2-1', 'nano-banana-2', 'gpt-image-2-5-sunburst']) {
+            assert.ok(targets.has(`${catalogBase}/${slug}`), `Missing initial image model ${slug}`);
+            assert.ok(directorySlugs.includes(slug), `Missing directory model ${slug}`);
+          }
+          assert.ok(directorySlugs.indexOf('nano-banana-3') < directorySlugs.indexOf('nano-banana-2-1'));
+          assert.ok(directorySlugs.indexOf('nano-banana-3') < directorySlugs.indexOf('nano-banana-2'));
         }
         assert.equal(discovery.querySelectorAll('img,video').length,0,'Discovery must not load another media gallery');
         assert.ok(!targets.has(`${catalogBase}/seedance-1-5-pro`), 'Closed generation is not promoted as a current catalogue choice');
@@ -153,9 +159,30 @@ test('catalogue streams the complete stable hero before prices and reveals exact
           assert.equal(cards.find((card:any)=>card.id==='flux-3-draft')?.label,draftName,'The public name must not repeat its version');
           assert.equal(cards.find((card:any)=>card.id==='flux-3-draft')?.stats.maxResolution,'720p','Draft discovery must retain native creation resolution, independent of paired Enhance');
           assert.equal(cards.find((card:any)=>card.id==='minimax-h3-max')?.stats.maxDuration,'15s','Relight/Recast source limits cannot replace H3 Max creation timing');
-          const maxCard=[...final.window.document.querySelectorAll('#models-grid article')].find(card=>card.querySelector('h3')?.textContent==='FLUX 3 Max');
-          assert.ok(maxCard,'The new current model must be visible in the initial catalogue cards');
-          assert.equal(maxCard.querySelector('[data-model-novelty="new"]')?.textContent,dictionary.nav.badges.new);
+          const modelArticles=[...final.window.document.querySelectorAll('#models-grid article')];
+          const happyWanCard=modelArticles.find(article=>article.querySelector(`a[href="${catalogBase}/happywan"]`));
+          assert.ok(happyWanCard,'The HappyWan launch must be visible in the initial catalogue cards');
+          assert.equal(happyWanCard.querySelector('[data-model-novelty="new"]')?.textContent,dictionary.nav.badges.new);
+          const launchLabel={en:'Launch editorial score',fr:'Note éditoriale de lancement',es:'Nota editorial de lanzamiento'}[locale as 'en'|'fr'|'es'];
+          const launchGrade=locale==='en'?'9.3/10':'9,3/10';
+          const launchReview=happyWanCard.querySelector('a[data-score-review="launch-editorial"]');
+          assert.equal(launchReview?.textContent,launchLabel);
+          assert.ok(launchReview?.getAttribute('href')?.endsWith('/benchmarks#review-happywan'));
+          assert.ok(happyWanCard.textContent?.includes(launchGrade));
+          assert.doesNotMatch(happyWanCard.textContent??'',/≈/);
+          for (const [id,score] of [['happywan',9.3],['happywan-prime',9.3]]) {
+            const card=cards.find((item:any)=>item.id===id);
+            assert.equal(card?.launchReview?.score,score,`${id}: its own launch grade`);
+            assert.equal(card?.overallScore,null,`${id}: never supply a benchmark sorting value from the launch grade`);
+          }
+          for (const section of scope==='all'?['.catalog-top-picks','#recommended']:['.catalog-top-picks']) {
+            const recommendation=final.window.document.querySelector(`${section} a[href="${catalogBase}/happywan"]`);
+            assert.equal(recommendation?.querySelector('[data-score-review="launch-editorial"]')?.textContent,launchLabel);
+            assert.ok(recommendation?.textContent?.includes(launchGrade));
+          }
+          const maxCard=modelArticles.find(article=>article.querySelector('h3')?.textContent==='FLUX 3 Max');
+          assert.ok(maxCard,'FLUX 3 Max stays visible in the current catalogue');
+          assert.equal(maxCard.querySelector('[data-model-novelty="new"]'),null);
           const reviewLabel={en:'Editorial estimate',fr:'Estimation éditoriale',es:'Estimación editorial'}[locale as 'en'|'fr'|'es'];
           assert.equal(maxCard.querySelector('[data-score-review="editorial-estimated"]')?.textContent,reviewLabel);
           assert.ok(maxCard.textContent?.includes('≈8.7'));

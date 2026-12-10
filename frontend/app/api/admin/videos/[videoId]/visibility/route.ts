@@ -1,9 +1,39 @@
+import { promoteMarketingVideo } from '@/server/marketing-media/copy';
 import { revalidateMarketingPublication } from '@/server/marketing-media/revalidate';
+import { marketingMediaEnabled } from '@/server/marketing-media/store';
 import { updateMarketingVisibility } from '@/server/marketing-media/manage';
 import { MarketingMediaError } from '@/server/marketing-media/snapshot';
 import { NextRequest, NextResponse } from 'next/server';
 import { isDatabaseConfigured, query } from '@/lib/db';
 import { requireAdmin, adminErrorToResponse } from '@/server/admin';
+import { HAPPYWAN_ENGINE_IDS } from '@/lib/happywan';
+import { EDITORIAL_OWNED_MEDIA_PREFIX } from '@/lib/media-read-access';
+
+// Match the existing preparation route's budget for verified storage copies.
+export const maxDuration = 240;
+
+const protectedSourceValues = [`/${EDITORIAL_OWNED_MEDIA_PREFIX}/`, [...HAPPYWAN_ENGINE_IDS]];
+
+function requiresMarketingCopy(pathIndex: number) {
+  return `(position($${pathIndex} in COALESCE(video_url, '')) > 0
+    OR (COALESCE(visibility, '') = 'private' AND COALESCE(engine_id, '') = ANY($${pathIndex + 1}::text[])))`;
+}
+
+async function prepareOwnedPublication(videoId: string, adminId: string) {
+  if (!marketingMediaEnabled()) return;
+  const sources = await query(
+    `SELECT 1 FROM app_jobs
+     WHERE job_id = $1 AND user_id = $4 AND status = 'completed' AND COALESCE(hidden, FALSE) = FALSE
+       AND ${requiresMarketingCopy(2)}
+       AND NOT EXISTS (
+         SELECT 1 FROM marketing_media m WHERE m.video_id = app_jobs.job_id AND m.state = 'ready'
+       )`,
+    [videoId, ...protectedSourceValues, adminId]
+  );
+  if (sources.length) {
+    await promoteMarketingVideo({ videoId, actorId: adminId, permissionConfirmed: false });
+  }
+}
 
 type RouteParams = {
   params: Promise<{
@@ -28,8 +58,9 @@ export async function POST(req: NextRequest, props: RouteParams) {
     return NextResponse.json({ ok: false, error: 'Missing video id' }, { status: 400 });
   }
 
+  let adminId: string;
   try {
-    await requireAdmin(req);
+    adminId = await requireAdmin(req);
   } catch (error) {
     return adminErrorToResponse(error);
   }
@@ -65,21 +96,34 @@ export async function POST(req: NextRequest, props: RouteParams) {
   }
 
   try {
+    if (nextVisibility === 'public' && nextIndexable === true) {
+      await prepareOwnedPublication(videoId, adminId);
+    }
     const marketing = await updateMarketingVisibility(videoId, { visibility: nextVisibility, indexable: nextIndexable });
     if (marketing) await revalidateMarketingPublication(videoId);
     if (marketing) return NextResponse.json({ ok: true, video: { id: marketing.job_id, visibility: marketing.visibility, indexable: marketing.indexable } });
     values.push(videoId);
+    const idParam = values.length;
+    const publishing = nextVisibility === 'public' || nextIndexable === true;
+    let publicationGuard = '';
+    if (publishing) {
+      values.push(...protectedSourceValues);
+      publicationGuard = `AND NOT ${requiresMarketingCopy(idParam + 1)}`;
+    }
     const rows = await query<VisibilityUpdateRow>(
       `
         UPDATE app_jobs
         SET ${updates.join(', ')}, updated_at = NOW()
-        WHERE job_id = $${values.length}
+        WHERE job_id = $${idParam} ${publicationGuard}
         RETURNING job_id, visibility, indexable
       `,
       values
     );
     const updated = rows[0];
     if (!updated) {
+      if (publishing && (await query('SELECT 1 FROM app_jobs WHERE job_id = $1', [videoId])).length) {
+        return NextResponse.json({ ok: false, error: 'Publish an approved copy through Marketing Media.' }, { status: 409 });
+      }
       return NextResponse.json({ ok: false, error: 'Video not found' }, { status: 404 });
     }
     return NextResponse.json({
