@@ -1,3 +1,5 @@
+// Keyvo does not offer HappyWan, so this upstream import contract runs on the unfiltered catalog.
+import './helpers/keyvo-unfiltered-catalog';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';

@@ -7,7 +7,11 @@ export const CREDIT_REVERSAL_SQL = `COALESCE(metadata ->> 'reason', '') IN (
 
 export const RENDER_CHARGE_SQL = `type = 'charge' AND NOT (${CREDIT_REVERSAL_SQL})`;
 
+/**
+ * Admin metrics sum receipt amounts, so legacy foreign-currency receipts (e.g. EUR) stay out of them. Upstream keeps USD
+ * only; Keyvo's receipts default to CNY (billing-receipts-schema.ts), so CNY receipts must count as well.
+ */
 export function adminUsdReceiptSql(alias?: 'r'): string {
   const currency = alias ? `${alias}.currency` : 'currency';
-  return `(${currency} IS NULL OR UPPER(${currency}) = 'USD')`;
+  return `(${currency} IS NULL OR UPPER(${currency}) IN ('USD', 'CNY'))`;
 }

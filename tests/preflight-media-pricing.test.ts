@@ -210,8 +210,9 @@ test('H3 Max reference preflight explains a lone start frame before reading medi
   });
 
   assert.equal(result.ok, false);
-  assert.equal(result.error?.code, 'H3_MAX_REFERENCE_REQUIRED');
-  assert.match(result.error?.message ?? '', /Image → Video/);
+  // Keyvo runs H3-Max on MiniMax's own V2 API: its reference mode has no start frame, so the request is refused as invalid
+  // before any media read or quote (upstream's Fal route answers with the H3_MAX_REFERENCE_REQUIRED guidance code).
+  assert.equal(result.error?.code, 'PREFLIGHT_REQUEST_INVALID');
 });
 
 test('public preflight rejects client-declared H3 Max reference-token facts', async () => {
