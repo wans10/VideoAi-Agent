@@ -41,6 +41,9 @@ export const OFFICIAL_LIST_PRICED_ENGINE_IDS: ReadonlySet<string> = new Set([
   'wan-3',
   'wan-3-prime',
   'happy-horse-1-1',
+  // HappyWan / HappyWan Prime (owner request 2026-12-10): input video + output seconds at Bailian's list rates.
+  'happywan',
+  'happywan-prime',
   'qwen-image-3-0',
   'qwen-image-3-0-pro',
   // Kling Image 4.0 on Bailian (cn-beijing) only; the Fal route keeps its exact tariff cells.

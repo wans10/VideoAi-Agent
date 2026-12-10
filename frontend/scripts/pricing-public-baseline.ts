@@ -296,6 +296,18 @@ async function main(): Promise<void> {
     throw new Error('Invalid Keyvo Seedream Flash unit public pricing transition.');
   }
   const appliedSeedreamFlashUnit = new Set<string>();
+  // Keyvo HappyWan through Bailian (2026-12-10): official list x 0.8 makes the model-page default rows exact.
+  const keyvoHappyWan = JSON.parse(await readFile(new URL('../../tests/fixtures/keyvo-happywan-bailian-public-pricing-2026-12-10.json', import.meta.url), 'utf8')) as {
+    changes: Array<{ previous: typeof rows[number]; current: typeof rows[number] }>;
+  };
+  const keyvoHappyWanChanges = new Map(keyvoHappyWan.changes.map(row => [row.previous.id, row]));
+  if (keyvoHappyWanChanges.size !== 2 || keyvoHappyWan.changes.length !== 2
+    || keyvoHappyWan.changes.some(({ previous, current }) => previous.id !== current.id || previous.engineId !== current.engineId
+      || !['happywan', 'happywan-prime'].includes(current.engineId) || previous.status !== 'unavailable'
+      || current.status !== 'exact' || current.surface !== 'model-page')) {
+    throw new Error('Invalid Keyvo HappyWan Bailian public pricing transition.');
+  }
+  const appliedKeyvoHappyWan = new Set<string>();
   const byId = new Map(fixture.rows.map((row) => [row.id, row]));
   const expected = fixture.rows.map((row) => {
     const standardId = row.id.replace(/:(plus|pro):/u, ':member:');
@@ -480,9 +492,17 @@ async function main(): Promise<void> {
       appliedSeedreamFlashUnit.add(row.id);
       return change.current;
     })
+    .map(row => {
+      const change = keyvoHappyWanChanges.get(row.id);
+      if (!change) return row;
+      if (!isDeepStrictEqual(row, change.previous)) throw new Error(`Keyvo HappyWan change does not match the previous row: ${row.id}`);
+      appliedKeyvoHappyWan.add(row.id);
+      return change.current;
+    })
     .sort((left, right) => left.id.localeCompare(right.id));
   if (!appliedKeyvo4kChange) throw new Error('Missing Keyvo Seedance 4K public pricing scenario.');
   if (appliedSeedreamFlashUnit.size !== seedreamFlashUnitChanges.size) throw new Error('Missing Keyvo Seedream Flash unit pricing scenario.');
+  if (appliedKeyvoHappyWan.size !== keyvoHappyWanChanges.size) throw new Error('Missing Keyvo HappyWan Bailian pricing scenario.');
   if (appliedKeyvoChanges.size !== keyvoChanges.size) throw new Error('Missing Keyvo H3 transition scenario.');
   if (appliedOfficialChanges.size !== officialChanges.size) throw new Error('Missing Keyvo official list pricing scenario.');
   if (appliedOfficialRetirements.size !== officialRetiredRows.size) throw new Error('Missing Keyvo official list retired scenario.');

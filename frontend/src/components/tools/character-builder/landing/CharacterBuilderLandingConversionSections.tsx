@@ -2,12 +2,18 @@ import { ArrowUpRight } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
 import type { CharacterBuilderLandingContent } from './character-builder-landing-assets';
 import styles from './CharacterStudioLanding.module.css';
+import { filterKeyvoAvailableLinks } from '@/config/keyvo-public-links';
 
 export function CharacterBuilderRelatedSection({ content }: { content: CharacterBuilderLandingContent }) {
+  // Keyvo: no link to a route it answers with 404 (hidden tools, unpublished models, the upstream blog).
+  const guideLinks = filterKeyvoAvailableLinks(content.related.guideLinks);
+  const workflowLinks = filterKeyvoAvailableLinks(content.related.workflowLinks);
   return <section className={styles.related}><div className={styles.container}>
-    <p className={styles.eyebrow}>{content.related.guidesTitle}</p>
-    <div>{content.related.guideLinks.map(link => <Link key={link.href} href={link.href}>{link.label}<ArrowUpRight size={20} aria-hidden="true" /></Link>)}</div>
-    <nav className={styles.workflowLinks} aria-label={content.related.workflowTitle}>{content.related.workflowLinks.map(link => <Link key={link.href} href={link.href}>{link.label}<ArrowUpRight size={14} aria-hidden="true" /></Link>)}</nav>
+    {guideLinks.length ? <>
+      <p className={styles.eyebrow}>{content.related.guidesTitle}</p>
+      <div>{guideLinks.map(link => <Link key={link.href} href={link.href}>{link.label}<ArrowUpRight size={20} aria-hidden="true" /></Link>)}</div>
+    </> : null}
+    <nav className={styles.workflowLinks} aria-label={content.related.workflowTitle}>{workflowLinks.map(link => <Link key={link.href} href={link.href}>{link.label}<ArrowUpRight size={14} aria-hidden="true" /></Link>)}</nav>
   </div></section>;
 }
 

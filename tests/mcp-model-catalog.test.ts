@@ -64,7 +64,13 @@ function deps(engines: EngineCaps[], surfaces: Record<string, 'video' | 'image' 
   };
 }
 
-function realRegistryDeps(falApiKey = ENV.FAL_API_KEY): AgentModelCatalogDeps {
+// Keyvo runs HappyWan on Alibaba Bailian (2026-12-10); these production switches make it executable without Fal.
+const KEYVO_BAILIAN_ENV = {
+  LLMHUB_API_KEY: '', ALIBABA_MODEL_STUDIO_ENABLED: 'true', ALIBABA_MODEL_STUDIO_API_KEY: 'test-bailian-key',
+  ALIBABA_MODEL_STUDIO_ADMIN_ONLY: 'false', ALIBABA_MODEL_STUDIO_PUBLIC_ROUTING_ENABLED: 'true',
+};
+
+function realRegistryDeps(falApiKey = ENV.FAL_API_KEY, providerEnv: Record<string, string> = { LLMHUB_API_KEY: '' }): AgentModelCatalogDeps {
   const entries = listFalEngines();
   const environment = () => ({
     bytePlusEnabled: ENV.BYTEPLUS_ARK_ENABLED === 'true',
@@ -72,7 +78,7 @@ function realRegistryDeps(falApiKey = ENV.FAL_API_KEY): AgentModelCatalogDeps {
     bytePlusLasApiKey: ENV.BYTEPLUS_LAS_API_KEY,
     bytePlusLasEnabled: (ENV as typeof ENV & { SEEDANCE_2_5_LAS_ENABLED?: string }).SEEDANCE_2_5_LAS_ENABLED === 'true',
     falApiKey,
-    providerEnv: { LLMHUB_API_KEY: '' },
+    providerEnv,
   });
   return {
     async listEngines() {
@@ -277,7 +283,7 @@ test('catalog applies the requested result limit after capability filtering', as
 });
 
 test('catalog places executable HappyWan variants before Wan 3 and preserves exact lookup', async () => {
-  const source = realRegistryDeps('test-fal-key');
+  const source = realRegistryDeps('test-fal-key', KEYVO_BAILIAN_ENV);
   const engines = await source.listEngines();
   const ids = ['kling-3-pro', 'wan-3', 'kling-3-standard', 'happywan-prime', 'happywan', 'wan-3-prime'];
   const catalog = {
@@ -292,7 +298,7 @@ test('catalog places executable HappyWan variants before Wan 3 and preserves exa
 
 test('both HappyWan variants match 45 seconds in every mode, including source-timed Modify', async () => {
   const expected = new Set(['happywan', 'happywan-prime']);
-  const catalog = realRegistryDeps('test-fal-key');
+  const catalog = realRegistryDeps('test-fal-key', KEYVO_BAILIAN_ENV);
   for (const mode of ['t2v', 'i2v', 'ref2v', 'v2v', 'extend'] as const) {
     const matching = (await listAgentModels({ mode, maxDurationSec: 45 }, catalog))
       .filter((model) => expected.has(model.id));
@@ -304,7 +310,7 @@ test('both HappyWan variants match 45 seconds in every mode, including source-ti
 
 test('HappyWan discovery reflects image guide fields in each mode', async () => {
   const ids = ['happywan', 'happywan-prime'];
-  const catalog = realRegistryDeps('test-fal-key');
+  const catalog = realRegistryDeps('test-fal-key', KEYVO_BAILIAN_ENV);
   for (const mode of ['t2v', 'i2v', 'ref2v', 'v2v', 'extend'] as const) {
     const matches = await listAgentModels({ mode, referenceImages: true }, catalog);
     const matchingIds = matches.filter(({ id }) => ids.includes(id)).map(({ id }) => id);

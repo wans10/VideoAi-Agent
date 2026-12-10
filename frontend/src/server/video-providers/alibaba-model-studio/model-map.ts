@@ -17,8 +17,10 @@ export type AlibabaModelRoute = {
     | 'happyhorse-1.1-t2v'
     | 'happyhorse-1.1-i2v'
     | 'happyhorse-1.1-r2v'
+    | 'happywan'
+    | 'happywan-prime'
     | BailianHostedModel;
-  family: 'wan3' | 'happyhorse11' | BailianHostedFamily;
+  family: 'wan3' | 'happyhorse11' | 'happywan' | BailianHostedFamily;
   mode: AlibabaVideoMode;
   fallbackCompatible: boolean;
   /** Bailian-hosted Kling tier (std 720P / pro 1080P / 4k). */
@@ -37,8 +39,20 @@ const HAPPY_HORSE_MODELS: Partial<Record<AlibabaVideoMode, AlibabaModelRoute['mo
   ref2v: 'happyhorse-1.1-r2v',
 };
 
+// Keyvo: HappyWan / HappyWan Prime (happywan-video-generation-api-reference, cn-beijing, checked 2026-12-10). One model
+// ID serves every mode; `parameters.reference_task_type` selects reference / edit / extend. Workspace host only.
+const HAPPYWAN_MODELS = new Map<string, AlibabaModelRoute['model']>([
+  ['happywan', 'happywan'],
+  ['happywan-prime', 'happywan-prime'],
+]);
+
 export function resolveAlibabaModelRoute(engineId: string, mode: string): AlibabaModelRoute | null {
   const normalizedMode = mode as AlibabaVideoMode;
+  const happyWanModel = HAPPYWAN_MODELS.get(engineId);
+  if (happyWanModel && WAN_MODES.has(normalizedMode)) {
+    // Keyvo has no Fal account: a refused HappyWan submission is refunded, never retried elsewhere.
+    return { model: happyWanModel, family: 'happywan', mode: normalizedMode, fallbackCompatible: false };
+  }
   const wanModel = WAN_MODELS.get(engineId);
   if (wanModel && WAN_MODES.has(normalizedMode)) {
     return {
@@ -82,9 +96,9 @@ export function isAlibabaThirdPartyRoute(route: Pick<AlibabaModelRoute, 'family'
     || route?.family === 'kling_v4' || route?.family === 'minimax_h3';
 }
 
-/** First-party Alibaba engines (Wan 3, HappyHorse 1.1). Bailian-hosted Kling/MiniMax are routed by bailian-routing. */
+/** First-party Alibaba engines (Wan 3, HappyHorse 1.1, HappyWan). Bailian-hosted Kling/MiniMax are routed by bailian-routing. */
 export function isAlibabaDirectEngine(engineId: string): boolean {
-  return WAN_MODELS.has(engineId) || engineId === 'happy-horse-1-1';
+  return WAN_MODELS.has(engineId) || engineId === 'happy-horse-1-1' || HAPPYWAN_MODELS.has(engineId);
 }
 
 export function isAlibabaDirectModeSupported(engineId: string, mode: string): boolean {

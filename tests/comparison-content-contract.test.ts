@@ -11,7 +11,7 @@ import { isPublishedComparisonSlug } from '../frontend/lib/compare-hub/data.ts';
 import { getIndexableComparisonLocales } from '../frontend/lib/compare-hub/indexation.ts';
 import { normalizeLegacyBrandDeep } from '../frontend/lib/seo/brand-text.ts';
 import { buildSeoMetadata } from '../frontend/lib/seo/metadata.ts';
-import { comparisonInvolvesHiddenModel } from './helpers/keyvo-hidden-comparisons.ts';
+import { comparisonInvolvesHiddenModel, comparisonMayLackZh } from './helpers/keyvo-hidden-comparisons.ts';
 import type { ComparePageContentDocument } from '../frontend/app/(localized)/[locale]/(marketing)/ai-video-engines/[slug]/_lib/compare-page-overrides-types.ts';
 
 const CONTENT_DIR = path.join(process.cwd(), 'content', 'comparisons');
@@ -129,7 +129,7 @@ function loadGenericMetadataFallbacks(locale: (typeof LOCALES)[number]): Record<
 
 test('comparison documents are dynamically discovered with unique identities and required locales', () => {
   const files = contentFiles();
-  assert.equal(files.length, 84); // Includes five HappyWan comparisons (en/fr/es only; hidden on Keyvo).
+  assert.equal(files.length, 84); // Includes five HappyWan comparisons (en/fr/es only; comparison routes 404 on Keyvo).
   const identities = new Set<string>();
 
   for (const fileName of files) {
@@ -137,8 +137,8 @@ test('comparison documents are dynamically discovered with unique identities and
     assert.equal(document.slug, fileName.slice(0, -'.json'.length));
     assert.deepEqual(
       Object.keys(document).sort(),
-      // Upstream ships its HappyWan comparisons without zh; Keyvo does not publish comparisons toward models it does not offer.
-      comparisonInvolvesHiddenModel(document.slug) && !('zh' in document) ? ['en', 'es', 'fr', 'slug'] : ['en', 'es', 'fr', 'slug', 'zh'],
+      // Upstream ships its HappyWan comparisons without zh; Keyvo answers comparison routes with 404, so they need none.
+      comparisonMayLackZh(document.slug) && !('zh' in document) ? ['en', 'es', 'fr', 'slug'] : ['en', 'es', 'fr', 'slug', 'zh'],
     );
     assert.equal(identities.has(document.slug), false, `duplicate comparison identity ${document.slug}`);
     identities.add(document.slug);

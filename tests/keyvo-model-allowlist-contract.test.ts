@@ -26,6 +26,8 @@ const OWNER_OFFERED_ENGINE_IDS = [
   'kling-3-standard', 'kling-3-pro',
   'kling-o3-standard', 'kling-o3-pro',
   'wan-3', 'wan-3-prime', 'happy-horse-1-1',
+  // Owner request 2026-12-10: HappyWan / HappyWan Prime through Alibaba Bailian.
+  'happywan', 'happywan-prime',
   'minimax-h3', 'minimax-h3-max',
   'qwen-image-3-0', 'qwen-image-3-0-pro',
   // Owner 2026-12-05: Kling Image 4.0 is public and runs on Alibaba Bailian (no Fal fallback).

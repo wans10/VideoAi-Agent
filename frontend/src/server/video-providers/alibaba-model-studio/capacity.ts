@@ -35,6 +35,10 @@ export const ALIBABA_SUBMIT_RATE_LIMITS: Readonly<Record<string, RateWindow>> = 
   'happyhorse-1.1-t2v': { limit: 5, windowMs: 1_000 },
   'happyhorse-1.1-i2v': { limit: 5, windowMs: 1_000 },
   'happyhorse-1.1-r2v': { limit: 5, windowMs: 1_000 },
+  // HappyWan (rate-limit.md, checked 2026-12-10): asynchronous dynamic limits by concurrency only, no documented RPS;
+  // a conservative submit window keeps bursts off the 20-RPS task API.
+  happywan: { limit: 5, windowMs: 1_000 },
+  'happywan-prime': { limit: 5, windowMs: 1_000 },
   'qwen-image-3.0': { limit: 20, windowMs: 60_000 },
   'qwen-image-3.0-pro': { limit: 5, windowMs: 60_000 },
   [BAILIAN_KLING_TURBO_MODEL]: { limit: 300, windowMs: 60_000 },
@@ -53,6 +57,10 @@ export const ALIBABA_VIDEO_CONCURRENCY_LIMITS: Readonly<Record<string, number>> 
   'happyhorse-1.1-t2v': 5,
   'happyhorse-1.1-i2v': 5,
   'happyhorse-1.1-r2v': 5,
+  // HappyWan base concurrency (rate-limit.md, checked 2026-12-10): 5 for tier 1 accounts (1 for personal-certified
+  // accounts, which Alibaba enforces with 429). Prime may float higher; the local guard stays at the base value.
+  happywan: 5,
+  'happywan-prime': 5,
   [BAILIAN_KLING_V4_MODEL]: 10,
 };
 

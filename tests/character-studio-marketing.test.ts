@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { build } from 'esbuild';
 import { mountToolFixture } from './helpers/tool-selection-fixture';
+import { isKeyvoUnavailablePublicHref } from '../frontend/config/keyvo-public-links';
 import { buildSeoMetadata } from '../frontend/lib/seo/metadata';
 import { buildFAQJsonLd } from '../frontend/components/seo/FAQSchema';
 import { buildToolHowToJsonLd } from '../frontend/src/components/tools/landing/tool-marketing-json-ld';
@@ -48,7 +49,10 @@ for (const [index, locale] of files.entries()) {
       assert.deepEqual([...doc.querySelectorAll('details summary')].map((node: any) => node.textContent.slice(0, -1)), faq.mainEntity.map((item: any) => item.name));
       const howTo = buildToolHowToJsonLd({ canonicalUrl: String(metadata.alternates?.canonical), name: c.meta.howToTitle, description: c.meta.howToDescription, steps: c.howItWorks.steps });
       assert.equal(howTo.step.length, 3);
-      for (const link of c.related.guideLinks) assert.ok(doc.querySelector(`a[href="${link.href}"]`));
+      // Keyvo: guide links to routes it answers with 404 are dropped; every servable one survives.
+      for (const link of c.related.guideLinks) {
+        assert.equal(Boolean(doc.querySelector(`a[href="${link.href}"]`)), !isKeyvoUnavailablePublicHref(link.href), link.href);
+      }
       assert.ok(doc.querySelector('a[href="/app/tools/character-builder"][data-analytics-event="tool_cta_click"]'));
       assert.equal(doc.querySelector('#recast a[data-analytics-event="tool_cta_click"]').getAttribute('href'), '/app/tools/character-builder?mode=recast');
       assert.equal(f.w.requests.length, 0);

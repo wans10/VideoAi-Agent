@@ -4,6 +4,7 @@ import { promises as fs } from 'node:fs';
 import { isDatabaseConfigured } from '@/lib/db';
 import { getPublicVideosByIds } from '@/server/videos';
 import type { EngineKeySpecsEntry, EngineKeySpecsFile, EngineScore, EngineScoresFile, ShowdownEntry } from './compare-page-types';
+import { applyKeyvoKeySpecOverrides } from '@/config/keyvo-key-spec-overrides';
 
 export async function loadEngineScores(): Promise<Map<string, EngineScore>> {
   const candidates = [
@@ -45,7 +46,7 @@ export async function loadEngineKeySpecs(): Promise<Map<string, EngineKeySpecsEn
           map.set(key, {
             modelSlug: entry.modelSlug,
             engineId: entry.engineId,
-            keySpecs: entry.keySpecs,
+            keySpecs: applyKeyvoKeySpecOverrides(key, entry.keySpecs),
             sources: entry.sources,
           });
         }

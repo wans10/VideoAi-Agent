@@ -57,9 +57,11 @@ test('published V4 adds exactly one menu card while retaining the current launch
   const previous = buildMarketingModelMenu(models);
   models.find(model => model.id === 'kling-v4')!.publication.model.indexable = true;
   const menu = buildMarketingModelMenu(models);
-  // seedance-2-5-flash is registry-only on Keyvo (unoffered), so the newly published V4 leads discovery here.
+  // seedance-2-5-flash is registry-only on Keyvo (unoffered), so V4 follows HappyWan directly (upstream: HappyWan,
+  // Seedance 2.5 Flash, V4).
   assert.equal(menu.some(item => item.slug === 'seedance-2-5-flash'), false);
-  assert.equal(menu[0]?.slug, 'kling-v4', 'The newly published V4 leads discovery without displacing older routes');
+  assert.deepEqual(menu.slice(0, 2).map(({ slug }) => slug), ['happywan', 'kling-v4'],
+    'The newly published V4 follows the HappyWan launch without displacing older routes');
   assert.equal(menu.filter(item => item.slug === 'kling-v4').length, 1);
   assert.equal(menu.find(item => item.slug === 'kling-v4')?.badge, undefined);
   assert.equal(menu.find(item => item.slug === 'kling-v4')?.brandId, 'kling');

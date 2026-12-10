@@ -53,7 +53,7 @@ export function catalogSupplierReference(context: PricingContext): CatalogSuppli
   } else if (engine.providerMeta?.provider === 'google_vertex_image' || engine.id === 'gemini-omni-flash') {
     referenceProvider = engine.id === 'gemini-omni-flash' ? 'google_vertex_omni_direct' : 'google_vertex_image';
     sourceUrl = 'https://cloud.google.com/vertex-ai/generative-ai/pricing';
-  } else if (engine.id === 'wan-3' || engine.id === 'wan-3-prime') {
+  } else if (engine.id === 'wan-3' || engine.id === 'wan-3-prime' || isHappyWanEngineId(engine.id)) {
     referenceProvider = 'alibaba_model_studio';
     sourceUrl = 'https://help.aliyun.com/en/model-studio/model-pricing';
   } else if (engine.id === 'minimax-h3-max') {

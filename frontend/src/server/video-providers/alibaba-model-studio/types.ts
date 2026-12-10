@@ -32,8 +32,11 @@ export type AlibabaVideoPayload = {
     media?: AlibabaMedia[];
   };
   parameters: {
+    /** HappyWan only: auto (t2v / i2v), reference, edit or extend. */
+    reference_task_type?: 'auto' | 'reference' | 'edit' | 'extend';
     resolution: AlibabaVideoResolution;
     ratio?: string;
+    /** Seconds; HappyWan edit sends -1 (the output follows the source video). */
     duration: number;
     audio?: boolean;
     prompt_extend?: boolean;

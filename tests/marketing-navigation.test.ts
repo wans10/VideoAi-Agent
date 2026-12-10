@@ -76,9 +76,10 @@ test('model menus share the localized launch badges with none on comparisons', (
     .filter(({ badge }) => badge === 'new')
     .map(({ key }) => key);
 
-  // Upstream badges three launch models (HappyWan, Seedance 2.5 Flash, Kling 4.0 Flash). Keyvo offers no HappyWan
-  // and keeps Seedance 2.5 Flash's model page unpublished, so only Kling 4.0 Flash keeps its launch badge.
+  // Upstream badges three launch models (HappyWan, Seedance 2.5 Flash, Kling 4.0 Flash). Keyvo offers HappyWan on
+  // Bailian (2026-12-10) and keeps Seedance 2.5 Flash's model page unpublished.
   assert.deepEqual(badgedEntries, [
+    'happywan',
     'kling-v4-flash',
   ]);
   assert.deepEqual(FOOTER_MODELS.filter(item => item.badge).map(item => item.key), badgedEntries);
@@ -214,8 +215,8 @@ test('examples navigation exposes discoverable families without promoting archiv
   const examplesDropdown = MARKETING_NAV_DROPDOWNS.examples;
   assert.equal(examplesDropdown?.desktopColumns, 2);
   // The Veo family is admin-tier on the owner allowlist (2026-11-14): customers never see it in navigation.
-  // HappyWan and LTX are not in keyvo-visible-families.json, so they stay out of the Keyvo dropdown.
-  assert.deepEqual(examplesDropdown?.items.map((item) => item.key), ['all-examples', 'kling', 'seedance', 'wan', 'hailuo']);
+  // LTX is not in keyvo-visible-families.json, so it stays out of the Keyvo dropdown; HappyWan is offered (2026-12-10).
+  assert.deepEqual(examplesDropdown?.items.map((item) => item.key), ['all-examples', 'happywan', 'kling', 'seedance', 'wan', 'hailuo']);
   assert.equal(hrefPath(examplesDropdown?.items[0].href), '/examples');
   assert.equal(examplesDropdown?.allLinkInItems, true, 'the root gallery is a primary entry instead of a duplicate heading action');
   for (const locale of ['en', 'fr', 'es']) {
@@ -224,7 +225,7 @@ test('examples navigation exposes discoverable families without promoting archiv
     assert.match(copy.examples.descriptions['all-examples'], /prompt/i);
   }
   const allEntries = [...examplesDropdown!.items, ...examplesDropdown!.sections!.flatMap(section => section.items)];
-  assert.deepEqual(allEntries.map(item => item.key).sort(), ['all-examples','seedance','kling','wan','happy-horse','hailuo'].sort());
+  assert.deepEqual(allEntries.map(item => item.key).sort(), ['all-examples','happywan','seedance','kling','wan','happy-horse','hailuo'].sort());
   // Upstream lists grok and flux as sections; both families are outside keyvo-visible-families.json.
   assert.equal(allEntries.some(item => ['grok', 'flux'].includes(item.key)), false, 'grok and flux are hidden on Keyvo');
   assert.equal(new Set(allEntries.map(item => item.key)).size, allEntries.length);
@@ -246,17 +247,16 @@ test('marketing footer projects the current bounded model menu instead of a seco
 });
 
 test('marketing footer leads with the Keyvo-offered launch models and keeps their capacities', () => {
-  // HappyWan, FLUX 3 Max, Veo 3.1 (admin tier), LTX 2.5 Pro and Seedance 2.5 Flash (page unpublished) are hidden on Keyvo.
+  // FLUX 3 Max, Veo 3.1 (admin tier), LTX 2.5 Pro and Seedance 2.5 Flash (page unpublished) are hidden on Keyvo.
   // The footer is a select() over the Keyvo-filtered navigation projection, so only offered models survive.
   assert.deepEqual(FOOTER_MODELS.map(item => item.key), [
-    'kling-v4-flash', 'kling-v4', 'minimax-h3', 'seedance-2-5', 'wan-3',
+    'happywan', 'kling-v4-flash', 'kling-v4', 'minimax-h3', 'seedance-2-5', 'wan-3',
   ]);
-  assert.equal(FOOTER_MODELS.some(item => item.key === 'happywan'), false);
   assert.deepEqual(FOOTER_MODELS.find(item => item.key === 'kling-v4')?.href, {
     pathname: '/models/[slug]', params: { slug: 'kling-v4' },
   });
   assert.deepEqual(FOOTER_EXAMPLES.map(item => item.key), [
-    'kling', 'seedance', 'wan', 'hailuo',
+    'happywan', 'kling', 'seedance', 'wan', 'hailuo',
   ]);
 });
 

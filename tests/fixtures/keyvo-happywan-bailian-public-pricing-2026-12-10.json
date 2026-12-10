@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "generatedFrom": "keyvo-happywan-bailian-official-list-80",
+  "note": "Keyvo routes HappyWan through Alibaba Model Studio (Bailian) and prices it at the official cn-beijing list price x 0.8 without an active customer tariff. Only the model-page default rows become exact; offline estimator, Product offer and pricing-hub rows stay unavailable.",
+  "changes": [
+    {
+      "previous": { "id": "model-page:happywan-prime:default", "surface": "model-page", "engineId": "happywan-prime", "status": "unavailable" },
+      "current": {
+        "id": "model-page:happywan-prime:default", "surface": "model-page", "engineId": "happywan-prime", "status": "exact",
+        "currency": "USD", "vendorSubtotalCents": 113, "marginCents": 0, "discountCents": 0, "customerTotalCents": 90,
+        "unit": "sec", "quantity": 5, "compatibilityProfile": "standard"
+      }
+    },
+    {
+      "previous": { "id": "model-page:happywan:default", "surface": "model-page", "engineId": "happywan", "status": "unavailable" },
+      "current": {
+        "id": "model-page:happywan:default", "surface": "model-page", "engineId": "happywan", "status": "exact",
+        "currency": "USD", "vendorSubtotalCents": 75, "marginCents": 0, "discountCents": 0, "customerTotalCents": 60,
+        "unit": "sec", "quantity": 5, "compatibilityProfile": "standard"
+      }
+    }
+  ]
+}

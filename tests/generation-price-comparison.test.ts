@@ -181,7 +181,7 @@ test('each validated model keeps its own cheapest setup while model choice follo
   const shortlist = await recommend(requested);
   assert.deepEqual(shortlist.options.map(option => option.modelId), requested.slice(0, 3));
   assert.deepEqual((await recommend()).options.map(option => option.modelId),
-    ['seedance-2-5', 'wan-3', 'minimax-h3'], 'current Create recommendations (Keyvo does not offer HappyWan, so its slot falls to MiniMax H3)');
+    ['happywan', 'seedance-2-5', 'wan-3'], 'current Create recommendations (Keyvo offers HappyWan through Bailian since 2026-12-10)');
   assert.deepEqual((await recommend(requested, 156)).options.map(option => option.modelId), ['wan-3','minimax-h3','minimax-h3-max']);
   const cheapest = await compareGenerationPrices({...input, modelOrder: 'lowest_price', candidateModelIds: requested}, actor, deps);
   assert.deepEqual(cheapest.options.map(option => option.modelId), ['wan-3', 'wan-3-prime']);

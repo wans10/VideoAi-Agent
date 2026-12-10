@@ -1,3 +1,4 @@
+import { keyvoServableWatchHref } from '@/server/keyvo-watch-links';
 import { z } from 'zod';
 import { buildVideoWatchPath } from '@/lib/video-seo-canonical';
 import { buildCinematicCapabilities, type CinematicCapabilities } from './model-page-capabilities';
@@ -147,7 +148,7 @@ export function buildCinematicPresentation(content: ModelCinematicContent | null
       }
       params.set('lang', locale);
       const href = `/app?${params}`;
-      assets.push({ ...proof, title, engineId: content.modelSlug, metadataLabel: '', watchHref: proof.jobId ? buildVideoWatchPath(proof.jobId) : undefined,
+      assets.push({ ...proof, title, engineId: content.modelSlug, metadataLabel: '', watchHref: proof.jobId ? keyvoServableWatchHref(buildVideoWatchPath(proof.jobId)) : undefined,
         originalVideoHref: proof.jobId ? undefined : proof.clip.src,
         promptLanguage: promptLanguageSchema.parse(proof.promptLanguage),
         videoCreation: { href, refineHref: `${href}&assistant=milo&refine=example` } });

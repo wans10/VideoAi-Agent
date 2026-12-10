@@ -35,6 +35,7 @@ import { createWanMediaTransport } from '@/server/video-providers/alibaba-model-
 import type { createOwnedMediaReadUrl } from '@/server/owned-media-read-access';
 import { sanitizeProviderMediaDiagnostics } from '@/server/provider-media-diagnostics';
 import { resolveWanMediaInputs } from '@/lib/video-routing/wan-media';
+import { resolveHappyWanBailianMedia } from '@/lib/video-routing/happywan-media';
 import {
   createProviderAttempt, ProviderAttemptAlreadyClaimed,
   linkProviderFallbackAttempt,
@@ -348,7 +349,19 @@ async function submitAlibabaModelStudioGenerateTaskWithCapacity(
   if (!route) {
     return { ok: false, status: 400, body: { ok: false, error: 'ALIBABA_MODEL_MODE_UNSUPPORTED' } };
   }
-  const media = resolveWanMediaInputs({ imageUrl: params.imageUrl, falPayload: params.falPayload });
+  let media: ReturnType<typeof resolveWanMediaInputs>;
+  try {
+    media = route.family === 'happywan'
+      // Keyvo: HappyWan keeps the user's media order and repeated clips (图1 / 视频1 addressing and billing).
+      ? { ambiguousMedia: false, ...resolveHappyWanBailianMedia(params.falPayload) }
+      : resolveWanMediaInputs({ imageUrl: params.imageUrl, falPayload: params.falPayload });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : 'Invalid HappyWan media.';
+    await failJobAndRollback({ ...params, message, queryFn, onlyBeforeSubmission: true,
+      withFailureSettlementFn: deps.withFailureSettlementFn,
+      rollbackPendingPaymentFn: deps.rollbackPendingPaymentFn ?? rollbackPendingPayment });
+    return { ok: false, status: 400, body: { ok: false, error: 'ENGINE_CONSTRAINT', message } };
+  }
   const resolution = params.effectiveResolution ?? params.falPayload.resolution ?? '720p';
   const estimate = estimateAlibabaProviderCost({
     engineId: params.engineId,

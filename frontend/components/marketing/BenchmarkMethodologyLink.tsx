@@ -3,6 +3,7 @@ import { FlaskConical } from 'lucide-react';
 import type { AppLocale } from '@/i18n/locales';
 import { Link } from '@/i18n/navigation';
 import { localizePathFromEnglish } from '@/lib/i18n/paths';
+import { isKeyvoCompareHidden } from '@/config/keyvo-model-visibility';
 
 const LABELS: Record<AppLocale, string> = {
   en: 'How we benchmark',
@@ -20,6 +21,8 @@ export function BenchmarkMethodologyLink({
   variant?: 'inline' | 'pill';
   className?: string;
 }) {
+  // Keyvo answers /benchmarks with 404, so the methodology link is not offered.
+  if (isKeyvoCompareHidden()) return null;
   return (
     <Link
       href={localizePathFromEnglish(locale, '/benchmarks')}

@@ -3,6 +3,12 @@ import type { AppLocale } from '@/i18n/locales';
 import type { ResolvedEditorialProfile } from '@/lib/editorial/profile';
 import { localizePathFromEnglish } from '@/lib/i18n/paths';
 import type { AboutCopy } from '../_lib/about-copy';
+import { isKeyvoUnavailablePublicHref } from '@/config/keyvo-public-links';
+import { isKeyvoServableWatchHref } from '@/server/keyvo-watch-links';
+
+// Keyvo: drop links to routes it answers with 404 (benchmarks, blog, upstream watch pages).
+const isOpenableHref = (href: LocalizedLinkHref | string) => !isKeyvoUnavailablePublicHref(href)
+  && (typeof href !== 'string' || !href.startsWith('/video/') || isKeyvoServableWatchHref(href));
 
 export function AboutView({
   copy,
@@ -44,7 +50,7 @@ export function AboutView({
             <p className="text-base leading-7 text-text-secondary">{copy.identity.body}</p>
             <h3 className="mt-5 text-sm font-semibold text-text-primary">{copy.work.title}</h3>
             <ul className="mt-2 space-y-2 text-sm text-text-secondary">
-              {copy.work.items.map((item) => (
+              {copy.work.items.filter((item) => isOpenableHref(item.href)).map((item) => (
                 <li key={item.href}>
                   <a href={item.href} className="underline underline-offset-4 hover:text-brand">{item.label}</a>
                 </li>
@@ -69,7 +75,7 @@ export function AboutView({
       </section>
 
       <nav aria-label={copy.hero.eyebrow} className="flex flex-wrap gap-3">
-        {links.map((item) => (
+        {links.filter((link) => isOpenableHref(link.href)).map((item) => (
           <Link
             key={item.label}
             href={item.href}

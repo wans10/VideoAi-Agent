@@ -324,10 +324,12 @@
   "examples": {
     "modelSlug": "seedream-5-0-pro",
     "section": {
-      "title": "Seedream 5.0 Pro 示例",
-      "intro": "探索真实的社区作品，了解 Seedream 5.0 Pro 在 VideoAI 工作流程中的表现。",
+      "title": "一个真实的人物瞬间，可直接用作首帧",
+      "intro": "这张 2K 原图由 Seedream 5.0 Pro 在 Keyvo 中生成。可以细看表情、发丝、面料和光线，再打开大图查看原图并复制完整的英文提示词。本示例为文生图。",
       "defaultCtaLabel": null,
-      "recreateLabel": null
+      "recreateLabel": "使用 Seedream 5.0 Pro 创作",
+      "afterGallery": "请以原尺寸检查人脸、手部和文字。可将原图保存为首帧，另行发起图生视频；在视频提示词中描述人物表演和镜头运动。",
+      "videoWorkflowLabel": "用 Seedance 2.5 体验图生视频"
     },
     "filters": [
       {
@@ -388,6 +390,12 @@
       }
     ],
     "fallbackItems": null,
-    "showWhenEmpty": false
+    "showWhenEmpty": false,
+    "editorialImages": [
+      {
+        "id": "pro-stay-curious",
+        "title": "STAY CURIOUS · 丰富表情与电影感光线"
+      }
+    ]
   }
 }

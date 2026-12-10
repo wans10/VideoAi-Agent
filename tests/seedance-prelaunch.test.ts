@@ -223,22 +223,23 @@ test('Seedance still leads the app menu while HappyWan leads marketing discovery
   // MiniMax-H3-Max is served on Keyvo again (MiniMax's own API), so it and the H3 vs H3 Max pair return to the nav.
   assert.deepEqual(
     MARKETING_NAV_MODELS.map((item) => item.key),
-    ['kling-v4-flash', 'kling-v4', 'minimax-h3', 'minimax-h3-max', 'seedance-2-5', 'kling-3-pro', 'wan-3', 'wan-3-prime', 'happy-horse-1-1'],
+    ['happywan', 'kling-v4-flash', 'kling-v4', 'minimax-h3', 'minimax-h3-max', 'seedance-2-5', 'kling-3-pro', 'wan-3', 'wan-3-prime', 'happy-horse-1-1'],
   );
   assert.deepEqual(
     MARKETING_NAV_COMPARE.map((item) => item.key),
-    ['kling-v4-vs-kling-v4-flash', 'kling-v4-vs-seedance-2-5', 'minimax-h3-vs-seedance-2-5', 'minimax-h3-vs-minimax-h3-max', 'seedance-2-5-vs-wan-3', 'wan-3-vs-wan-3-prime'],
+    ['happywan-vs-seedance-2-5', 'happywan-vs-wan-3', 'kling-v4-vs-kling-v4-flash', 'kling-v4-vs-seedance-2-5', 'minimax-h3-vs-seedance-2-5', 'minimax-h3-vs-minimax-h3-max', 'seedance-2-5-vs-wan-3', 'wan-3-vs-wan-3-prime'],
   );
   // The Seedance 2.5 Flash comparison stays unpublished while its Keyvo model page is unpublished.
-  assert.equal(MARKETING_NAV_COMPARE.length, 6);
+  assert.equal(MARKETING_NAV_COMPARE.length, 8);
   const expectedExampleFamilies = [
+    'happywan',
     'seedance',
     'kling',
     'wan',
     'happy-horse',
     'hailuo',
   ]; // the footer menu keeps Happy Horse (it left the priority list but stays in the full projection)
-  assert.deepEqual(MARKETING_NAV_EXAMPLES.map((item) => item.key), ['kling', 'seedance', 'wan', 'hailuo']);
+  assert.deepEqual(MARKETING_NAV_EXAMPLES.map((item) => item.key), ['happywan', 'kling', 'seedance', 'wan', 'hailuo']);
   assert.deepEqual(MARKETING_FOOTER_EXAMPLES.map((item) => item.key).sort(), expectedExampleFamilies.slice().sort());
   assert.equal(getExampleNavFamilyIds().includes('pika'), false);
   // Keyvo publishes a historical family route only where its visible-family list keeps it (keyvo-model-visibility.ts).
@@ -259,11 +260,12 @@ test('Seedance 1.5 Pro is retired while Seedance 2.0 keeps the primary alias and
 });
 
 test('Header model menu keeps H3 and the current P1 representatives in the bounded set', () => {
-  assert.deepEqual(MARKETING_NAV_MODELS.map((item) => item.key), ['kling-v4-flash', 'kling-v4', 'minimax-h3', 'minimax-h3-max', 'seedance-2-5', 'kling-3-pro', 'wan-3', 'wan-3-prime', 'happy-horse-1-1']);
+  assert.deepEqual(MARKETING_NAV_MODELS.map((item) => item.key), ['happywan', 'kling-v4-flash', 'kling-v4', 'minimax-h3', 'minimax-h3-max', 'seedance-2-5', 'kling-3-pro', 'wan-3', 'wan-3-prime', 'happy-horse-1-1']);
 });
 
 test('the Examples hub puts HappyWan first and keeps the remaining family order', () => {
   assert.deepEqual(orderExamplesHubFamilyIds(getExampleFamilyIds()), [
+    'happywan',
     'seedance',
     'kling',
     'wan',

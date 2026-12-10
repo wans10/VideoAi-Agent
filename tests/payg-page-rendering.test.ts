@@ -22,6 +22,7 @@ import {
   buildPayAsYouGoServiceJsonLd,
   buildPayAsYouGoWebApplicationJsonLd,
 } from '../frontend/app/(localized)/[locale]/(marketing)/pay-as-you-go-ai-video-generator/_lib/payg-jsonld.ts';
+import { keyvoServableWatchHref } from '../frontend/server/keyvo-watch-links';
 import { PAYG_FILM_PROGRAMME } from '../frontend/app/(localized)/[locale]/(marketing)/pay-as-you-go-ai-video-generator/_lib/payg-film-programme.ts';
 import type { PayAsYouGoShowcaseVideo } from '../frontend/app/(localized)/[locale]/(marketing)/pay-as-you-go-ai-video-generator/_lib/payg-video-showcase.ts';
 import { generateMetadata } from '../frontend/app/(localized)/[locale]/(marketing)/pay-as-you-go-ai-video-generator/page.tsx';
@@ -313,8 +314,11 @@ for (const locale of locales) {
           items.map(item => item.title), 'Every model variant and priced scenario survives in the closed server-rendered catalog');
         assert.ok(links.every(link => link.hasAttribute('href')));
       }
-      const film = doc.querySelector('header figure a');
-      assert.equal(film?.getAttribute('href')?.split('?')[0], '/video/seedance-2-5-california-pop-cursor-ad');
+      // Keyvo: the film links to its watch page only when the bundled snapshot serves it (otherwise a plain poster).
+      const filmLink = doc.querySelector('header figure a');
+      assert.equal(filmLink?.getAttribute('href')?.split('?')[0],
+        keyvoServableWatchHref('/video/seedance-2-5-california-pop-cursor-ad'));
+      const film = filmLink ?? doc.querySelector('header figure img')?.parentElement;
       assert.ok(film?.closest('div[data-nosnippet]'), 'The decorative film copy is excluded from Google snippets');
       const intro = [...doc.querySelectorAll('header p')].find(p => p.textContent === representative[locale].heroIntro);
       assert.ok(intro && !intro.closest('[data-nosnippet]'));

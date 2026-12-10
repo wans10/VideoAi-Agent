@@ -48,6 +48,9 @@ const HIDDEN_ROUTE_PREFIXES = [
   '/ai-video-engines',
   '/benchmarks',
   '/blog',
+  // Competitor comparisons are not published in zh (their pages answer 404 for zh), Keyvo's only public locale.
+  '/higgsfield-alternative',
+  '/openart-alternative',
   // Public landing pages of tools that have no provider on this deployment (KEYVO_FAL_FEATURES_HIDDEN).
   ...['angle', 'upscale', 'background-removal'].filter(isKeyvoToolDisabled).map((id) => `/tools/${id}`),
 ];
