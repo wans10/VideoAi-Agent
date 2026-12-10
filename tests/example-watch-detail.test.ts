@@ -79,7 +79,9 @@ test('public comparisons use the canonical price owner while prioritizing identi
  const detail=await projectExampleWatchDetail(video,null,context=>computeCanonicalPublicSnapshot(context,{pricingPolicy:{loadOverrides:async()=>({status:'loaded',rules:[],routingRules:[]})}}));
  // Keyvo 2026-11-13: current Prime quote = 22 s x 11.25 cents x 0.8 = 198 (the historical 401 stays the paid cost).
  assert.equal(detail?.quotes.find(quote=>quote.engineId==='wan-3-prime')?.amountCents,198);
- assert.equal(detail?.quotes.find(quote=>quote.engineId==='wan-3')?.amountCents,132);
+ // Keyvo 2026-12-10: HappyWan (Bailian 720p CNY 0.6/s x 0.8 x 22 s = CNY 10.56 = 132) now holds the identical-configuration
+ // proposal Wan 3 held at the same 132; upstream's discovery order puts HappyWan first.
+ assert.equal(detail?.quotes.find(quote=>quote.engineId==='happywan')?.amountCents,132);
  // Kling 4.0 became quotable on its official list (720p CNY 1.0/s x 0.8 x 22 s = CNY 17.60 = 220) and now
  // takes the third identical-configuration proposal that Seedance 2.5 held before.
  assert.equal(detail?.quotes.find(quote=>quote.engineId==='kling-v4')?.amountCents,220);

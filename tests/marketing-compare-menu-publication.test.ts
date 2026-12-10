@@ -226,7 +226,7 @@ test('live runtime comparison menu retains every link, label, brand and badge fr
     comparisonBrands: slug.split('-vs-').map(id => ({ id, brandId: brandsBySlug[id] })),
     badge: undefined,
   })));
-  assert.equal(MARKETING_NAV_COMPARE.length, 6); // upstream shows 12; Keyvo's visible subset is 6 (HappyWan, Seedance 2.5 Flash, LTX and Veo pairs are hidden)
+  assert.equal(MARKETING_NAV_COMPARE.length, 8); // upstream shows 12; Keyvo's visible subset is 8 (Seedance 2.5 Flash, LTX and Veo pairs are hidden; the HappyWan pairs returned 2026-12-10)
 });
 
 test('comparison menu bounds canonical comparison work to editorial candidates even in a dense graph', (t) => {

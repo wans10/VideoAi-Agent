@@ -284,10 +284,11 @@ test('video closing sections link to model-specific alternatives, published comp
         compareBase + 'minimax-h3-max-vs-seedance-2-5?order=seedance-2-5',
       ]);
     } else {
-      // Keyvo does not offer seedance-2-5-flash (registry-only), so its alternative drops out of the closing links.
-      // Upstream's en/fr/es Seedance 2.5 closing links now offer HappyWan in place of Wan 3, which Keyvo does not offer.
-      assert.deepEqual(links.map(link => link.slug), ['minimax-h3-max']);
+      // Keyvo does not offer seedance-2-5-flash (registry-only), so its alternative drops out of the closing links;
+      // upstream's HappyWan alternative applies again since Keyvo offers HappyWan through Bailian (2026-12-10).
+      assert.deepEqual(links.map(link => link.slug), ['happywan', 'minimax-h3-max']);
       assert.deepEqual(links.map(link => link.compareHref), [
+        compareBase + 'happywan-vs-seedance-2-5',
         compareBase + 'minimax-h3-max-vs-seedance-2-5?order=seedance-2-5',
       ]);
     }

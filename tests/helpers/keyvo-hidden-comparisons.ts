@@ -33,3 +33,20 @@ export function isHiddenKeyvoModelSlug(slug: string): boolean {
 export function comparisonInvolvesHiddenModel(comparisonSlug: string): boolean {
   return comparisonSlug.split('-vs-').some(isHiddenKeyvoModelSlug);
 }
+
+/**
+ * HappyWan comparisons upstream ships in en/fr/es only. Keyvo offers HappyWan (Bailian, 2026-12-10) but answers every
+ * comparison route with 404 (KEYVO_COMPARE_HIDDEN), so these documents need no zh projection.
+ */
+export const KEYVO_ZH_LESS_UPSTREAM_COMPARISON_SLUGS: ReadonlySet<string> = new Set([
+  'happywan-vs-seedance-2-5',
+  'happywan-vs-wan-3',
+  'happywan-vs-happywan-prime',
+  'happywan-vs-kling-v4',
+  'happy-horse-1-1-vs-happywan',
+]);
+
+/** True when a comparison document may lack zh on Keyvo: it involves a hidden model or is an upstream zh-less pair. */
+export function comparisonMayLackZh(comparisonSlug: string): boolean {
+  return comparisonInvolvesHiddenModel(comparisonSlug) || KEYVO_ZH_LESS_UPSTREAM_COMPARISON_SLUGS.has(comparisonSlug);
+}

@@ -311,14 +311,27 @@ test('page builder preserves Seedance 2.5 model guide as the public source for i
   assert.match(specsTableSource, /copy\.specs\.apiMechanics/);
 });
 
-test('HappyWan launch reviews stay out of the Keyvo benchmark scoreboard', async () => {
+test('HappyWan launch reviews share an overall score and retain evidence for each variant', async () => {
   const staticData = await loadBenchmarkLabStaticData();
   const page = buildBenchmarkPageData(staticData, { status: 'unavailable', windowDays: 30, asOf: null, rows: [] });
-  // Upstream publishes shared 9.3 launch scores for HappyWan and HappyWan Prime. Keyvo does not offer either model,
-  // so the visibility-filtered scoreboard carries no launch review rows.
-  assert.deepEqual(page.launchScores, []);
+  // Keyvo offers HappyWan and HappyWan Prime through Bailian (2026-12-10), so upstream's launch reviews apply again.
+  assert.deepEqual(page.launchScores.map(({ modelSlug, overall }) => [modelSlug, overall]), [
+    ['happywan', 9.3],
+    ['happywan-prime', 9.3],
+  ]);
   assert.equal(page.scores.find(row => row.modelSlug === 'seedance-2-5')?.overall, 9.1);
   assert.ok(page.scores.every(row => !row.launchReview));
+
+  for (const { launchReview, metrics } of page.launchScores) {
+    assert.ok(launchReview);
+    assert.equal(Object.values(metrics).filter(value => typeof value === 'number').length, 9);
+    assert.equal(metrics.speedStability, null);
+    assert.equal(metrics.pricing, null);
+    for (const locale of ['en', 'fr', 'es'] as const) {
+      assert.ok(launchReview.summary[locale]);
+      assert.match(launchReview.criteria.speed_stability.notes[locale], /480p/);
+    }
+  }
 });
 
 test('specification rows and localized tables include release information with a missing-value dash', async () => {

@@ -159,6 +159,8 @@ test('the real published state exposes every P0 across current and machine disco
   assert.deepEqual(
     comparisons.getHubComparisonSlugsForSitemap().filter((slug) => VISIBLE_P0_IDS.some((id) => slug.includes(id))).sort(),
     [
+      // Keyvo offers HappyWan through Bailian since 2026-12-10, so upstream's HappyWan vs Wan 3 pair returns.
+      'happywan-vs-wan-3',
       'kling-v4-vs-wan-3-prime',
       'seedance-2-5-vs-wan-3',
       // Keyvo 2026-11-13: 'wan-2-6-vs-wan-3' left with Wan 2.6 (offline, no mainland route).
