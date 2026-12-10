@@ -2,6 +2,8 @@ import type { ExampleGalleryVideo } from '@/components/examples/ExamplesGalleryG
 import type { AppLocale } from '@/i18n/locales';
 import type { CurrentExamplePrice } from '@/server/current-example-price';
 import { formatCurrentExamplePrice } from '@/lib/current-example-price-display';
+import { getHappyWanPublicWatchIdentity } from '@/lib/happywan-public-watch-identities';
+import { buildVideoWatchPath } from '@/lib/video-seo-canonical';
 
 import { buildExamplePosterProjection } from '@/lib/media-helpers';
 import { getExampleFamilyDescriptor, getExampleNavFamilyIds } from '@/lib/model-families';
@@ -283,7 +285,8 @@ function buildClientVideo({
 
   return {
     id: video.id,
-    href: `/video/${encodeURIComponent(video.id)}`,
+    href: video.previewReviewHref ?? buildVideoWatchPath(video.id),
+    title: getHappyWanPublicWatchIdentity(video.id)?.title,
     engineLabel: (video.engineLabel || engineMeta?.label) ?? 'Engine',
     engineIconId: engineMeta?.id ?? canonicalEngineId ?? video.engineId ?? 'engine',
     engineBrandId: engineMeta?.brandId,
@@ -299,7 +302,8 @@ function buildClientVideo({
     ...buildExamplePosterProjection(video.thumbUrl, getPlaceholderPoster(video.aspectRatio)),
     videoUrl: video.videoUrl ?? null,
     previewVideoUrl: video.previewVideoUrl ?? null,
-    recreateHref: canRecreatePublicExample(video.engineId) ? `/app?from=${encodeURIComponent(video.id)}` : null,
+    ...(video.hoverPreviewVideoUrl ? { hoverPreviewVideoUrl: video.hoverPreviewVideoUrl } : {}),
+    recreateHref: !video.previewReviewHref && canRecreatePublicExample(video.engineId) ? `/app?from=${encodeURIComponent(video.id)}` : null,
     modelHref,
     sourceIndex: index,
   };

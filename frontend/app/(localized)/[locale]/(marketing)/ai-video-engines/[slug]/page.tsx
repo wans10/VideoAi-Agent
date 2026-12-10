@@ -19,6 +19,7 @@ import { buildRelatedComparisonLinks } from './_lib/compare-page-related-links';
 import { loadComparePageData } from './_lib/compare-page-route-data';
 import { buildCompareBreadcrumbJsonLd, buildCompareWebPageJsonLd } from './_lib/compare-page-schema';
 import { buildComparisonMetrics } from './_lib/compare-page-scorecard';
+import { getComparisonLaunchReview, getLaunchCapabilityScoreboard } from './_lib/compare-score-copy';
 import { buildCompareSpecRows } from './_lib/compare-page-spec-rows';
 import {
   getCanonicalCompareSlug,
@@ -81,7 +82,11 @@ export default async function CompareDetailPage(
   const compareBase = COMPARE_SLUG_MAP[activeLocale] ?? COMPARE_SLUG_MAP.en ?? 'ai-video-engines';
   const compareHubHref = `${localePrefix}/${compareBase}`.replace(/\/{2,}/g, '/');
   const canonicalSlug = canonicalInfo.canonicalSlug;
-  const pageOverride = getComparePageOverride(activeLocale, canonicalSlug);
+  const authoredOverride = getComparePageOverride(activeLocale, canonicalSlug);
+  const launchReview = getComparisonLaunchReview(resolved.left.modelSlug, resolved.right.modelSlug);
+  const pageOverride = launchReview && !authoredOverride?.capabilityScoreboard
+    ? { ...authoredOverride, capabilityScoreboard: getLaunchCapabilityScoreboard(activeLocale) }
+    : authoredOverride;
   const compareHubCanonicalUrl = buildMetadataUrls(activeLocale, undefined, { englishPath: '/ai-video-engines' }).canonical;
   const comparisonCanonicalUrl = buildMetadataUrls(activeLocale, undefined, {
     englishPath: `/ai-video-engines/${canonicalSlug}`,
@@ -156,6 +161,7 @@ export default async function CompareDetailPage(
     rightPricingDisplay,
     pairHasNativeAudio,
     specLabels,
+    withCapabilityScoreboard: Boolean(pageOverride?.capabilityScoreboard),
   });
 
   const relatedLinks = buildRelatedComparisonLinks(canonicalSlug, activeLocale);
@@ -196,8 +202,13 @@ export default async function CompareDetailPage(
     right,
   });
 
+  const leftLaunchReview = getComparisonLaunchReview(left.modelSlug, right.modelSlug, left.modelSlug);
+  const rightLaunchReview = getComparisonLaunchReview(left.modelSlug, right.modelSlug, right.modelSlug);
   const comparisonMetrics = buildComparisonMetrics({
+    activeLocale,
     compareCopy,
+    leftLaunchReview,
+    rightLaunchReview,
     leftScore,
     rightScore,
     pairHasNativeAudio,
@@ -216,6 +227,7 @@ export default async function CompareDetailPage(
       compareCopy={compareCopy}
       compareHubHref={compareHubHref}
       comparisonMetrics={comparisonMetrics}
+      launchEditorialReviews={[leftLaunchReview, rightLaunchReview].filter(review => review !== undefined)}
       criteriaCount={criteriaCount}
       faqItems={faqItems}
       faqJsonLd={faqJsonLd}
@@ -225,7 +237,7 @@ export default async function CompareDetailPage(
       left={left}
       leftAccent={leftAccent}
       leftCanGenerate={leftCanGenerate}
-      leftScoreUpdated={leftScore?.last_updated ?? null}
+      leftScoreUpdated={leftLaunchReview?.criteriaReviewedAt ?? leftScore?.last_updated ?? null}
       leftOverall={leftOverall}
       leftPricingDisplay={leftPricingDisplay}
       pageOverride={pageOverride}
@@ -241,7 +253,7 @@ export default async function CompareDetailPage(
       right={right}
       rightAccent={rightAccent}
       rightCanGenerate={rightCanGenerate}
-      rightScoreUpdated={rightScore?.last_updated ?? null}
+      rightScoreUpdated={rightLaunchReview?.criteriaReviewedAt ?? rightScore?.last_updated ?? null}
       rightOverall={rightOverall}
       rightPricingDisplay={rightPricingDisplay}
       scorecardCriteriaLabel={scorecardCriteriaLabel}

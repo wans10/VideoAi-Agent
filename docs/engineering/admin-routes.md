@@ -155,6 +155,13 @@ Tool GIF exports stored in `video_url` render as unoptimized animated images in
 the wall, inspector and table. The inspector retains an original-file link for
 formats the browser cannot decode; originals and stored thumbnails are unchanged.
 
+Native job originals and posters in the protected editorial S3 directory use the
+same owner-checked `createOwnedMediaReadUrl` as the authenticated library. The
+existing queue and thumbnail responses present temporary, private/no-store
+grants using the job's owner after admin authorization. A signed poster bypasses
+the public image optimizer. Stored URLs, visibility and the public copy workflow
+are unchanged; legacy CDN media continues to use its original read path.
+
 `tests/admin-moderation-filters-postgres.test.ts` exercises real stored job
 shapes on disposable PostgreSQL; `tests/admin-moderation-tools-browser.test.ts`
 checks the actual header's selection, keyboard disclosure, pending state and
@@ -332,11 +339,22 @@ health reporting remains available from its existing API and operational views.
 
 Overview authorizes before `fetchAdminOverview`. Reporting windows use Europe/Madrid,
 with calendar Today (including DST) separate from rolling 24 hours. Auth and wallet
-sources have independent five-second deadlines. Auth scanning is bounded to 100 pages
-of 1000 accounts and stops after a late response; partial scans are unavailable, never
-presented as full counts. This is a read path, without schema creation. Wallet top-ups in the full view
+sources have independent five-second deadlines. Overview, Users and Insights share
+the Auth registration reader and use account creation time for totals and series.
+Auth scanning is bounded to 100 pages of 1000 accounts and stops after a late response.
+An incomplete scan makes registrations unavailable. Wallet top-ups in the full view
 include manual credits and must not be labelled cash revenue. Transactions search and filters apply to the full ledger before pagination; deep
 receipt links resolve independently and preserve PostgreSQL bigint IDs as strings.
+
+Registration links carry the exact half-open time window and internal account filter.
+Overview links to the same Insights cutoff; a daily or grouped signup point links to
+the matching Users directory. Users calculates totals before search and status filters,
+and shows the exact filtered result count before pagination. Auth confirmation and
+Neon profile synchronization describe the current state of those accounts. A failed
+Neon lookup preserves Auth totals and makes profile filters unavailable. Users uses
+Madrid calendar days for 7- and 30-day presets. Signup-to-top-up conversion follows
+the selected registration cohort through its first eligible wallet load within 30 days
+and labels a cohort that still has time to convert.
 
 Playlist order is an explicit draft. Movement is available by drag or keyboard buttons;
 Cancel restores the last confirmed snapshot. Loading another destination commits its ID
@@ -352,7 +370,9 @@ admin-overview-read, admin-playlist-selection and admin-playlist-order-postgres 
 
 The operational workspaces follow-up keeps Users directory and Generations audit controllers intact while simplifying their views. Collapsed job filters stay mounted and open for active advanced parameters. Moderation accepts an initial read error separately from an empty successful collection. The editorial inventory joins the exact version/digest publication record and separately reports the latest verified published version; neither approval nor an older publication establishes publication of a new draft. Insights renders one focus series and retains the existing comparison query semantics. Regression coverage includes `admin-job-filters-render`, `admin-moderation-read-state`, `admin-editorial-status` and `editorial-admin-inventory-postgres`.
 
-Insights keeps data fetching in the server route and chart interaction in `InsightsLineChart.client.tsx`. Its URL owns the selected range, custom day count (2–90), focus metric, daily or seven-day totals, comparison visibility and admin exclusion. `insights-navigation.ts` normalizes these options and builds links that preserve them; `insights-chart-model.ts` groups real daily series into seven-day totals aligned to the latest day. The first group may be shorter, and the latest group includes the current incomplete UTC day, shown with an open point. The comparison query continues to read the previous equal-length window; hiding its line does not change the other comparison values in the page. Focused contract and browser tests are `admin-insights-chart-options.test.ts`, `admin-insights-architecture.test.ts` and `e2e/admin-insights-charts.spec.ts`.
+Insights keeps data fetching in the server route and chart interaction in `InsightsLineChart.client.tsx`. Its URL owns the selected range, custom day count (2–90), focus metric, daily or seven-day totals, comparison visibility and admin exclusion. `insights-navigation.ts` normalizes these options and builds links that preserve them. Last 24 hours uses the same rolling window as Overview and compares it with the preceding 24 hours. Active accounts are counted once per window. Both queries share a cutoff, and Insights displays the bounds in Europe/Madrid.
+
+Longer ranges group activity by Madrid calendar day. Monthly totals use Madrid calendar months. `insights-chart-model.ts` groups daily series into seven-day totals aligned to the latest day. The first group may be shorter, and the latest group includes the current incomplete local day, shown with an open point. Longer-range comparisons use the same number of preceding calendar days. Hiding the comparison line keeps the comparison values in the revenue table. Coverage includes `admin-insights-reporting-postgres.test.ts`, `admin-insights-chart-options.test.ts`, `admin-insights-architecture.test.ts` and `e2e/admin-insights-charts.spec.ts`.
 
 ## Opt-in public curation
 
@@ -618,20 +638,30 @@ are independent. Mobile Create routes are delivered separately from the Studio r
 `/admin/mcp/openai` et son export JSON exigent le même accès admin. Le serveur
 utilise l'identifiant OAuth du paquet publié pour attribuer les appels et les devis.
 La période est bornée à 30 jours et commence au plus tôt au relevé de publication.
-Les lectures de Neon et de Supabase restent indépendantes en cas de panne.
+Le registre des transactions couvre aussi les connexions ChatGPT personnalisées.
+Le filtre interne partagé de `frontend/lib/admin/exclusions.ts` s’applique par défaut
+aux consentements, aux appels, aux devis et aux rendus. `excludeAdmin=0` inclut
+les comptes internes dans la page et dans l’export JSON. Les lectures de Neon et
+de Supabase restent indépendantes en cas de panne.
 
 Appliquer la fonction Auth de `supabase/auth/openai_plugin_consent_window.sql`
-au projet Supabase du client. Le service reçoit temporairement des empreintes de
+au projet Supabase du client avant le déploiement du rapport. Le fichier ajoute
+la signature avec les exclusions et conserve l’appel historique à deux arguments. Le service reçoit temporairement des empreintes de
 comptes et leurs dates de consentement pour joindre les événements dans Neon.
 Seuls les agrégats sont transmis au navigateur. Au-delà de 10 000 consentements
 sur la période, la cohorte reste indisponible et les totaux indépendants restent visibles.
 
-L'activation suit une initialisation puis un outil réussi, à l'exception des
-appels de statut. Une préparation peut écrire son devis avant d'enregistrer le
-succès de l'outil. Pour les autorisations sans initialisation, une session OAuth retrouvée
-indique qu'une session de ce client existe encore et a été créée après le
-consentement dans la fenêtre. Une absence peut refléter la rétention Auth.
-Les jobs sont joints au devis et à son propriétaire.
+Une connexion MCP est observée après le consentement au premier appel d'outil
+authentifié (y compris un appel en échec), à la découverte des outils ou à
+l'initialisation réussie. La session OAuth seule ne suffit pas. L'activation suit
+le premier outil utile réussi, même sans réinitialisation du client ; les appels
+de statut restent exclus. Une préparation peut écrire son devis après consentement
+mais avant l'enregistrement du succès de son outil. L'export garde les compteurs
+d'initialisation historiques et ajoute les compteurs de connexion observée.
+Pour les autorisations sans trace MCP, une session OAuth retrouvée indique qu'une
+session du client existe encore et a été créée après consentement dans la fenêtre.
+Une absence peut refléter la rétention Auth. Les jobs sont joints au devis et à
+son propriétaire.
 La rétention en deuxième semaine exige 14 jours d'observation. L'export horodaté
 sert aux comparaisons ultérieures, car le statut des devis, des jobs et des
 consentements peut évoluer. Tester avec `tests/openai-plugin-dashboard-postgres.test.ts`.
@@ -642,3 +672,11 @@ création sur un autre jour de Madrid exige deux jours comportant des jobs livr�
 Pour les frictions, le dernier échec d’outil utile de chaque compte le classe
 dans une seule des trois issues à 30 minutes. Une réussite sur un autre outil
 ne résout pas cet échec. Le compteur d’erreurs répétées est indépendant.
+
+Le compteur « Comptes avec solde à zéro signalé » part du premier
+signal serveur de chaque compte sur la période. Il rapproche un appel utile réussi
+dans les 30 minutes suivantes, quel que soit l’outil. Les lectures de statut et
+de compte sont exclues. Les signaux de solde figurent dans les appels bloqués et
+sont suivis séparément de la reprise après une erreur. La mesure commence avec
+les nouveaux signaux. Elle ne reconstitue ni les anciens devis ni la lecture du
+message dans ChatGPT.

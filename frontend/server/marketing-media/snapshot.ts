@@ -11,6 +11,8 @@ import { sanitizePublicVideoPricingSnapshot } from './public-pricing';
 type RecordValue = Record<string, unknown>;
 export const MARKETING_PUBLICATION_IMPORT_SCHEMA = 'maxvideoai-marketing-publication/v1';
 export const BYTEPLUS_MARKETING_SCHEMA = 'maxvideoai-byteplus-marketing/v1';
+export const HAPPYWAN_EXAMPLE_IMPORT_SCHEMA = 'maxvideoai-happywan-example/v1';
+export const HAPPYWAN_REVIEWED_EXAMPLE_EVIDENCE_SHA256 = '044c909faf6b0cecf6c1e876c53aa894fde678933c6a50ab106c588c1440d249';
 export type MarketingSource = { job: RecordValue; output?: RecordValue | null; poster_url?: string | null };
 export type MarketingCopyPlan = {
   videoId: string;
@@ -205,7 +207,13 @@ export function prepareMarketingSnapshot(
   };
 }
 
-export function completeMarketingSnapshot(plan: MarketingCopyPlan, copies: MarketingMediaFile[]) {
+export type CopiedMarketingMediaFile = MarketingMediaFile & { hoverPreview?: MarketingMediaFile };
+
+export function storedMarketingFiles(copies: CopiedMarketingMediaFile[]): MarketingMediaFile[] {
+  return copies.flatMap(({ hoverPreview, ...copy }) => hoverPreview ? [copy, hoverPreview] : [copy]);
+}
+
+export function completeMarketingSnapshot(plan: MarketingCopyPlan, copies: CopiedMarketingMediaFile[]) {
   const map = new Map(copies.map((copy) => [copy.sourceUrl, copy]));
   if (
     plan.media.some(
@@ -224,10 +232,17 @@ export function completeMarketingSnapshot(plan: MarketingCopyPlan, copies: Marke
       return Object.fromEntries(Object.entries(value).map(([name, item]) => [name, rewrite(item, name)]));
     return value;
   }
+  const publication = rewrite(plan.publication) as RecordValue;
+  const original = map.get(text(plan.publication.video_url));
+  const hover = original?.hoverPreview;
+  if (hover && hover.sourceUrl === publication.video_url) {
+    publication.hover_preview = { sourceUrl: hover.sourceUrl, url: hover.url };
+  }
+  const files = storedMarketingFiles(plan.media.map((item) => map.get(item.sourceUrl)!));
   return {
-    publication: rewrite(plan.publication) as RecordValue,
+    publication,
     recreationSnapshot: rewrite(plan.recreationSnapshot) as RecordValue,
-    files: plan.media.map((item) => map.get(item.sourceUrl)!),
-    sizeBytes: plan.media.reduce((sum, item) => sum + map.get(item.sourceUrl)!.sizeBytes, 0),
+    files,
+    sizeBytes: files.reduce((sum, item) => sum + item.sizeBytes, 0),
   };
 }

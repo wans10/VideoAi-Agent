@@ -1,3 +1,112 @@
+## 9 December 2026 — Nano Banana 3 source candidate
+
+The existing MCP tools and plugin workflow use live model facts. The Nano
+Banana 3 details now describe the file format derived from the background and
+identify the required ordered private edit references. These details are
+returned values, not changes to tool schemas, descriptions, instruction byte
+budgets, or the packaged plugin. The existing per-import bound of eight
+remains separate from the model's fourteen-image reference limit.
+
+SDK discovery and quote fixtures exercise the direct and ChatGPT-directory
+profiles with the same model admission and active versioned tariff inputs.
+No live quote, wallet, or provider call is involved in this check. Read-only
+checks of the connected directory tool on 9 December returned no public Nano
+Banana 3 model and `ENGINE_UNAVAILABLE` for its exact details. Both production
+MCP hosts replied with their own OAuth resource challenge; this does not prove
+model activation. See [model-mode coverage](mcp-mode-coverage.md#nano-banana-3-raster-offer--9-december-2026)
+for the independent deployment gate and the reference contract.
+
+## 8 December 2026 — Synchronized sound effects
+
+The direct and ChatGPT directory profiles use the existing Audio tools.
+Discover the current variant through `list_audio_capabilities`. Use a video-backed
+mode with an owned `source_video` when effects need to follow the picture.
+When supported, `musicEnabled=false` prepares effects without music and
+`exportAudioFile=true` requests a separate file. Describe the excluded source dialogue and singing and
+show any selected music or generated voice-over. Present the exact quote before
+confirmation and use the existing status and library tools for recovery.
+
+Only the `prepare_audio_generation` description changes the offline policy
+fingerprint to `642e45fc725c00467663fa83f4eb3aec6cfaf52d95c7472c22553e9cf41cf943`.
+Removing the two added sentences reproduces the previous fingerprint. The 70 curated
+decisions and 39 policy checks retain their fixture contract. The metadata
+collector measured 1,544 UTF-8 bytes for instructions and 1,300 for the direct
+Audio preparation description. The maximum over its 18 descriptions is 1,969
+bytes. Local SDK discovery checks the guidance on both profiles.
+
+
+## 9 December 2026 — First conversation and a zero balance
+
+The OpenAI directory checks its existing wallet read before saving a paid
+video, image or audio generation quote. At zero credits, the server sends
+`INSUFFICIENT_FUNDS` with the numeric balance and a planning continuation for the
+same conversation. The directory adapter emits only the curated copy and a
+link-free action. Active included trials keep their own preparation path.
+The transport records the coarse `ZERO_CREDIT_BALANCE` signal for the admin
+follow-up report. No prompt or balance history is added to the journal.
+
+The 0.3.30 candidate package puts a text-only video planning prompt first.
+Its generation skill explains the zero-credit continuation and the exact-quote
+approval boundary. Public listing metadata follows the OpenAI package review
+workflow. Test server delivery and the installed package independently.
+
+Local SDK discovery measured 1,923 UTF-8 bytes for instructions and 27 tools
+in the directory fixture. The image/video and audio preparation descriptions
+measured 1,744 and 1,598 bytes respectively. The largest description measured
+1,981 bytes. The SDK test also verified the structured zero-credit result
+and its audit code for both preparation tools.
+
+## 9 December 2026 — Plugin audit and Kling reference validation
+
+The transport audit classifies the pinned SDK's text-only input and output
+schema errors as `PARAMETER_INVALID` and `MCP_OUTPUT_INVALID` respectively.
+This does not change the client response or store the raw error. Failed
+preparations with invalid parameters also use the existing allowlisted
+comparison diagnostic; no brief, file handle, or identifier is recorded there
+except the audit row ID. Prior generic errors cannot be relabeled in hindsight.
+
+Kling O3 Pro Reference rejects a known out-of-range owned style image before
+pricing or preparing a quote. A production 1440 × 540 reference was above the
+provider's 2.5 width-to-height limit. The check is limited to this model, mode
+and image field, using measured metadata and inclusive 0.4–2.5 boundaries;
+unverified media, other modes and provider routing are unchanged. The local
+prepare and directory transport regressions exercise the two boundaries without
+submitting a generation.
+
+## 7 December 2026 — HappyWan catalog and reference capacity
+
+HappyWan and HappyWan Prime use the existing authenticated catalog and
+generation tools. The input bound rises from 66 to 70 on preparation and
+price comparison to carry 50 images, 10 video inputs and 10 audio references
+in one request. The model's own limits still apply. The curated policy
+fingerprint is `38762162662608ae2f01b88550746a24bb01cad3f5cb2a4fb18177e4be59ac58`.
+The 70 scenario decisions are unchanged. The largest global instruction
+across the offline gate matrix remains 1,991 UTF-8 bytes.
+
+The installed package reads live model details from the MaxVideoAI MCP server.
+The 0.3.9 source also documents ordered batches of up to eight file imports per
+call, end-only frame input where supported, and the guide types allowed by each
+mode. Publish those packaged instructions through the immutable plugin workflow.
+After server delivery, verify discovery and a quote in a fresh authenticated
+host session. Each host's discovery and approval behavior needs its own evidence.
+
+## 6 December 2026 — Recover image-to-video preparation
+
+The MCP adapters accept the published zero slot on supported fixed frame roles.
+Preparation accepts a starting, middle or ending frame. Comparison accepts a
+starting or ending frame. The adapters keep the image and role and drop the
+redundant slot before canonical validation. A nonzero slot on a fixed frame
+returns a correction for that field. Explicit positions on ordered references
+still reach the existing validator.
+
+An OAuth image-to-video preparation or comparison with a missing frame image
+returns guidance to reuse the image imported for that request or ask for it.
+The host revalidates the original model and settings with the image in the
+intended supported frame role. Known incompatible settings such as a Luma
+10-second loop are reported even when the image is missing. Comparison retains
+the candidate constraints and model facts. The directory uses its published
+discovery schemas and quote confirmation contract.
+
 ## 1 December 2026 — Simplified generation result card (local candidate)
 
 Result v9 uses the host-provided border. The inner document has no outer padding,

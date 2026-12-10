@@ -1,4 +1,4 @@
-import { SCORE_TEXT } from '../_lib/compare-score-copy';
+import { formatScoreDate, SCORE_TEXT, type ComparisonLaunchReview } from '../_lib/compare-score-copy';
 import { getCompareEditorialCopy, getCompareDetailActions } from '../_lib/compare-editorial-copy';
 import { ChevronDown } from 'lucide-react';
 import { BenchmarkMethodologyLink } from '@/components/marketing/BenchmarkMethodologyLink';
@@ -17,14 +17,6 @@ import { CompareGenerateCard } from './CompareGenerateCard';
 import { CompareScoreGrid, orderCompareMetrics } from './CompareScoreGrid';
 import { CompareScoreActions } from './CompareScoreActions.client';
 
-
-function formatScoreDate(value: string | null, locale: AppLocale, missing: string) {
-  if (!value) return missing;
-  const date = new Date(`${value}T00:00:00Z`);
-  if (Number.isNaN(date.getTime())) return value;
-  const language = { en: 'en-US', fr: 'fr-FR', es: 'es-ES' }[locale];
-  return new Intl.DateTimeFormat(language, { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(date);
-}
 
 type CompareScorecardSectionProps = {
   activeLocale: AppLocale;
@@ -47,6 +39,7 @@ type CompareScorecardSectionProps = {
   rightScoreUpdated: string | null;
   scorecardCriteriaLabel: string;
   scorecardProvisionalNote: string | null;
+  launchEditorialReviews?: ComparisonLaunchReview[];
 };
 
 export function CompareScorecardSection({
@@ -63,10 +56,12 @@ export function CompareScorecardSection({
   rightCanGenerate,
   rightScoreUpdated,
   scorecardProvisionalNote,
+  launchEditorialReviews = [],
 }: CompareScorecardSectionProps) {
   const copy = getCompareEditorialCopy(activeLocale);
   const actions = getCompareDetailActions(activeLocale);
   const text = SCORE_TEXT[activeLocale];
+  const withLaunchEditorialReview = launchEditorialReviews.length > 0;
   const orderedMetrics = orderCompareMetrics(comparisonMetrics);
   const mainMetrics = orderedMetrics.slice(0, 6);
   const remainingMetrics = orderedMetrics.slice(6);
@@ -82,6 +77,20 @@ export function CompareScorecardSection({
           <p>{text.subtitle}</p>
           <p className="compare-score-dates">{text.updated}: {leftName} {leftScoreUpdated ? <time dateTime={leftScoreUpdated}>{formatScoreDate(leftScoreUpdated, activeLocale, text.missingDate)}</time> : text.missingDate} · {rightName} {rightScoreUpdated ? <time dateTime={rightScoreUpdated}>{formatScoreDate(rightScoreUpdated, activeLocale, text.missingDate)}</time> : text.missingDate}</p>
           <BenchmarkMethodologyLink locale={activeLocale} />
+          {withLaunchEditorialReview ? (
+            <details className="mt-3 text-sm leading-6 text-text-secondary">
+              <summary className="cursor-pointer font-semibold text-text-primary">{text.launchReviewLabel}</summary>
+              <p>{text.launchCriteria}</p>
+              {launchEditorialReviews.map(review => (
+                <div key={review.modelSlug} className="mt-2">
+                  <p className="font-semibold">{review.modelSlug === left.modelSlug ? leftName : rightName}</p>
+                  <p>{review.summary[activeLocale]}</p>
+                  <p>{review.criteria.speed_stability.notes[activeLocale]}</p>
+                  <Link href={{ pathname: '/benchmarks', hash: `review-${review.modelSlug}` }} className="text-brand underline underline-offset-2">{text.benchmarkDetails}</Link>
+                </div>
+              ))}
+            </details>
+          ) : null}
           {[{ entry: left, review: leftScoreReview }, { entry: right, review: rightScoreReview }].map(({ entry, review }) => review ? (
             <aside key={entry.modelSlug} data-score-review="editorial-estimated" className="mt-3 text-sm leading-6 text-text-secondary">
               <p className="font-semibold">{formatEngineName(entry)} · {getBenchmarkScoreReviewCopy(activeLocale).label}</p>
@@ -113,7 +122,7 @@ export function CompareScorecardSection({
 
         <div className="compare-score-footer">
           <div>
-            <p>{text.formula}</p>
+            <p>{withLaunchEditorialReview ? text.benchmarkFormula : text.formula}</p>
             <p>{text.pricing}</p>
           </div>
           <CompareScoreActions locale={activeLocale} markdown={comparisonMarkdown} canonicalUrl={canonicalUrl} />

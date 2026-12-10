@@ -1,4 +1,5 @@
 import { resolveFalJobQueue } from '@/server/fal-job-queue';
+import { isHappyWanEngineId } from '@/lib/happywan';
 import { type GeneratedVideoFacts } from '@/lib/generated-video-media-facts';
 import { claimGenerationPoll } from '@/server/generation-poll-state';
 import { refreshDirectGeneration } from '@/server/refresh-direct-generation';
@@ -13,6 +14,7 @@ import { normalizeMediaUrl } from '@/lib/media';
 import {
   buildNextProviderVideoCopyState,
   getProviderVideoCopyState,
+  hasProviderVideoCopyCheckpoint,
   isProviderVideoCopyRetryDue,
   PROVIDER_VIDEO_COPY_RETRY_MESSAGE,
   shouldFailVideoJobOnProviderCopyMiss,
@@ -24,10 +26,16 @@ import { getRouteAuthContext } from '@/lib/supabase-ssr';
 import { extractRenderIds, extractRenderThumbUrls, parseStoredImageRenders } from '@/lib/image-renders';
 import { VISITOR_WORKSPACE_ENABLED } from '@/lib/visitor-access';
 import { getVisitorImageLikeJob, getVisitorStarterJob } from '@/server/visitor-workspace';
-import { deriveJobSurface } from '@/lib/job-surface';
 import { updateJobFromFalWebhook } from '@/server/fal-webhook-handler';
+import { readHappyWanFalQueueTimeout } from '@/server/fal-webhook-status';
 import { applyOutputsToJobPayload, listJobOutputsByJobIds, upsertLegacyJobOutputs } from '@/server/media-library';
+import type { JobOutputRecord } from '@/server/media-library-records';
+import { readOrRepairJobDetailOutputs, withJobDetailReadAccess } from '../_lib/jobs-detail-media';
+import { isOwnedPrivateVideoOutput, requiresPrivateHappyWanOutput } from '@/server/owned-private-video-output';
+import { buildOwnedExternalFalVideoDetail, usesOwnedExternalFalVideoDetail } from '@/server/generations/external-fal-video-detail';
+import { GenerationMediaOwnershipError } from '@/server/generations/generation-media-access';
 import {
+  getGenerationStatusRecordSurface,
   mapGenerationStatusRecordToWeb,
   readOwnedGenerationRecord,
   type GenerationStatusRecord,
@@ -137,8 +145,18 @@ export async function GET(_req: NextRequest, props: { params: Promise<{ jobId: s
   if (!job) {
     return json({ ok: false, error: 'Not found' }, { status: 404 });
   }
+  if (usesOwnedExternalFalVideoDetail(job)) {
+    try { return json(await buildOwnedExternalFalVideoDetail(userId, job)); }
+    catch (error) {
+      if (error instanceof GenerationMediaOwnershipError) return json({ ok: false, error: 'Not found' }, { status: 404 });
+      return json({ ok: false, error: 'Video temporarily unavailable' }, { status: 503 });
+    }
+  }
   // Finishing tools own their original output and provider reconciliation.
   if (job.surface === 'tool') return json(mapGenerationStatusRecordToWeb(job));
+  let ownedOutputs: JobOutputRecord[] | undefined;
+  const jobJson = async (result: ReturnType<typeof mapGenerationStatusRecordToWeb>) =>
+    json(await withJobDetailReadAccess(userId, result, ownedOutputs));
   let statusCheckDegraded = false;
   if (job.provider && job.provider !== 'fal' && job.status !== 'completed' && job.status !== 'failed') {
     try {
@@ -161,33 +179,11 @@ export async function GET(_req: NextRequest, props: { params: Promise<{ jobId: s
   let parsedRenders = parseStoredImageRenders(job.render_ids);
   let parsedRenderIds = extractRenderIds(parsedRenders.entries);
   let parsedRenderThumbUrls = extractRenderThumbUrls(parsedRenders);
-  let surface = deriveJobSurface({
-    surface: job.surface,
-    settingsSnapshot: job.settings_snapshot,
-    jobId: job.job_id,
-    engineId: job.engine_id,
-    videoUrl: job.video_url,
-    renderIds: job.render_ids,
-  });
+  let surface = getGenerationStatusRecordSurface(job);
 
   try {
-    let outputMap = await listJobOutputsByJobIds([job.job_id], { ensureSchema: false });
-    if (!outputMap.has(job.job_id)) {
-      await upsertLegacyJobOutputs({
-        job_id: job.job_id,
-        user_id: job.user_id,
-        surface: job.surface,
-        video_url: job.video_url,
-        audio_url: job.audio_url,
-        thumb_url: job.thumb_url,
-        preview_frame: job.preview_frame,
-        preview_video_url: job.preview_video_url,
-        render_ids: job.render_ids,
-        duration_sec: job.duration_sec,
-        status: job.status,
-      });
-      outputMap = await listJobOutputsByJobIds([job.job_id], { ensureSchema: false });
-    }
+    const outputMap = await listJobOutputsByJobIds([job.job_id], { ensureSchema: false });
+    ownedOutputs = await readOrRepairJobDetailOutputs(job, outputMap.get(job.job_id));
     const enriched = applyOutputsToJobPayload(
       {
         jobId: job.job_id,
@@ -198,7 +194,7 @@ export async function GET(_req: NextRequest, props: { params: Promise<{ jobId: s
         renderIds: parsedRenderIds ?? null,
         renderThumbUrls: parsedRenderThumbUrls ?? null,
       },
-      outputMap.get(job.job_id)
+      ownedOutputs
     );
     normalizedVideoUrl = enriched.videoUrl ?? null;
     normalizedAudioUrl = enriched.audioUrl ?? null;
@@ -212,8 +208,10 @@ export async function GET(_req: NextRequest, props: { params: Promise<{ jobId: s
 
   let providerCompleted = false;
   let providerPercent: GenerationObservation['providerPercent'];
-  // Optionally poll FAL once if pending and we have provider job id
+  const deliveryQueued = requiresPrivateHappyWanOutput(job.engine_id, job.visibility === 'private')
+    && hasProviderVideoCopyCheckpoint(job.settings_snapshot);
   const canPollFal = (
+    !deliveryQueued &&
     surface !== 'audio' &&
     surface !== 'tool' &&
     shouldUseFalApis() &&
@@ -234,6 +232,14 @@ export async function GET(_req: NextRequest, props: { params: Promise<{ jobId: s
       if (!statusInfo) statusCheckDegraded = true;
       if (statusInfo) {
         await pollClaim.checked();
+        const confirmedTimeout = readHappyWanFalQueueTimeout(job.engine_id, job.provider_job_id, statusInfo);
+        if (confirmedTimeout) {
+          await updateJobFromFalWebhook(confirmedTimeout, undefined, { jobId, engineId: job.engine_id });
+          const latest = await readOwnedGenerationRecord({ userId, jobId });
+          return latest
+            ? await jobJson(mapGenerationStatusRecordToWeb(latest))
+            : json({ ok: false, error: 'Not found' }, { status: 404 });
+        }
         const state = typeof statusInfo.status === 'string' ? statusInfo.status.toUpperCase() : undefined;
         providerCompleted = Boolean(state && FAL_COMPLETED_STATES.has(state));
         const queueResult =
@@ -243,6 +249,7 @@ export async function GET(_req: NextRequest, props: { params: Promise<{ jobId: s
                 | null)
             : null;
         if (providerCompleted && !queueResult) statusCheckDegraded = true;
+        if (!queueResult && isHappyWanEngineId(job.engine_id)) providerCompleted = false;
         if (queueResult && state && FAL_COMPLETED_STATES.has(state)) {
           try {
             await updateJobFromFalWebhook({
@@ -260,14 +267,7 @@ export async function GET(_req: NextRequest, props: { params: Promise<{ jobId: s
               parsedRenders = parseStoredImageRenders(job.render_ids);
               parsedRenderIds = extractRenderIds(parsedRenders.entries);
               parsedRenderThumbUrls = extractRenderThumbUrls(parsedRenders);
-              surface = deriveJobSurface({
-                surface: job.surface,
-                settingsSnapshot: job.settings_snapshot,
-                jobId: job.job_id,
-                engineId: job.engine_id,
-                videoUrl: job.video_url,
-                renderIds: job.render_ids,
-              });
+              surface = getGenerationStatusRecordSurface(job);
             }
           } catch (refreshError) {
             statusCheckDegraded = true;
@@ -301,7 +301,16 @@ export async function GET(_req: NextRequest, props: { params: Promise<{ jobId: s
         let thumbUrl = normalizedThumbUrl ?? null;
         let message = job.message ?? null;
         let providerVideoCopyStateJson: string | null = null;
-        if (vUrl && !queueResult && surface !== 'upscale') {
+        const privateOutput = requiresPrivateHappyWanOutput(job.engine_id, job.visibility === 'private');
+        if (privateOutput && typeof vUrl === 'string' && !queueResult && st && FAL_COMPLETED_STATES.has(st.toUpperCase())) {
+          await updateJobFromFalWebhook({
+            request_id: job.provider_job_id,
+            status: 'completed',
+            result: { video: { url: vUrl } },
+          });
+          const latest = await readOwnedGenerationRecord({ userId, jobId });
+          if (latest) return await jobJson(mapGenerationStatusRecordToWeb(latest));
+        } else if (!privateOutput && vUrl && !queueResult && surface !== 'upscale') {
           const normalizedProviderVideoUrl = normalizeMediaUrl(vUrl) ?? vUrl;
           const strictCopyRequired = shouldFailVideoJobOnProviderCopyMiss({
             provider: job.provider ?? 'fal',
@@ -385,13 +394,14 @@ export async function GET(_req: NextRequest, props: { params: Promise<{ jobId: s
                       ELSE settings_snapshot
                     END
               WHERE job_id = $6 AND (status IS NULL OR status NOT IN ('completed', 'failed'))
+                AND (NOT $9::boolean OR jsonb_typeof(settings_snapshot->'providerVideoCopy') IS DISTINCT FROM 'object')
               RETURNING job_id`,
-            [status, progress, videoUrl ?? null, thumbUrl ?? null, thumbUrl ?? null, jobId, message, providerVideoCopyStateJson]
+            [status, progress, videoUrl ?? null, thumbUrl ?? null, thumbUrl ?? null, jobId, message, providerVideoCopyStateJson, privateOutput]
           );
           if (!updated.length) {
             // A webhook may have completed the job while this status request was in flight.
             const latest = await readOwnedGenerationRecord({ userId, jobId });
-            return latest ? json(mapGenerationStatusRecordToWeb(latest)) : json({ ok: false, error: 'Not found' }, { status: 404 });
+            return latest ? await jobJson(mapGenerationStatusRecordToWeb(latest)) : json({ ok: false, error: 'Not found' }, { status: 404 });
           }
           if (status === 'completed' && videoUrl && polledVideoMediaFacts) {
             await upsertLegacyJobOutputs({ job_id: job.job_id, user_id: job.user_id, surface: job.surface,
@@ -399,7 +409,7 @@ export async function GET(_req: NextRequest, props: { params: Promise<{ jobId: s
               preview_video_url: normalizedPreviewVideoUrl, duration_sec: job.duration_sec, status,
             }).catch((error) => { console.warn('[api/jobs] failed to persist measured output', { jobId, error }); });
           }
-          return json(
+          return await jobJson(
             mapGenerationStatusRecordToWeb(job, {
               status,
               observation: { stage: generationStage(status, providerCompleted || Boolean(providerVideoCopyStateJson) || getProviderVideoCopyState(job.settings_snapshot).attempts > 0), providerPercent, degraded: statusCheckDegraded },
@@ -426,8 +436,9 @@ export async function GET(_req: NextRequest, props: { params: Promise<{ jobId: s
   let repairedVideoMediaFacts: GeneratedVideoFacts | undefined;
   let responseVideoUrl = normalizedVideoUrl;
   let shouldSyncJobOutputs = false;
+  const privateOutput = requiresPrivateHappyWanOutput(job.engine_id, job.visibility === 'private');
   if (surface !== 'audio' && job.status === 'completed' && responseVideoUrl) {
-    const fastStartVideo = await ensureFastStartVideo({
+    const fastStartVideo = privateOutput ? null : await ensureFastStartVideo({
       jobId,
       userId: job.user_id ?? undefined,
       videoUrl: responseVideoUrl,
@@ -456,7 +467,8 @@ export async function GET(_req: NextRequest, props: { params: Promise<{ jobId: s
         console.warn('[api/jobs] failed to persist fast-start video', { jobId, error });
       });
     }
-    if (responseVideoUrl && isPlaceholderThumbnail(normalizedThumbUrl)) {
+    if (responseVideoUrl && isPlaceholderThumbnail(normalizedThumbUrl)
+      && (!privateOutput || (!deliveryQueued && isOwnedPrivateVideoOutput(responseVideoUrl, userId)))) {
       const generatedThumb = await ensureJobThumbnail({
         jobId,
         privateOutput: job.visibility === 'private',
@@ -498,15 +510,17 @@ export async function GET(_req: NextRequest, props: { params: Promise<{ jobId: s
       }).catch((error) => {
         console.warn('[api/jobs] failed to sync repaired job outputs', { jobId, error });
       });
+      ownedOutputs = undefined;
     }
   }
 
   const checks = await query<{ checked_at: string | null }>(
     'SELECT checked_at FROM generation_poll_state WHERE job_id=$1', [jobId]);
   const checkedAt = checks[0]?.checked_at ? new Date(checks[0].checked_at).getTime() : undefined;
-  return json(
+  return jobJson(
     mapGenerationStatusRecordToWeb(job, {
-      observation: { stage: generationStage(job.status, providerCompleted || getProviderVideoCopyState(job.settings_snapshot).attempts > 0), providerPercent, checkedAt, degraded: statusCheckDegraded || (!checkedAt && job.status !== 'completed' && job.status !== 'failed') },
+      observation: { stage: generationStage(job.status, providerCompleted || deliveryQueued || getProviderVideoCopyState(job.settings_snapshot).attempts > 0),
+        providerPercent, checkedAt, degraded: statusCheckDegraded || (!deliveryQueued && !checkedAt && job.status !== 'completed' && job.status !== 'failed') },
       videoUrl: responseVideoUrl,
       previewVideoUrl: normalizedPreviewVideoUrl,
       audioUrl: normalizedAudioUrl,

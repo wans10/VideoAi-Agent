@@ -14,16 +14,18 @@ type ControlState = {
   focus: FocusMetric;
   grain: ChartGranularity;
   compare: boolean;
+  asOf?: string;
 };
 
 const PRESETS: Array<{ value: MetricsRangeLabel; label: string }> = [
-  { value: '24h', label: '24h' },
+  { value: 'today', label: 'Today' },
+  { value: '24h', label: 'Last 24 hours' },
   { value: '7d', label: '7 days' },
   { value: '30d', label: '30 days' },
   { value: '90d', label: '90 days' },
 ];
 
-export function InsightsControls({ current, days, excludeAdmin, focus, grain, compare }: ControlState) {
+export function InsightsControls({ current, days, excludeAdmin, focus, grain, compare, asOf }: ControlState) {
   const [openMenu, setOpenMenu] = useState<'custom' | 'granularity' | null>(null);
   const href = (overrides: Partial<{ range: MetricsRangeLabel; grain: ChartGranularity; compare: boolean; excludeAdmin: boolean }>) => {
     const range = overrides.range ?? current;
@@ -32,8 +34,9 @@ export function InsightsControls({ current, days, excludeAdmin, focus, grain, co
       days,
       excludeAdmin: overrides.excludeAdmin ?? excludeAdmin,
       focus,
-      grain: range === '24h' || range === '7d' ? 'daily' : overrides.grain ?? grain,
+      grain: range === 'today' || range === '24h' || range === '7d' ? 'daily' : overrides.grain ?? grain,
       compare: overrides.compare ?? compare,
+      asOf,
     });
   };
 
@@ -59,6 +62,7 @@ export function InsightsControls({ current, days, excludeAdmin, focus, grain, co
             <input type="hidden" name="range" value="custom" />
             <input type="hidden" name="excludeAdmin" value={excludeAdmin ? '1' : '0'} />
             <input type="hidden" name="focus" value={focus} />
+            {asOf ? <input type="hidden" name="asOf" value={asOf} /> : null}
             {grain !== 'daily' ? <input type="hidden" name="grain" value={grain} /> : null}
             {!compare ? <input type="hidden" name="compare" value="0" /> : null}
             <label htmlFor="insights-custom-days" className="block text-sm font-medium text-text-primary">Last number of days</label>
@@ -73,7 +77,7 @@ export function InsightsControls({ current, days, excludeAdmin, focus, grain, co
 
       <div className="hidden h-6 border-l border-hairline lg:block" aria-hidden />
 
-      <div className="relative">
+    {current !== '24h' && current !== 'today' ? <div className="relative">
         <button type="button" aria-expanded={openMenu === 'granularity'} aria-controls="insights-granularity-options" onClick={() => setOpenMenu(openMenu === 'granularity' ? null : 'granularity')} className="rounded-md border border-border px-3 py-1.5 text-sm font-medium text-text-secondary hover:text-text-primary">
           <span className="inline-flex items-center gap-2">{grain === 'daily' ? 'Daily' : '7-day totals'} <ChevronDown size={14} aria-hidden /></span>
         </button>
@@ -81,7 +85,7 @@ export function InsightsControls({ current, days, excludeAdmin, focus, grain, co
           <Link href={href({ grain: 'daily' })} onClick={() => setOpenMenu(null)} aria-current={grain === 'daily' ? 'page' : undefined} className="block rounded px-3 py-2 text-sm text-text-primary hover:bg-bg">Daily</Link>
           {days >= 14 ? <Link href={href({ grain: 'weekly' })} onClick={() => setOpenMenu(null)} aria-current={grain === 'weekly' ? 'page' : undefined} className="block rounded px-3 py-2 text-sm text-text-primary hover:bg-bg">7-day totals</Link> : null}
         </div> : null}
-      </div>
+      </div> : null}
 
       <Link
         href={href({ compare: !compare })}
@@ -115,6 +119,7 @@ export function MetricFocusTabs({
   excludeAdmin,
   grain,
   compare,
+  asOf,
 }: {
   current: FocusMetric;
   range: MetricsRangeLabel;
@@ -122,13 +127,14 @@ export function MetricFocusTabs({
   excludeAdmin: boolean;
   grain: ChartGranularity;
   compare: boolean;
+  asOf?: string;
 }) {
   return (
     <nav aria-label="Chart metric" className="flex flex-wrap gap-x-6 gap-y-1">
       {FOCUS_OPTIONS.map((option) => (
         <Link
           key={option.key}
-          href={buildInsightsHref({ range, days, excludeAdmin, focus: option.key, grain, compare })}
+          href={buildInsightsHref({ range, days, excludeAdmin, focus: option.key, grain, compare, asOf })}
           aria-current={current === option.key ? 'page' : undefined}
           className={`border-b-2 px-1 py-3 text-sm font-medium transition ${current === option.key ? 'border-brand text-brand' : 'border-transparent text-text-secondary hover:text-text-primary'}`}
         >

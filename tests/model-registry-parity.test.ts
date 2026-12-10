@@ -32,6 +32,7 @@ import {
 const baseline = JSON.parse(readFileSync('tests/fixtures/model-registry-baseline.json', 'utf8'));
 const APPROVED_SUCCESSORS = {
   'gpt-image-2': 'gpt-image-2-5-flare',
+  'nano-banana-2': 'nano-banana-3',
   'ltx-2-3': 'ltx-2-5-pro',
   'ltx-2-3-fast': 'ltx-2-5-fast',
   'ltx-2': 'ltx-2-5-pro',
@@ -58,8 +59,10 @@ test('runtime model projection matches every baseline identity and surface', () 
     ['ltx-2-3-fast', 'ltx-2-5-fast'],
     ['wan-2-6', 'wan-3'],
   ]);
-  const reciprocalP1PairByOwner = new Map([
+  const reciprocalLaterPairByOwner = new Map([
     ['gemini-omni-flash', 'kling-3-turbo-pro'],
+    ['wan-3', 'happywan'],
+    ['seedance-2-5', 'happywan'],
   ]);
   for (const expected of baseline.models) {
     const actual = runtimeById.get(expected.id);
@@ -68,7 +71,8 @@ test('runtime model projection matches every baseline identity and surface', () 
     assert.equal(actual.family, expected.family);
     assert.equal(actual.category, expected.category);
     const archived = ['sora-2', 'sora-2-pro', 'seedance-1-5-pro', 'pika-text-to-video'].includes(expected.id);
-    assert.equal(actual.lifecycle, archived ? 'deep_legacy' : expected.id === 'gpt-image-2' ? 'legacy' : expected.lifecycle);
+    const demoted = ['gpt-image-2', 'nano-banana-2'].includes(expected.id);
+    assert.equal(actual.lifecycle, archived ? 'deep_legacy' : demoted ? 'legacy' : expected.lifecycle);
     assert.equal(
       actual.successorId,
       APPROVED_SUCCESSORS[expected.id as keyof typeof APPROVED_SUCCESSORS] ?? expected.successorId,
@@ -120,23 +124,23 @@ test('runtime model projection matches every baseline identity and surface', () 
         (slug) => slug !== reciprocalP0Pair,
       );
     }
-    const reciprocalP1Pair = reciprocalP1PairByOwner.get(expected.id);
-    if (reciprocalP1Pair) {
+    const reciprocalLaterPair = reciprocalLaterPairByOwner.get(expected.id);
+    if (reciprocalLaterPair) {
       assert.equal(
-        actualPublication.compare.suggestOpponents.filter((slug) => slug === reciprocalP1Pair).length,
+        actualPublication.compare.suggestOpponents.filter((slug) => slug === reciprocalLaterPair).length,
         1,
         expected.id,
       );
       assert.equal(
-        actualPublication.compare.publishedPairs.filter((slug) => slug === reciprocalP1Pair).length,
+        actualPublication.compare.publishedPairs.filter((slug) => slug === reciprocalLaterPair).length,
         1,
         expected.id,
       );
       actualPublication.compare.suggestOpponents = actualPublication.compare.suggestOpponents.filter(
-        (slug) => slug !== reciprocalP1Pair,
+        (slug) => slug !== reciprocalLaterPair,
       );
       actualPublication.compare.publishedPairs = actualPublication.compare.publishedPairs.filter(
-        (slug) => slug !== reciprocalP1Pair,
+        (slug) => slug !== reciprocalLaterPair,
       );
     }
     if (expected.id === 'gemini-omni-flash') {
@@ -238,6 +242,7 @@ test('canonical lifecycle classifies every approved non-current model and author
     lumaRay2: 'legacy',
     lumaRay2_flash: 'legacy',
     'nano-banana': 'legacy',
+    'nano-banana-2': 'legacy',
     'pika-text-to-video': 'deep_legacy',
     'seedance-1-5-pro': 'deep_legacy',
     'sora-2': 'deep_legacy',

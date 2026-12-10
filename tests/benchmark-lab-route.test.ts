@@ -274,7 +274,11 @@ test('page builder preserves Seedance 2.5 model guide as the public source for i
 
   assert.equal(dreamina?.sourceUrl, 'https://maxvideoai.com/models/dreamina-seedance-2-0-mini');
   const modelGuide = 'https://docs.byteplus.com/en/docs/ModelArk/seedance-2-5';
-  assert.deepEqual(seedanceSource?.sources, [modelGuide, 'https://docs.byteplus.com/en/docs/ModelArk/create-video-generation-task-api']);
+  assert.deepEqual(seedanceSource?.sources, [
+    modelGuide,
+    'https://docs.byteplus.com/en/docs/ModelArk/create-video-generation-task-api',
+    'https://seed.bytedance.com/en/blog/one-take-creation-flexible-referencing-introducing-seedance-2-5',
+  ]);
   assert.equal(seedanceSource?.provenance?.basis, 'maxvideoai-release-candidate-contract');
   assert.equal(seedance?.sourceKind, 'external');
   assert.equal(seedance?.sourceUrl, modelGuide);
@@ -284,6 +288,7 @@ test('page builder preserves Seedance 2.5 model guide as the public source for i
     /dreamina-seedance-2-5-260628|console\.byteplus\.com/i
   );
   assert.ok(pageData.specs.every((row) => row.sourceUrl == null || /^https?:\/\//.test(row.sourceUrl)));
+  assert.doesNotMatch(JSON.stringify(pageData.specs), /\/\/(?:[^/]+\.)?fal\.(?:ai|media|run)\//i);
 
   const localizedLabels = {
     en: ['MaxVideoAI production route contract', 'Generic API mechanics'],
@@ -301,6 +306,28 @@ test('page builder preserves Seedance 2.5 model guide as the public source for i
   assert.match(specsTableSource, /row\.sourceKind === 'route-contract'/);
   assert.match(specsTableSource, /copy\.specs\.routeContract/);
   assert.match(specsTableSource, /copy\.specs\.apiMechanics/);
+});
+
+test('HappyWan launch reviews share an overall score and retain evidence for each variant', async () => {
+  const staticData = await loadBenchmarkLabStaticData();
+  const page = buildBenchmarkPageData(staticData, { status: 'unavailable', windowDays: 30, asOf: null, rows: [] });
+  assert.deepEqual(page.launchScores.map(({ modelSlug, overall }) => [modelSlug, overall]), [
+    ['happywan', 9.3],
+    ['happywan-prime', 9.3],
+  ]);
+  assert.equal(page.scores.find(row => row.modelSlug === 'seedance-2-5')?.overall, 9.1);
+  assert.ok(page.scores.every(row => !row.launchReview));
+
+  for (const { launchReview, metrics } of page.launchScores) {
+    assert.ok(launchReview);
+    assert.equal(Object.values(metrics).filter(value => typeof value === 'number').length, 9);
+    assert.equal(metrics.speedStability, null);
+    assert.equal(metrics.pricing, null);
+    for (const locale of ['en', 'fr', 'es'] as const) {
+      assert.ok(launchReview.summary[locale]);
+      assert.match(launchReview.criteria.speed_stability.notes[locale], /480p/);
+    }
+  }
 });
 
 test('specification rows and localized tables include release information with a missing-value dash', async () => {
@@ -376,7 +403,7 @@ test('benchmark lab presentation stays split into focused server components', ()
   assert.match(scoreTable, /overflow-x-auto/);
   assert.match(specsTable, /overflow-x-auto/);
   assert.match(scoreTable, /role="region"/);
-  assert.match(scoreTable, /aria-label=\{copy\.scores\.title\}/);
+  assert.match(scoreTable, /aria-label=\{tableTitle\}/);
   assert.match(scoreTable, /tabIndex=\{0\}/);
   assert.match(scoreTable, /focus-visible:ring-2/);
   assert.match(specsTable, /role="region"/);

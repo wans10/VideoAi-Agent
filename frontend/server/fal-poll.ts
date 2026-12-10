@@ -1,4 +1,6 @@
 import { resolveFalJobQueue } from '@/server/fal-job-queue';
+import { HAPPYWAN_ENGINE_IDS } from '@/lib/happywan';
+import { HAPPYWAN_DELIVERY_LEASE_MS } from '@/server/private-fal-video-delivery';
 import { claimGenerationPoll } from '@/server/generation-poll-state';
 import { NextResponse } from 'next/server';
 import { query } from '@/lib/db';
@@ -14,6 +16,7 @@ import { toUserFacingFailureMessage } from '@/server/user-facing-failure-message
 import { getFalPollTiming } from '@/server/fal-poll-timing';
 import { reconcileStaleFalProvisionals } from '@/server/fal-stale-provisionals';
 import { extractFalErrorMessage } from '@/server/fal-webhook-errors';
+import { readHappyWanFalQueueTimeout } from '@/server/fal-webhook-status';
 import { sanitizeProviderMediaDiagnostics } from '@/server/provider-media-diagnostics';
 
 type FalPendingJob = {
@@ -30,10 +33,14 @@ const POLL_BASE_DELAYS_MS = [5_000, 15_000, 30_000];
 const POLL_INITIAL_DELAY_MS = 5_000;
 const FAILURE_STATES = new Set(['FAILED', 'FAIL', 'ERROR', 'ERRORED', 'CANCELLED', 'CANCELED']);
 const COMPLETED_STATES = new Set(['COMPLETED', 'FINISHED', 'SUCCESS', 'SUCCEEDED', 'OK']);
+const PRIVATE_VIDEO_DELIVERY = `(
+  visibility IS NOT DISTINCT FROM 'private' AND COALESCE(engine_id = ANY($1::text[]), false)
+  AND jsonb_typeof(settings_snapshot->'providerVideoCopy') IS NOT DISTINCT FROM 'object'
+)`;
 
 const defaults = { claimGenerationPoll, query, getFalClient, linkFalJob, updateJobFromFalWebhook, backfillCompletedMcpJobOutputs, reconcileFinishingJobs, refreshCreatorOperations, reconcileSubtitleOperations, reconcileStaleFalProvisionals };
 
-export async function runFalPoll(dependencies: Partial<typeof defaults> = {}) {
+export async function runFalPoll(dependencies: Partial<typeof defaults> = {}, { privateDeliveryOnly = false } = {}) {
   const { claimGenerationPoll, query, getFalClient, linkFalJob, updateJobFromFalWebhook, backfillCompletedMcpJobOutputs, reconcileFinishingJobs, refreshCreatorOperations, reconcileSubtitleOperations, reconcileStaleFalProvisionals } = { ...defaults, ...dependencies };
   const rows = await query<FalPendingJob>(
     `SELECT job_id, surface, engine_id, provider_job_id, status, updated_at, created_at
@@ -46,9 +53,17 @@ export async function runFalPoll(dependencies: Partial<typeof defaults> = {}) {
           AND engine_id IS DISTINCT FROM 'toolbox-motion-control'
           AND engine_id IS DISTINCT FROM 'toolbox-focus-fix'
 	       AND status IN ('pending', 'queued', 'running', 'processing', 'in_progress')
+         ${privateDeliveryOnly
+           ? `AND ${PRIVATE_VIDEO_DELIVERY}
+              AND CASE WHEN pg_input_is_valid(settings_snapshot#>>'{providerVideoCopy,nextRetryAt}', 'timestamp with time zone')
+                THEN (settings_snapshot#>>'{providerVideoCopy,nextRetryAt}')::timestamptz <= NOW() ELSE TRUE END
+              AND NOT EXISTS (SELECT 1 FROM generation_poll_state g WHERE g.job_id = app_jobs.job_id AND g.lease_until >= NOW())`
+           : `AND NOT ${PRIVATE_VIDEO_DELIVERY}`}
      ORDER BY updated_at ASC
-     LIMIT 10`
+     LIMIT ${privateDeliveryOnly ? 1 : 10}`,
+    [HAPPYWAN_ENGINE_IDS]
   );
+  if (privateDeliveryOnly && !rows.length) return NextResponse.json({ ok: true, checked: 0, updates: 0 });
 
   const falClient = getFalClient();
   let updates = 0;
@@ -61,6 +76,7 @@ export async function runFalPoll(dependencies: Partial<typeof defaults> = {}) {
     type MarkFailedOptions = {
       autoRefundEligible?: boolean;
       failureOrigin?: 'provider_terminal' | 'poll_internal';
+      expectedEngineId?: string;
     };
 
     const recordPollEvent = async (status: string, payload: Record<string, unknown>, engineId?: string | null) => {
@@ -106,7 +122,7 @@ export async function runFalPoll(dependencies: Partial<typeof defaults> = {}) {
           result: { error: userMessage, status: 'failed' } as unknown,
           auto_refund_eligible: autoRefundEligible,
           failure_origin: options.failureOrigin ?? 'poll_internal',
-        });
+        }, undefined, options.expectedEngineId ? { jobId: job.job_id, engineId: options.expectedEngineId } : undefined);
       } catch (updateError) {
         // Settlement rolled back: keep the job active so the next poll can retry it.
         if (autoRefundEligible) throw updateError;
@@ -124,7 +140,8 @@ export async function runFalPoll(dependencies: Partial<typeof defaults> = {}) {
       updates += 1;
     };
 
-    const pollClaim = await claimGenerationPoll(job.job_id, query);
+    const pollClaim = await claimGenerationPoll(job.job_id, query,
+      privateDeliveryOnly ? { leaseDurationMs: HAPPYWAN_DELIVERY_LEASE_MS } : undefined);
     if (!pollClaim) continue;
     try {
       const now = Date.now();
@@ -208,8 +225,9 @@ export async function runFalPoll(dependencies: Partial<typeof defaults> = {}) {
       }
 
       const falModel = (await resolveFalModelId(engineIdForLookup)) ?? engineIdForLookup;
+      const signal = privateDeliveryOnly ? AbortSignal.timeout(20_000) : undefined;
       const queue = await resolveFalJobQueue({jobId:job.job_id,engineId:engineIdForLookup,
-        requestId:job.provider_job_id,legacyModel:falModel},{client:falClient,queryFn:query});
+        requestId:job.provider_job_id,legacyModel:falModel},{client:falClient,queryFn:query,signal});
       const statusInfo = (await queue.status()
         .catch((error: unknown) => {
           console.warn('[fal-poll] fal status fetch failed', job.job_id, sanitizeProviderMediaDiagnostics(error));
@@ -258,10 +276,12 @@ export async function runFalPoll(dependencies: Partial<typeof defaults> = {}) {
         (typeof statusRecord.error_message === 'string' && (statusRecord.error_message as string)) ||
         undefined;
 
-      if (state && FAILURE_STATES.has(state)) {
-        await markJobFailed(providerError ?? 'The render failed before producing a usable output.', {
+      const confirmedTimeout = readHappyWanFalQueueTimeout(engineIdForLookup, job.provider_job_id, statusInfo);
+      if (confirmedTimeout || (state && FAILURE_STATES.has(state))) {
+        await markJobFailed(confirmedTimeout?.response.error ?? providerError ?? 'The render failed before producing a usable output.', {
           autoRefundEligible: true,
           failureOrigin: 'provider_terminal',
+          expectedEngineId: confirmedTimeout ? engineIdForLookup : undefined,
         });
         continue;
       }
@@ -305,7 +325,7 @@ export async function runFalPoll(dependencies: Partial<typeof defaults> = {}) {
         await markJobFailed(reason, { autoRefundEligible: true, failureOrigin: 'provider_terminal' });
         continue;
       }
-      if (!result) {
+      if (!result && !(privateDeliveryOnly && state && COMPLETED_STATES.has(state))) {
         if (timedOut && !beyondTimeoutGrace) {
           await recordPollEvent(
             'poll:timeout-grace',
@@ -343,12 +363,13 @@ export async function runFalPoll(dependencies: Partial<typeof defaults> = {}) {
         request_id: job.provider_job_id,
         status: 'completed',
         result: result as unknown,
-      });
-      console.info('[fal-poll] job completed', {
+      }, undefined, undefined, privateDeliveryOnly ? { privateDeliveryJob: { jobId: job.job_id, engineId: job.engine_id } } : undefined);
+      console.info('[fal-poll] provider result processed', {
         at: new Date().toISOString(),
         jobId: job.job_id,
         providerJobId: job.provider_job_id,
         status: queueStatus ?? null,
+        privateDelivery: privateDeliveryOnly,
       });
       updates += 1;
     } catch (error) {
@@ -359,6 +380,8 @@ export async function runFalPoll(dependencies: Partial<typeof defaults> = {}) {
       await pollClaim.release();
     }
   }
+
+  if (privateDeliveryOnly) return NextResponse.json({ ok: true, checked: rows.length, updates });
 
   let durableRecoveries = 0;
   let durableRecoveryFailures = 0;

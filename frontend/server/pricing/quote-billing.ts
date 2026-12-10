@@ -1,8 +1,10 @@
+import { isHappyWanEngineId } from '@/lib/happywan';
 import { isKlingImageV4EngineId } from '@/lib/image/kling-image-v4';
 import { isNewSeedreamEngineId } from '@/lib/image/seedream-pricing';
 import { isGptImage26EngineId } from '@/lib/image/gptImage26';
 import { isKlingV4FalQueueEngineId } from '@/lib/kling-v4-family';
 import { NANO21_ENGINE_ID } from '@/lib/nano-banana-2-1';
+import { NANO_BANANA_3_ENGINE_ID } from '@/lib/image/nano-banana-3';
 import { videoOperationTariffIdentity } from '@/lib/video-operation';
 import {
   projectCanonicalQuoteToSnapshot,
@@ -93,7 +95,9 @@ export async function computeCanonicalBillingSnapshot(
   }
   assertSeedanceWorkflowPricing(context);
   const requiresKlingImageV4Tariff = isKlingImageV4EngineId(context.engine.id);
-  const pricingDetails = context.engine.pricingDetails ?? (requiresKlingImageV4Tariff || isKlingV4FalQueueEngineId(context.engine.id) || isGptImage26EngineId(context.engine.id) ? undefined : await getPricingDetails(context.engine.id));
+  const requiresNanoBanana3Tariff = context.engine.id === NANO_BANANA_3_ENGINE_ID;
+  const pricingDetails = context.engine.pricingDetails ?? (requiresKlingImageV4Tariff || requiresNanoBanana3Tariff ||
+    isKlingV4FalQueueEngineId(context.engine.id) || isGptImage26EngineId(context.engine.id) ? undefined : await getPricingDetails(context.engine.id));
   const { policy, vendorAccountId } = await resolveServerBillingPolicy(
     {
       engineId: context.engine.id,
@@ -119,7 +123,8 @@ export async function computeCanonicalBillingSnapshot(
   const requiresNano21Tariff = context.engine.id === NANO21_ENGINE_ID;
   const requiresGpt26Tariff = isGptImage26EngineId(context.engine.id);
   const requiresNewSeedreamTariff = isNewSeedreamEngineId(context.engine.id);
-  if (requiresKlingImageV4Tariff || requiresSeedance4kTariff || requiresSeedanceFlashTariff || requiresNewSeedreamTariff || requiresGpt26Tariff || requiresKlingV4Tariff || requiresNano21Tariff || requiresOperationTariff || requiresEditTariff || context.workflowStep || dependencies.loadCustomerTariffState || dependencies.loadCustomerTariffQuoteState || customerTariffsEnabledByCode()) {
+  const requiresHappyWanTariff = isHappyWanEngineId(context.engine.id);
+  if (requiresHappyWanTariff || requiresKlingImageV4Tariff || requiresSeedance4kTariff || requiresSeedanceFlashTariff || requiresNewSeedreamTariff || requiresGpt26Tariff || requiresKlingV4Tariff || requiresNano21Tariff || requiresNanoBanana3Tariff || requiresOperationTariff || requiresEditTariff || context.workflowStep || dependencies.loadCustomerTariffState || dependencies.loadCustomerTariffQuoteState || customerTariffsEnabledByCode()) {
     const selector = buildManualTariffScenario(context, billingFacts.facts).selector;
     const tariffState = await (dependencies.loadCustomerTariffState
       ? dependencies.loadCustomerTariffState()
@@ -157,6 +162,7 @@ export async function computeCanonicalBillingSnapshot(
       });
     }
   }
+  if (requiresHappyWanTariff) throw new CustomerTariffUnavailableError('An active HappyWan customer tariff is required.');
   if (requiresKlingImageV4Tariff) throw new CustomerTariffUnavailableError('An active reviewed Kling Image 4.0 customer tariff is required.');
   if (requiresNewSeedreamTariff) throw new CustomerTariffUnavailableError('An active reviewed Seedream customer tariff is required.');
   if (requiresSeedanceFlashTariff) throw new CustomerTariffUnavailableError('An active reviewed Seedance 2.5 Flash tariff is required.');
@@ -164,6 +170,7 @@ export async function computeCanonicalBillingSnapshot(
   if (requiresKlingV4Tariff) throw new CustomerTariffUnavailableError('A separate active reviewed Kling V4 customer tariff is required.');
   if (requiresGpt26Tariff) throw new CustomerTariffUnavailableError('An active reviewed GPT Image 2.6 customer tariff is required.');
   if (requiresNano21Tariff) throw new CustomerTariffUnavailableError('An active reviewed Nano Banana 2.1 customer tariff is required.');
+  if (requiresNanoBanana3Tariff) throw new CustomerTariffUnavailableError('An active reviewed Nano Banana 3 customer tariff is required.');
   if (requiresOperationTariff) throw new CustomerTariffUnavailableError('A separate active reviewed video operation tariff is required.');
   if (requiresEditTariff) throw new CustomerTariffUnavailableError(`An active reviewed ${requiresLasTariff ? 'LAS' : 'ModelArk'} Edit customer tariff is required.`);
   if (context.workflowStep) throw new CustomerTariffUnavailableError('A separate active Draft workflow tariff is required.');

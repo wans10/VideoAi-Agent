@@ -4,6 +4,7 @@ import { useEffect, useRef, type MouseEvent, type ReactNode } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { Play } from 'lucide-react';
+import { isHappyWanGalleryReviewPoster, isHappyWanGalleryReviewWatchPath } from '@/lib/happywan-gallery-review-paths';
 import { buildWatchAnchorText } from './examples-gallery-helpers';
 import type { ExampleGalleryVideo } from './examples-gallery-types';
 import { galleryVideoRatio } from './examples-discovery-layout';
@@ -14,15 +15,19 @@ type Props = {
   video: ExampleGalleryVideo; locale: string; altText: string; detailsCtaLabel: string;
   priceSlot?: ReactNode;
   prioritizePoster: boolean; noPreviewLabel: string; audioAvailableLabel: string;
-  requested: boolean; frame?: 'lead'|'portrait'|'side';
+  requested: boolean; hoverIntent?: boolean; frame?: 'lead'|'portrait'|'side';
   onVisibility: (id:string,visible:boolean)=>void; onIntent:(id:string|null)=>void;
   onOpen?:(video:ExampleGalleryVideo)=>void;
 };
 export function ExampleGalleryCard({video,locale,altText,detailsCtaLabel,prioritizePoster,noPreviewLabel,audioAvailableLabel,
-  requested,frame,onVisibility,onIntent,onOpen,priceSlot}:Props) {
+  requested,hoverIntent=false,frame,onVisibility,onIntent,onOpen,priceSlot}:Props) {
   const cardRef=useRef<HTMLDivElement>(null);
-  const {videoRef,playbackAttempt,events,videoReady}=useExampleCardPlayback(video.previewVideoUrl??null,requested,false);
-  const watchAnchorText=buildWatchAnchorText(locale,video);
+  const {videoRef,playbackAttempt,events,videoReady}=useExampleCardPlayback(video.previewVideoUrl??null,requested,false,{
+    targetRef:cardRef, interested:hoverIntent, src:video.hoverPreviewVideoUrl,
+  });
+  const isReview=isHappyWanGalleryReviewWatchPath(video.href);
+  const watchLabel=locale==='fr'?'Voir la vidéo':locale==='es'?'Ver el vídeo':'Watch video';
+  const watchAnchorText=isReview?`${watchLabel} · ${video.sourcePromptExcerpt ?? video.engineLabel}`:buildWatchAnchorText(locale,video);
   const ratio=galleryVideoRatio(video);
   // The desktop vw branch makes Next include small srcset widths; CSS caps portrait cards at ratio × 340px.
   const posterSizes=frame==='lead'?'(max-width: 767px) 100vw, 55vw'
@@ -43,7 +48,7 @@ export function ExampleGalleryCard({video,locale,altText,detailsCtaLabel,priorit
     onMouseEnter={()=>onIntent(video.id)} onMouseLeave={()=>onIntent(null)} onFocus={()=>onIntent(video.id)} onBlur={()=>onIntent(null)}>
     <Link href={video.href} onClick={open} prefetch={false} aria-label={watchAnchorText}
       className={styles.watchLink} data-analytics-event="cta_click" data-analytics-cta-name="view_example_details" data-analytics-cta-location="examples_gallery">
-      {video.rawPosterUrl ? <Image src={video.rawPosterUrl} alt={altText} fill
+      {video.rawPosterUrl ? <Image src={video.rawPosterUrl} alt={altText} fill unoptimized={isHappyWanGalleryReviewPoster(video.rawPosterUrl)}
         className={frame==='side'?styles.crop:styles.native} sizes={posterSizes}
         quality={52} priority={prioritizePoster}
         loading={prioritizePoster || frame ? 'eager' : 'lazy'}
@@ -55,10 +60,11 @@ export function ExampleGalleryCard({video,locale,altText,detailsCtaLabel,priorit
       <span className={styles.playIcon} aria-hidden="true"><Play size={18} fill="currentColor" /></span>
       <span className={styles.caption}>
         <strong>{video.engineLabel}</strong><span>{video.aspectRatio??'Auto'} · {video.durationSec} s</span>
-        {video.sourcePromptExcerpt ? <span className={styles.promptExcerpt} data-example-prompt>{video.sourcePromptExcerpt}</span> : null}
+        {video.title ? <span className={styles.promptExcerpt}>{video.title}</span> :
+          video.sourcePromptExcerpt ? <span className={styles.promptExcerpt} data-example-prompt>{video.sourcePromptExcerpt}</span> : null}
         {priceSlot !== undefined ? <span className={styles.priceSlot}>{priceSlot}</span>
           : video.priceLabel && <span>{video.priceLabel}</span>}
-        <p aria-hidden="true" className={styles.detailLabel}>{detailsCtaLabel} ↗</p>
+        <p aria-hidden="true" className={styles.detailLabel}>{isReview?watchLabel:detailsCtaLabel} ↗</p>
       </span>
       {video.hasAudio?<span className="sr-only">{audioAvailableLabel}</span>:null}
     </Link>
