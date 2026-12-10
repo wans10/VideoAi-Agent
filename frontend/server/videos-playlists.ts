@@ -1,5 +1,6 @@
 import { marketingVideoReader } from '@/server/marketing-media/public-read';
-import { listBundledModelExamples, listBundledPublicExamples } from './bundled-public-examples';
+import { listBundledModelExamples } from './bundled-public-examples';
+import { listGalleryBundledPublicExamples } from './videos-bundled-fallback';
 import { getExamplesHubPlaylistSlug, getStarterPlaylistSlug } from './playlists';
 import { isDatabaseConfigured, query } from '@/lib/db';
 import { isLocalPublicExamplesEnabled, listLocalModelExamples } from './local-public-examples';
@@ -94,8 +95,8 @@ export async function readPlaylistVideoSelection(options: PlaylistVideoQueryOpti
   }
   if (process.env.NEXT_PHASE === 'phase-production-build' || !isDatabaseConfigured()) {
     const items = slug.startsWith('examples-') ? listBundledModelExamples(slug.slice('examples-'.length), limit)
-      : slug.startsWith('family-') ? listBundledPublicExamples(slug.slice('family-'.length), 'playlist', limit ?? 200, 0).items
-      : [getExamplesHubPlaylistSlug(), getStarterPlaylistSlug()].includes(slug) ? listBundledPublicExamples('', 'playlist', limit ?? 200, 0).items : [];
+      : slug.startsWith('family-') ? listGalleryBundledPublicExamples(slug.slice('family-'.length), 'playlist', limit ?? 200, 0).items
+      : [getExamplesHubPlaylistSlug(), getStarterPlaylistSlug()].includes(slug) ? listGalleryBundledPublicExamples('', 'playlist', limit ?? 200, 0).items : [];
     const aliases = engineAliases ? new Set(engineAliases.map(id => id.toLowerCase())) : null;
     return { videos: items.filter(item => !aliases || aliases.has(item.engineId.toLowerCase())), managed: false };
   }

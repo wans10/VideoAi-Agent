@@ -1,4 +1,5 @@
 import { Link } from '@/i18n/navigation';
+import { isKeyvoCompareHidden } from '@/config/keyvo-model-visibility';
 import type { AppLocale } from '@/i18n/locales';
 import { localeRegions } from '@/i18n/locales';
 import type { ResolvedEditorialProfile } from '@/lib/editorial/profile';
@@ -64,9 +65,11 @@ export function EditorialStandardsView({
         <Link href={profile.aboutHref} className="rounded-full border border-hairline px-4 py-2 text-sm font-semibold">
           {copy.links.about}
         </Link>
-        <Link href={{ pathname: '/benchmarks' }} className="rounded-full border border-hairline px-4 py-2 text-sm font-semibold">
-          {copy.links.benchmarks}
-        </Link>
+        {isKeyvoCompareHidden() ? null : (
+          <Link href={{ pathname: '/benchmarks' }} className="rounded-full border border-hairline px-4 py-2 text-sm font-semibold">
+            {copy.links.benchmarks}
+          </Link>
+        )}
         <Link href={{ pathname: '/contact' }} className="rounded-full border border-hairline px-4 py-2 text-sm font-semibold">
           {copy.links.contact}
         </Link>

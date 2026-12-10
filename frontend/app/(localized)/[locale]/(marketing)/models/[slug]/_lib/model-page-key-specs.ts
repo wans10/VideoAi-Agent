@@ -1,5 +1,6 @@
 import path from 'node:path';
 import { promises as fs } from 'node:fs';
+import { applyKeyvoKeySpecOverrides } from '@/config/keyvo-key-spec-overrides';
 
 export type EngineKeySpecsEntry = {
   modelSlug?: string;
@@ -29,7 +30,7 @@ export async function loadEngineKeySpecs(): Promise<Map<string, EngineKeySpecsEn
           map.set(key, {
             modelSlug: entry.modelSlug,
             engineId: entry.engineId,
-            keySpecs: entry.keySpecs,
+            keySpecs: applyKeyvoKeySpecOverrides(key, entry.keySpecs),
           });
         }
       });

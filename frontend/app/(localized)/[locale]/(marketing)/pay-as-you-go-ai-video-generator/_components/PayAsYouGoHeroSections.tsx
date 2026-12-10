@@ -5,6 +5,7 @@ import { PayAsYouGoQuoteReceipt } from './PayAsYouGoQuoteReceipt.client';
 import { findProgrammePrint, PAYG_FILM_PROGRAMME } from '../_lib/payg-film-programme';
 import type { PayAsYouGoShowcaseVideo } from '../_lib/payg-video-showcase';
 import { CALIFORNIA_CURSOR_FILM } from '@/config/california-cursor-film';
+import { keyvoServableWatchHref } from '@/server/keyvo-watch-links';
 import { EngineIcon } from '@/components/ui/EngineIcon';
 import { Link } from '@/i18n/navigation';
 import type { PayAsYouGoHeroData, PayAsYouGoPageData } from '../_lib/payg-page-data';
@@ -16,6 +17,8 @@ type PayAsYouGoPageDataProps = {
 
 export function PayAsYouGoHeroSection({ data, quoteCard }: { data: PayAsYouGoHeroData; quoteCard: ReactNode }) {
   const film = CALIFORNIA_CURSOR_FILM;
+  // Keyvo: the curated film's watch page is an upstream job; link it only when Keyvo can serve it.
+  const watchHref = keyvoServableWatchHref(film.watchHref);
   return (
     <header className="border-b border-hairline bg-bg">
       <div className={`${PAYG_CONTAINER_CLASS_NAME} py-8 sm:py-12 lg:py-16`}>
@@ -38,7 +41,8 @@ export function PayAsYouGoHeroSection({ data, quoteCard }: { data: PayAsYouGoHer
           </div>
           <div className="min-w-0" data-nosnippet="">
             <figure>
-              <Link href={`${film.watchHref}?from=%2Fpay-as-you-go-ai-video-generator`} prefetch={false}
+              {watchHref ? (
+              <Link href={`${watchHref}?from=%2Fpay-as-you-go-ai-video-generator`} prefetch={false}
                 className="group relative block aspect-video overflow-hidden rounded-[10px] bg-zinc-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4"
                 aria-label={`${data.hero.film.watch} · ${data.hero.film.title} · ${film.model} · ${film.durationSeconds} s`}>
                 <Image src={film.poster} alt={data.hero.film.posterAlt} fill priority
@@ -47,6 +51,12 @@ export function PayAsYouGoHeroSection({ data, quoteCard }: { data: PayAsYouGoHer
                   <Play aria-hidden className="h-3 w-3 fill-current" /> {data.hero.film.watch}
                 </span>
               </Link>
+              ) : (
+                <div className="relative block aspect-video overflow-hidden rounded-[10px] bg-zinc-900">
+                  <Image src={film.poster} alt={data.hero.film.posterAlt} fill priority
+                    sizes="(min-width: 1280px) 655px, (min-width: 1024px) 54vw, 92vw" className="object-cover" />
+                </div>
+              )}
               <figcaption className="mt-2.5 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 text-sm">
                 <strong className="font-semibold text-text-primary">{data.hero.film.title}</strong>
                 <span className="text-text-secondary">{film.model} · {film.durationSeconds} s</span>

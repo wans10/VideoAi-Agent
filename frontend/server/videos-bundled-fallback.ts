@@ -1,6 +1,7 @@
-import { getBundledPublicExample, getBundledPublicExampleZh } from './bundled-public-examples';
+import { getBundledPublicExample, getBundledPublicExampleZh, listBundledPublicExamples } from './bundled-public-examples';
 import { isShowcaseEngine } from './keyvo-example-eligibility';
 import type { GalleryVideo } from './videos-normalization';
+import { paginateGalleryVideos, type ExampleSort, type ListExamplesPageResult } from './videos-examples';
 
 // Upstream database-reader tests set KEYVO_BUNDLED_EXAMPLES=off to exercise the database path.
 export const keyvoBundledExamplesOnly = () => process.env.KEYVO_BUNDLED_EXAMPLES !== 'off';
@@ -34,4 +35,26 @@ function keyvoBundledExample(videoId: string): GalleryVideo | null {
 export function bundledExampleFallback(videoId: string, reason: 'missing' | 'unavailable'): GalleryVideo | null {
   if (keyvoBundledExamplesOnly()) return keyvoBundledExample(videoId);
   return reason === 'unavailable' ? getBundledPublicExample(videoId) : null;
+}
+
+/**
+ * Gallery listing over the bundled snapshot. On Keyvo it lists only the examples a watch page can open
+ * (`keyvoBundledExample`: a model a visitor can order today), so no gallery card leads to a 404 and no card shows a
+ * model Keyvo does not sell. Totals, pagination and version samples are computed after that filter. Upstream mode
+ * (KEYVO_BUNDLED_EXAMPLES=off) returns the snapshot page unchanged.
+ */
+export function listGalleryBundledPublicExamples(
+  family: string,
+  sort: ExampleSort,
+  limit: number,
+  offset: number,
+  includeVersionSamples = false,
+): ListExamplesPageResult {
+  if (!keyvoBundledExamplesOnly()) return listBundledPublicExamples(family, sort, limit, offset, includeVersionSamples);
+  const all = listBundledPublicExamples(family, sort, Number.MAX_SAFE_INTEGER, 0, includeVersionSamples);
+  const items = all.items.filter((video) => isShowcaseEngine(video.engineId));
+  return {
+    ...paginateGalleryVideos(items, limit, offset),
+    ...(all.versionSamples ? { versionSamples: all.versionSamples.filter((sample) => isShowcaseEngine(sample.engineId)) } : {}),
+  };
 }

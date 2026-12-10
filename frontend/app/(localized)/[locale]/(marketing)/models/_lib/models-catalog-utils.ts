@@ -8,6 +8,7 @@ import { isImageOnlyModel, supportsVideoGeneration } from '@/lib/models/catalog'
 import { applyDisplayedPriceMarginCents } from '@/lib/pricing-display';
 import type { BenchmarkScoreReview } from '@/lib/benchmark-score-review';
 import { loadBenchmarkScoreReview, type BenchmarkScoreReviewMetadata } from '@/server/benchmark-score-review';
+import { applyKeyvoKeySpecOverrides } from '@/config/keyvo-key-spec-overrides';
 
 export {
   DEFAULT_ENGINE_TYPE_LABELS,
@@ -66,7 +67,7 @@ export async function loadEngineKeySpecs(): Promise<Map<string, Record<string, u
       (data.specs ?? []).forEach((entry) => {
         const key = entry.modelSlug ?? entry.engineId;
         if (key && entry.keySpecs) {
-          map.set(key, entry.keySpecs);
+          map.set(key, applyKeyvoKeySpecOverrides(key, entry.keySpecs));
         }
       });
       return map;

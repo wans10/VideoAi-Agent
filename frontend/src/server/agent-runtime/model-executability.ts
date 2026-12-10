@@ -28,6 +28,8 @@ import { ENV } from '@/lib/env';
 import { isKlingV4ReleaseBlocked } from '@/server/video-generation/kling-v4-release-policy';
 import { resolveLlmhubImageModel } from '@/server/images/llmhub-image-models';
 import { getQwenImageConfig } from '@/server/images/alibaba-qwen-image-client';
+import { getAlibabaKlingImageConfig } from '@/server/images/alibaba-kling-image-client';
+import { usesAlibabaBailianKlingImage } from '@/lib/image/alibaba-kling-image';
 import type { CanonicalGenerationRequest } from '@/server/agent-api/generation-types';
 import type { ResolvedReference } from '@/server/agent-api/reference-types';
 import { parseGoogleVertexServiceAccount } from '@/server/video-providers/google-vertex-auth';
@@ -213,6 +215,20 @@ function resolveAgentGenerationModeOperationExecutability(
   }
 
   const providerEnv = environment.providerEnv ?? process.env;
+
+  // Keyvo: KLING_IMAGE_V4_PROVIDER=alibaba_bailian moves Kling Image 4.0 off its Fal providerMeta. Judge it by the same
+  // Bailian readiness the generation path enforces, never by the Fal key.
+  let bailianKlingImage = false;
+  try { bailianKlingImage = usesAlibabaBailianKlingImage(engine.id, providerEnv); }
+  catch { return { executable: false, reason: 'profile_invalid' }; }
+  if (bailianKlingImage) {
+    try {
+      getAlibabaKlingImageConfig(providerEnv);
+      return { executable: true, reason: 'available' };
+    } catch {
+      return { executable: false, reason: 'provider_credentials_missing' };
+    }
+  }
 
   if (engine.providerMeta?.provider === 'alibaba_qwen_image') {
     // Same readiness the generation path enforces: a key plus a Beijing endpoint and region.

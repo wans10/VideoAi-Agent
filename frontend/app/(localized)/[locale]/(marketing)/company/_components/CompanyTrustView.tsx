@@ -1,4 +1,5 @@
 import { BrandLockup } from '@/components/brand/BrandLockup';
+import { filterKeyvoAvailableLinks } from '@/config/keyvo-public-links';
 import { Link } from '@/i18n/navigation';
 import type { AppLocale } from '@/i18n/locales';
 import { localizePathFromEnglish } from '@/lib/i18n/paths';
@@ -26,7 +27,7 @@ export function CompanyTrustView({ copy, locale }: { copy: CompanyCopy; locale: 
           <article key={group.title} className="rounded-xl border border-hairline bg-surface/75 p-6">
             <h2 className="text-lg font-semibold text-text-primary">{group.title}</h2>
             <ul className="mt-5 space-y-4">
-              {group.links.map((item) => (
+              {filterKeyvoAvailableLinks(group.links).map((item) => (
                 <li key={item.href}>
                   <Link href={href(item.href)} className="font-semibold text-brand transition hover:text-brandHover">
                     {item.label}

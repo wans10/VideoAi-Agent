@@ -6,7 +6,7 @@ import { BASE_SELECT, BASE_SELECT_FOR_REUSE, BASE_SELECT_WITH_SETTINGS, PUBLIC_V
 import { getLocalPublicExample, isLocalPublicExamplesEnabled, listLocalPublicExamples } from './local-public-examples';
 import { isDatabaseConfigured, query } from '@/lib/db';
 import { getBundledPublicExampleZh, listBundledPublicExamples } from './bundled-public-examples';
-import { bundledExampleFallback, keyvoBundledExamplesOnly } from './videos-bundled-fallback';
+import { bundledExampleFallback, keyvoBundledExamplesOnly, listGalleryBundledPublicExamples } from './videos-bundled-fallback';
 import { getDiscoverableExampleEngineAliases } from '@/lib/examples/discovery';
 import { getExampleFamilyEngineAliases } from '@/lib/model-families';
 import { removeVideosFromIndexablePlaylists } from '@/server/indexing';
@@ -335,7 +335,7 @@ export async function listExampleFamilyPage(
 ): Promise<ListExamplesPageResult> {
   const { sort, limit = 150, offset = 0, includeVersionSamples } = options;
   if (isLocalPublicExamplesEnabled()) return listLocalPublicExamples(familyId, sort, limit, offset, includeVersionSamples);
-  if (keyvoBundledExamplesOnly() || shouldSkipBuildTimeMarketingVideoQueries() || !isDatabaseConfigured()) return listBundledPublicExamples(familyId, sort, limit, offset, includeVersionSamples);
+  if (keyvoBundledExamplesOnly() || shouldSkipBuildTimeMarketingVideoQueries() || !isDatabaseConfigured()) return listGalleryBundledPublicExamples(familyId, sort, limit, offset, includeVersionSamples);
   if (!curationScope) return listCatalogPage({ familyId, sort, limit, offset, includeVersionSamples });
   const readScope = curationScope ?? createCurationReadScope();
   const merged = await loadExampleFamilyFeed(familyId, { includeFamilyPlaylist: true }, readScope);
@@ -346,7 +346,7 @@ export async function listExampleFamilyPage(
 export async function listExamplesPage(options: ListExamplesPageOptions, curationScope?: CurationReadScope): Promise<ListExamplesPageResult> {
   const { sort, limit = 150, offset = 0, engineGroup } = options;
   if (isLocalPublicExamplesEnabled()) return listLocalPublicExamples(engineGroup ?? '', sort, limit, offset);
-  if (keyvoBundledExamplesOnly() || shouldSkipBuildTimeMarketingVideoQueries() || !isDatabaseConfigured()) return listBundledPublicExamples(engineGroup ?? '', sort, limit, offset);
+  if (keyvoBundledExamplesOnly() || shouldSkipBuildTimeMarketingVideoQueries() || !isDatabaseConfigured()) return listGalleryBundledPublicExamples(engineGroup ?? '', sort, limit, offset);
   if (!curationScope) return listCatalogPage({ sort, limit, offset,
     engineAliases: engineGroup ? getExampleFamilyEngineAliases(engineGroup.trim().toLowerCase()) : undefined });
   const hubSlug = getExamplesHubPlaylistSlug();
