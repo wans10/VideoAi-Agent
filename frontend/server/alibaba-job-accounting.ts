@@ -1,4 +1,4 @@
-import { alibabaListCost, estimateAlibabaProviderCost } from '@/server/video-providers/alibaba-model-studio/cost';
+import { alibabaListCost, estimateAlibabaProviderCost, happyWanListCost } from '@/server/video-providers/alibaba-model-studio/cost';
 import { isAlibabaThirdPartyRoute, resolveAlibabaModelRoute } from '@/server/video-providers/alibaba-model-studio/model-map';
 import { isWan3EngineId } from '@/lib/wan3-pricing';
 import type { NormalizedVideoProviderTask, ProviderCostEstimate } from '@/server/video-providers/types';
@@ -68,6 +68,16 @@ export function estimateAlibabaJobCost(
       status: aggregate != null ? 'list_estimate_from_provider_usage' : output != null
         ? 'list_estimate_from_verified_durations' : 'list_estimate_unavailable',
       inputVideoDurationSec: inputVideo, outputVideoDurationSec: reportedOutput ?? output };
+  }
+  if (route?.family === 'happywan') {
+    // Keyvo: HappyWan bills input video and output seconds at separate rates; usage reports both.
+    const output = reportedOutput ?? duration(job.duration_sec);
+    const inputSeconds = reportedInput ?? (['t2v', 'i2v'].includes(facts.mode ?? '') ? 0 : facts.inputVideoDurationSec);
+    const estimate = happyWanListCost(job.engine_id, facts.resolution, inputSeconds ?? null, output ?? null);
+    return { ...estimate,
+      status: estimate.providerCostUsd == null ? 'list_estimate_unavailable'
+        : reportedInput != null && reportedOutput != null ? 'list_estimate_from_provider_usage' : 'list_estimate_from_verified_durations',
+      inputVideoDurationSec: inputSeconds ?? null, outputVideoDurationSec: output ?? null };
   }
   const noVideoMode = ['t2v', 'i2v', 'fl2v'].includes(facts.mode ?? '');
   const inputVideoDurationSec = isWan3EngineId(job.engine_id)

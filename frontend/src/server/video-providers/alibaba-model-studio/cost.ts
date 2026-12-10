@@ -11,6 +11,30 @@ const RATES_BY_ENGINE: Record<string, Record<string, number>> = {
   'happy-horse-1-1': { '480p': 0.05625, '720p': 0.1125, '1080p': 0.15 },
 };
 
+/**
+ * Keyvo: HappyWan / HappyWan Prime cn-beijing list prices (happywan.md / happywan-prime.md, checked 2026-12-10), CNY per
+ * second by output resolution, recorded in USD at 8 CNY/USD. Input video seconds and output seconds have separate rates.
+ * happywan: input = output = 0.3 / 0.6 / 1.2; happywan-prime: input 0.27 / 0.54 / 1.08, output 0.45 / 0.9 / 1.8.
+ */
+export const HAPPYWAN_BAILIAN_COST_SOURCE = 'bailian_cn_beijing_happywan_list_2026-12-10';
+export const HAPPYWAN_BAILIAN_CNY: Readonly<Record<string, Readonly<Record<string, { input: number; output: number }>>>> = {
+  happywan: { '480p': { input: 0.3, output: 0.3 }, '720p': { input: 0.6, output: 0.6 }, '1080p': { input: 1.2, output: 1.2 } },
+  'happywan-prime': {
+    '480p': { input: 0.27, output: 0.45 }, '720p': { input: 0.54, output: 0.9 }, '1080p': { input: 1.08, output: 1.8 },
+  },
+};
+
+export function happyWanListCost(engineId: string, resolution: string | null, inputSeconds: number | null,
+  outputSeconds: number | null): ProviderCostEstimate {
+  const rate = resolution === null ? undefined : HAPPYWAN_BAILIAN_CNY[engineId]?.[resolution.toLowerCase()];
+  const known = rate !== undefined && inputSeconds !== null && outputSeconds !== null;
+  return {
+    providerCostUnits: known ? inputSeconds + outputSeconds : null,
+    providerCostUsd: known ? roundUsd((inputSeconds * rate.input + outputSeconds * rate.output) / 8) : null,
+    source: HAPPYWAN_BAILIAN_COST_SOURCE,
+  };
+}
+
 function roundUsd(value: number): number {
   return Math.round((value + Number.EPSILON) * 1_000_000) / 1_000_000;
 }
@@ -98,6 +122,12 @@ export function estimateAlibabaProviderCost(input: BailianHostedCostInput): Prov
     throw new Error(`${input.engineId}/${mode} is not mapped to Alibaba Model Studio.`);
   }
   if (isAlibabaThirdPartyRoute(route)) return estimateBailianHostedCost(route, input);
+  if (route.family === 'happywan') {
+    const estimate = happyWanListCost(input.engineId, input.resolution ?? '1080p',
+      Math.max(0, input.inputVideoDurationSec ?? 0), Math.max(0, input.durationSec));
+    if (estimate.providerCostUsd === null) throw new Error(`Unsupported HappyWan resolution: ${input.resolution ?? 'null'}.`);
+    return estimate;
+  }
 
   const resolution = (input.resolution ?? '1080p').toLowerCase();
   const outputSeconds = Math.max(0, input.durationSec);

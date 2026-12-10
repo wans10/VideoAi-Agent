@@ -1,0 +1,677 @@
+{
+  "marketingName": "HappyWan",
+  "versionLabel": "标准版",
+  "overview": "生成 2–45 秒、480p、720p 或 1080p 的视频，并可选生成原生音频。可从文本起步，用首尾帧或混合参考素材引导镜头，也可编辑已有视频，或为其生成后续片段。",
+  "seo": {
+    "title": "HappyWan AI 视频生成与编辑 | Keyvo",
+    "description": "使用阿里巴巴 HappyWan 生成 2–45 秒视频。支持文本、首尾帧或混合参考素材，可编辑并延长视频片段，生成前即可查看报价。"
+  },
+  "pricingNotes": "分辨率、输出时长以及计费的源视频时长都会影响价格，请在生成前确认报价。",
+  "technicalOverviewTitle": "规格参数",
+  "technicalOverview": [
+    {
+      "label": "新片段",
+      "body": "2–45 秒"
+    },
+    {
+      "label": "分辨率",
+      "body": "480p · 720p · 1080p"
+    },
+    {
+      "label": "参考素材上限",
+      "body": "50 张图片 · 10 段视频 · 10 段音频"
+    },
+    {
+      "label": "音频",
+      "body": "可选生成原生音频"
+    },
+    {
+      "label": "输出设置",
+      "body": "可选择 480p、720p 或 1080p，并开启或关闭原生音频。创作模式支持多种画幅比例；视频编辑与视频延长沿用源视频的画幅。"
+    }
+  ],
+  "faqs": [
+    {
+      "question": "HappyWan 视频最长可以多长？",
+      "answer": "在创作模式下，两个 HappyWan 版本均支持 2–45 秒、480p、720p 或 1080p 的片段。视频编辑沿用源视频时长，视频延长则生成一段独立的后续片段。"
+    },
+    {
+      "question": "HappyWan 与 HappyWan Prime 有什么区别？",
+      "answer": "阿里巴巴将 Prime 定位为速度更快的版本。两者支持相同的工作流和输出选项，但各有独立的计费标准。打开工作区，即可在相同设置下对比两者的报价。"
+    },
+    {
+      "question": "可以使用多少参考素材？",
+      "answer": "参考生视频最多可接收 50 张图片、10 段视频和 10 段音频。每段视频或音频时长须为 2–45 秒；所有视频合计、所有音频合计各自另有 45 秒的总时长上限。视频参考的帧率为 24–60 fps，音频参考支持 WAV 或 MP3 格式。在视频编辑与视频延长中，源视频计为十个视频输入之一。"
+    },
+    {
+      "question": "可以指定首帧和尾帧吗？",
+      "answer": "在图生视频中使用首帧、尾帧控件，即可引导新片段的开场与收尾画面。若希望素材更广泛地引导整个场景，请选择参考生视频。"
+    },
+    {
+      "question": "如何基于已有视频继续创作？",
+      "answer": "使用视频编辑可对源视频进行定向修改；使用视频延长可生成后续片段，并将新片段接入您的剪辑。"
+    }
+  ],
+  "decision": {
+    "modelSlug": "happywan",
+    "hero": {
+      "eyebrow": "阿里巴巴 · AI 视频生成器",
+      "title": "HappyWan",
+      "subtitle": "给场景长达 45 秒的从容展开空间。",
+      "subtitleHighlights": [
+        "给场景长达 45 秒的从容展开空间。"
+      ],
+      "paragraph": "生成 2–45 秒、480p、720p 或 1080p 的视频，并可选生成原生音频。可从文本起步，用首尾帧或混合参考素材引导镜头，也可编辑已有视频，或为其生成后续片段。",
+      "primaryCta": {
+        "label": "使用 HappyWan 生成",
+        "href": "/app?engine=happywan"
+      },
+      "secondaryCta": {
+        "label": "浏览 HappyWan 案例库",
+        "href": "/zh/examples/happywan"
+      },
+      "quickLinks": [
+        {
+          "label": "HappyWan Prime",
+          "href": "/zh/models/happywan-prime"
+        },
+        {
+          "label": "Happy Horse 1.1",
+          "href": "/zh/models/happy-horse-1-1"
+        },
+        {
+          "label": "提示词实验室",
+          "href": "#prompting"
+        }
+      ]
+    },
+    "media": {
+      "caption": "HappyWan 案例",
+      "description": "每个已发布的片段均标注其所用的生成版本。",
+      "renderLabel": "示例片段",
+      "badges": [
+        "1080p"
+      ],
+      "altContext": "HappyWan · 示例片段"
+    },
+    "features": [
+      {
+        "title": "2–45 秒",
+        "body": "可在 2 至 45 秒之间选择时长。",
+        "tone": "duration"
+      },
+      {
+        "title": "480p · 720p · 1080p",
+        "body": "可选择 480p、720p 或 1080p，并开启或关闭原生音频。创作模式支持多种画幅比例；视频编辑与视频延长沿用源视频的画幅。",
+        "tone": "quality"
+      },
+      {
+        "title": "50 张图片 · 10 段视频 · 10 段音频",
+        "body": "最多 50 张图片、10 段视频和 10 段音频。视频参考与音频参考各自另有 45 秒的合计时长上限。",
+        "tone": "reference"
+      },
+      {
+        "title": "从最后一个节拍接着往下拍",
+        "body": "视频延长会返回一段新片段，您可在剪辑中将其与源视频拼接。源视频计入 10 个视频输入的上限，以及全部输入视频合计 45 秒的上限。",
+        "tone": "continuity"
+      }
+    ],
+    "decisionCards": [
+      {
+        "title": "HappyWan 与 HappyWan Prime 对比",
+        "body": "阿里巴巴推出的速度更快的 HappyWan 版本，控件相同，计费标准独立。",
+        "cta": {
+          "label": "HappyWan 与 HappyWan Prime 对比",
+          "href": "/zh/ai-video-engines/happywan-vs-happywan-prime"
+        }
+      },
+      {
+        "title": "HappyWan 与 Wan 3 对比",
+        "body": "支持文本、首尾帧与混合参考工作流，片段最长 30 秒。",
+        "cta": {
+          "label": "HappyWan 与 Wan 3 对比",
+          "href": "/zh/ai-video-engines/happywan-vs-wan-3"
+        }
+      },
+      {
+        "title": "Happy Horse 1.1 与 HappyWan 对比",
+        "body": "另一款独立模型，适合 3–15 秒片段，支持原生音频与图片参考。",
+        "cta": {
+          "label": "Happy Horse 1.1 与 HappyWan 对比",
+          "href": "/zh/ai-video-engines/happy-horse-1-1-vs-happywan"
+        }
+      }
+    ],
+    "referenceWorkflows": [
+      {
+        "title": "创作",
+        "body": "描述动作与镜头。可提供首帧、尾帧或两者兼备，以确定这些节点的构图。可在 2 至 45 秒之间选择时长。"
+      },
+      {
+        "title": "参考",
+        "body": "为每份参考素材指定明确用途：图片用于主体或场景，视频用于动作，音频用于节奏或声音方向。最多 50 张图片、10 段视频和 10 段音频；视频参考与音频参考各自另有 45 秒的合计时长上限。"
+      },
+      {
+        "title": "编辑",
+        "body": "选择一段源视频，说明要修改的内容，并指明需要保留的部分，例如主体或运镜。编辑结果沿用源视频的时长与画幅。源视频计入 10 个视频输入的上限，以及全部输入视频合计 45 秒的上限。"
+      },
+      {
+        "title": "延长",
+        "body": "选择一段源视频，描述接下来发生的事情，并选择后续片段的长度。视频延长会返回一段新片段，您可在剪辑中将其与源视频拼接。源视频计入 10 个视频输入的上限，以及全部输入视频合计 45 秒的上限。"
+      }
+    ],
+    "pricingCopy": {
+      "title": "为您的镜头预估价格",
+      "subtitle": "对比文生视频的示例设置，并查看所选配置的当前报价。",
+      "footnote": "分辨率、输出时长以及计费的源视频时长都会影响价格，请在生成前确认报价。",
+      "ctaLabel": "查看当前价格",
+      "ctaHref": "/zh/pricing#happywan-pricing"
+    },
+    "meta": {
+      "title": "HappyWan AI 视频生成与编辑 | Keyvo",
+      "description": "使用阿里巴巴 HappyWan 生成 2–45 秒视频。支持文本、首尾帧或混合参考素材，可编辑并延长视频片段，生成前即可查看报价。"
+    }
+  },
+  "cinematic": {
+    "modelSlug": "happywan",
+    "variant": "video",
+    "heroAssetId": "happywan-atlantic-stairs",
+    "titleLines": [
+      "HappyWan"
+    ],
+    "subtitle": "给场景长达 45 秒的从容展开空间。",
+    "primaryLabel": "使用 HappyWan 生成",
+    "watchWithSoundLabel": "开启声音观看成片",
+    "byline": "阿里巴巴 · AI 视频生成器",
+    "overviewLabel": "概览",
+    "detailsLabel": "规格参数",
+    "promptingLabel": "提示词实验室",
+    "intro": "生成 2–45 秒、480p、720p 或 1080p 的视频，并可选生成原生音频。可从文本起步，用首尾帧或混合参考素材引导镜头，也可编辑已有视频，或为其生成后续片段。",
+    "caption": "HappyWan 案例",
+    "proofLabel": "示例片段",
+    "examplesLabel": "视频工作流",
+    "pricingLabel": "价格",
+    "capabilities": {
+      "title": "想从哪种方式开始？",
+      "intro": "创作新镜头、修改已有片段的一部分，或在片段结束后接续动作。",
+      "diagramLabel": "工作流",
+      "items": [
+        {
+          "id": "create",
+          "label": "创作",
+          "title": "从文本或画面起步",
+          "body": "描述动作与镜头。可提供首帧、尾帧或两者兼备，以确定这些节点的构图。",
+          "stages": [
+            "提示词或首尾帧",
+            "导演指引",
+            "新片段"
+          ],
+          "uses": [
+            "用文本构建一个场景。",
+            "让首帧图片动起来。",
+            "用首帧和尾帧共同引导开场与收尾。"
+          ],
+          "note": "可在 2 至 45 秒之间选择时长。",
+          "actions": [
+            {
+              "label": "文生视频",
+              "mode": "t2v"
+            },
+            {
+              "label": "图生视频",
+              "mode": "i2v"
+            }
+          ],
+          "demonstration": {
+            "caption": "一名骑行快递员穿过印刷厂的条状门帘，在一个连续镜头中把橙色信封交给印刷机操作员。",
+            "sourceLabels": [
+              "印刷厂首帧图片"
+            ],
+            "resultLabel": "打烊之后",
+            "textExampleLabel": "观看由文本生成的《低一步》"
+          }
+        },
+        {
+          "id": "references",
+          "label": "参考",
+          "title": "用混合素材搭建镜头",
+          "body": "为每份参考素材指定明确用途：图片用于主体或场景，视频用于动作，音频用于节奏或声音方向。",
+          "stages": [
+            "图片、视频或音频",
+            "指定用途",
+            "参考引导的片段"
+          ],
+          "uses": [
+            "引导主体的外观。",
+            "参考一种运镜方式。",
+            "用声音定下节奏。"
+          ],
+          "note": "最多 50 张图片、10 段视频和 10 段音频。视频参考与音频参考各自另有 45 秒的合计时长上限。",
+          "actions": [
+            {
+              "label": "参考生视频",
+              "mode": "ref2v"
+            }
+          ],
+          "demonstration": {
+            "caption": "在达拉斯的广场上，Cal 与 Quinn 对峙，同时留意着玻璃后的 Dot。她那只橙色球体的反光扭转了这场对决。",
+            "sourceLabels": [
+              "广场上的 Cal、Dot 与 Quinn"
+            ],
+            "resultLabel": "腾出一只手"
+          }
+        },
+        {
+          "id": "modify",
+          "label": "编辑",
+          "title": "修改画面中已有的内容",
+          "body": "选择一段源视频，说明要修改的内容，并指明需要保留的部分，例如主体或运镜。",
+          "stages": [
+            "源视频",
+            "定向编辑",
+            "编辑后的片段"
+          ],
+          "uses": [
+            "更换服装颜色。",
+            "替换背景元素。",
+            "调整镜头的整体观感。"
+          ],
+          "note": "编辑以源视频的时长与画幅为基准。源视频计入 10 个视频输入的上限，以及全部输入视频合计 45 秒的上限。",
+          "actions": [
+            {
+              "label": "打开视频编辑",
+              "mode": "v2v"
+            }
+          ],
+          "demonstration": {
+            "caption": "蓝色外墙板变成了赤陶色瓦片，Malik 仍然隔着窗户把信封递给 Ruth。",
+            "sourceLabels": [
+              "蓝色外墙板"
+            ],
+            "resultLabel": "居无定所"
+          }
+        },
+        {
+          "id": "extend",
+          "label": "延长",
+          "title": "从最后一个节拍接着往下拍",
+          "body": "选择一段源视频，描述接下来发生的事情，并选择后续片段的长度。",
+          "stages": [
+            "源视频",
+            "后续动作",
+            "新片段"
+          ],
+          "uses": [
+            "完成一段运镜。",
+            "停留在最后的反应上。",
+            "给动作留出收尾的时间。"
+          ],
+          "note": "视频延长会返回一段新片段，您可在剪辑中将其与源视频拼接。源视频计入 10 个视频输入的上限，以及全部输入视频合计 45 秒的上限。",
+          "actions": [
+            {
+              "label": "打开视频延长",
+              "mode": "extend"
+            }
+          ],
+          "demonstration": {
+            "caption": "后续片段从卡车后方的尘土中接上。June 抵达信号塔，扶一名工人上了驾驶室。",
+            "sourceLabels": [
+              "源视频 · 14 秒"
+            ],
+            "resultLabel": "七号塔 · 18 秒",
+            "continuation": {
+              "previewLabel": "预览延长效果",
+              "resetLabel": "重置时间线"
+            }
+          }
+        }
+      ],
+      "controls": {
+        "title": "输出设置",
+        "body": "可选择 480p、720p 或 1080p，并开启或关闭原生音频。创作模式支持多种画幅比例；视频编辑与视频延长沿用源视频的画幅。"
+      }
+    },
+    "alternatives": {
+      "title": "对比视频模型",
+      "models": [
+        {
+          "slug": "seedance-2-5",
+          "reason": "适合最长 30 秒的片段、4K 输出或原生 Draft 工作流。"
+        },
+        {
+          "slug": "happywan-prime",
+          "reason": "阿里巴巴推出的速度更快的 HappyWan 版本，控件相同，计费标准独立。"
+        },
+        {
+          "slug": "wan-3",
+          "reason": "支持文本、首尾帧与混合参考工作流，片段最长 30 秒。"
+        }
+      ]
+    },
+    "promptAssistant": {
+      "title": "与 Milo 一起打磨镜头",
+      "body": "描述开场与收尾的节拍，Milo 会协助准备一条提示词，供您在视频工作区中查看。",
+      "action": "在创作中打开 Milo"
+    },
+    "facts": [
+      {
+        "label": "新片段",
+        "value": "2–45 秒"
+      },
+      {
+        "label": "分辨率",
+        "value": "480p · 720p · 1080p"
+      },
+      {
+        "label": "参考素材上限",
+        "value": "50 张图片 · 10 段视频 · 10 段音频"
+      },
+      {
+        "label": "音频",
+        "value": "可选生成原生音频"
+      }
+    ]
+  },
+  "prompting": {
+    "modelSlug": "happywan",
+    "section": {
+      "title": "按节拍写出动作",
+      "intro": "先写出可见的动作，再描述镜头如何跟随。补上一个明确的收尾瞬间，并确定场景的声音。",
+      "tip": "先生成一段短片检查设置，再请求更长的镜头。",
+      "guide": {
+        "label": "阿里巴巴模型文档",
+        "href": "https://www.alibabacloud.com/help/en/model-studio/video-generate-edit-model/"
+      },
+      "referencesTitle": "为每个输入指定用途",
+      "showPromptLibrary": true
+    },
+    "recipe": {
+      "label": "导演《最后一枚硬币》",
+      "excerpt": "路边餐馆即将打烊。Mara 拿着一枚 25 美分硬币走向点唱机，最后一首歌成了对接下来该怎么办的决定。",
+      "note": "为每个变化安排一个可见的动作：箱子放下，歌曲响起，霓虹灯圈重新亮起。",
+      "factors": [
+        {
+          "icon": "subject",
+          "title": "布置场景",
+          "body": "把钥匙和打包到一半的箱子放在两人之间，让这个决定清晰可见。"
+        },
+        {
+          "icon": "motion",
+          "title": "安排动作顺序",
+          "body": "让 Mara 在按下点唱机按钮前停顿一下，也让 Ed 在最后的对话前有所反应。"
+        },
+        {
+          "icon": "framing",
+          "title": "设计运镜",
+          "body": "镜头从柜台移向点唱机，待霓虹灯重新亮起时，再从室外重新展现整个房间。"
+        },
+        {
+          "icon": "sound",
+          "title": "构建声音",
+          "body": "让钥匙声与唱针落下的声音引出两句简短的台词。"
+        }
+      ]
+    },
+    "tabs": [],
+    "videoTabs": [
+      {
+        "id": "create-text",
+        "label": "文生视频",
+        "title": "吼错了",
+        "description": "一只小滴水兽努力想吼出气势。当一只雏鸟失足滑落时，他那对过大的翅膀派上了用场。",
+        "language": "en",
+        "proof": {
+          "kind": "asset",
+          "id": "happywan-wrong-roar"
+        }
+      },
+      {
+        "id": "create-image",
+        "label": "图生视频",
+        "title": "打烊之后",
+        "description": "一名快递员骑车穿过芝加哥的一家印刷厂，赶在印刷机开机前送去最后一块印版。",
+        "language": "en",
+        "proof": {
+          "kind": "capability",
+          "id": "create"
+        }
+      },
+      {
+        "id": "references",
+        "label": "参考素材",
+        "title": "腾出一只手",
+        "description": "Cal 抵挡着 Quinn 的攻势，Dot 则在玻璃后玩耍。一只球的倒影改变了这场打斗。",
+        "language": "en",
+        "proof": {
+          "kind": "capability",
+          "id": "references"
+        }
+      },
+      {
+        "id": "modify",
+        "label": "编辑",
+        "title": "居无定所",
+        "description": "Malik 递出信件的同时，房子的蓝色外墙板变成了赤陶色。",
+        "language": "en",
+        "proof": {
+          "kind": "capability",
+          "id": "modify"
+        }
+      },
+      {
+        "id": "extend",
+        "label": "延长",
+        "title": "七号塔",
+        "description": "June 驶入尘土之中，用皮卡的喇叭为同事指引方向。",
+        "language": "en",
+        "proof": {
+          "kind": "capability",
+          "id": "extend"
+        }
+      }
+    ],
+    "tabNotes": [
+      {
+        "tabId": "create-text",
+        "body": "纯文本 · 27 秒 · 720p · 16:9 · 开启声音。"
+      },
+      {
+        "tabId": "create-image",
+        "body": "所提供的图片确定了快递员、自行车和入口处的光线。片段时长为 14 秒。"
+      },
+      {
+        "tabId": "references",
+        "body": "参考素材在 34 秒的场景开始前锁定了 Cal、Dot 和 Quinn 的形象。"
+      },
+      {
+        "tabId": "modify",
+        "body": "输入为 25 秒的原始视频。提示词要求保留剪辑节奏、运镜和对白。"
+      },
+      {
+        "tabId": "extend",
+        "body": "18 秒的延长片段从源视频结尾处的两盏红色尾灯接续。"
+      }
+    ],
+    "globalPrinciples": [
+      "按发生的先后顺序描述可见的变化。",
+      "为每份素材指定明确用途，并仅使用您有权处理的素材。",
+      "对整段成片检查节奏、连贯性与声音。"
+    ],
+    "engineWhy": [
+      "生成 2–45 秒、480p、720p 或 1080p 的视频，并可选生成原生音频。可从文本起步，用首尾帧或混合参考素材引导镜头，也可编辑已有视频，或为其生成后续片段。"
+    ],
+    "demo": {
+      "title": "创作一个场景",
+      "promptLabel": "示例创意简报",
+      "prompt": "蓝调时刻的渡轮码头。镜头并行跟拍一名骑行快递员，她骑过一个个水洼，驶向灯光明亮的售票亭。她在窗口前刹车，把一个牛皮纸小包裹交给工作人员，然后等待闸门缓缓关闭。镜头停在她松开包裹的双手上。声音包括湿地面上的轮胎嘶嘶声、一声渡轮钟响和闸门电机的运转声。",
+      "notes": [
+        "这是创作模式的文字起点。请在工作区中选择设置并添加所需的参考素材。"
+      ],
+      "summary": {
+        "subject": "让骑行者、包裹和渡轮售票亭各司其职。",
+        "action": "按顺序呈现靠近、交接和闸门关闭。",
+        "camera": "并行跟拍自行车，再定格在售票亭。",
+        "style": "一名骑行者把包裹送往夜间渡轮。镜头跟随她靠近，并在闸门关闭前停留在交接瞬间。",
+        "output": "720p · 16:9"
+      },
+      "presentationOverrides": {
+        "modeLabel": "文生视频",
+        "outputLabel": "示例创意简报",
+        "duration": "12 秒",
+        "aspectRatio": "16:9",
+        "audioChipMode": "supported",
+        "audioChipLabel": "可选生成原生音频",
+        "altContext": "示例创意简报"
+      }
+    },
+    "imageExamples": null
+  },
+  "examples": {
+    "modelSlug": "happywan",
+    "showWhenEmpty": false,
+    "section": {
+      "title": "HappyWan 案例",
+      "intro": "共享案例库展示已发布的 HappyWan 与 HappyWan Prime 片段，并保留其原始模型标签。打开任一视频，即可查看其提示词、设置和当前价格估算。",
+      "defaultCtaLabel": "浏览 HappyWan 案例库",
+      "recreateLabel": "在工作区中复现"
+    },
+    "filters": [
+      {
+        "id": "all",
+        "label": "全部案例"
+      }
+    ],
+    "proofItems": [
+      {
+        "id": "create",
+        "icon": "sparkles",
+        "title": "创作",
+        "body": "描述动作与镜头。可提供首帧、尾帧或两者兼备，以确定这些节点的构图。"
+      },
+      {
+        "id": "references",
+        "icon": "image",
+        "title": "参考",
+        "body": "为每份参考素材指定明确用途：图片用于主体或场景，视频用于动作，音频用于节奏或声音方向。"
+      },
+      {
+        "id": "modify",
+        "icon": "pen",
+        "title": "编辑",
+        "body": "选择一段源视频，说明要修改的内容，并指明需要保留的部分，例如主体或运镜。"
+      },
+      {
+        "id": "extend",
+        "icon": "maximize",
+        "title": "延长",
+        "body": "选择一段源视频，描述接下来发生的事情，并选择后续片段的长度。"
+      },
+      {
+        "id": "audio",
+        "icon": "audio",
+        "title": "音频",
+        "body": "可选生成原生音频"
+      }
+    ],
+    "fallbackItems": null,
+    "cinematic": {
+      "title": "HappyWan 案例",
+      "provenance": "每个已发布的片段均标注其所用的生成版本。",
+      "panels": [
+        {
+          "id": "wrong-roar",
+          "placement": "details",
+          "layout": "feature",
+          "showWhenReady": true,
+          "eyebrow": "动画短片",
+          "title": "吼错了",
+          "body": "Nibs 想装成无所畏惧的屋顶守卫。当一只雏鸟滑向边缘时，他忘了要摆出凶相。",
+          "note": "台词为英文。",
+          "assetIds": [
+            "happywan-wrong-roar"
+          ]
+        },
+        {
+          "id": "prompt-guide",
+          "placement": "prompting",
+          "layout": "shots",
+          "showWhenReady": true,
+          "eyebrow": "提示词指南",
+          "title": "看得见的决定",
+          "body": "路边餐馆即将打烊。Mara 拿着一枚 25 美分硬币走向点唱机，最后一首歌成了对接下来该怎么办的决定。",
+          "note": "为每个变化安排一个可见的动作：箱子放下，歌曲响起，霓虹灯圈重新亮起。",
+          "assetIds": [
+            "happywan-prompt-guide"
+          ]
+        }
+      ],
+      "gallery": {
+        "navLabel": "案例",
+        "title": "HappyWan 系列案例",
+        "intro": "共享案例库展示已发布的 HappyWan 与 HappyWan Prime 片段，并保留其原始模型标签。打开任一视频，即可查看其提示词、设置和当前价格估算。",
+        "linkLabel": "浏览 HappyWan 案例库"
+      },
+      "assetTitles": [
+        {
+          "id": "happywan-wrong-roar",
+          "title": "吼错了"
+        },
+        {
+          "id": "happywan-atlantic-stairs",
+          "title": "低一步"
+        },
+        {
+          "id": "happywan-prompt-guide",
+          "title": "最后一枚硬币"
+        },
+        {
+          "id": "soft-capture",
+          "title": "软对接"
+        }
+      ],
+      "createBreakdown": {
+        "title": "《软对接》中的六个瞬间",
+        "caption": "取自使用 HappyWan 生成的 720p 原片的画面。",
+        "shots": [
+          {
+            "id": "soft-01",
+            "title": "靠近",
+            "detail": "一个橙色舱段从空间站旁漂过。"
+          },
+          {
+            "id": "soft-02",
+            "title": "窗前",
+            "detail": "一只手在玻璃后抬起。"
+          },
+          {
+            "id": "soft-03",
+            "title": "报告为空",
+            "detail": "操作员就货物清单质问她的同伴。"
+          },
+          {
+            "id": "soft-04",
+            "title": "接管操控",
+            "detail": "两名船员一起操作控制台。"
+          },
+          {
+            "id": "soft-05",
+            "title": "对接",
+            "detail": "舱段抵达对接环。"
+          },
+          {
+            "id": "soft-06",
+            "title": "“六人全在。”",
+            "detail": "船员在驾驶舱确认了人数。"
+          }
+        ]
+      },
+      "createFilm": {
+        "assetId": "soft-capture",
+        "eyebrow": "创作",
+        "body": "六个人身处一艘漂流的货船上。为了让它顺利靠港，对接主管必须放弃船员唯一的回家之路。",
+        "soundLabel": "开启声音观看成片",
+        "dialogueLabel": "英文对白"
+      }
+    }
+  }
+}

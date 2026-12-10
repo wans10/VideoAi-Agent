@@ -40,6 +40,7 @@ import {
   type ProviderAttemptRef,
 } from '@/server/video-providers/provider-attempts';
 import type { NormalizedVideoProviderTask } from '@/server/video-providers/types';
+import { isHappyWanEngineId } from '@/lib/happywan';
 
 type QueryFn = <T = unknown>(sql: string, params?: unknown[]) => Promise<T[]>;
 
@@ -352,9 +353,10 @@ export async function runAlibabaModelStudioPoll(options: { jobId?: string; provi
     try {
       const attempt = await findAttempt(job, queryFn);
       const pollMode = readPurchaseFacts(job, attempt?.requestSnapshot).mode ?? 't2v';
-      // Wan and the Bailian-hosted Kling/MiniMax models received signed media grants; keep them out of diagnostics.
+      // Wan, HappyWan and the Bailian-hosted Kling/MiniMax models received signed media grants; keep them out of diagnostics.
       const task = await wanTransports[provider].readTask(job.provider_job_id,
-        isWan3EngineId(job.engine_id) || isAlibabaThirdPartyRoute(resolveAlibabaModelRoute(job.engine_id, pollMode)), deps);
+        isWan3EngineId(job.engine_id) || isHappyWanEngineId(job.engine_id)
+          || isAlibabaThirdPartyRoute(resolveAlibabaModelRoute(job.engine_id, pollMode)), deps);
       if (task.providerJobId !== job.provider_job_id) throw new Error('Provider returned a different task ID.');
       await pollClaim.checked();
       const estimate = costForJob(job, task, attempt);

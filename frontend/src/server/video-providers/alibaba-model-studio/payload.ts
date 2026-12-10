@@ -299,6 +299,121 @@ function buildHappyHorsePayload(input: AlibabaVideoPayloadInput): AlibabaVideoPa
   };
 }
 
+// Keyvo: HappyWan / HappyWan Prime on Bailian (happywan-video-generation-api-reference, checked 2026-12-10).
+// Frames and references are mutually exclusive; the media array order defines 图1 / 视频1 / 音频1, so the caller passes
+// media in the user's order (the source clip first in edit and extend) and repeated clips are kept.
+const HAPPYWAN_TASK_TYPES = { t2v: 'auto', i2v: 'auto', ref2v: 'reference', v2v: 'edit', extend: 'extend' } as const;
+const HAPPYWAN_IMAGE_MIME_TYPES = ['image/jpeg', 'image/jpg', 'image/png', 'image/bmp', 'image/webp', 'image/heic',
+  'image/heif', 'image/tiff', 'image/gif'];
+const HAPPYWAN_AUDIO_MIME_TYPES = ['audio/mpeg', 'audio/mp3', 'audio/wav', 'audio/x-wav', 'audio/wave', 'audio/vnd.wave'];
+
+function happyWanAsset(value: string | AlibabaReferenceAsset, kind: 'image' | 'video' | 'audio'): AlibabaReferenceAsset {
+  const asset = typeof value === 'string' ? { url: value } : value;
+  const url = cleanString(asset.url);
+  let parsed: URL | null = null;
+  try { parsed = url ? new URL(url) : null; } catch { parsed = null; }
+  if (!url || !parsed || parsed.protocol !== 'https:' || parsed.username || parsed.password) {
+    invalidRequest(`HappyWan ${kind} references require a valid HTTPS URL.`, 'ALIBABA_REFERENCE_URL_INVALID');
+  }
+  const mimeType = cleanString(asset.mimeType)?.toLowerCase() ?? null;
+  const accepted = kind === 'image' ? HAPPYWAN_IMAGE_MIME_TYPES : kind === 'video' ? ['video/mp4', 'video/quicktime']
+    : HAPPYWAN_AUDIO_MIME_TYPES;
+  if (mimeType && !accepted.includes(mimeType)) {
+    invalidRequest(`HappyWan ${kind} reference type is unsupported.`, kind === 'audio'
+      ? 'ALIBABA_REFERENCE_AUDIO_UNSUPPORTED' : kind === 'video' ? 'ALIBABA_REFERENCE_VIDEO_UNSUPPORTED'
+        : 'ALIBABA_REFERENCE_IMAGE_UNSUPPORTED');
+  }
+  return { ...asset, url };
+}
+
+function happyWanAssets(values: Array<string | AlibabaReferenceAsset> | null | undefined,
+  kind: 'image' | 'video' | 'audio', max: number): AlibabaReferenceAsset[] {
+  const assets = (values ?? []).map((value) => happyWanAsset(value, kind));
+  if (assets.length > max) {
+    invalidRequest(`HappyWan accepts at most ${max} ${kind} references.`, 'ALIBABA_REFERENCE_LIMIT_EXCEEDED');
+  }
+  return assets;
+}
+
+function assertHappyWanTimedTotal(assets: AlibabaReferenceAsset[], kind: 'video' | 'audio') {
+  let total = 0;
+  for (const asset of assets) {
+    const duration = asset.durationSec;
+    if (typeof duration !== 'number') continue;
+    if (!Number.isFinite(duration) || duration < 2 || duration > 45) {
+      invalidRequest(`Each HappyWan ${kind} reference must be between 2 and 45 seconds.`, 'ALIBABA_REFERENCE_DURATION_INVALID');
+    }
+    total += duration;
+  }
+  if (total > 45 + 1e-6) {
+    invalidRequest(`HappyWan ${kind} references must total at most 45 seconds.`, 'ALIBABA_REFERENCE_DURATION_EXCEEDED');
+  }
+}
+
+function buildHappyWanPayload(input: AlibabaVideoPayloadInput, model: 'happywan' | 'happywan-prime'): AlibabaVideoPayload {
+  const mode = input.mode as keyof typeof HAPPYWAN_TASK_TYPES;
+  if (!Object.hasOwn(HAPPYWAN_TASK_TYPES, mode)) {
+    invalidRequest('Unsupported HappyWan mode.', 'ALIBABA_MODEL_MODE_UNSUPPORTED');
+  }
+  const prompt = cleanString(input.prompt);
+  if (!prompt) invalidRequest('HappyWan requires a prompt.', 'ALIBABA_PROMPT_REQUIRED');
+  if (prompt.length > 20_000) {
+    invalidRequest('HappyWan prompt must not exceed 20,000 characters.', 'ALIBABA_PROMPT_TOO_LONG');
+  }
+  const startImage = cleanString(input.startImageUrl) ? happyWanAsset(input.startImageUrl as string, 'image') : null;
+  const endImage = cleanString(input.endImageUrl) ? happyWanAsset(input.endImageUrl as string, 'image') : null;
+  const images = happyWanAssets(input.referenceImageUrls, 'image', 50);
+  const videos = happyWanAssets(input.referenceVideoUrls, 'video', 10);
+  const audio = happyWanAssets(input.referenceAudioUrls, 'audio', 10);
+  assertHappyWanTimedTotal(videos, 'video');
+  assertHappyWanTimedTotal(audio, 'audio');
+  const hasReferences = images.length + videos.length + audio.length > 0;
+
+  const media: AlibabaMedia[] = [];
+  if (mode === 't2v') {
+    if (startImage || endImage || hasReferences) {
+      invalidRequest('HappyWan text-to-video takes no media.', 'ALIBABA_MODEL_MODE_UNSUPPORTED');
+    }
+  } else if (mode === 'i2v') {
+    if (!startImage && !endImage) invalidRequest('HappyWan image-to-video requires a first or last frame.', 'ALIBABA_FIRST_FRAME_REQUIRED');
+    if (hasReferences) {
+      invalidRequest('HappyWan cannot combine frames with reference media.', 'ALIBABA_FRAME_REFERENCE_CONFLICT');
+    }
+    if (startImage) media.push({ type: 'first_frame', url: startImage.url });
+    if (endImage) media.push({ type: 'last_frame', url: endImage.url });
+  } else {
+    if (startImage || endImage) {
+      invalidRequest('HappyWan cannot combine frames with reference media.', 'ALIBABA_FRAME_REFERENCE_CONFLICT');
+    }
+    if (mode === 'ref2v' && !hasReferences) {
+      invalidRequest('HappyWan reference-to-video requires reference media.', 'ALIBABA_REFERENCE_REQUIRED');
+    }
+    if ((mode === 'v2v' || mode === 'extend') && !videos.length) {
+      invalidRequest(`HappyWan ${mode} requires a source video.`, 'ALIBABA_SOURCE_VIDEO_REQUIRED');
+    }
+    pushMedia(media, 'reference_image', images);
+    pushMedia(media, 'reference_video', videos);
+    pushMedia(media, 'reference_audio', audio);
+  }
+
+  // Edit follows the source video (duration -1); every other mode sends the purchased whole-second length.
+  const duration = mode === 'v2v' ? -1 : requireInteger(input.durationSec, 2, 45, 'HappyWan duration');
+  const sourceShaped = mode === 'v2v' || mode === 'extend';
+  return {
+    model,
+    input: { prompt, ...(media.length ? { media } : {}) },
+    parameters: {
+      reference_task_type: HAPPYWAN_TASK_TYPES[mode],
+      resolution: normalizeResolution(input.resolution),
+      // Edit and extend must use adaptive (the output keeps the source framing).
+      ratio: sourceShaped ? 'adaptive' : normalizeRatio(input.aspectRatio),
+      duration,
+      audio: input.audioEnabled !== false,
+      watermark: false,
+    },
+  };
+}
+
 export function buildAlibabaVideoPayload(input: AlibabaVideoPayloadInput): AlibabaVideoPayload {
   const route = resolveAlibabaModelRoute(input.engineId, input.mode);
   if (!route) {
@@ -308,6 +423,7 @@ export function buildAlibabaVideoPayload(input: AlibabaVideoPayloadInput): Aliba
     );
   }
   if (route.family === 'wan3') return buildWanPayload(input, route.model as 'wan3.0-video' | 'wan3.0-video-prime');
+  if (route.family === 'happywan') return buildHappyWanPayload(input, route.model as 'happywan' | 'happywan-prime');
   if (route.family !== 'happyhorse11') {
     // Kling / MiniMax hosted on Bailian take a different body (bailian-payload.ts).
     invalidRequest(`${input.engineId}/${input.mode} is built by buildAlibabaRequestPayload.`, 'ALIBABA_MODEL_MODE_UNSUPPORTED');

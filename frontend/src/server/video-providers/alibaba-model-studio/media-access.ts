@@ -8,7 +8,7 @@ import { isBailianHostedModel } from './bailian-models';
 type TransportPayload = { model: string; input: { media?: Array<{ type: string; url: string }> } };
 
 /**
- * Short-lived owner-checked read grants for Wan 3 and the Bailian-hosted Kling / MiniMax models (their media
+ * Short-lived owner-checked read grants for Wan 3, HappyWan and the Bailian-hosted Kling / MiniMax models (their media
  * may sit in private storage). Durable inputs and HappyHorse payloads stay unchanged.
  */
 export async function createWanMediaTransport<P extends TransportPayload>(
@@ -16,6 +16,7 @@ export async function createWanMediaTransport<P extends TransportPayload>(
   dependencies: { read?: typeof createOwnedMediaReadUrl; queryFn?: Parameters<typeof noteWanReferenceDelivery>[2] } = {},
 ): Promise<{ payload: P; sanitize: (value: unknown) => unknown }> {
   if (input.payload.model !== 'wan3.0-video' && input.payload.model !== 'wan3.0-video-prime'
+    && input.payload.model !== 'happywan' && input.payload.model !== 'happywan-prime'
     && !isBailianHostedModel(input.payload.model)) {
     return { payload: input.payload, sanitize: value => value };
   }

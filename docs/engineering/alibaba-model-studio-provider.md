@@ -58,6 +58,8 @@ provider usage and account verification before the Model Studio adapter can
 serve it. The listed Frankfurt price uses the region's Global deployment
 scope and a dedicated workspace host and credential.
 
+Keyvo replaces the Fal queue with that direct route. See "HappyWan on Bailian (Keyvo, 2026-12-10)" below.
+
 
 ### Wan 3 input parity
 
@@ -390,6 +392,51 @@ acceptance and leave the job pending without a reconciler. Set a `maxDuration` t
 to a background owner, before enabling the route; (3) the pricing hub shows Kling Image 2K and 8K
 quotes from the official-list rule, and the hub test counts them; (4) zh model pages are not authored, and the loader
 falls back to English copy (see the Keyvo zh note in `content/models`).
+
+## HappyWan on Bailian (Keyvo, 2026-12-10)
+
+`happywan` and `happywan-prime` run on Bailian models `happywan` and `happywan-prime` (cn-beijing). The route uses the
+same workspace host (`https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com`) and the same submit/poll endpoints as Wan 3.
+HappyWan has no `dashscope.aliyuncs.com` endpoint, so a production base URL on the shared dashscope host cannot serve it.
+`resolveAlibabaModelRoute` returns family `happywan` with `fallbackCompatible: false`, and Fal never receives these jobs
+(Keyvo has no `FAL_KEY`).
+
+- **Payload** (`buildHappyWanPayload` in `payload.ts`). Each mode maps to a `reference_task_type`: t2v and i2v use
+  `auto`, ref2v uses `reference`, v2v uses `edit` and extend uses `extend`.
+  - i2v sends `first_frame` / `last_frame`. The other modes send `reference_image`, then `reference_video`, then
+    `reference_audio`, and never mix frames with references.
+  - Media order defines 图1 / 视频1 / 音频1. `resolveHappyWanBailianMedia` therefore keeps the user's order, puts the
+    edit or extend source (`video_url`) first and keeps repeated clips.
+  - Edit sends `duration: -1`, and both edit and extend send `ratio: adaptive`. The other modes send the purchased
+    whole seconds (2–45).
+  - The builder also sends `audio`, which follows the user toggle, and `watermark: false`.
+- **Limits.** Reference counts are 50 images, 10 videos and 10 audio files. Each video or audio clip runs 2–45 s, with
+  at most 45 s in total.
+  - The UI prompt limit stays at upstream's 20,000 characters, below Bailian's 25,000.
+  - Media inspection uses ffprobe (present in the production image).
+- **Supplier cost** (`happyWanListCost`, source `bailian_cn_beijing_happywan_list_2026-12-10`). Prices are CNY per
+  second, input video / output, recorded at 8 CNY/USD:
+
+  | Model | 480P | 720P | 1080P |
+  |---|---|---|---|
+  | happywan | 0.3 / 0.3 | 0.6 / 0.6 | 1.2 / 1.2 |
+  | happywan-prime | 0.27 / 0.45 | 0.54 / 0.9 | 1.08 / 1.8 |
+
+  Completion accounting prefers `usage.input_video_duration` / `usage.output_video_duration`. Without them it uses the
+  verified input duration and the purchased output length; t2v and i2v count zero input.
+- **Customer price.** Both engines are in `OFFICIAL_LIST_PRICED_ENGINE_IDS`, so the price is the official list × 0.8.
+  `quote-billing.ts` no longer requires the upstream HappyWan customer tariff for them, and the tariff state stays
+  inactive.
+  - The registry rates in `config/fal-engines/happywan.ts` are the Bailian list / 8.
+  - The public pricing baseline records the two model-page rows that become exact in
+    `tests/fixtures/keyvo-happywan-bailian-public-pricing-2026-12-10.json`.
+- **Capacity.** Bailian limits concurrency dynamically.
+  - The base allowance is 5 tasks for tier-1 accounts and only 1 for personally certified accounts; Prime may get a
+    floating extra allowance.
+  - `capacity.ts` allows 5 submissions per second and 5 concurrent tasks per model, matching tier 1. A
+    personally certified account must lower this to 1.
+- **Tests.** `tests/keyvo-happywan-bailian.test.ts` covers routing, payloads, media order, cost and accounting.
+  `tests/happywan-*.test.ts` run the upstream surfaces under the Bailian environment.
 
 ## Kling 4.0 Omni Reference on Bailian: analysis only (2026-11-22)
 

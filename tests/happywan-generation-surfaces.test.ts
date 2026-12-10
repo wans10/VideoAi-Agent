@@ -99,7 +99,13 @@ test('Studio qualifies both variants for the five HappyWan operations', () => {
 });
 
 const catalogEntries = listFalEngines();
-const falEnvironment = { bytePlusEnabled: false, bytePlusApiKey: undefined, falApiKey: 'fixture-credential', providerEnv: {} };
+// Keyvo runs HappyWan on Alibaba Bailian (2026-12-10): the production Bailian switches make it executable without Fal.
+const KEYVO_BAILIAN_ENV = {
+  ALIBABA_MODEL_STUDIO_ENABLED: 'true', ALIBABA_MODEL_STUDIO_API_KEY: 'fixture-credential',
+  ALIBABA_MODEL_STUDIO_ADMIN_ONLY: 'false', ALIBABA_MODEL_STUDIO_PUBLIC_ROUTING_ENABLED: 'true',
+};
+Object.assign(process.env, KEYVO_BAILIAN_ENV);
+const falEnvironment = { bytePlusEnabled: false, bytePlusApiKey: undefined, falApiKey: 'fixture-credential', providerEnv: KEYVO_BAILIAN_ENV };
 const catalogDeps: AgentModelCatalogDeps = {
   listEngines: async () => catalogEntries.map(entry => entry.engine),
   surfaceByEngineId: id => catalogEntries.some(entry => entry.id === id && entry.category === 'video') ? 'video' : null,

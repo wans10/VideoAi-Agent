@@ -97,7 +97,8 @@ export function computeHappyWanPricingFacts(
     meta: {
       ...output.meta,
       pricing_model: 'happywan_input_plus_output_duration',
-      provider_cost_source: 'fal_happywan_catalog_2026-12-07',
+      // Keyvo: Bailian cn-beijing official list (src/config/fal-engines/happywan.ts), not the Fal catalog.
+      provider_cost_source: 'bailian_cn_beijing_happywan_list_2026-12-10',
       output_duration_sec: outputSeconds,
       input_video_duration_sec: inputSeconds,
       input_video_rate_usd: inputRateUsd,

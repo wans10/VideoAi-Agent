@@ -14027,22 +14027,22 @@
       },
       "pricing": {
         "unit": "USD/s",
-        "base": 0.2,
+        "base": 0.15,
         "byResolution": {
-          "480p": 0.05,
-          "720p": 0.1,
-          "1080p": 0.2
+          "480p": 0.0375,
+          "720p": 0.075,
+          "1080p": 0.15
         },
         "currency": "USD"
       },
       "pricingDetails": {
         "currency": "USD",
         "perSecondCents": {
-          "default": 20,
+          "default": 15,
           "byResolution": {
-            "480p": 5,
-            "720p": 10,
-            "1080p": 20
+            "480p": 3.75,
+            "720p": 7.5,
+            "1080p": 15
           }
         }
       },
@@ -14986,22 +14986,22 @@
       },
       "pricing": {
         "unit": "USD/s",
-        "base": 0.28,
+        "base": 0.225,
         "byResolution": {
-          "480p": 0.068,
-          "720p": 0.14,
-          "1080p": 0.28
+          "480p": 0.05625,
+          "720p": 0.1125,
+          "1080p": 0.225
         },
         "currency": "USD"
       },
       "pricingDetails": {
         "currency": "USD",
         "perSecondCents": {
-          "default": 28.000000000000004,
+          "default": 22.5,
           "byResolution": {
-            "480p": 6.800000000000001,
-            "720p": 14.000000000000002,
-            "1080p": 28.000000000000004
+            "480p": 5.625,
+            "720p": 11.25,
+            "1080p": 22.5
           }
         }
       },

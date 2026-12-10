@@ -131,7 +131,8 @@ export async function computeCanonicalBillingSnapshot(
   const requiresNano21Tariff = context.engine.id === NANO21_ENGINE_ID;
   const requiresGpt26Tariff = isGptImage26EngineId(context.engine.id);
   const requiresNewSeedreamTariff = isNewSeedreamEngineId(context.engine.id) && !isOfficialListPricedEngine(context.engine.id);
-  const requiresHappyWanTariff = isHappyWanEngineId(context.engine.id);
+  // Keyvo: HappyWan runs on Bailian and is priced by the official-list rule, not by upstream's Fal-route tariff cells.
+  const requiresHappyWanTariff = isHappyWanEngineId(context.engine.id) && !isOfficialListPricedEngine(context.engine.id);
   if (!usesBailianKlingImage && (requiresHappyWanTariff || requiresKlingImageV4Tariff || requiresSeedance4kTariff || requiresSeedanceFlashTariff || requiresNewSeedreamTariff || requiresGpt26Tariff || requiresKlingV4Tariff || requiresNano21Tariff || requiresNanoBanana3Tariff || requiresOperationTariff || requiresEditTariff || context.workflowStep || dependencies.loadCustomerTariffState || dependencies.loadCustomerTariffQuoteState || customerTariffsEnabledByCode())) {
     const selector = buildManualTariffScenario(context, billingFacts.facts).selector;
     const tariffState = await (dependencies.loadCustomerTariffState

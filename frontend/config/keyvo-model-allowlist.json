@@ -15,6 +15,8 @@
     "wan-3",
     "wan-3-prime",
     "happy-horse-1-1",
+    "happywan",
+    "happywan-prime",
     "minimax-h3",
     "minimax-h3-max",
     "qwen-image-3-0",
@@ -72,6 +74,12 @@
     ],
     "happy-horse-1-1": [
       "happyhorse-1.1-t2v / -i2v / -r2v (Alibaba Bailian)"
+    ],
+    "happywan": [
+      "happywan (Alibaba Bailian, workspace host; t2v / i2v / reference / edit / extend)"
+    ],
+    "happywan-prime": [
+      "happywan-prime (Alibaba Bailian, workspace host; t2v / i2v / reference / edit / extend)"
     ],
     "minimax-h3": [
       "MiniMax/MiniMax-H3 (Bailian, then MiniMax official MiniMax-H3)"
@@ -155,6 +163,8 @@
     "wan-3": "public",
     "wan-3-prime": "public",
     "happy-horse-1-1": "public",
+    "happywan": "public",
+    "happywan-prime": "public",
     "minimax-h3": "public",
     "minimax-h3-max": "public",
     "qwen-image-3-0": "public",

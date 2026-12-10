@@ -84,7 +84,12 @@ function engineEntry(id: HappyWanEngineId, label: string, rates: Record<(typeof 
   };
 }
 
+// Keyvo runs HappyWan on Alibaba Cloud Bailian (cn-beijing), not Fal. These provider facts are Bailian's official
+// output list prices (happywan.md / happywan-prime.md, checked 2026-12-10) in USD at 8 CNY/USD:
+// happywan 0.3 / 0.6 / 1.2 CNY/s, happywan-prime 0.45 / 0.9 / 1.8 CNY/s. Input video seconds cost 1.0x (standard) and
+// 0.6x (Prime) of the output rate, the same ratio computeHappyWanPricingFacts applies. Customers pay 80% of this list
+// (official-list-pricing.ts). Upstream's Fal rates were 0.05 / 0.10 / 0.20 and 0.068 / 0.14 / 0.28 USD/s.
 export const HAPPYWAN_FAL_ENGINE_REGISTRY: RawFalEngineEntry[] = [
-  engineEntry('happywan', 'HappyWan', { '480p': 0.05, '720p': 0.10, '1080p': 0.20 }),
-  engineEntry('happywan-prime', 'HappyWan Prime', { '480p': 0.068, '720p': 0.14, '1080p': 0.28 }),
+  engineEntry('happywan', 'HappyWan', { '480p': 0.0375, '720p': 0.075, '1080p': 0.15 }),
+  engineEntry('happywan-prime', 'HappyWan Prime', { '480p': 0.05625, '720p': 0.1125, '1080p': 0.225 }),
 ];

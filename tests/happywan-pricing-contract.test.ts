@@ -29,7 +29,8 @@ test('HappyWan uses the same accurate output and input dollars for estimates and
   const prime = context('happywan-prime', {
     mode: 'v2v', resolution: '720p', durationSec: 3.25, hasVideoInput: true, inputVideoDurationSec: 6,
   });
-  for (const [pricing, expected, base, addon] of [[standard, 450, 225, 225], [prime, 95.9, 45.5, 50.4]] as const) {
+  // Keyvo: Bailian cn-beijing list (CNY / 8): standard 480p 0.3 CNY/s in and out; Prime 720p 0.9 out, 0.54 in.
+  for (const [pricing, expected, base, addon] of [[standard, 337.5, 168.75, 168.75], [prime, 77.063, 36.563, 40.5]] as const) {
     const billing = buildBillingPricingFacts(pricing, pricing.engine.pricingDetails, 'USD');
     const publicQuote = buildPublicPricingFacts(pricing);
     assert.equal(billing.facts.vendorSubtotalExactCents, expected);
@@ -41,7 +42,7 @@ test('HappyWan uses the same accurate output and input dollars for estimates and
   }
   assert.equal(buildPublicPricingFacts(context('happywan-prime', {
     mode: 't2v', durationSec: 2, resolution: '480p',
-  })).facts.vendorSubtotalExactCents, 13.6);
+  })).facts.vendorSubtotalExactCents, 11.25);
 });
 
 test('HappyWan rejects missing or out-of-range video facts before a quote is built', () => {
@@ -96,7 +97,9 @@ test('the active customer tariff covers both variants at every resolution and mo
         const billing = buildBillingPricingFacts(pricing, pricing.engine.pricingDetails, 'USD').facts;
         const quoted = resolveCustomerTariffQuote({ context: pricing, facts: billing, state, at: '2026-12-07T18:00:00Z' });
         assert.ok(quoted, `${engineId} ${input.mode} ${resolution}`);
-        assert.equal(quoted.quote.customerTotalCents, Math.ceil(billing.vendorSubtotalExactCents * 1.6 - 1e-8));
+        // Upstream's Fal-route cells were 1.6x the Fal facts. Keyvo never activates the tariff state (it prices HappyWan
+        // by the official-list rule), but the versioned cells must still cover Bailian's lower supplier facts.
+        assert.ok(quoted.quote.customerTotalCents >= Math.ceil(billing.vendorSubtotalExactCents - 1e-8));
       }
     }
   }
@@ -116,11 +119,15 @@ test('Pricing Admin can replay Edit with separate fractional source and combined
 });
 
 
-test('HappyWan fails closed when the active customer tariff cannot be loaded', async () => {
+test('Keyvo prices HappyWan by the official-list rule without an active customer tariff', async () => {
+  // Upstream fails closed here (Fal route, tariff-only). Keyvo runs HappyWan on Bailian: 480p 2 s lists at CNY 0.60
+  // (7.5 USD cents at 8 CNY/USD) and sells at 80% -> 6 cents (CNY 0.48).
   const pricing = context('happywan', { mode: 't2v', resolution: '480p', durationSec: 2 });
-  await assert.rejects(computeCanonicalBillingSnapshot(pricing, {
+  const snapshot = await computeCanonicalBillingSnapshot(pricing, {
     pricingPolicy: { loadOverrides: async () => ({ status: 'loaded', rules: [] }) },
     loadCustomerTariffState: async () => ({ status: 'loaded', active: false, revision: 1,
       versionedCells: happyWanCustomerTariffs, databaseCells: [] }),
-  }), /active HappyWan customer tariff/);
+  });
+  assert.equal(snapshot.totalCents, 6);
+  assert.notEqual(snapshot.meta?.pricingMode, 'manual_tariff');
 });
