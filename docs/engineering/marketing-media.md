@@ -20,6 +20,10 @@ The public recipe retains the explicit video `operation` alongside `inputMode`; 
 
 Selected public references are adopted through the measured, account-owned import described in [workspace settings handoff](workspace-settings-handoff.md). A ready public manifest grants only its exact copied URLs and bytes; the original `sourceUrl`, a private publication or a public output’s legacy personal settings cannot grant its inputs.
 
+The shared public example reader displays recorded inputs by matching their URLs and media types against the same ready, public, discoverable copy. The page and the overlay both use this projection. Legacy job references still use the Video SEO approval path. A recorded non-text publication shows its original settings and reuse action without offering a text-to-video estimate as its recorded recipe.
+
+The HappyWan launch identities record the display titles and readable watch paths for the reviewed films. Galleries link to those paths, and an eligible public playback redirects the old watch path to the readable one. Keep the native IDs for source ownership, collection membership and recreation. The Video SEO review controls approved canonicals and sitemap eligibility.
+
 `public-pricing.ts` removes complete `lumaSource` and `fluxDraftSource` receipt bindings from new publications and public video projections, including earlier copies. Historical amounts, itemization and pricing metadata remain available; personal receipts are unchanged. Current example prices still derive their scenario from the recorded creative settings and a fresh tariff quote.
 
 Curated signed-in and guest job feeds retain this scalar mode/operation metadata without loading complete recipes for every card. Guest job detail verifies starter membership and current public visibility before reading the selected public `recreationSnapshot`; it never returns the personal `settingsSnapshot`. Signed-in personal job reads retain their existing ownership boundary. These handoffs carry creative settings, not a trusted generation price; current example prices and workspace quotes keep their existing canonical recalculation owners.
@@ -45,6 +49,56 @@ payment or pre-existing public export. Public imports and private provider adopt
 share `import-copy.ts` for copying, leases and readiness while retaining separate
 source validation. Existing galleries and placement controls are unchanged.
 
+## Reviewed HappyWan Examples publication
+
+The HappyWan Standard film *Le dernier train vertical* was produced outside
+the application. Its authenticated Fal queue result and video bytes matched
+the recorded manifest on December 7, 2026. The public original and its JPEG
+poster matched their content-addressed SHA-256 values. FFprobe measured
+18.041667 seconds at 1470 × 630 with audio. The private evidence includes
+the accepted Fal request, exact submitted prompt and settings, and recovered
+result. It contains no credentials.
+
+The **Import publication** admin action recognizes reviewed
+`maxvideoai-happywan-example/v1` manifests by their fingerprints. It keeps provider
+provenance private and rechecks both public files against their declared size,
+MIME type and SHA-256 during the copy. This approval remains usable after the
+Fal result expires. The normal copy lease, permission check, retry policy and
+storage readiness checks apply. The import creates one private independent
+publication and leaves personal jobs, receipts, and placements untouched.
+
+After reviewing the copy, use **Publish on site** to enable public visibility
+and catalog discovery. In **Galleries → Collection maintenance**, create
+**HappyWan Examples** with slug `family-happywan` if an unmanaged public
+collection does not exist. The collection creator defaults to public.
+Return to **Marketing media** and choose **Add to HappyWan Examples**
+on the published film. The action appends to the existing public collection
+and preserves its position on retry. The managed family editor requires
+four opening videos, so keep this single-entry collection unmanaged.
+
+The same import accepts the reviewed *Encore une marche* (HappyWan) and
+*Sortie 17* (HappyWan Prime) manifests. Add the published copies to the
+`examples-happywan` and `examples-happywan-prime` collections, respectively,
+in **Galleries → Collection maintenance**. Comparison pages read each model's
+collection, and the family gallery inherits both clips below the train. The
+model template uses the reviewed publication IDs to omit copies of films
+already featured on the page, preserving direct playback of the original.
+
+Canonical watch indexing needs its own editorial approval. The gallery
+uses the copied cover and the full original for manual playback. The
+recorded settings control current pricing and prompt reuse.
+
+### Wide gallery clip
+
+A new copy or import can prepare a silent wide gallery clip from the same
+verified original bytes. The step has its own time and byte limits.
+It uses a content-addressed object in the copy's `hover-v1` directory and
+checks the public bytes and Range responses before recording its URL.
+The publication stores the exact copied original alongside the clip.
+Its file inventory includes the clip for storage accounting and cleanup.
+Older, unsupported or failed preparations can use the short clip and poster.
+A repeated request for a ready publication reuses that publication.
+
 ## Public compatibility
 
 `marketingVideoReader` is used only by public/editorial read owners. It overlays ready publications over the existing `app_jobs` identity in the same SQL request. Personal activity, billing, job reads and private share tokens keep their own owners. No public page route, video ID, redirect, canonical slug, hreflang, editorial approval or sitemap publication rule changes. Output dimensions are retained independently of personal output rows.
@@ -52,6 +106,13 @@ source validation. Existing galleries and placement controls are unchanged.
 `marketingCatalogReader` gives the catalog a narrow `catalog_jobs` relation for membership, eligibility, counts and ordering. It unions independent ready publications by `video_id`, including after personal-source removal, and excludes retired identities. The normal overlay hydrates only the selected page in that same database snapshot. Deserialize each publication once through a lateral record projection, not repeated composite expansion. `BASE_SELECT` omits the complete recreation recipe; the single-video app reader uses `BASE_SELECT_FOR_REUSE`, while SEO detail readers retain their settings projection. Do not remove recipe availability from reuse to reduce list payloads.
 
 Existing admin visibility, thumbnail and removal endpoints target the marketing publication when present. An unfinished preparation returns a conflict in those moderation actions; finish or remove it in the marketing library first. Cleaning up an attempt that never became ready deletes only its copy namespace and attempt row, preserving the original's visibility and placements even during cleanup. Customer indexing preferences must not remove marketing playlist membership. A deleted, previously ready marketing identity remains a tombstone so the old public personal job cannot reappear accidentally. Its authenticated owner can still reuse their surviving personal original; guests and other accounts cannot bypass the retired publication through that fallback.
+
+When an admin clicks **Publish on site** on their own completed protected video in
+Modération, the existing visibility route prepares the site copy through
+`promoteMarketingVideo` and publishes it after readiness. A retry reuses a ready
+copy or resumes preparation through the same lease and validation rules. For
+another owner's video, confirm permission in Marketing media before publishing.
+The legacy direct action still applies to eligible sources on the existing CDN.
 
 Changes to the reviewed Character publications or to the Character Recast playlist's membership, slug or visibility refresh the localized home, Character Builder, Examples and two Character articles. Deleting the playlist refreshes the same pages. The marketing media revalidation owner keeps these exact paths separate from watch and sitemap invalidation.
 

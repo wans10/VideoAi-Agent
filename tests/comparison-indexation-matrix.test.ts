@@ -243,7 +243,7 @@ test('a noindex candidate with observed low demand gets an accurate rationale', 
   assert.deepEqual(english?.rationale, ['low_demand_outside_top_10']);
 });
 
-test('the generated inventory covers all 633 localized published comparison URLs', () => {
+test('the generated inventory covers all 648 localized published comparison URLs', () => {
   const artifacts = generateComparisonIndexationArtifacts() as {
     document: {
       summary: {
@@ -269,23 +269,33 @@ test('the generated inventory covers all 633 localized published comparison URLs
   // Kling 2.6 Pro (no mainland route) took 58 more slugs offline (21 + 20 + 20 minus 3 pairs among themselves):
   // 269 -> 211 slugs, 807 -> 633 URLs, and 112 more GSC rows (22 with clicks) became legacy rows.
   // 2026-11-22 upstream 3827da0 adds six Seedance 2.5 Flash comparison slugs (18 URLs, none with GSC rows; the audit is
-  // unfiltered): 211 slugs, 633 URLs. GSC-backed counts are unchanged (237 legacy rows, 53 with clicks).
-  assert.equal(artifacts.document.summary.publishedSlugs, 211);
-  assert.equal(artifacts.document.summary.totalUrls, 633);
+  // unfiltered): 211 slugs, 633 URLs. 2026-12-10 upstream adds five HappyWan comparison slugs (en/fr/es, 15 URLs, no GSC rows):
+  // 216 slugs, 648 URLs. GSC-backed counts are unchanged (237 legacy rows, 53 with clicks).
+  assert.equal(artifacts.document.summary.publishedSlugs, 216);
+  assert.equal(artifacts.document.summary.totalUrls, 648);
   assert.equal(artifacts.document.summary.gscRowsOutsidePublishedSet, 237);
   assert.equal(artifacts.document.summary.gscRowsOutsidePublishedSetWithClicks, 53);
   assert.equal(artifacts.document.legacyGscRows.length, 237);
-  assert.equal(artifacts.document.rows.length, 633);
+  assert.equal(artifacts.document.rows.length, 648);
+  for (const slug of [
+    'happywan-vs-seedance-2-5',
+    'happywan-vs-happywan-prime',
+    'happywan-vs-wan-3',
+    'happywan-vs-kling-v4',
+    'happy-horse-1-1-vs-happywan',
+  ]) {
+    assert.deepEqual(artifacts.document.rows.filter(row => row.slug === slug).map(row => row.locale).sort(), ['en', 'es', 'fr']);
+  }
   assert.equal(
     new Set(artifacts.document.rows.map((row) => `${row.locale}:${row.slug}`)).size,
-    633,
+    648,
   );
   assert.equal(
     Object.values(artifacts.document.summary.byClassification).reduce(
       (sum, count) => sum + count,
       0,
     ),
-    633,
+    648,
   );
   assert.ok(
     artifacts.document.rows
@@ -321,5 +331,5 @@ test('the generator CLI writes the JSON and Markdown audit artifacts', () => {
   assert.equal(result.status, 0, result.stderr);
   assert.ok(existsSync('docs/seo/comparison-indexation-matrix-2026-07-08.json'));
   assert.ok(existsSync('docs/seo/comparison-indexation-matrix-2026-07-08.md'));
-  assert.match(result.stdout, /"totalUrls": 633/);
+  assert.match(result.stdout, /"totalUrls": 648/);
 });

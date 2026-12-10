@@ -72,7 +72,7 @@ test('homepage proof card leads with Seedance 2.5 while the family default stays
   assert.match(footerSource, /FOOTER_MODELS\.map/);
   assert.ok(seedance25Index >= 0, 'Footer should include Seedance 2.5');
   // Keyvo hides the FLUX family, so upstream's flux-3-max slot is not in the footer.
-  assert.deepEqual(footerModelIds.slice(0, 3), ['kling-v4', 'minimax-h3', 'seedance-2-5']);
+  assert.deepEqual(footerModelIds.slice(0, 4), ['kling-v4-flash', 'kling-v4', 'minimax-h3', 'seedance-2-5']);
 });
 
 test('localized homepage proof card and discovery CTA both point at Seedance 2.5', () => {

@@ -5,6 +5,7 @@ import type * as TypeScript from '../frontend/node_modules/typescript';
 import test from 'node:test';
 
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
+import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 
 import { listFalEngines } from '../frontend/src/config/falEngines';
@@ -32,6 +33,7 @@ import {
   createMaxVideoAiMcpServer,
   type MaxVideoAiMcpServices,
 } from '../frontend/src/server/mcp/server';
+import { registerPrepareGenerationTool } from '../frontend/src/server/mcp/tools/prepare-generation';
 
 const principal: AgentPrincipal = {
   userId: 'user-1',
@@ -306,6 +308,58 @@ async function expectAgentError(
     return true;
   });
 }
+
+test('the published preparation tool resumes an imported Seedance starting image with a zero slot', async t => {
+  const frame = {kind: 'asset' as const, assetId: 'owned-first-image', role: 'first_frame' as const};
+  const { deps, captures } = baseDependencies({
+    listPublicEngines: async () => [registryCapability('seedance-2-5')],
+    resolveGenerationReferences: async (request, actor) => {
+      assert.equal(actor.userId, principal.userId);
+      assert.deepEqual(request.references, [frame]);
+      return [{assetId: frame.assetId, mediaKind: 'image', role: frame.role,
+        storageUrl: 'https://cdn.maxvideoai.com/test-reference.png', mimeType: 'image/png',
+        width: 1280, height: 720, sizeBytes: 1200}];
+    },
+  });
+  const server = new McpServer({name: 'prepare-reference-test', version: '1'});
+  registerPrepareGenerationTool(server, principal, {
+    getAccountStatus: async () => { throw new Error('unexpected account status call'); },
+    getModelDetails: async () => { throw new Error('unexpected model details call'); },
+    listModels: async () => [],
+    recommendModels: async () => ({recommendations: [], nextAction: 'clarify_requirements'}),
+    prepareGeneration: (input, owner) => prepareGeneration(input, owner, deps),
+  }, 'openai-directory');
+  const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
+  const client = new Client({name: 'prepare-reference-replay', version: '1'});
+  await server.connect(serverTransport);
+  await client.connect(clientTransport);
+  t.after(async () => { await client.close(); await server.close(); });
+
+  const args = {...videoInput, engineId: 'seedance-2-5', mode: 'i2v',
+    settings: {durationSec: 12, resolution: '720p', outputFormat: 'mp4'}};
+  const prepare = (references: Array<typeof frame & {slot: number}>) =>
+    client.callTool({name: 'prepare_generation', arguments: {...args, references}});
+  const missing = await prepare([]);
+  assert.equal(missing.isError, true);
+  const missingError = missing.structuredContent?.error as {code: string; nextAction: unknown};
+  assert.equal(missingError.code, 'REFERENCE_REQUIRED');
+  assert.deepEqual(missingError.nextAction, {type: 'add_frame_image', field: 'references'});
+
+  const invalid = await prepare([{...frame, slot: 1}]);
+  assert.equal(invalid.isError, true);
+  const invalidError = invalid.structuredContent?.error as {code: string; nextAction: unknown};
+  assert.equal(invalidError.code, 'PARAMETER_INVALID');
+  assert.deepEqual(invalidError.nextAction, {type: 'remove_reference_slot', field: 'references.slot'});
+  assert.equal(captures.priced.length, 0);
+  assert.equal(captures.inserted.length, 0);
+
+  const ready = await prepare([{...frame, slot: 0}]);
+  assert.ok(!ready.isError, JSON.stringify(ready.structuredContent));
+  assert.equal(ready.structuredContent?.quoteId, quoteId);
+  assert.equal(captures.inserted.length, 1);
+  assert.deepEqual(captures.priced[0].references, [frame]);
+  assert.equal(captures.priced[0].settings.durationSec, 12);
+});
 
 test('Veo rejects unsupported reference hosts before pricing or persisting a payable quote', async () => {
   for (const host of ['cloud.inference.sh', 'tempfile.redpandaai.co']) {
@@ -742,6 +796,22 @@ test('real provider cross-field constraints reject Hailuo end-frame 512P and Lum
   }
 });
 
+test('a missing image does not hide an incompatible Luma loop setting from preparation', async () => {
+  const engineId = 'luma-ray-3-2';
+  const { deps, captures } = baseDependencies({
+    listPublicEngines: async () => [registryCapability(engineId)],
+  });
+  await assert.rejects(prepareGeneration({
+    ...videoInput, engineId, mode:'i2v',
+    settings:{durationSec:10, resolution:'720p', aspectRatio:'16:9', loop:true},
+  }, principal, deps), {
+    code:'PARAMETER_INVALID',
+    message:/field "loop"/,
+  });
+  assert.equal(captures.priced.length, 0);
+  assert.equal(captures.inserted.length, 0);
+});
+
 test('request-aware provider readiness rejects an unavailable routed provider before pricing', async () => {
   const candidate = registryCapability('luma-ray-3-2');
   const input: PrepareGenerationInput = {
@@ -784,6 +854,29 @@ test('insufficient funds still persist a quote and expose a non-negative project
   assert.equal(prepared.topupRequired, true);
   assert.deepEqual(prepared.balance, { beforeCents: 20, afterCents: 0 });
   assert.equal(captures.inserted.length, 1);
+});
+
+test('directory preparation reports zero credits before saving a video or image quote', async () => {
+  const getWalletSummary = async () => ({ balanceCents: 0, currency: 'USD', pendingCents: 0, hasCompletedTopUp: false });
+  for (const input of [videoInput, imageInput]) {
+    const { deps, captures } = baseDependencies({ requireExistingCredits: true, getWalletSummary });
+    await assert.rejects(prepareGeneration(input, principal, deps), (error: unknown) => {
+      assert.ok(error instanceof AgentApiError);
+      assert.equal(error.code, 'INSUFFICIENT_FUNDS');
+      assert.match(error.message, /0 credits/);
+      assert.deepEqual(error.nextAction, { type: 'continue_planning', reason: 'ZERO_CREDIT_BALANCE', balanceCents: 0 });
+      return true;
+    });
+    assert.equal(captures.inserted.length, 0);
+    assert.equal(captures.spendingExecutors.length, 0);
+  }
+
+  const direct = baseDependencies({ getWalletSummary });
+  assert.equal((await prepareGeneration(videoInput, principal, direct.deps)).topupRequired, true);
+  assert.equal(direct.captures.inserted.length, 1);
+
+  const funded = baseDependencies({ requireExistingCredits: true });
+  assert.equal((await prepareGeneration(videoInput, principal, funded.deps)).quoteId, quoteId);
 });
 
 test('wallet currency mismatch fails before spending and quote persistence', async () => {
@@ -1665,6 +1758,7 @@ const prepareAdapterImports = new Set([
   '@modelcontextprotocol/sdk/server/mcp.js', 'zod/v4',
   '@/server/agent-api/principal', '@/server/agent-api/generation-types',
   '@/server/mcp/server', '@/server/mcp/optional-tool-input', '@/server/mcp/tool-result',
+  '@/server/mcp/reference-tool-input',
   '@/server/mcp/output-schemas/tool-errors', '@/server/mcp/output-schemas/generation',
   '@/server/mcp/distribution-profile',
   '@/lib/video-operation', '@/lib/generation-reference-limits',
@@ -1677,6 +1771,7 @@ function assertPrepareAdapterBoundary(source: string): void {
         `Unexpected adapter dependency: ${node.moduleSpecifier.getText(tree)}`);
       const pureSchemaOwner = node.moduleSpecifier.text === '@/lib/video-operation' ? 'VIDEO_OPERATIONS'
         : node.moduleSpecifier.text === '@/lib/generation-reference-limits' ? 'MAX_GENERATION_REFERENCES'
+        : node.moduleSpecifier.text === '@/server/mcp/reference-tool-input' ? 'normalizeMcpFrameReference'
         : node.moduleSpecifier.text === '@/server/mcp/output-schemas/tool-errors' ? 'withPublishedPrepareErrors'
         : node.moduleSpecifier.text === '@/server/mcp/output-schemas/generation' ? 'prepareGenerationOutputSchema'
         : node.moduleSpecifier.text === '@/server/mcp/distribution-profile' ? 'McpDistributionProfile' : null;
@@ -1685,7 +1780,7 @@ function assertPrepareAdapterBoundary(source: string): void {
           && node.importClause.namedBindings && ts.isNamedImports(node.importClause.namedBindings)
           && node.importClause.namedBindings.elements.length === 1
           && (node.importClause.namedBindings.elements[0].propertyName?.text ?? node.importClause.namedBindings.elements[0].name.text) === pureSchemaOwner,
-          'Only the reviewed schema symbol or distribution type may cross this adapter boundary');
+          'Only the reviewed symbol may cross this adapter boundary');
         if (pureSchemaOwner === 'McpDistributionProfile') {
           assert.ok(node.importClause.isTypeOnly, 'Distribution-profile access must remain type-only');
         }
@@ -1746,4 +1841,45 @@ test('archived Pika cannot prepare a quote before pricing or persistence', async
   await expectAgentError(prepareGeneration({ ...videoInput, engineId: 'pika-text-to-video' }, principal, deps), 'ENGINE_UNAVAILABLE');
   assert.equal(captures.events.includes('pricing'), false);
   assert.equal(captures.inserted.length, 0);
+});
+
+
+test('Kling O3 Pro Reference rejects a measured 1440×540 style image before pricing or creating a quote', async () => {
+  const references = ['first', 'panorama', 'third', 'fourth'].map(assetId => ({
+    kind: 'asset' as const, role: 'reference' as const, assetId,
+  }));
+  const input: PrepareGenerationInput = {
+    ...videoInput,
+    engineId: 'kling-o3-pro',
+    mode: 'ref2v',
+    settings: { durationSec: 15, resolution: '1080p', aspectRatio: '16:9', audio: false },
+    references,
+  };
+  const makeDependencies = (width: number | null, height: number | null) => baseDependencies({
+    listPublicEngines: async () => [registryCapability('kling-o3-pro')],
+    resolveGenerationReferences: async request => request.references.flatMap(reference => {
+      if (reference.kind !== 'asset') return [];
+      return [{
+        assetId: reference.assetId, role: reference.role, slot: reference.slot, mediaKind: 'image',
+        storageUrl: `https://assets.example.com/${reference.assetId}.png`, durationSec: null,
+        width: reference.assetId === 'panorama' ? width : 1920,
+        height: reference.assetId === 'panorama' ? height : 1080,
+        mimeType: 'image/png', sizeBytes: 1200,
+      }];
+    }),
+  });
+  const bad = makeDependencies(1440, 540);
+  await assert.rejects(prepareGeneration(input, principal, bad.deps), (error: unknown) => {
+    assert.ok(error instanceof AgentApiError);
+    assert.equal(error.code, 'REFERENCE_INVALID');
+    assert.match(error.message, /crop or pad.*0\.4.*2\.5/i);
+    return true;
+  });
+  assert.equal(bad.captures.priced.length, 0);
+  assert.equal(bad.captures.inserted.length, 0);
+  for (const [width, height] of [[1350, 540], [540, 1350], [null, null]] as const) {
+    const { deps, captures } = makeDependencies(width, height);
+    assert.equal((await prepareGeneration(input, principal, deps)).quoteId, quoteId);
+    assert.equal(captures.inserted.length, 1);
+  }
 });

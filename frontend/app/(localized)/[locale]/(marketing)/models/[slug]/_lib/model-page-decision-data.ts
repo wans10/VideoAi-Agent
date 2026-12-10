@@ -56,6 +56,7 @@ export type ModelDecisionData = {
     title: string;
     subtitle: string;
     footnote: string;
+    providerSource?: ModelDecisionLink;
     cta: ModelDecisionLink;
     scenarios: ModelDecisionPricingScenario[];
   };
@@ -145,6 +146,7 @@ export function buildModelDecisionData({
       title: copy.pricingCopy.title,
       subtitle: copy.pricingCopy.subtitle,
       footnote: copy.pricingCopy.footnote,
+      ...(copy.pricingCopy.providerSource ? { providerSource: copy.pricingCopy.providerSource } : {}),
       cta: publishedLinkOrFallback(
         { label: copy.pricingCopy.ctaLabel, href: copy.pricingCopy.ctaHref },
         template.pricing.anchorHref,

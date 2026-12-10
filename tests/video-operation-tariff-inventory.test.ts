@@ -58,9 +58,11 @@ test('all historical checkpoints and independently enumerated additive operation
   // Seedance 2.5 (the upstream 4K tariff path) also gained +162 local-workflow and +648 input-stress checkpoints.
   const upstreamSeedance25LocalDelta = 162;
   const upstreamSeedance25InputStressDelta = 648 + 1944;
-  assert.equal(cases.filter(row => row.kind === 'ordinary' && !['kling-v4', 'nano-banana-2-1', ...novemberModels].includes(row.scenario.modelId)).length, 20286 + 8 + keyvoProviderDelta + upstreamMergeDelta,
+  assert.equal(cases.filter(row => row.kind === 'ordinary' && !['kling-v4', 'nano-banana-2-1', 'nano-banana-3', ...novemberModels].includes(row.scenario.modelId)).length, 20286 + 8 + keyvoProviderDelta + upstreamMergeDelta,
     'Keyvo adds 8 ordinary Qwen image cutover checkpoints to the upstream inventory');
   assert.deepEqual(novemberModels.map(id => cases.filter(row => row.scenario.modelId === id).length), [72, 1020, 1020]);
+  // Upstream nano-banana-3 adds six cases, excluded from the ordinary Keyvo count above.
+  assert.equal(cases.filter(row => row.scenario.modelId === 'nano-banana-3').length, 6);
   assert.equal(cases.filter(row => row.scenario.modelId === 'kling-v4').length, 280);
   assert.equal(cases.filter(row => row.scenario.modelId === 'nano-banana-2-1').length, 6,
     'new native fixed image cells remain separate from the old video inventory');
@@ -68,7 +70,7 @@ test('all historical checkpoints and independently enumerated additive operation
   assert.equal(cases.filter(row => row.kind === 'input_stress').length, 6372 + upstreamSeedance25InputStressDelta);
   assert.equal(cases.filter(row => String(row.kind) === 'new_offer').length, 89 - 6, 'H3-Max Recast/Relight offers are not sold');
   assert.equal(cases.length, 27071 + 8 + 280 + 6 + 72 + 1020 + 1020 + keyvoProviderDelta - 6
-    + upstreamMergeDelta + upstreamSeedance25LocalDelta + upstreamSeedance25InputStressDelta);
+    + upstreamMergeDelta + upstreamSeedance25LocalDelta + upstreamSeedance25InputStressDelta + 6);
   assert.equal(new Set(cases.map(row => row.key)).size, cases.length);
   const veo = coverage.scenarios.filter(row => row.modelId === 'veo-3-1' && row.selector.mode === 'i2v');
   assert.equal(veo.length, 18);

@@ -45,6 +45,19 @@ test('comparison descriptions announce the criteria actually available in the sc
       assert.equal(metadata.openGraph.description, descriptions[locale]);
       assert.equal(metadata.twitter.description, descriptions[locale]);
     });
+    await t.test('HappyWan matchups keep their metadata and canonical on the Keyvo origin', async () => {
+      // Upstream also asserts fr/es canonicals and alternates; Keyvo serves the English route plus zh only.
+      const comparisons = [
+        ['happywan-vs-seedance-2-5', /HappyWan.*Seedance 2\.5/],
+        ['happywan-vs-kling-v4', /HappyWan.*Kling 4\.0/],
+        ['happy-horse-1-1-vs-happywan', /Happy Horse 1\.1.*HappyWan/],
+      ] as const;
+      for (const [slug, description] of comparisons) {
+        const metadata = await buildComparePageMetadata({ params: Promise.resolve({ locale: 'en', slug }) });
+        assert.equal(metadata.alternates.canonical, `https://app.keyvo.cn/ai-video-engines/${slug}`, slug);
+        assert.match(metadata.description, description, slug);
+      }
+    });
     await t.test('authored English 11-point wording announces the displayed count', async () => {
       // The fixture was kling-2-6-pro-vs-ltx-2 until Kling 2.6 Pro left the published set (2026-11-13); LTX 2 vs
       // Veo 3.1 carries the same authored "an 11-point scorecard" wording on an audio pair (10 criteria).

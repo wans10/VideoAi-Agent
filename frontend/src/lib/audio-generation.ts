@@ -10,6 +10,14 @@ export const AUDIO_SURFACE = 'audio' as const;
 export const AUDIO_MIN_DURATION_SEC = 3;
 export const AUDIO_MAX_DURATION_SEC = 184;
 export const AUDIO_SFX_MAX_DURATION_SEC = 30;
+export const AUDIO_SFX_MAX_PROMPT_LENGTH = 450;
+export const AUDIO_SFX_MODEL_ID = 'elevenlabs/sound-effects/v3';
+export const AUDIO_SFX_MODEL_LABEL = 'ElevenLabs SFX v3';
+export const AUDIO_VIDEO_SFX_MODEL_ID = 'mirelo-ai/sfx2.0/video-to-audio';
+export const AUDIO_VIDEO_SFX_MODEL_LABEL = 'Mirelo SFX 2.0';
+export const AUDIO_VIDEO_SFX_SAMPLES = 1;
+export const LEGACY_AUDIO_SFX_MODEL_ID = 'fal-ai/mmaudio-v2/text-to-audio';
+export const LEGACY_AUDIO_VIDEO_SFX_MODEL_ID = 'mirelo-ai/sfx-v1.5/video-to-audio';
 export const AUDIO_PROMPT_MAX_LENGTH = 2000;
 export const AUDIO_SCRIPT_MAX_LENGTH = 5000;
 export const AUDIO_VOICE_ESTIMATE_WORDS_PER_MINUTE = 150;
@@ -105,9 +113,10 @@ export const AUDIO_SEED_AUDIO_DECIMAL_PRECISION=2;
 
 const AUDIO_PRICE_LYRIA3_CLIP_CENTS_PER_AUDIO = 4;
 const AUDIO_PRICE_LYRIA3_PRO_CENTS_PER_AUDIO = 8;
-const AUDIO_PRICE_MIRELO_SFX_CENTS_PER_SECOND = 1;
-// https://fal.ai/models/fal-ai/mmaudio-v2/text-to-audio — $0.001/second, verified 2026-09-08.
-const AUDIO_PRICE_MMAUDIO_TEXT_CENTS_PER_SECOND = 0.1;
+// fal's permanent Mirelo rate starts on 2026-12-14. Customer quotes use that
+// rate throughout the rollout, including during the supplier promotion.
+const AUDIO_PRICE_MIRELO_SFX_CENTS_PER_SECOND = 1.5;
+const AUDIO_PRICE_ELEVENLABS_SFX_CENTS_PER_SECOND = 0.2;
 /** Historical fal estimate, kept only for the frozen pre-2026-09-08 whole-cent audit reproduction. */
 const AUDIO_PRICE_SEED_AUDIO_CENTS_PER_MINUTE = 18.75;
 /**
@@ -266,7 +275,7 @@ const AUDIO_PACK_CONFIG: Record<AudioPackId, AudioPackConfig> = {
     engineId: 'audio-sfx-only',
     billingProductKey: 'audio-sfx-only',
     label: 'SFX Only',
-    description: 'Standalone sound effects and ambience from a text prompt with MMAudio V2.',
+    description: 'Standalone sound effects and ambience from a text prompt.',
     includesVoice: false,
     audioOnly: true,
     requiresVideo: false,
@@ -543,6 +552,7 @@ function buildVoiceVendorCostComponent(durationSec: number, script?: string | nu
 
 function buildAudioVendorCostComponents(input: {
   wholeCentEstimate?: boolean;
+  historicalSoundDesign?: boolean;
   voiceModel?: AudioVoiceModel | null;
   minimaxSpeechModel?: AudioMinimaxSpeechModel | null;
   pack: AudioPackId;
@@ -567,22 +577,23 @@ function buildAudioVendorCostComponents(input: {
 
   if (input.pack === 'sfx_only') {
     components.push({
-      type: 'sound_design_mmaudio_v2_text',
-      label: 'MMAudio V2',
-      model: 'fal-ai/mmaudio-v2/text-to-audio',
+      type: input.historicalSoundDesign ? 'sound_design_mmaudio_v2_text' : 'sound_design_elevenlabs_sfx_v3',
+      label: input.historicalSoundDesign ? 'MMAudio V2' : AUDIO_SFX_MODEL_LABEL,
+      model: input.historicalSoundDesign ? LEGACY_AUDIO_SFX_MODEL_ID : AUDIO_SFX_MODEL_ID,
       unit: 'sec',
       units: durationSec,
-      amountCents: durationSec * AUDIO_PRICE_MMAUDIO_TEXT_CENTS_PER_SECOND,
+      amountCents: durationSec * (input.historicalSoundDesign ? 0.1 : AUDIO_PRICE_ELEVENLABS_SFX_CENTS_PER_SECOND),
     });
   }
   if (input.pack === 'cinematic' || input.pack === 'cinematic_voice') {
+    const units = input.historicalSoundDesign ? durationSec : durationSec * AUDIO_VIDEO_SFX_SAMPLES;
     components.push({
-      type: 'sound_design_mirelo_sfx_v1_5',
-      label: 'Mirelo SFX V1.5',
-      model: 'mirelo-ai/sfx-v1.5/video-to-audio',
+      type: input.historicalSoundDesign ? 'sound_design_mirelo_sfx_v1_5' : 'sound_design_mirelo_sfx_2_0',
+      label: input.historicalSoundDesign ? 'Mirelo SFX V1.5' : AUDIO_VIDEO_SFX_MODEL_LABEL,
+      model: input.historicalSoundDesign ? LEGACY_AUDIO_VIDEO_SFX_MODEL_ID : AUDIO_VIDEO_SFX_MODEL_ID,
       unit: 'sec',
-      units: durationSec,
-      amountCents: durationSec * AUDIO_PRICE_MIRELO_SFX_CENTS_PER_SECOND,
+      units,
+      amountCents: units * (input.historicalSoundDesign ? 1 : AUDIO_PRICE_MIRELO_SFX_CENTS_PER_SECOND),
     });
   }
 
@@ -609,6 +620,8 @@ function buildAudioVendorCostComponents(input: {
 export function buildAudioVendorCostFacts(input: {
   /** Reproduce historical pre-2026-09-08 vendor estimates for frozen audits only. */
   wholeCentEstimate?: boolean;
+  /** Keep frozen audits on the provider rates that applied to those scenarios. */
+  historicalSoundDesign?: boolean;
   voiceModel?: AudioVoiceModel | null;
   minimaxSpeechModel?: AudioMinimaxSpeechModel | null;
   pack: AudioPackId;

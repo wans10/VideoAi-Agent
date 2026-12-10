@@ -268,7 +268,7 @@ test('Nano Banana image models use LLM Hub readiness instead of Fal or Vertex', 
 test('Google image models keep explicit per-model Vertex admission instead of Fal readiness', () => {
   // This is the complete currently supported Vertex image family, including the
   // new version. Publishing an engine alone must not bypass its MCP allowlist.
-  const ids = ['nano-banana', 'nano-banana-lite', 'nano-banana-pro', 'nano-banana-2', 'nano-banana-2-1'];
+  const ids = ['nano-banana', 'nano-banana-lite', 'nano-banana-pro', 'nano-banana-2', 'nano-banana-2-1', 'nano-banana-3'];
   // Keyvo routes these ids through LLM Hub before the Vertex admission check, so closing
   // the Vertex allowlist leaves them without a Vertex route rather than a provider_disabled one.
   const llmhubRouted = new Set(['nano-banana', 'nano-banana-lite', 'nano-banana-pro', 'nano-banana-2']);

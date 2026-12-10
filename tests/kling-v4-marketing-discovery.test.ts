@@ -52,7 +52,7 @@ test('prepared comparison content passes the existing localized route contract',
   }
 });
 
-test('published V4 gains exactly one New menu card while retaining the existing entries', () => {
+test('published V4 adds exactly one menu card while retaining the current launches', () => {
   const models = privatePreviewModels();
   const previous = buildMarketingModelMenu(models);
   models.find(model => model.id === 'kling-v4')!.publication.model.indexable = true;
@@ -61,7 +61,7 @@ test('published V4 gains exactly one New menu card while retaining the existing 
   assert.equal(menu.some(item => item.slug === 'seedance-2-5-flash'), false);
   assert.equal(menu[0]?.slug, 'kling-v4', 'The newly published V4 leads discovery without displacing older routes');
   assert.equal(menu.filter(item => item.slug === 'kling-v4').length, 1);
-  assert.equal(menu.find(item => item.slug === 'kling-v4')?.badge, 'new');
+  assert.equal(menu.find(item => item.slug === 'kling-v4')?.badge, undefined);
   assert.equal(menu.find(item => item.slug === 'kling-v4')?.brandId, 'kling');
   assert.equal(menu.length, previous.length + 1);
   assert.deepEqual(menu.filter(item => item.slug !== 'kling-v4'), previous);

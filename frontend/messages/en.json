@@ -96,6 +96,7 @@
       "viewAll": "View all",
       "models": {
         "items": {
+          "happywan": "HappyWan Standard",
           "minimax-h3": "MiniMax H3",
           "seedance-2-5": "Seedance 2.5",
           "ltx-2-5-pro": "LTX 2.5 Pro",
@@ -131,6 +132,7 @@
       "examples": {
         "items": {
           "all-examples": "All examples",
+          "happywan": "HappyWan",
           "sora": "Sora",
           "sora-2": "Sora 2",
           "sora-2-pro": "Sora 2 Pro",
@@ -174,6 +176,8 @@
           }
         },
         "items": {
+          "happywan-vs-seedance-2-5": "HappyWan vs Seedance 2.5",
+          "happywan-vs-wan-3": "HappyWan vs Wan 3",
           "ltx-2-3-pro-vs-ltx-2-5-pro": "LTX 2.3 Pro vs LTX 2.5 Pro",
           "wan-2-6-vs-wan-3": "Wan 2.6 vs Wan 3",
           "flux-3-vs-grok-imagine-video-1-5": "FLUX 3 vs Grok Imagine Video 1.5",
@@ -477,6 +481,7 @@
           "seedance": "Seedance examples",
           "hailuo": "MiniMax examples",
           "pika": "Pika examples",
+          "happywan": "HappyWan examples",
           "happy-horse": "Happy Horse examples",
           "luma": "Luma Ray examples",
           "grok": "Grok Imagine Video examples",
@@ -576,16 +581,16 @@
           "engineLabel": "2. Compare recommended engines",
           "engineRecommendations": [
             {
-              "engineId": "flux-3-max",
-              "name": "FLUX 3 Max",
-              "provider": "Black Forest Labs",
-              "bestFor": "Cinematic fantasy",
-              "imageAlt": "An armored queen crosses a throne hall in The Uncrowned, an 18-second FLUX 3 Max video.",
+              "engineId": "happywan",
+              "name": "HappyWan",
+              "provider": "Alibaba",
+              "bestFor": "Superhero action",
+              "imageAlt": "Two heroes clash on a sunny Dallas plaza in One Hand Free, a 34-second HappyWan film.",
               "fallbackPrice": "Live price",
               "tags": [
-                "Fantasy",
+                "Action",
                 "Native audio",
-                "Cinematic"
+                "Cinema"
               ],
               "selected": true,
               "scores": []
@@ -645,30 +650,16 @@
               ]
             },
             {
-              "engineId": "kling-3-pro",
-              "imageAlt": "Preview of a 12-second image-to-video clip generated with Kling 3 Pro.",
-              "name": "Kling 3 Pro",
-              "provider": "Kuaishou",
-              "bestFor": "Camera movement",
+              "engineId": "kling-v4",
+              "imageAlt": "Nina runs toward a yellow taxi with headlights closing in behind her in Meter Running, an 18-second Kling 4.0 film.",
+              "name": "Kling 4.0",
+              "provider": "Kling by Kuaishou",
+              "bestFor": "Action and dialogue",
               "fallbackPrice": "Live price",
-              "scores": [
-                {
-                  "label": "Motion",
-                  "value": 94
-                },
-                {
-                  "label": "Realism",
-                  "value": 86
-                },
-                {
-                  "label": "Speed",
-                  "value": 74
-                }
-              ],
+              "scores": [],
               "tags": [
-                "Camera",
-                "Audio",
-                "Multi-shot"
+                "Action",
+                "Native audio"
               ]
             },
             {
@@ -855,15 +846,15 @@
             "examplesSlug": "veo"
           },
           {
-            "id": "fallback-happy-horse",
-            "title": "Happy Horse 1.1",
-            "engine": "Happy Horse 1.1",
-            "engineId": "happy-horse-1-1",
-            "modelSlug": "happy-horse-1-1",
-            "mode": "Text/image/reference-to-video",
-            "duration": "10s",
+            "id": "fallback-happywan",
+            "title": "HappyWan",
+            "engine": "HappyWan",
+            "engineId": "happywan",
+            "modelSlug": "happywan",
+            "mode": "Text-to-video",
+            "duration": "7s",
             "price": "Live price",
-            "useCase": "Audio-native workflows",
+            "useCase": "Cinematic action",
             "cta": "Examples & prompts",
             "modelCta": "Specs & pricing",
             "imageSrc": "https://media.app.keyvo.cn/rendersthumbs/301cc489-d689-477f-94c4-0b051deda0bc/1212fdd0-0299-4e07-8546-c8fc0925432d.webp",
@@ -4779,8 +4770,8 @@
           "description": "Seed Audio narration as an audio file."
         },
         "cinematic": {
-          "label": "Cinematic",
-          "description": "SFX + optional background music."
+          "label": "Synchronized effects",
+          "description": "Sound effects synchronized to your video."
         },
         "cinematic_voice": {
           "label": "Cinematic + Voice",
@@ -4935,13 +4926,23 @@
           "spanish": "ES",
           "german": "DE"
         },
+        "soundtrackContents": {
+          "title": "Render contents",
+          "effects": "Synchronized effects",
+          "musicOn": "Music on",
+          "musicOff": "Music off",
+          "voiceOn": "Voice-over added",
+          "voiceOff": "No voice-over",
+          "sourceDialogueOff": "Source dialogue excluded",
+          "singingOff": "Singing excluded from effects"
+        },
         "musicToggle": {
           "label": "Music",
-          "description": "Background music on. Turn it off for SFX-only or SFX + voice."
+          "description": "Add a music bed to the video."
         },
         "exportToggle": {
           "label": "Export audio file",
-          "description": "Save a separate audio file too."
+          "description": "Save a separate track to use in your edit."
         },
         "advanced": {
           "title": "Advanced Options",
@@ -4954,7 +4955,7 @@
         "providers": {
           "voice": "Seed Audio 1.0",
           "music": "Google Lyria 3",
-          "sfx": "Mirelo SFX + MMAudio",
+          "sfx": "Mirelo SFX 2.0",
           "mix": "FFmpeg mastering"
         }
       },

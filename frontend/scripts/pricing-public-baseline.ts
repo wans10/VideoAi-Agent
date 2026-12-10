@@ -87,6 +87,24 @@ async function main(): Promise<void> {
   if (!isDeepStrictEqual(seedanceFlash.rows, flashPublicIds.map(id => ({
     id, surface: id.split(':')[0], engineId: 'seedance-2-5-flash', status: 'unavailable',
   })))) throw new Error('Flash publication requires an active customer tariff; no offline fallback price.');
+  const happyWanLaunch = JSON.parse(await readFile(
+    new URL('../../tests/fixtures/happywan-public-projections-2026-12-07.json', import.meta.url), 'utf8',
+  )) as { rows: typeof rows };
+  const happyWanPublicIds = ['happywan', 'happywan-prime'].flatMap(engineId => [
+    ...['member', 'plus', 'pro'].map(tier => `estimator:${engineId}:${tier}:default`),
+    `json-ld:${engineId}:offer`, `model-page:${engineId}:default`,
+    ...['10s-1080p', '10s-1080p-audio', '10s-720p', '4k-route', '5s-720p', '8s-1080p', 'entry-route']
+      .map(preset => `pricing-hub-video:${engineId}:${preset}`),
+  ]);
+  if (!isDeepStrictEqual(happyWanLaunch.rows, happyWanPublicIds.map(id => ({
+    id, surface: id.split(':')[0], engineId: id.split(':')[1], status: 'unavailable',
+  })))) throw new Error('HappyWan public prices require an active customer tariff.');
+  const nanoBanana3Launch = JSON.parse(await readFile(
+    new URL('../../tests/fixtures/nano-banana-3-public-projections-2026-12-09.json', import.meta.url), 'utf8',
+  )) as { rows: typeof rows };
+  if (nanoBanana3Launch.rows.length !== 9 || new Set(nanoBanana3Launch.rows.map(row => row.id)).size !== 9 ||
+      nanoBanana3Launch.rows.some(row => row.engineId !== 'nano-banana-3' || row.status !== 'unavailable' ||
+        row.customerTotalCents !== undefined)) throw new Error('Nano Banana 3 public prices require an active customer tariff.');
   const klingPublicDiscovery = JSON.parse(await readFile(
     new URL('../../tests/fixtures/kling-v4-public-discovery-projections-2026-10-27.json', import.meta.url), 'utf8',
   )) as { rows: typeof rows };
@@ -113,6 +131,15 @@ async function main(): Promise<void> {
   const audioChange = JSON.parse(await readFile(new URL('../../tests/fixtures/audio-pricing-change-2026-09-08.json', import.meta.url), 'utf8')) as { rows: Array<{ id: string; previousCents: number; totalCents: number }> };
   const audioChanges = new Map(audioChange.rows.map(row => [row.id, row]));
   if (audioChanges.size !== audioChange.rows.length || audioChanges.size !== 15) throw new Error('Invalid reviewed Audio pricing change matrix.');
+  const audioSfxChange = JSON.parse(await readFile(new URL('../../tests/fixtures/audio-sfx-public-pricing-change-2026-12-14.json', import.meta.url), 'utf8')) as typeof audioChange;
+  const audioSfxChanges = new Map(audioSfxChange.rows.map(row => [row.id, row]));
+  const audioSfxIds = ['audio-cinematic', 'audio-cinematic-voice'].flatMap(pack =>
+    [30, 60, 120].map(duration => `pricing-hub-audio:${pack}:${duration}`));
+  if (audioSfxChanges.size !== audioSfxChange.rows.length || audioSfxChanges.size !== audioSfxIds.length
+    || audioSfxIds.some(id => !audioSfxChanges.has(id))) {
+    throw new Error('Invalid reviewed Audio SFX pricing change matrix.');
+  }
+  const appliedAudioSfxChanges = new Set<string>();
   const productOfferFix = JSON.parse(await readFile(new URL('../../tests/fixtures/product-schema-offer-fix-2026-09-10.json', import.meta.url), 'utf8')) as {
     rows: Array<{
       id: string;
@@ -278,7 +305,13 @@ async function main(): Promise<void> {
     if (audio) {
       if (row.surface !== 'pricing-hub-audio' || row.customerTotalCents !== audio.previousCents) throw new Error(`Audio change does not match historical evidence: ${row.id}`);
       appliedChanges.add(row.id);
-      return { ...standard, id: row.id, customerTotalCents: audio.totalCents, displayedAmount: `$${(audio.totalCents / 100).toFixed(2)}`, compatibilityProfile: 'audio-tripled-rounded' };
+      const sfx = audioSfxChanges.get(row.id);
+      if (sfx) {
+        if (sfx.previousCents !== audio.totalCents) throw new Error(`Audio SFX change does not match the previous projection: ${row.id}`);
+        appliedAudioSfxChanges.add(row.id);
+      }
+      const totalCents = sfx?.totalCents ?? audio.totalCents;
+      return { ...standard, id: row.id, customerTotalCents: totalCents, displayedAmount: `$${(totalCents / 100).toFixed(2)}`, compatibilityProfile: 'audio-tripled-rounded' };
     }
     const productOffer = productOfferFixes.get(row.id);
     if (productOffer) {
@@ -302,6 +335,7 @@ async function main(): Promise<void> {
     return { ...standard, id: row.id };
   });
   if (appliedChanges.size !== audioChanges.size) throw new Error('Missing Audio pricing change scenario.');
+  if (appliedAudioSfxChanges.size !== audioSfxChanges.size) throw new Error('Missing Audio SFX pricing change scenario.');
   if (appliedProductOfferFixes.size !== productOfferFixes.size) throw new Error('Missing Product schema offer fix scenario.');
   const historicalIds = new Set(expected.map((row) => row.id));
   const launchIds = new Set(launchAdditions.rows.map((row) => row.id));
@@ -335,7 +369,7 @@ async function main(): Promise<void> {
   // Approved archive sunsets: remove purchasable surfaces and invalidate Product offers.
   // Keep the pre-archive fixtures intact as historical pricing evidence.
   const expectedWithLaunch = [...expected, ...launchAdditions.rows, ...fluxMaxLaunch.rows, ...nano21Launch.rows, ...seedreamLaunch.rows.filter(row => row.engineId !== 'seedream-5-0-flash'), ...seedanceFlash.rows.filter(row => !['json-ld', 'model-page'].includes(row.surface)), // Keyvo: the flash model page is unpublished (no zh content), so it has no page or Offer rows
-    ...novemberImageAdmission.rows, ...novemberMarketing.rows, ...klingPublicDiscovery.rows, ...klingPricingDiscovery.rows, ...klingImageLaunch.rows, ...keyvoQwenLaunch.rows].map((row) => {
+    ...happyWanLaunch.rows, ...nanoBanana3Launch.rows, ...novemberImageAdmission.rows, ...novemberMarketing.rows, ...klingPublicDiscovery.rows, ...klingPricingDiscovery.rows, ...klingImageLaunch.rows, ...keyvoQwenLaunch.rows].map((row) => {
     const repair = customerOfferRepairs.get(row.id);
     if (!repair) return row;
     if (row.surface !== 'json-ld' || row.status !== 'exact' || row.customerTotalCents !== repair.previousCents) {

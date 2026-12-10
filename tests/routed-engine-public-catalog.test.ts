@@ -1,3 +1,5 @@
+// Keyvo does not offer HappyWan, so this upstream contract runs on the unfiltered catalog.
+import './helpers/keyvo-unfiltered-catalog';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { NextRequest } from 'next/server';
@@ -30,7 +32,7 @@ for (const degraded of [false, true]) {
       degraded?: boolean;
     };
     assert.equal(Boolean(responseDegraded), degraded);
-    for (const id of PURCHASE_ROUTING_ENGINE_IDS) {
+    for (const id of [...PURCHASE_ROUTING_ENGINE_IDS, 'happywan', 'happywan-prime']) {
       const engine = engines.find((entry) => entry.id === id);
       const canonical = catalog.find((entry) => entry.id === id);
       assert.ok(engine && canonical, id);

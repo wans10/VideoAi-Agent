@@ -11,7 +11,7 @@ import { withHistoricalCustomerTariffCatalogue } from './helpers/historical-cust
 import { withDbTransaction } from '../frontend/src/lib/db';
 import { ENV } from '../frontend/src/lib/env';
 import { loadPricingPolicyOverridesWithExecutor } from '../frontend/src/lib/pricing-rule-store';
-import { collectSellableManualTariffCoverage, collectEffectiveCustomerTariffBaseline } from '../frontend/lib/pricing-audit/manual-tariff-coverage';
+import { collectEffectiveCustomerTariffBaseline } from '../frontend/lib/pricing-audit/manual-tariff-coverage';
 import { continuousInputTariffSelector } from '../frontend/src/lib/pricing-manual-scenario';
 import { auditReviewedCustomerTariffSeed } from '../frontend/server/pricing/customer-tariff-reviewed-seed';
 import { computeCanonicalBillingSnapshot } from '../frontend/server/pricing/quote-billing';
@@ -20,8 +20,9 @@ import { collectCustomerTariffCutoverCheckpoints, cutoverDigest, type CustomerTa
 import { captureCustomerTariffCutoverBindings, activateInitialCustomerTariffGrid,
   rollbackInitialCustomerTariffGrid, withPricingCutoverTransaction } from '../frontend/server/pricing/customer-tariff-cutover';
 import { pricingCutoverTarget } from '../frontend/server/pricing/cutover-target';
-import { computeCustomerTariffInitializationBaseline } from '../frontend/server/pricing/customer-tariff-initialization-baseline';
+import { collectInitialCustomerTariffCoverage, computeCustomerTariffInitializationBaseline } from '../frontend/server/pricing/customer-tariff-initialization-baseline';
 import { getRuntimeModelById } from '../frontend/config/model-runtime';
+import { customerTariffCellId } from '../frontend/server/pricing/customer-tariff-seed';
 
 // Veo 3.1 / Fast / Lite, Gemini Omni Flash and GPT Image 2.5 moved to official-list-100 on 2026-11-15 (zero margin: a manual tariff
 // cannot represent it and the Omni continuous compiler refuses the profile). This rehearsal keeps them on the fixture's 30% margin
@@ -34,7 +35,7 @@ const key = (value: object) => JSON.stringify(Object.entries(value).sort(([a], [
 const digest = (value: string) => createHash('sha256').update(value).digest('hex');
 
 test('initial cutover is atomic, validates the actual reader, and rollback preserves all financial history', async t => withHistoricalCustomerTariffCatalogue(async () => {
-  // Replay the historical catalogue; Kling V4 and Nano21 have separate native tariffs.
+  // Replay the historical catalogue; Kling V4, Nano21 and HappyWan have separate native tariffs.
   // This synthetic rehearsal checks atomicity, not elapsed CI time. Mock only
   // Date so slow hosts do not expire its fixture; real database timers still run.
   t.mock.timers.enable({ apis: ['Date'], now: Date.now() });
@@ -69,7 +70,7 @@ test('initial cutover is atomic, validates the actual reader, and rollback prese
     const policy = await transaction(loadPricingPolicyOverridesWithExecutor);
     assert.equal(policy.status, 'loaded');
     if (policy.status !== 'loaded') throw new Error('Fixture policy unavailable');
-    const coverage = collectSellableManualTariffCoverage();
+    const coverage = collectInitialCustomerTariffCoverage();
     assert.deepEqual(coverage.scenarios.filter(row => row.modelId.startsWith('qwen-image-3-0')).map(row => row.id).sort(),
       ['qwen-image-3-0', 'qwen-image-3-0-pro'].flatMap(engineId => ['t2i', 'i2i'].flatMap(mode =>
         ['1k', '2k'].map(resolution => `engineId=${engineId}|mode=${mode}|resolution=${resolution}|durationSec=1`))).sort(),
@@ -184,7 +185,8 @@ test('initial cutover is atomic, validates the actual reader, and rollback prese
     assert.deepEqual((await db.pool.query('SELECT revision,active FROM app_customer_tariff_state')).rows,[{ revision: '2',active: false }]);
 
     async function rehearseWithoutOfficialList(): Promise<CustomerTariffCutoverRelease> {
-      const reduced = collectSellableManualTariffCoverage();
+      // HappyWan has its own native tariff and is excluded from the initial grid, exactly like `coverage` above.
+      const reduced = collectInitialCustomerTariffCoverage();
       assert.equal(reduced.scenarios.some(row => OFFICIAL_LIST_PRICED_ENGINE_IDS.has(row.modelId) || isLeftOutOf100(row.modelId)), false);
       assert.equal(reduced.scenarios.length, coverage.scenarios.length - officialList.length
         - coverage.scenarios.filter(row => isLeftOutOf100(row.modelId)).length);

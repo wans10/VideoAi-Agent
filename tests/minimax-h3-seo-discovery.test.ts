@@ -102,28 +102,28 @@ test('score order keeps H3 just below Kling O3 Pro and below Seedance 2.5', () =
   assert.equal(scoreFor('minimax-h3'), 8.5);
 });
 
-test('bounded discovery surfaces retain both H3 variants and Seedance 2.5 after the Max launch', () => {
+test('bounded discovery retains both H3 variants and Seedance 2.5 alongside HappyWan', () => {
   assert.deepEqual(
     MARKETING_NAV_MODELS.slice(0, 5).map(({ key, badge }) => ({ key, badge })),
     [
       // Keyvo does not offer seedance-2-5-flash (registry-only), so the menu starts at kling-v4-flash.
       { key: 'kling-v4-flash', badge: 'new' },
-      { key: 'kling-v4', badge: 'new' },
-      { key: 'minimax-h3', badge: 'new' },
-      { key: 'minimax-h3-max', badge: 'new' },
-      { key: 'seedance-2-5', badge: 'new' },
+      { key: 'kling-v4', badge: undefined },
+      { key: 'minimax-h3', badge: undefined },
+      { key: 'minimax-h3-max', badge: undefined },
+      { key: 'seedance-2-5', badge: undefined },
     ],
   );
   // H3 Max is served on Keyvo again (MiniMax's own API), so it and its H3 pair return to the menus.
   assert.ok(MARKETING_NAV_COMPARE.some(({ key }) => key === 'minimax-h3-vs-minimax-h3-max'));
   // FLUX 3 Max (and the FLUX pair) is hidden as a non-mainland family. Keyvo shows only keyvo-visible-families (no LTX or Veo pairs); the kling-v4 pairs lead the menu.
-  assert.equal(MARKETING_NAV_COMPARE.length, 8, 'the LTX and Veo-led menu entries are hidden on Keyvo');
+  assert.equal(MARKETING_NAV_COMPARE.length, 6, 'the LTX and Veo-led menu entries are hidden on Keyvo');
   assert.equal(MARKETING_NAV_COMPARE[0]?.key, 'kling-v4-vs-kling-v4-flash');
-  assert.equal(MARKETING_NAV_COMPARE[3]?.key, 'minimax-h3-vs-seedance-2-5');
+  assert.equal(MARKETING_NAV_COMPARE[2]?.key, 'minimax-h3-vs-seedance-2-5');
   assert.ok(MARKETING_NAV_COMPARE.some(({ key }) => key === 'minimax-h3-vs-seedance-2-5'));
 
   const popular = getPopularComparisons();
-  assert.equal(compareHubConfig.popularComparisons.length, 48, 'planned comparison inventory (upstream 2026-11-22 adds three popular pairs; Keyvo hides the pages, not the inventory)');
+  assert.equal(compareHubConfig.popularComparisons.length, 51, 'planned comparison inventory (upstream 2026-11-22 and 2026-12 add six popular pairs; Keyvo hides the pages, not the inventory)');
   assert.deepEqual(popular.slice(0, 1).map(({ slug }) => slug), ['minimax-h3-vs-seedance-2-5'], 'the FLUX 3 Max pair that leads upstream is hidden on Keyvo');
 
   const buckets = new Map(getUseCaseBuckets().map((bucket) => [bucket.id, bucket.pairs]));

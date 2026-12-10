@@ -11,11 +11,19 @@ import { filterProviderComparisonRows } from '../frontend/app/(core)/admin/prici
 test('admin comparison includes published models and the closed launch tariff candidates once', () => {
   const expected = listRuntimeModels().filter((model) => model.publication.app.published);
   const rows = buildAllModelComparisonScenarios();
-  // Keyvo published set: upstream roster (incl. Kling Image V4) minus Wan 2.6, Kling 2.5 Turbo and Kling 2.6 Pro (offline 2026-11-13), plus qwen-image.
-  assert.equal(expected.length, 56);
+  // Keyvo published set: upstream roster (incl. Kling Image V4, HappyWan and Nano Banana 3) minus Wan 2.6, Kling 2.5 Turbo and Kling 2.6 Pro (offline 2026-11-13), plus qwen-image.
+  assert.equal(expected.length, 59);
   assert.ok(expected.some(model=>model.id==='qwen-image-3-0'));
   assert.ok(expected.some(model=>model.id==='qwen-image-3-0-pro'));
   assert.equal(rows.filter(({ entry }) => entry.id === 'seedance-2-5-flash').length, 1);
+  for (const id of ['happywan', 'happywan-prime']) {
+    const entries = rows.filter(({ entry }) => entry.id === id);
+    assert.equal(entries.length, 1);
+    assert.equal(entries[0].entry.family, 'happywan');
+    const [preview] = quoteCanonicalAdminScenarios({ databaseRules: [], scenarios: [entries[0].scenario] });
+    assert.equal(preview.status, 'unsupported');
+    if (preview.status === 'unsupported') assert.equal(preview.reason, 'product_policy_not_authoritative');
+  }
   assert.equal(rows.some(({entry})=>entry.id==='pika-text-to-video'),false,'Archived Pika is excluded from the active admin comparison.');
   const closedLaunchIds = ['kling-v4-flash', 'gpt-image-2-6-flare', 'gpt-image-2-6-sunburst']
     .filter(id => !expected.some(model => model.id === id));
@@ -23,6 +31,7 @@ test('admin comparison includes published models and the closed launch tariff ca
   assert.deepEqual(new Set(rows.map(({ entry }) => entry.id)), new Set([...expected.map((model) => model.id), ...closedLaunchIds]));
   assert.equal(rows.filter(({entry})=>entry.id==='kling-v4').length,1);
   assert.equal(rows.filter(({entry})=>entry.id==='nano-banana-2-1').length,1);
+  assert.equal(rows.filter(({ entry }) => entry.id === 'nano-banana-3').length, 1);
   // Only seedream-5-5 is a new versioned upstream tariff. Keyvo keeps seedream-5-0-flash on its official-list CNY price
   // (keyvo-owned engine), so it is quotable below rather than unsupported.
   for (const modelId of ['seedream-5-5']) {
@@ -41,7 +50,7 @@ test('admin comparison includes published models and the closed launch tariff ca
 
   assert.ok(rows.some(({ entry }) => entry.id === 'lumaRay2'));
   assert.ok(rows.some(({ entry }) => entry.id === 'lumaRay2_flash'));
-  assert.equal(new Set(expected.map((model) => model.family)).size, 15);
+  assert.equal(new Set(expected.map((model) => model.family)).size, 16);
   assert.ok(rows.every(({ scenario }) => scenario.durationSec && scenario.resolution && scenario.mode));
   const quotes = quoteCanonicalAdminScenarios({ databaseRules: [], scenarios: rows.filter(({entry})=>entry.id!=='kling-v4').map(({ scenario }) => scenario) });
   // Keyvo 2026-11-13: three offline models leave, Kling 4.0 now quotes on the official-list rule.

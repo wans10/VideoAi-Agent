@@ -1,174 +1,197 @@
 import { applicationJobSql } from '@/server/app-job-origin';
-import { CREDIT_REVERSAL_SQL, RENDER_CHARGE_SQL } from '@/server/wallet-receipt-classification';
-import { isDatabaseConfigured } from '@/lib/db';
+import { adminUsdReceiptSql, CREDIT_REVERSAL_SQL, RENDER_CHARGE_SQL } from '@/server/wallet-receipt-classification';
+import { STRIPE_TOPUP_PAYMENT_JOIN } from '@/server/admin-transactions/payment-evidence';
+import { isDatabaseConfigured, query } from '@/lib/db';
 import { ensureBillingSchema } from '@/lib/schema';
+import { ADMIN_TIME_ZONE } from '@/lib/admin/reporting-window';
+import { WALLET_FUNDED_RECEIPT_SQL } from '@/lib/wallet-funding';
 import { manualAdminCreditExclusionClause } from '@/server/admin-metrics/admin-topup-filter';
-import type { AdminMetricsComparison, AmountSeriesPoint } from '@/lib/admin/types';
+import { readAdminRegistrations, selectAdminRegistrations } from '@/server/admin-registrations';
+import type { AdminMetricsComparison, MetricsRange } from '@/lib/admin/types';
+import { buildSignupSeries } from './admin-registration-series';
 import {
-  buildRange,
+  buildMetricsBuckets,
+  buildPreviousRange,
+  coerceNumber,
   fillAmountSeries,
   fillDailySeries,
   mapAmountRows,
   mapCountRows,
   mapReceiptFlowRows,
   resolveRange,
-  safeQuery,
   type AdminMetricsOptions,
-  type AmountRow,
   type CountRow,
   type ReceiptFlowRow,
-} from '@/server/admin-metrics/admin-metrics-helpers';
+} from './admin-metrics-helpers';
 
-type DailyComparisonSeries = AdminMetricsComparison['current'];
-type ComparisonReceiptFlowRow = ReceiptFlowRow & {
-  credit_reversal_count: number | string | null;
-  credit_reversal_cents: number | string | null;
+type ReportingPeriod = 'current' | 'previous';
+type ActiveRow = Omit<CountRow, 'bucket'> & {
+  period: ReportingPeriod;
+  bucket: Date | string | null;
+  week_index: number | null;
 };
+type ReceiptRow = Omit<ReceiptFlowRow, 'bucket'> & {
+  period: ReportingPeriod;
+  bucket: Date | string | null;
+  payment_currency: string | null;
+  payment_count: string;
+  payment_cents: string;
+  missing_payment_count: string;
+  topup_count: string;
+  topup_cents: string;
+  credit_reversal_count: string;
+  credit_reversal_cents: string;
+  wallet_charge_cents: string;
+  wallet_refund_cents: string;
+  wallet_credit_reversal_cents: string;
+};
+
+const REPORTING_WINDOWS = `
+  WITH reporting_windows(period, starts_at, ends_at) AS (
+    VALUES ('current', $1::timestamptz, $2::timestamptz),
+           ('previous', $4::timestamptz, $5::timestamptz)
+  )
+`;
 
 export async function fetchAdminMetricsComparison(
   rangeParam?: string | null,
   options?: AdminMetricsOptions
 ): Promise<AdminMetricsComparison> {
-  const currentRange = resolveRange(rangeParam, options?.customDays);
-  const doubledRange = buildRange(currentRange.days * 2, currentRange.label);
+  const range = resolveRange(rangeParam, options?.customDays, options?.now);
+  const previousRange = buildPreviousRange(range);
   const excludedUserIds = (options?.excludeUserIds ?? []).map((userId) => userId.trim()).filter(Boolean);
-  const hasExcludedUsers = excludedUserIds.length > 0;
-  const exclusionParams = hasExcludedUsers ? [excludedUserIds] : undefined;
-  const excludeManualTopupsClause = manualAdminCreditExclusionClause(options?.excludeManualAdminTopups === true);
-  const excludeUserIdClause = (column: string, clauseOptions?: { allowNulls?: boolean }) => {
-    if (!hasExcludedUsers) return '';
-    if (clauseOptions?.allowNulls) {
-      return `AND (${column} IS NULL OR ${column} <> ALL($1::text[]))`;
-    }
-    return `AND ${column} <> ALL($1::text[])`;
-  };
-
-  if (!isDatabaseConfigured()) {
-    const emptySeries: DailyComparisonSeries = {
-      signupsDaily: fillDailySeries([], currentRange),
-      activeAccountsDaily: fillDailySeries([], currentRange),
-      topupsDaily: fillAmountSeries([], currentRange),
-      chargesDaily: fillAmountSeries([], currentRange),
-      creditReversalsDaily: fillAmountSeries([], currentRange),
-      refundsDaily: fillAmountSeries([], currentRange),
-    };
-    return {
-      range: currentRange,
-      current: emptySeries,
-      previous: emptySeries,
-    };
-  }
-
-  await ensureBillingSchema();
-
-  const [signupDailyRows, activeDailyRows, topupDailyRows, receiptFlowDailyRows] = await Promise.all([
-    safeQuery<CountRow>(
-      `
-        SELECT date_trunc('day', created_at) AS bucket, COUNT(*)::bigint AS count
-        FROM profiles
-        WHERE synced_from_supabase
-          ${excludeUserIdClause('id::text')}
-          AND created_at >= NOW() - INTERVAL '${doubledRange.days} days'
-        GROUP BY bucket
-        ORDER BY bucket ASC
-      `,
-      exclusionParams
-    ),
-    safeQuery<CountRow>(
-      `
-        SELECT date_trunc('day', created_at) AS bucket, COUNT(DISTINCT user_id)::bigint AS count
-        FROM app_jobs
-        WHERE ${applicationJobSql('app_jobs')} AND created_at >= NOW() - INTERVAL '${doubledRange.days} days'
-          AND status = 'completed'
-          AND user_id IS NOT NULL
-          ${excludeUserIdClause('user_id')}
-        GROUP BY bucket
-        ORDER BY bucket ASC
-      `,
-      exclusionParams
-    ),
-    safeQuery<AmountRow>(
-      `
-        SELECT
-          date_trunc('day', created_at) AS bucket,
-          COUNT(*)::bigint AS count,
-          COALESCE(SUM(amount_cents), 0)::bigint AS amount_cents
-        FROM app_receipts
-        WHERE type = 'topup' ${excludeManualTopupsClause}
-          AND created_at >= NOW() - INTERVAL '${doubledRange.days} days'
-          ${excludeUserIdClause('user_id', { allowNulls: true })}
-        GROUP BY bucket
-        ORDER BY bucket ASC
-      `,
-      exclusionParams
-    ),
-    safeQuery<ComparisonReceiptFlowRow>(
-      `
-        SELECT
-          date_trunc('day', created_at) AS bucket,
-          COUNT(*) FILTER (WHERE ${RENDER_CHARGE_SQL})::bigint AS charge_count,
-          COALESCE(SUM(amount_cents) FILTER (WHERE ${RENDER_CHARGE_SQL}), 0)::bigint AS charge_cents,
-          COUNT(*) FILTER (WHERE type = 'charge' AND ${CREDIT_REVERSAL_SQL})::bigint AS credit_reversal_count,
-          COALESCE(SUM(amount_cents) FILTER (WHERE type = 'charge' AND ${CREDIT_REVERSAL_SQL}), 0)::bigint AS credit_reversal_cents,
-          COUNT(*) FILTER (WHERE type = 'refund')::bigint AS refund_count,
-          COALESCE(SUM(amount_cents) FILTER (WHERE type = 'refund'), 0)::bigint AS refund_cents
-        FROM app_receipts
-        WHERE type IN ('charge', 'refund')
-          AND created_at >= NOW() - INTERVAL '${doubledRange.days} days'
-          ${excludeUserIdClause('user_id', { allowNulls: true })}
-        GROUP BY bucket
-        ORDER BY bucket ASC
-      `,
-      exclusionParams
-    ),
+  const [registrations, rows] = await Promise.all([
+    options?.registrations ?? readAdminRegistrations(),
+    isDatabaseConfigured()
+      ? readComparisonRows(range, previousRange, excludedUserIds, options?.excludeManualAdminTopups === true)
+      : null,
   ]);
+  const [activeRows, receipts] = rows ?? [null, null];
 
-  const splitCountSeries = (rows: CountRow[]) => {
-    const filled = fillDailySeries(mapCountRows(rows), doubledRange);
+  const buildSeries = (window: MetricsRange, period: ReportingPeriod): AdminMetricsComparison['current'] => {
+    const buckets = buildMetricsBuckets(window);
+    const accounts = registrations && selectAdminRegistrations(registrations, window, excludedUserIds);
+    const activity = activeRows?.filter((row) => row.period === period);
+    const activeDays = activity?.flatMap((row) => row.bucket === null ? [] : [{ bucket: row.bucket, count: row.count }]);
+    const activeWeeks = new Map(activity?.map((row) => [row.week_index, coerceNumber(row.count)]));
+    const weekCount = Math.ceil(window.days / 7);
+    const wallet = receipts?.filter((row) => row.period === period);
+    const receiptDays = wallet?.flatMap((row) => row.bucket === null ? [] : [{ ...row, bucket: row.bucket }]) ?? [];
+    const { charges, refunds } = mapReceiptFlowRows(receiptDays);
+
     return {
-      previous: filled.slice(0, currentRange.days),
-      current: filled.slice(-currentRange.days),
+      signupsDaily: buildSignupSeries(accounts, window),
+      activeAccountsTotal: activity ? coerceNumber(activity.find((row) => row.bucket === null && row.week_index === null)?.count) : null,
+      activeAccountsDaily: activeDays ? fillDailySeries(mapCountRows(activeDays), buckets) : [],
+      activeAccountsByWeek: activity ? Array.from({ length: weekCount }, (_, index) => activeWeeks.get(weekCount - 1 - index) ?? 0) : [],
+      topupsDaily: wallet ? fillAmountSeries(mapAmountRows(receiptDays.map((row) => ({
+        bucket: row.bucket,
+        count: row.topup_count,
+        amount_cents: row.topup_cents,
+      }))), buckets) : [],
+      chargesDaily: wallet ? fillAmountSeries(charges, buckets) : [],
+      creditReversalsDaily: wallet ? fillAmountSeries(mapAmountRows(receiptDays.map((row) => ({
+        bucket: row.bucket,
+        count: row.credit_reversal_count,
+        amount_cents: row.credit_reversal_cents,
+      }))), buckets) : [],
+      refundsDaily: wallet ? fillAmountSeries(refunds, buckets) : [],
+      walletFunding: wallet ? receiptDays.reduce((totals, row) => ({
+        chargeCents: totals.chargeCents + coerceNumber(row.wallet_charge_cents),
+        refundCents: totals.refundCents + coerceNumber(row.wallet_refund_cents),
+        creditReversalCents: totals.creditReversalCents + coerceNumber(row.wallet_credit_reversal_cents),
+      }), { chargeCents: 0, refundCents: 0, creditReversalCents: 0 }) : null,
+      stripePayments: wallet?.flatMap((row) => row.bucket === null && row.payment_currency ? [{
+        currency: row.payment_currency,
+        count: coerceNumber(row.payment_count),
+        amountCents: coerceNumber(row.payment_cents),
+      }] : []).sort((a, b) => a.currency.localeCompare(b.currency)) ?? [],
+      stripePaymentsMissingAmount: receiptDays.reduce((count, row) => count + coerceNumber(row.missing_payment_count), 0),
     };
   };
-
-  const splitAmountPoints = (points: AmountSeriesPoint[]) => {
-    const filled = fillAmountSeries(points, doubledRange);
-    return {
-      previous: filled.slice(0, currentRange.days),
-      current: filled.slice(-currentRange.days),
-    };
-  };
-  const splitAmountSeries = (rows: AmountRow[]) => splitAmountPoints(mapAmountRows(rows));
-
-  const signupSeries = splitCountSeries(signupDailyRows);
-  const activeSeries = splitCountSeries(activeDailyRows);
-  const topupSeries = splitAmountSeries(topupDailyRows);
-  const receiptFlow = mapReceiptFlowRows(receiptFlowDailyRows);
-  const chargeSeries = splitAmountPoints(receiptFlow.charges);
-  const creditReversalSeries = splitAmountSeries(receiptFlowDailyRows.map((row) => ({
-    bucket: row.bucket,
-    count: row.credit_reversal_count,
-    amount_cents: row.credit_reversal_cents,
-  })));
-  const refundSeries = splitAmountPoints(receiptFlow.refunds);
-
   return {
-    range: currentRange,
-    current: {
-      signupsDaily: signupSeries.current,
-      activeAccountsDaily: activeSeries.current,
-      topupsDaily: topupSeries.current,
-      chargesDaily: chargeSeries.current,
-      creditReversalsDaily: creditReversalSeries.current,
-      refundsDaily: refundSeries.current,
-    },
-    previous: {
-      signupsDaily: signupSeries.previous,
-      activeAccountsDaily: activeSeries.previous,
-      topupsDaily: topupSeries.previous,
-      chargesDaily: chargeSeries.previous,
-      creditReversalsDaily: creditReversalSeries.previous,
-      refundsDaily: refundSeries.previous,
-    },
+    range,
+    previousRange,
+    registrationsAvailable: registrations !== null,
+    walletAvailable: receipts !== null,
+    current: buildSeries(range, 'current'),
+    previous: buildSeries(previousRange, 'previous'),
   };
+}
+
+async function readComparisonRows(
+  range: MetricsRange,
+  previous: MetricsRange,
+  excludedUserIds: string[],
+  excludeManualTopups: boolean
+) {
+  try {
+    await ensureBillingSchema();
+  } catch {
+    return [null, null] as const;
+  }
+  const params = [range.from, range.to, excludedUserIds, previous.from, previous.to];
+  const bucket = range.label === '24h' ? 'w.ends_at' : `date_trunc('day', created_at, '${ADMIN_TIME_ZONE}')`;
+  const excludeManualTopupsClause = manualAdminCreditExclusionClause(excludeManualTopups);
+
+  return Promise.all([
+    readMetricRows<ActiveRow>('activity', `
+      ${REPORTING_WINDOWS}, completed_jobs AS (
+        SELECT w.period, ${bucket} AS bucket, j.user_id,
+          ((w.starts_at AT TIME ZONE '${ADMIN_TIME_ZONE}')::date + ($6::int - 1)
+            - (j.created_at AT TIME ZONE '${ADMIN_TIME_ZONE}')::date) / 7 AS week_index
+        FROM reporting_windows w
+        JOIN app_jobs j ON j.created_at >= w.starts_at AND j.created_at < w.ends_at
+        WHERE j.status = 'completed' AND j.user_id IS NOT NULL AND j.user_id <> ALL($3::text[])
+          AND ${applicationJobSql('j')}
+      )
+      SELECT period, bucket, week_index, COUNT(DISTINCT user_id)::bigint AS count
+      FROM completed_jobs
+      GROUP BY GROUPING SETS ((period, bucket), (period, week_index), (period))
+    `, [...params, range.days]),
+    readMetricRows<ReceiptRow>('wallet', `
+      ${REPORTING_WINDOWS}, scoped_receipts AS (
+        SELECT w.period, ${bucket} AS bucket, r.type, r.amount_cents, r.metadata,
+          ${WALLET_FUNDED_RECEIPT_SQL} AS wallet_funded,
+          stripe_payment.recorded AS stripe_topup,
+          stripe_payment.amount_cents AS paid_cents,
+          stripe_payment.currency AS payment_currency
+        FROM reporting_windows w
+        JOIN app_receipts r ON r.created_at >= w.starts_at AND r.created_at < w.ends_at
+        ${STRIPE_TOPUP_PAYMENT_JOIN}
+        WHERE type IN ('topup', 'charge', 'refund') ${excludeManualTopupsClause}
+          AND ${adminUsdReceiptSql('r')}
+          AND (user_id IS NULL OR user_id <> ALL($3::text[]))
+      )
+      SELECT period, bucket, payment_currency,
+        COUNT(*) FILTER (WHERE payment_currency IS NOT NULL)::bigint AS payment_count,
+        COALESCE(SUM(paid_cents), 0)::bigint AS payment_cents,
+        COUNT(*) FILTER (WHERE stripe_topup AND payment_currency IS NULL)::bigint AS missing_payment_count,
+        COUNT(*) FILTER (WHERE type = 'topup')::bigint AS topup_count,
+        COALESCE(SUM(amount_cents) FILTER (WHERE type = 'topup'), 0)::bigint AS topup_cents,
+        COUNT(*) FILTER (WHERE ${RENDER_CHARGE_SQL})::bigint AS charge_count,
+        COALESCE(SUM(amount_cents) FILTER (WHERE ${RENDER_CHARGE_SQL}), 0)::bigint AS charge_cents,
+        COUNT(*) FILTER (WHERE type = 'charge' AND ${CREDIT_REVERSAL_SQL})::bigint AS credit_reversal_count,
+        COALESCE(SUM(amount_cents) FILTER (WHERE type = 'charge' AND ${CREDIT_REVERSAL_SQL}), 0)::bigint AS credit_reversal_cents,
+        COUNT(*) FILTER (WHERE type = 'refund')::bigint AS refund_count,
+        COALESCE(SUM(amount_cents) FILTER (WHERE type = 'refund'), 0)::bigint AS refund_cents,
+        COALESCE(SUM(amount_cents) FILTER (WHERE wallet_funded AND ${RENDER_CHARGE_SQL}), 0)::bigint AS wallet_charge_cents,
+        COALESCE(SUM(amount_cents) FILTER (WHERE wallet_funded AND type = 'refund'), 0)::bigint AS wallet_refund_cents,
+        COALESCE(SUM(amount_cents) FILTER (WHERE wallet_funded AND type = 'charge' AND ${CREDIT_REVERSAL_SQL}), 0)::bigint AS wallet_credit_reversal_cents
+      FROM scoped_receipts
+      GROUP BY GROUPING SETS ((period, bucket), (period, payment_currency))
+    `, params),
+  ]);
+}
+
+async function readMetricRows<T>(source: string, sql: string, params: ReadonlyArray<unknown>): Promise<T[] | null> {
+  try {
+    return await query<T>(sql, params);
+  } catch (error) {
+    console.warn('[admin-metrics] query failed', {
+      source,
+      error: error instanceof Error ? error.message : error,
+    });
+    return null;
+  }
 }

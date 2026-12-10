@@ -3,13 +3,27 @@
 import { useEffect, useState } from 'react';
 import { GenerationPendingArtwork } from './GenerationPendingArtwork';
 import { useI18n } from '@/lib/i18n/I18nProvider';
+import { isHappyWanEngineId } from '@/lib/happywan';
 import { generationTimingView, normalizeGenerationObservation, type GenerationObservation } from '@/lib/generation-observation';
 
 const COPY = {
-  en: { heading: 'Your creation is on its way.', submitting: 'Submitting…', queued: 'Queued', processing: 'Processing', finalizing: 'Finalizing delivery', pending: 'Awaiting status', completed: 'Completed', failed: 'Generation failed', elapsed: 'Elapsed', estimate: 'Estimated total', observed: 'Observed average', overdue: 'Creation time can vary.', degraded: 'Refreshing the status…', checked: 'Last updated', ago: 'ago' },
-  fr: { heading: 'On prépare votre création.', submitting: 'Envoi…', queued: 'En file d’attente', processing: 'Traitement en cours', finalizing: 'Finalisation du résultat', pending: 'En attente de statut', completed: 'Terminé', failed: 'Échec de la génération', elapsed: 'Écoulé', estimate: 'Total estimé', observed: 'Moyenne observée', overdue: 'Le temps de création peut varier.', degraded: 'Actualisation du statut en cours…', checked: 'Dernière actualisation il y a', ago: '' },
-  es: { heading: 'Estamos preparando tu creación.', submitting: 'Enviando…', queued: 'En cola', processing: 'Procesando', finalizing: 'Finalizando la entrega', pending: 'Esperando estado', completed: 'Completado', failed: 'La generación falló', elapsed: 'Transcurrido', estimate: 'Total estimado', observed: 'Media observada', overdue: 'El tiempo de creación puede variar.', degraded: 'Actualizando el estado…', checked: 'Última actualización hace', ago: '' },
-  zh: { heading: '正在为您生成作品。', submitting: '提交中…', queued: '排队中', processing: '处理中', finalizing: '正在完成最终交付', pending: '等待状态更新', completed: '已完成', failed: '生成失败', elapsed: '已耗时', estimate: '预计总耗时', observed: '实测平均耗时', overdue: '生成时间可能有所波动。', degraded: '正在刷新状态…', checked: '上次更新于', ago: '前' },
+  en: { heading: 'Your creation is on its way.', submitting: 'Submitting…', queued: 'Queued', processing: 'Processing', finalizing: 'Finalizing delivery', pending: 'Awaiting status', completed: 'Completed', failed: 'Generation failed', elapsed: 'Elapsed', estimate: 'Estimated total', observed: 'Typical wait', overdue: 'Creation time can vary.', degraded: 'Refreshing the status…', checked: 'Last updated', ago: 'ago' },
+  fr: { heading: 'On prépare votre création.', submitting: 'Envoi…', queued: 'En file d’attente', processing: 'Traitement en cours', finalizing: 'Finalisation du résultat', pending: 'En attente de statut', completed: 'Terminé', failed: 'Échec de la génération', elapsed: 'Écoulé', estimate: 'Total estimé', observed: 'Délai habituel', overdue: 'Le temps de création peut varier.', degraded: 'Actualisation du statut en cours…', checked: 'Dernière actualisation il y a', ago: '' },
+  es: { heading: 'Estamos preparando tu creación.', submitting: 'Enviando…', queued: 'En cola', processing: 'Procesando', finalizing: 'Finalizando la entrega', pending: 'Esperando estado', completed: 'Completado', failed: 'La generación falló', elapsed: 'Transcurrido', estimate: 'Total estimado', observed: 'Espera habitual', overdue: 'El tiempo de creación puede variar.', degraded: 'Actualizando el estado…', checked: 'Última actualización hace', ago: '' },
+  zh: { heading: '正在为您生成作品。', submitting: '提交中…', queued: '排队中', processing: '处理中', finalizing: '正在完成最终交付', pending: '等待状态更新', completed: '已完成', failed: '生成失败', elapsed: '已耗时', estimate: '预计总耗时', observed: '通常等待时间', overdue: '生成时间可能有所波动。', degraded: '正在刷新状态…', checked: '上次更新于', ago: '前' },
+};
+const HAPPYWAN_LONG_WAIT_SECONDS = 35 * 60;
+const LONG_WAIT_COPY = {
+  en: 'This render is taking longer than expected. You can leave this page and check on it in Activity.',
+  fr: 'Ce rendu prend plus de temps que prévu. Vous pouvez quitter cette page et retrouver son statut dans Activité.',
+  es: 'Este render está tardando más de lo previsto. Puedes salir de esta página y consultar su estado en Actividad.',
+  zh: '此次生成耗时超出预期。您可以离开此页面，稍后在“活动”中查看其状态。',
+};
+const PRIVATE_VIDEO_DELIVERY_COPY = {
+  en: 'Retrieving the video',
+  fr: 'Récupération de la vidéo',
+  es: 'Recuperando el vídeo',
+  zh: '正在获取视频',
 };
 function duration(seconds: number) {
   const rounded = Math.round(seconds);
@@ -17,6 +31,7 @@ function duration(seconds: number) {
 }
 
 export type GenerationPendingStatusProps = {
+  engineId?: string | null;
   observation?: GenerationObservation;
   startedAt?: number;
   etaSeconds?: number | null;
@@ -24,9 +39,10 @@ export type GenerationPendingStatusProps = {
 };
 
 /** Display clock only; status polling stays with the workspace owner. */
-export function GenerationPendingStatus({ observation, startedAt, etaSeconds, etaSource }: GenerationPendingStatusProps) {
+export function GenerationPendingStatus({ engineId, observation, startedAt, etaSeconds, etaSource }: GenerationPendingStatusProps) {
   const { locale } = useI18n();
-  const copy = COPY[locale === 'fr' || locale === 'es' || locale === 'zh' ? locale : 'en'];
+  const language = locale === 'fr' || locale === 'es' || locale === 'zh' ? locale : 'en';
+  const copy = COPY[language];
   const [now, setNow] = useState(Date.now);
   useEffect(() => {
     const timer = window.setInterval(() => setNow(Date.now()), 1000);
@@ -37,13 +53,17 @@ export function GenerationPendingStatus({ observation, startedAt, etaSeconds, et
   const percentage = safe?.providerPercent?.value;
   const stage = safe?.stage ?? 'pending';
   const terminal = stage === 'completed' || stage === 'failed';
+  const retrievingVideo = isHappyWanEngineId(engineId) && stage === 'finalizing';
+  const longWait = isHappyWanEngineId(engineId)
+    && (stage === 'queued' || stage === 'processing' || stage === 'pending')
+    && timing.elapsedSeconds !== null && timing.elapsedSeconds >= HAPPYWAN_LONG_WAIT_SECONDS;
   return (
     <div className="generation-pending-status" data-generation-stage={stage} data-generation-degraded={timing.degraded || undefined}>
       <div className="generation-pending-artwork"><GenerationPendingArtwork paused={terminal} /></div>
       {!terminal ? <p className="generation-pending-heading">{copy.heading}</p> : null}
       <div className="generation-pending-stage">
         <span className="generation-pending-dot" aria-hidden="true" />
-        <strong aria-live="polite">{copy[stage]}{percentage != null ? ` · ${Math.round(percentage)}%` : ''}</strong>
+        <strong aria-live="polite">{retrievingVideo ? PRIVATE_VIDEO_DELIVERY_COPY[language] : copy[stage]}{!retrievingVideo && percentage != null ? ` · ${Math.round(percentage)}%` : ''}</strong>
       </div>
       {timing.elapsedSeconds !== null || timing.estimatedSeconds !== null ? (
         <dl className="generation-pending-timing" aria-live="off">
@@ -55,9 +75,11 @@ export function GenerationPendingStatus({ observation, startedAt, etaSeconds, et
           ) : null}
         </dl>
       ) : null}
-      <div className="generation-pending-notes">
-        {timing.overdue ? <span className="generation-pending-overdue">{copy.overdue}</span> : null}
-        {timing.degraded ? <span className="generation-pending-degraded" role="status">{copy.degraded}</span> : null}
+      <div className="generation-pending-notes" data-long-wait={longWait || undefined}>
+        {longWait
+          ? <span className="generation-pending-overdue" role="status">{LONG_WAIT_COPY[language]}</span>
+          : timing.overdue && !retrievingVideo ? <span className="generation-pending-overdue">{copy.overdue}</span> : null}
+        {timing.degraded && (!retrievingVideo || safe?.degraded) ? <span className="generation-pending-degraded" role="status">{copy.degraded}</span> : null}
         {timing.checkedAgoSeconds !== null ? <span className="generation-pending-checked" aria-live="off">{copy.checked} {duration(timing.checkedAgoSeconds)} {copy.ago}</span> : null}
       </div>
       <style jsx>{`
@@ -157,7 +179,9 @@ export function GenerationPendingStatus({ observation, startedAt, etaSeconds, et
           dd { font-size: 18px; }
         }
         @container generation-overlay (max-height: 130px) {
-          .generation-pending-artwork, .generation-pending-notes { display: none; }
+          .generation-pending-artwork,
+          .generation-pending-notes:not([data-long-wait]),
+          .generation-pending-notes[data-long-wait] > :not(.generation-pending-overdue) { display: none; }
           .generation-pending-stage { font-size: 9px; letter-spacing: .03em; }
           .generation-pending-timing > div { padding-inline: 8px; }
           dd { font-size: 16px; }

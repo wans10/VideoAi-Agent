@@ -10,8 +10,9 @@ import { withArchivedPikaPricingCatalogue } from './helpers/historical-customer-
 
 test('cutover derives all ordinary, workflow and real input duration checkpoints with unique identities', async () => withArchivedPikaPricingCatalogue(() => {
   const cases = collectCustomerTariffCutoverCheckpoints();
-  assert.ok(cases.every(row => row.scenario.modelId !== 'kling-image-v4'));
+  assert.ok(cases.every(row => !['kling-image-v4', 'happywan', 'happywan-prime'].includes(row.scenario.modelId)));
   const novemberModels = ['kling-v4-flash', 'gpt-image-2-6-flare', 'gpt-image-2-6-sunburst'];
+  const nanoModels = ['nano-banana-2-1', 'nano-banana-3'];
   // Keyvo provider work (2026-11-11): HappyHorse 1.0 (104) and Seedream 5.0 Lite (90) retired, H3 528 -> 288 cells
   // (480P/4K removed, 4 s added), new Hailuo 2.3 (6), Hailuo 2.3 Fast (3) and Seedream 5.0 Flash (2) cells.
   // MiniMax-H3-Max (2026-11-12, MiniMax's own API): its 132 upstream Fal cells (3 resolutions; ref2v sampled at 4096/4097
@@ -37,24 +38,27 @@ test('cutover derives all ordinary, workflow and real input duration checkpoints
     ['kling-2-6-pro', 0], ['kling-3-standard', 52], ['kling-3-pro', 52], ['minimax-hailuo-02-text', 6]] as const) {
     assert.equal(cases.filter(row => row.scenario.modelId === modelId).length, count, modelId);
   }
-  assert.equal(cases.filter(row => row.kind === 'ordinary' && !['flux-3-max','kling-v4','nano-banana-2-1',...novemberModels].includes(row.scenario.modelId)).length, 20166 + keyvoProviderDelta + keyvoOfficialListDelta + upstreamMergeDelta);
+  assert.equal(cases.filter(row => row.kind === 'ordinary' && !['flux-3-max','kling-v4',...nanoModels,...novemberModels].includes(row.scenario.modelId)).length, 20166 + keyvoProviderDelta + keyvoOfficialListDelta + upstreamMergeDelta);
   assert.deepEqual(novemberModels.map(id => cases.filter(row => row.scenario.modelId === id).length), [72, 1020, 1020]);
   assert.ok(cases.filter(row => novemberModels.includes(row.scenario.modelId)).every(row => row.kind === 'ordinary'));
   const novemberDelta = 72 + 1020 + 1020;
   assert.equal(cases.filter(row => row.scenario.modelId === 'flux-3-max').length, 128);
   assert.equal(cases.filter(row => row.scenario.modelId === 'kling-v4').length, 280);
-  const nano = cases.filter(row => row.scenario.modelId === 'nano-banana-2-1');
-  assert.equal(nano.length, 6, 'six new fixed-price cells are a genuine financial delta');
-  assert.deepEqual(new Set(nano.map(row => row.scenario.selector.mode)), new Set(['t2i', 'i2i']));
-  assert.deepEqual(new Set(nano.map(row => row.scenario.selector.resolution)), new Set(['1K', '2K', '4K']));
-  assert.equal(cases.filter(row => row.kind === 'ordinary').length, 20286 + 8 + 280 + 6 + novemberDelta + keyvoProviderDelta + keyvoOfficialListDelta + upstreamMergeDelta);
+  for (const modelId of nanoModels) {
+    const nano = cases.filter(row => row.scenario.modelId === modelId);
+    assert.equal(nano.length, 6, 'six new fixed-price cells per Nano Banana model are a genuine financial delta');
+    assert.deepEqual(new Set(nano.map(row => row.scenario.selector.mode)), new Set(['t2i', 'i2i']));
+    assert.deepEqual(new Set(nano.map(row => row.scenario.selector.resolution)), new Set(['1K', '2K', '4K']));
+  }
+  const nanoDelta = 6 + 6;
+  assert.equal(cases.filter(row => row.kind === 'ordinary').length, 20286 + 8 + 280 + nanoDelta + novemberDelta + keyvoProviderDelta + keyvoOfficialListDelta + upstreamMergeDelta);
   // Upstream 3827da0 adds 162 Seedance 2.5 local-workflow checkpoints (as in the inventory suite).
   assert.equal(cases.filter(row => row.kind === 'local_workflow').length, 324 + 162);
   // Upstream 3827da0 adds 648 Seedance 2.5 and 1944 Seedance 2.5 Flash input-stress checkpoints (as in the inventory suite).
   assert.equal(cases.filter(row => row.kind === 'input_stress').length, 6372 + 648 + 1944);
   assert.equal(cases.filter(row => row.kind === 'new_offer').length, 89 + keyvoProviderNewOfferDelta);
-  assert.equal(cases.filter(row => row.kind !== 'new_offer').length, 26982 + 8 + 280 + 6 + novemberDelta + keyvoProviderDelta + keyvoOfficialListDelta + upstreamMergeDelta + 162 + 648 + 1944);
-  assert.equal(cases.length, 27071 + 8 + 280 + 6 + novemberDelta + keyvoProviderDelta + keyvoProviderNewOfferDelta + keyvoOfficialListDelta + upstreamMergeDelta + 162 + 648 + 1944);
+  assert.equal(cases.filter(row => row.kind !== 'new_offer').length, 26982 + 8 + 280 + nanoDelta + novemberDelta + keyvoProviderDelta + keyvoOfficialListDelta + upstreamMergeDelta + 162 + 648 + 1944);
+  assert.equal(cases.length, 27071 + 8 + 280 + nanoDelta + novemberDelta + keyvoProviderDelta + keyvoProviderNewOfferDelta + keyvoOfficialListDelta + upstreamMergeDelta + 162 + 648 + 1944);
   assert.equal(new Set(cases.map(row => row.key)).size, cases.length);
   const lumaModify = cases.filter(row => row.kind === 'ordinary' && row.scenario.modelId === 'luma-ray-3-2' && row.scenario.context.mode === 'v2v');
   assert.deepEqual([...new Set(lumaModify.map(row => row.scenario.context.durationSec))].sort((a, b) => a - b),

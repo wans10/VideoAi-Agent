@@ -63,6 +63,15 @@ const readiness: ModelLaunchReadinessEntry[] = [
   { waveId: 'p1', modelId: 'minimax-h3-max', familyId: 'hailuo', acceptedAssetCount: 2, familyPlaylistSlug: 'family-hailuo', modelPlaylistSlug: 'examples-minimax-h3-max' },
 ];
 
+test('LLM discovery omits Nano Banana 3 and the retired Nano Banana 2 on Keyvo', () => {
+  // Upstream links Nano Banana 3 as the current Nano Banana model. Keyvo does not offer it (keyvo-model-allowlist.json),
+  // so the Keyvo-filtered projection must not advertise it, and Nano Banana 2 stays retired.
+  const projection = buildLlmsModelDiscoveryProjection();
+  assert.equal(projection.currentModels.some(model => model.id === 'nano-banana-3'), false);
+  assert.equal(projection.currentModels.some(model => model.id === 'nano-banana-2'), false);
+  assert.doesNotMatch(buildLlmsText(mcpPublication, projection), /models\/nano-banana-3/);
+});
+
 test('P1 LLM discovery exposes current names, canonical URLs, families, and scoreboards', () => {
   const models = publishedP1Models();
   const projection = buildLlmsModelDiscoveryProjection({

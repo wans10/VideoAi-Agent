@@ -19,6 +19,7 @@ import {
   AUDIO_SEED_AUDIO_OUTPUT_FORMAT_VALUES,
   AUDIO_SEED_AUDIO_SAMPLE_RATE_VALUES,
   AUDIO_SFX_DURATION_OPTIONS_SEC,
+  AUDIO_SFX_MAX_PROMPT_LENGTH,
 } from '@/lib/audio-generation';
 import type { AudioCreationDraft, AudioCreationIntent } from '@/lib/audio-creation';
 import { AUDIO_MINIMAX_SPEECH_MODEL_LABELS, AUDIO_MINIMAX_WORKSPACE_SPEECH_MODEL_VALUES, type AudioMinimaxSpeechModel } from '@/lib/minimax-speech-models';
@@ -37,8 +38,8 @@ export function AudioCreationEditor({ locale='en', assistanceAccountId, intent, 
   const song = intent === 'song';
   const key = spoken ? 'script' : 'prompt';
   const title = spoken ? copy.script : song || intent === 'music' ? copy.style : copy.prompt;
-  const hint = spoken ? copy.scriptHint : song ? copy.styleHint : copy.promptHint;
-  const max = spoken ? 5000 : 2000;
+  const hint = spoken ? copy.scriptHint : song ? copy.styleHint : intent === 'sfx' ? copy.sfxPromptHint : copy.promptHint;
+  const max = spoken ? 5000 : intent === 'sfx' ? AUDIO_SFX_MAX_PROMPT_LENGTH : 2000;
   const modelName = intent === 'voice'
     ? eleven ? copy.models.voiceEleven : draft.reference || draft.voiceModel === 'seed' ? copy.models.voiceSeed : AUDIO_MINIMAX_SPEECH_MODEL_LABELS[draft.minimaxSpeechModel] ?? copy.models.voiceMinimax
     : intent === 'music' ? draft.musicModel === 'pro' ? copy.musicPro : copy.musicClip
@@ -51,7 +52,7 @@ export function AudioCreationEditor({ locale='en', assistanceAccountId, intent, 
 <div className={styles.writing}>
       <div className={styles.fieldHeading}><label htmlFor="audio-creation-text">{title}</label><span>{draft[key].length}/{max}</span></div>
       <textarea id="audio-creation-text" aria-describedby="audio-text-hint" placeholder={hint} value={draft[key]} maxLength={max} rows={4} onChange={event => onChange({ [key]: event.target.value })} />
-      <p id="audio-text-hint" className="sr-only">{hint}</p>
+      <p id="audio-text-hint" className={intent === 'sfx' ? 'text-xs text-text-secondary' : 'sr-only'}>{hint}</p>
       {!draft[key] ? <div className={styles.ideas}>{copy.examplesByIntent[intent].map((example, index) => <button type="button" key={example} onClick={() => onChange({ [key]: example })}>{copy.examples}{copy.examplesByIntent[intent].length > 1 ? ` ${index + 1}` : ''}<span aria-hidden> ↗</span></button>)}</div> : null}
     </div>
   );

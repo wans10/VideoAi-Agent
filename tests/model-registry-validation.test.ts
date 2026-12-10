@@ -225,6 +225,14 @@ test('canonical registry validates the committed document', () => {
   assert.equal(document.models.length, valid.models.length);
   // Keyvo keeps the model pages of Seedream 5.0 Flash, Seedream 5.5 and Seedance 2.5 Flash unpublished (offered in the app
   // via the allowlist, no zh content, not in the sitemap; 2026-11-22 owner decision), where upstream publishes the 5.5 page.
+  for (const [id, variantLabel] of [['happywan', 'Standard'], ['happywan-prime', 'Prime']]) {
+    const model = document.models.find((candidate) => candidate.id === id);
+    assert.ok(model);
+    assert.equal(model.family, 'happywan');
+    assert.equal(model.publication.app.variantGroup, 'happywan');
+    assert.equal(model.publication.app.variantLabel, variantLabel);
+    assert.equal(model.successorId, null);
+  }
   for (const [id, category, modelPublished] of [
     ['kling-image-v4', 'image', true],
     ['seedream-5-0-flash', 'image', false],

@@ -1,6 +1,8 @@
+import { ApiError } from '@fal-ai/client';
 import { getFalClient } from '@/lib/fal-client';
 import { assertFalModelAllowed } from '@/lib/fal-model-policy';
-import { AudioProviderError } from './error';
+import { FalQueueHttpError, postFalQueueOnce } from '@/lib/fal-queue-submit';
+import { AudioProviderError, AudioProviderOutcomeUnknownError } from './error';
 import { AUDIO_MINIMAX_SPEECH_MODEL_ID, AUDIO_SEED_AUDIO_MODEL_ID } from '@/lib/audio-generation';
 import { isMinimaxSpeechConfigured, isSeedAudioConfigured } from '@/config/keyvo-disabled-features';
 import { subscribeSeedAudio } from './seed-audio-direct';
@@ -15,7 +17,7 @@ import type {
   AudioProviderSubscribe,
 } from './types';
 
-export async function subscribeFalModel(model: string, input: Record<string, unknown>) {
+export async function subscribeFalModel(model: string, input: Record<string, unknown>, signal?: AbortSignal) {
   // MiniMax Speech runs on the mainland MiniMax API when it is configured; everything else stays on fal.
   if (model === AUDIO_MINIMAX_SPEECH_MODEL_ID && isMinimaxSpeechConfigured()) return subscribeMinimaxSpeech(input);
   // fal only serves speech-02-hd; a newer T2A model must never silently fall back to it.
@@ -24,11 +26,21 @@ export async function subscribeFalModel(model: string, input: Record<string, unk
   }
   if (model === AUDIO_SEED_AUDIO_MODEL_ID && isSeedAudioConfigured()) return subscribeSeedAudio(input);
   assertFalModelAllowed(model);
-  const falClient = getFalClient();
-  return falClient.subscribe(model, {
-    input,
-    mode: 'polling',
+  const { requestId } = await postFalQueueOnce(model, input, { signal }).catch(error => {
+    if (error instanceof FalQueueHttpError && [400, 401, 403, 404, 422, 429].includes(error.status)) throw error;
+    throw new AudioProviderOutcomeUnknownError();
   });
+  const { queue } = getFalClient();
+  const options = { requestId, abortSignal: signal };
+  await queue.subscribeToStatus(model, { ...options, mode: 'polling' }).catch(() => {
+    throw new AudioProviderOutcomeUnknownError();
+  });
+  try {
+    return await queue.result(model, options);
+  } catch (error) {
+    if (error instanceof ApiError && [400, 422].includes(error.status)) throw error;
+    throw new AudioProviderOutcomeUnknownError();
+  }
 }
 
 async function subscribeWithTimeout(
@@ -39,15 +51,18 @@ async function subscribeWithTimeout(
   timeoutOverrideMs?: number
 ) {
   const timeoutMs = timeoutOverrideMs ?? AUDIO_PROVIDER_TIMEOUT_MS[role];
+  const controller = new AbortController();
   let timeoutHandle: ReturnType<typeof setTimeout> | null = null;
   const timeoutPromise = new Promise<never>((_, reject) => {
     timeoutHandle = setTimeout(() => {
-      reject(new Error(`Provider timed out after ${Math.round(timeoutMs / 1000)}s.`));
+      const error = new AudioProviderOutcomeUnknownError(`Provider timed out after ${Math.round(timeoutMs / 1000)}s.`);
+      reject(error);
+      controller.abort(error);
     }, timeoutMs);
   });
 
   try {
-    return await Promise.race([subscribe(model, input), timeoutPromise]);
+    return await Promise.race([subscribe(model, input, controller.signal), timeoutPromise]);
   } finally {
     if (timeoutHandle) {
       clearTimeout(timeoutHandle);
@@ -62,6 +77,7 @@ export async function runAudioRoleWithFallback(
     candidates?: AudioProviderCandidate[];
     subscribe?: AudioProviderSubscribe;
     timeoutMs?: number;
+    readAudioUrl?: (data: unknown) => string | null;
   }
 ): Promise<AudioProviderResult> {
   const failures: AudioProviderAttemptFailure[] = [];
@@ -74,7 +90,7 @@ export async function runAudioRoleWithFallback(
   for (const candidate of candidates) {
     try {
       const result = await subscribeWithTimeout(role, candidate.model, builder(candidate), subscribe, options?.timeoutMs);
-      const audioUrl = findFileUrl(result.data, 'audio');
+      const audioUrl = options?.readAudioUrl ? options.readAudioUrl(result.data) : findFileUrl(result.data, 'audio');
       const customVoiceId = findCustomVoiceId(result.data);
       if (!audioUrl && role !== 'voiceClone') {
         throw new Error('Provider returned no audio URL.');
@@ -98,6 +114,7 @@ export async function runAudioRoleWithFallback(
         model: candidate.model,
         message: error instanceof Error ? error.message : 'Unknown provider failure',
       });
+      if (error instanceof AudioProviderOutcomeUnknownError) throw new AudioProviderError(role, failures, true);
     }
   }
 

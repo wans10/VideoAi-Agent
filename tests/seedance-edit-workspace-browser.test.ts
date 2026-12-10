@@ -30,8 +30,9 @@ const workflowCopy = { generateVideo: 'Generate', removeAudioToUnlock: 'Remove a
 const original = { id: 'owned-source', fieldId: 'video_url', kind: 'video', name: 'Owned source.mp4', type: 'video/mp4', size: 1000, status: 'ready', assetId: 'owned-source', durationSec: 4.25, url: 'https://example.test/exact-original.mp4', previewUrl: 'https://example.test/display-preview.mp4' };
 function Fixture() {
   const [engine, setEngine] = useState(globalThis.seedanceFixtureEngine);
-  const [form, setForm] = useState(() => coerceFormState(engine, 't2v', null));
-  const [inputAssets, setInputAssets] = useState({});
+  const startFrame = globalThis.workspaceStartFrame;
+  const [form, setForm] = useState(() => coerceFormState(engine, startFrame ? 'ref2v' : 't2v', null));
+  const [inputAssets, setInputAssets] = useState(() => startFrame ? { image_url: [startFrame] } : {});
   const [prompt, setPrompt] = useState('Change the lighting while preserving the camera movement.');
   const [captured, setCaptured] = useState(null);
   const [quoted, setQuoted] = useState(true);
@@ -49,6 +50,7 @@ function Fixture() {
     <button onClick={() => setRejected(true)}>Reject quote fixture</button><button onClick={() => setRejected(false)}>Accept quote fixture</button><button onClick={() => setQuoted(false)}>Missing Edit tariff fixture</button><button onClick={() => setQuoted(true)}>Restore Edit quote fixture</button>
     <WorkspaceComposerSurface {...mode} sourceAccount={account} form={form} setForm={setForm} prompt={prompt} setPrompt={setPrompt} negativePrompt="" setNegativePrompt={noop}
       price={quoted ? quote.price : null} currency="USD" isPricing={quote.isPricing} isSubmitting={false} preflight={rejected ? {ok:false,error:'Fixture rejected'} : quoted ? quote.preflight : null} preflightError={quoted ? quote.preflightError : 'Quote unavailable'} pendingGenerations={[]}
+      referenceModeGuidance={quote.referenceModeGuidance}
       startRender={() => setCaptured({ mode: mode.submissionMode, resolution: form.resolution, inputs: buildWorkspacePreflightInputs(inputAssets) })}
       inputSchemaSummary={schema.inputSchemaSummary} inputAssets={inputAssets} workflowCopy={workflowCopy} guestUploadLockedReason={null} uiLocale="en"
       handleAssetAdd={noop} handleAssetRemove={(field,index) => setInputAssets(current => ({ ...current, [field.id]: (current[field.id] ?? []).filter((_,i) => i !== index) }))}
@@ -273,6 +275,8 @@ test('real workspace source selection enables Edit and preserves unavailable sav
         }
       }
     }
+    // Upstream's H3 Max "switch to Image to Video" guidance is omitted: Keyvo runs H3-Max on MiniMax's own API, where a lone
+    // start image already resolves to Image to Video without the Fal-route reference-mode guidance step.
     assert.deepEqual(errors, []);
     t.diagnostic(`Chromium ${browser.version()}: six Seedance/Kling variants preserve exact source capture; ${catalogCases} source workflows across the entire public video catalog pass on desktop/mobile.`);
   } finally {

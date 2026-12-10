@@ -174,6 +174,19 @@ test('reference keyframes and complete cross-modality order reach the exact mutu
 
 import { validateCanonicalGenerationCapabilities } from '../frontend/src/server/agent-api/generation-capability-validation';
 import { buildPaidVideoRequestBody } from '../frontend/src/server/agent-api/paid-video-request-body';
+test('canonical H3 Max capability validation refuses a lone start frame in reference mode before pricing', () => {
+  const request = normalizeGenerationRequest({
+    surface: 'video', engineId: 'minimax-h3-max', mode: 'ref2v', prompt: 'Animate the still',
+    settings: { durationSec: 5, resolution: '768P', aspectRatio: 'auto' },
+    references: [{ kind: 'asset', assetId: 'ma_00000000000000000000000000000001', role: 'first_frame' }],
+  });
+  const engine = MINIMAX_H3_MAX_ENGINE;
+  assert.throws(() => validateCanonicalGenerationCapabilities(request, {
+    engine, surface: 'video', publicModes: ['ref2v'], modeCaps: engine.modeCaps!,
+  }), (error: unknown) => error instanceof Error && error.name === 'GenerationCapabilityError');
+  // Keyvo's MiniMax V2 reference mode declares no frame references, so the refusal carries no upstream Fal-route guidance.
+});
+
 // Keyvo runs H3-Max on MiniMax's own V2 API, which has no middle frame or reference order (Fal-only controls). The engine
 // no longer declares them, so canonical MCP requests that use them are refused before pricing; the Fal request builder
 // above keeps its upstream contract. Ordinary references still reach the paid body as separate lists.

@@ -1,9 +1,11 @@
+import { isHappyWanEngineId } from '@/lib/happywan';
 import { isKlingImageV4EngineId } from '@/lib/image/kling-image-v4';
 import { usesAlibabaBailianKlingImage } from '@/lib/image/alibaba-kling-image';
 import { isNewSeedreamEngineId } from '@/lib/image/seedream-pricing';
 import { isGptImage26EngineId } from '@/lib/image/gptImage26';
 import { isKlingV4FalQueueEngineId } from '@/lib/kling-v4-family';
 import { NANO21_ENGINE_ID } from '@/lib/nano-banana-2-1';
+import { NANO_BANANA_3_ENGINE_ID } from '@/lib/image/nano-banana-3';
 import { videoOperationTariffIdentity } from '@/lib/video-operation';
 import {
   projectCanonicalQuoteToSnapshot,
@@ -99,7 +101,9 @@ export async function computeCanonicalBillingSnapshot(
   // Bailian-routed Kling Image 4.0 is priced by its official-list rule, never by the Fal-route tariff cells.
   const usesBailianKlingImage = usesAlibabaBailianKlingImage(context.engine.id);
   const requiresKlingImageV4Tariff = isKlingImageV4EngineId(context.engine.id) && !usesBailianKlingImage;
-  const pricingDetails = context.engine.pricingDetails ?? (isKlingImageV4EngineId(context.engine.id) || isKlingV4FalQueueEngineId(context.engine.id) || isGptImage26EngineId(context.engine.id) ? undefined : await getPricingDetails(context.engine.id));
+  const requiresNanoBanana3Tariff = context.engine.id === NANO_BANANA_3_ENGINE_ID;
+  const pricingDetails = context.engine.pricingDetails ?? (isKlingImageV4EngineId(context.engine.id) || requiresNanoBanana3Tariff ||
+    isKlingV4FalQueueEngineId(context.engine.id) || isGptImage26EngineId(context.engine.id) ? undefined : await getPricingDetails(context.engine.id));
   const { policy, vendorAccountId } = await resolveServerBillingPolicy(
     {
       engineId: context.engine.id,
@@ -127,7 +131,8 @@ export async function computeCanonicalBillingSnapshot(
   const requiresNano21Tariff = context.engine.id === NANO21_ENGINE_ID;
   const requiresGpt26Tariff = isGptImage26EngineId(context.engine.id);
   const requiresNewSeedreamTariff = isNewSeedreamEngineId(context.engine.id) && !isOfficialListPricedEngine(context.engine.id);
-  if (!usesBailianKlingImage && (requiresKlingImageV4Tariff || requiresSeedance4kTariff || requiresSeedanceFlashTariff || requiresNewSeedreamTariff || requiresGpt26Tariff || requiresKlingV4Tariff || requiresNano21Tariff || requiresOperationTariff || requiresEditTariff || context.workflowStep || dependencies.loadCustomerTariffState || dependencies.loadCustomerTariffQuoteState || customerTariffsEnabledByCode())) {
+  const requiresHappyWanTariff = isHappyWanEngineId(context.engine.id);
+  if (!usesBailianKlingImage && (requiresHappyWanTariff || requiresKlingImageV4Tariff || requiresSeedance4kTariff || requiresSeedanceFlashTariff || requiresNewSeedreamTariff || requiresGpt26Tariff || requiresKlingV4Tariff || requiresNano21Tariff || requiresNanoBanana3Tariff || requiresOperationTariff || requiresEditTariff || context.workflowStep || dependencies.loadCustomerTariffState || dependencies.loadCustomerTariffQuoteState || customerTariffsEnabledByCode())) {
     const selector = buildManualTariffScenario(context, billingFacts.facts).selector;
     const tariffState = await (dependencies.loadCustomerTariffState
       ? dependencies.loadCustomerTariffState()
@@ -165,6 +170,7 @@ export async function computeCanonicalBillingSnapshot(
       }));
     }
   }
+    if (requiresHappyWanTariff) throw new CustomerTariffUnavailableError('An active HappyWan customer tariff is required.', '该模型暂时无法报价，请稍后再试或联系支持。');
     if (requiresKlingImageV4Tariff) throw new CustomerTariffUnavailableError('An active reviewed Kling Image 4.0 customer tariff is required.', '该模型暂时无法报价，请稍后再试或联系支持。');
     if (requiresNewSeedreamTariff) throw new CustomerTariffUnavailableError('An active reviewed Seedream customer tariff is required.', '该模型暂时无法报价，请稍后再试或联系支持。');
     if (requiresSeedanceFlashTariff) throw new CustomerTariffUnavailableError('An active reviewed Seedance 2.5 Flash tariff is required.', '该模型暂时无法报价，请稍后再试或联系支持。');
@@ -172,6 +178,7 @@ export async function computeCanonicalBillingSnapshot(
     if (requiresKlingV4Tariff) throw new CustomerTariffUnavailableError('A separate active reviewed Kling V4 customer tariff is required.', '该模型暂时无法报价，请稍后再试或联系支持。');
     if (requiresGpt26Tariff) throw new CustomerTariffUnavailableError('An active reviewed GPT Image 2.6 customer tariff is required.', '该模型暂时无法报价，请稍后再试或联系支持。');
     if (requiresNano21Tariff) throw new CustomerTariffUnavailableError('An active reviewed Nano Banana 2.1 customer tariff is required.', '该模型暂时无法报价，请稍后再试或联系支持。');
+    if (requiresNanoBanana3Tariff) throw new CustomerTariffUnavailableError('An active reviewed Nano Banana 3 customer tariff is required.', '该模型暂时无法报价，请稍后再试或联系支持。');
     if (requiresOperationTariff) throw new CustomerTariffUnavailableError('A separate active reviewed video operation tariff is required.', '该视频操作暂时无法报价，请稍后再试或联系支持。');
     if (requiresEditTariff) throw new CustomerTariffUnavailableError(`An active reviewed ${requiresLasTariff ? 'LAS' : 'ModelArk'} Edit customer tariff is required.`, '该编辑模式暂时无法报价，请稍后再试或联系支持。');
     if (context.workflowStep) throw new CustomerTariffUnavailableError('A separate active Draft workflow tariff is required.', '该工作流步骤暂时无法报价，请稍后再试或联系支持。');

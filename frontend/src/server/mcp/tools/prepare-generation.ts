@@ -9,6 +9,7 @@ import type { AgentPrincipal } from '@/server/agent-api/principal';
 import { CANONICAL_GENERATION_MODES } from '@/server/agent-api/generation-types';
 import type { MaxVideoAiMcpServices } from '@/server/mcp/server';
 import { omitNullishToolInput } from '@/server/mcp/optional-tool-input';
+import { normalizeMcpFrameReference } from '@/server/mcp/reference-tool-input';
 import { runAgentTool } from '@/server/mcp/tool-result';
 import type { McpDistributionProfile } from '@/server/mcp/distribution-profile';
 
@@ -181,6 +182,7 @@ function normalizePrepareGenerationInput(
   return { ...omitNullishToolInput({
     ...rest,
     settings: input.settings === null ? null : omitNullishToolInput(input.settings),
+    references: input.references?.map(normalizeMcpFrameReference),
   }), ...(elements ? {elements} : {}) };
 }
 
@@ -216,7 +218,7 @@ export function registerPrepareGenerationTool(
         'Use only supported settings and ordered reference roles; never infer constraints from a sibling mode.',
         'Treat expiresAt as UTC; declare definitive expiry only on QUOTE_EXPIRED, not a local-date comparison.',
         profile === 'openai-directory'
-          ? 'If existing account entitlements are insufficient, explain the limitation and stop; purchases are unavailable in this integration.'
+          ? 'If existing credits are insufficient, pause the render. State any reported balance, keep the brief and offer to continue planning here. Purchases are unavailable in this integration.'
           : 'If credits are insufficient, use create_topup_link for this quote.',
         'Funding, discussion and ambiguous assent do not approve generation.',
         'Never substitute a named model or use a quote as a generation result.',

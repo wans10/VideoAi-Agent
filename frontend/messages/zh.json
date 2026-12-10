@@ -94,7 +94,8 @@
           "wan-2-6": "Wan 2.6",
           "minimax-hailuo-02-text": "MiniMax Hailuo 02",
           "happy-horse-1-1": "Happy Horse 1.1",
-          "ltx-2-5-fast": "LTX 2.5 Fast"
+          "ltx-2-5-fast": "LTX 2.5 Fast",
+          "happywan": "HappyWan 标准版"
         },
         "heading": "寻找契合您需求的视频模型。",
         "intro": "性能参数、真实示例与详细价格，随心挑选最适合您项目的模型。",
@@ -142,7 +143,8 @@
           "pika-text-to-video": "Pika 2.2",
           "wan-2-6": "Wan 2.6",
           "minimax-hailuo-02-text": "MiniMax Hailuo 02",
-          "ltx-2-fast": "LTX 2 Fast"
+          "ltx-2-fast": "LTX 2 Fast",
+          "happywan": "HappyWan"
         },
         "heading": "先看效果，再做决定。",
         "intro": "真实生成视频、提示词与模型细节。",
@@ -179,7 +181,9 @@
           "ltx-2-vs-veo-3-1": "LTX 2 对比 Veo 3.1",
           "ltx-2-5-fast-vs-ltx-2-5-pro": "LTX 2.5 Fast 对比 Pro",
           "gemini-omni-flash-vs-veo-3-1": "Gemini Omni Flash 1.1 对比 Veo 3.1",
-          "seedance-2-0-vs-seedance-2-0-fast": "Seedance 2.0 对比 Fast"
+          "seedance-2-0-vs-seedance-2-0-fast": "Seedance 2.0 对比 Fast",
+          "happywan-vs-seedance-2-5": "HappyWan 对比 Seedance 2.5",
+          "happywan-vs-wan-3": "HappyWan 对比 Wan 3"
         },
         "heading": "双模型横评，决策更清晰。",
         "intro": "全方位对比评测得分、视频效果、功能特性与生成成本。",
@@ -479,7 +483,8 @@
           "luma": "Luma Ray 示例",
           "grok": "Grok Imagine Video 示例",
           "flux": "FLUX 示例",
-          "all": "全部示例"
+          "all": "全部示例",
+          "happywan": "HappyWan 示例"
         }
       },
       "product": {
@@ -5025,6 +5030,16 @@
           "music": "Google Lyria 3",
           "sfx": "Mirelo SFX + MMAudio",
           "mix": "FFmpeg 母带制作"
+        },
+        "soundtrackContents": {
+          "title": "生成内容",
+          "effects": "同步音效",
+          "musicOn": "已加入音乐",
+          "musicOff": "不含音乐",
+          "voiceOn": "已加入旁白",
+          "voiceOff": "不含旁白",
+          "sourceDialogueOff": "已排除原视频对白",
+          "singingOff": "音效中已排除歌声"
         }
       },
       "pricing": {

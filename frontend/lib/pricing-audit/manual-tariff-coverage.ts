@@ -1,3 +1,4 @@
+import { isHappyWanEngineId, HAPPYWAN_MAX_DURATION_SEC, HAPPYWAN_MIN_DURATION_SEC } from '@/lib/happywan';
 import {
   isKlingImageV4EngineId, KLING_IMAGE_V4_MAX_OUTPUTS, KLING_IMAGE_V4_MAX_REFERENCES, KLING_IMAGE_V4_RESOLUTIONS,
 } from '@/lib/image/kling-image-v4';
@@ -5,6 +6,7 @@ import { isNewSeedreamEngineId } from '@/lib/image/seedream-pricing';
 import { isGptImage26EngineId } from '@/lib/image/gptImage26';
 import { gptImage26TariffContexts } from './gpt-image-26-tariff-contexts';
 import { NANO21_ENGINE_ID, NANO21_DEFAULT_MAX_OUTPUT_TOKENS } from '@/lib/nano-banana-2-1';
+import { NANO_BANANA_3_ENGINE_ID, NANO_BANANA_3_RESOLUTIONS } from '@/lib/image/nano-banana-3';
 import { getFalEngineById } from '@/config/falEngines';
 import { listRuntimeModels } from '@/config/model-runtime';
 import type { PricingContext } from '@/lib/pricing-context';
@@ -74,6 +76,11 @@ function mediaDimensions(modelId: string, mode: string, durationSec: number): Pr
       const inputVideoDurationSec = index + first;
       return { context: { inputVideoDurationSec, hasVideoInput: inputVideoDurationSec > 0 } };
     });
+  }
+  if (isHappyWanEngineId(modelId) && ['ref2v', 'v2v', 'extend'].includes(mode)) {
+    const minimum = mode === 'ref2v' ? 0 : mode === 'v2v' ? durationSec : HAPPYWAN_MIN_DURATION_SEC;
+    return [...new Set([minimum, ...(mode === 'ref2v' ? [HAPPYWAN_MIN_DURATION_SEC] : []), HAPPYWAN_MAX_DURATION_SEC])]
+      .map(inputVideoDurationSec => ({ context: { inputVideoDurationSec, hasVideoInput: inputVideoDurationSec > 0 } }));
   }
   if (modelId === 'gemini-omni-flash' && ['v2v', 'extend', 'retake'].includes(mode)) {
     return (mode === 'v2v' ? [durationSec] : mode === 'retake' ? [0] : [3, 10]).map((inputVideoDurationSec) => ({
@@ -166,6 +173,13 @@ export function collectSellableManualTariffCoverage(scope: { modelId?: string; m
       if (entry.id === NANO21_ENGINE_ID) {
         for (const context of nano21ManualTariffContexts(entry.engine, mode)) {
           scenarios.push(buildManualTariffCoverageScenario(context, `${entry.id}:${mode}:${context.resolution}`));
+        }
+        continue;
+      }
+      if (entry.id === NANO_BANANA_3_ENGINE_ID && (mode === 't2i' || mode === 'i2i')) {
+        for (const resolution of NANO_BANANA_3_RESOLUTIONS) {
+          const context = { engine: entry.engine, mode, durationSec: 1, resolution, referenceImageCount: mode === 'i2i' ? 1 : 0 };
+          scenarios.push(buildManualTariffCoverageScenario(context, `${entry.id}:${mode}:${resolution}`));
         }
         continue;
       }
