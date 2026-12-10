@@ -11,7 +11,7 @@ import { withHistoricalCustomerTariffCatalogue } from './helpers/historical-cust
 import { withDbTransaction } from '../frontend/src/lib/db';
 import { ENV } from '../frontend/src/lib/env';
 import { loadPricingPolicyOverridesWithExecutor } from '../frontend/src/lib/pricing-rule-store';
-import { collectSellableManualTariffCoverage, collectEffectiveCustomerTariffBaseline } from '../frontend/lib/pricing-audit/manual-tariff-coverage';
+import { collectEffectiveCustomerTariffBaseline } from '../frontend/lib/pricing-audit/manual-tariff-coverage';
 import { continuousInputTariffSelector } from '../frontend/src/lib/pricing-manual-scenario';
 import { auditReviewedCustomerTariffSeed } from '../frontend/server/pricing/customer-tariff-reviewed-seed';
 import { computeCanonicalBillingSnapshot } from '../frontend/server/pricing/quote-billing';
@@ -185,7 +185,8 @@ test('initial cutover is atomic, validates the actual reader, and rollback prese
     assert.deepEqual((await db.pool.query('SELECT revision,active FROM app_customer_tariff_state')).rows,[{ revision: '2',active: false }]);
 
     async function rehearseWithoutOfficialList(): Promise<CustomerTariffCutoverRelease> {
-      const reduced = collectSellableManualTariffCoverage();
+      // HappyWan has its own native tariff and is excluded from the initial grid, exactly like `coverage` above.
+      const reduced = collectInitialCustomerTariffCoverage();
       assert.equal(reduced.scenarios.some(row => OFFICIAL_LIST_PRICED_ENGINE_IDS.has(row.modelId) || isLeftOutOf100(row.modelId)), false);
       assert.equal(reduced.scenarios.length, coverage.scenarios.length - officialList.length
         - coverage.scenarios.filter(row => isLeftOutOf100(row.modelId)).length);
