@@ -1,10 +1,12 @@
 import { prepareGenerationLineage } from './prepare-generation-lineage';
+import { isHappyWanEngineId } from '@/lib/happywan';
 import { fluxDraftQuoteBinding } from '@/server/flux-draft-cache';
 import { lumaLineageQuoteBinding } from '@/server/agent-api/generation-luma-lineage';
 import { normalizeVideoOperation } from '@/lib/video-operation';
-import { bytePlusInputVideoDurationSec, isBytePlusInputVideoPricingModel } from '@/server/byteplus-accounting';
+import { isBytePlusInputVideoPricingModel } from '@/server/byteplus-accounting';
 import { resolveSeedance25ModelArkEditSource } from '@/server/seedance-edit-source';
 import { calculateMinimaxH3MaxReferenceTokenBudget } from '@/lib/minimax-h3-max-pricing';
+import { getGenerationInputVideoDurationSec } from './input-video-duration';
 import { getWan3InputVideoDurationSec } from '@/lib/wan3-pricing';
 import type { NextRequest } from 'next/server';
 import { processAndValidateGenerationAttachments } from '@/app/api/generate/_lib/generation-attachment-processing';
@@ -155,21 +157,19 @@ export async function executeVideoGeneration(params: ExecuteVideoGenerationOptio
   } = attachmentProcessing;
   const isBytePlus = isBytePlusInputVideoPricingModel(engine.id);
   const isKlingV4 = ['kling-v4', 'kling-v4-flash'].includes(engine.id);
+  const isHappyWan = isHappyWanEngineId(engine.id);
   const klingV4InheritsDuration=engine.id==='kling-v4'&&mode==='v2v'&&body.durationSec===undefined&&body.durationOption==null;
-  const isWan3 = engine.id === 'wan-3' || engine.id === 'wan-3-prime';
   const isMinimaxH3Reference = ['minimax-h3', 'minimax-h3-max'].includes(engine.id) && mode === 'ref2v'; // bills ref-video seconds
   let inputVideoDurationSec: number | undefined;
-  if (isWan3 || isBytePlus || isKlingV4 || isMinimaxH3Reference) {
-    try {
-      inputVideoDurationSec = isKlingV4 ? (attachmentProcessing.trustedMediaReferences ?? []).filter(ref=>ref.kind==='video').reduce((sum,ref)=>sum+(ref.durationSec??NaN),0) : finalFacts?.inputVideoDurationSec ?? (isBytePlus
-        ? bytePlusInputVideoDurationSec(engine.id, attachmentProcessing.trustedMediaReferences ?? [])
-        : getWan3InputVideoDurationSec(attachmentProcessing.trustedMediaReferences ?? []));
-    } catch {
-      return {
-        status: 422,
-        body: { ok: false, error: 'MEDIA_DURATION_UNVERIFIED', message: 'Verified video duration is required to calculate this price.' },
-      };
-    }
+  try {
+    // MiniMax-H3 reference mode bills reference-video seconds through the Wan-style sum (Bailian and MiniMax list the same rate).
+    inputVideoDurationSec = getGenerationInputVideoDurationSec(engine.id,
+      attachmentProcessing.trustedMediaReferences ?? [], finalFacts?.inputVideoDurationSec)
+      ?? (isMinimaxH3Reference ? (finalFacts?.inputVideoDurationSec
+        ?? getWan3InputVideoDurationSec(attachmentProcessing.trustedMediaReferences ?? [])) : undefined);
+  } catch {
+    return { status: 422,
+      body: { ok: false, error: 'MEDIA_DURATION_UNVERIFIED', message: 'Verified video duration is required to calculate this price.' } };
   }
   const sourceVideoContext = fluxDraftSource ? {ok:true as const,durationSec:fluxDraftSource.durationSec,durationLabel:`${fluxDraftSource.durationSec}s`,hasVideoInput:true} : resolveGenerateSourceVideoContext({
     operation: normalizeVideoOperation(engine.id, mode, body.operation),
@@ -199,10 +199,11 @@ export async function executeVideoGeneration(params: ExecuteVideoGenerationOptio
     message: error instanceof Error ? error.message : 'Verified Edit source facts are required.' } }; }
   const effectiveDurationSec = finalFacts?.durationSec ?? seedanceEditSource?.billedDurationSec ?? sourceVideoContext.durationSec;
   const effectiveDurationLabel = seedanceEditSource ? `${seedanceEditSource.durationSec}s source · ${effectiveDurationSec}s tariff class` : sourceVideoContext.durationLabel;
-  const hasVideoInput=isKlingV4?Number(inputVideoDurationSec)>0:sourceVideoContext.hasVideoInput;
+  const hasVideoInput = isKlingV4 || isHappyWan ? Number(inputVideoDurationSec) > 0 : sourceVideoContext.hasVideoInput;
   if (seedanceEditSource) aspectRatio = seedanceEditSource.pricingAspectRatio;
   const trustedSourceVideoDurationSec = trustedDurationSecByField.video_url?.[0];
-  const inheritedDurationSec = klingV4InheritsDuration ? trustedSourceVideoDurationSec : await resolveGoogleOmniInheritedDurationSec({
+  const inheritedDurationSec = klingV4InheritsDuration || (isHappyWan && mode === 'v2v')
+    ? trustedSourceVideoDurationSec : await resolveGoogleOmniInheritedDurationSec({
     engineId: engine.id,
     mode,
     userId,
@@ -312,13 +313,15 @@ export async function executeVideoGeneration(params: ExecuteVideoGenerationOptio
     loop,
     hasVideoInput,
     referenceImageCount: normalizedReferenceImages.length,
-    inputImageCount: mode === 'i2v' ? 1 : mode === 'fl2v' ? 2 : mode === 'ref2v' ? normalizedReferenceImages.length : 0,
-    inputVideoDurationSec:
-      isWan3 || isBytePlus || isKlingV4 || isMinimaxH3Reference
-        ? inputVideoDurationSec
-        : mode === 'v2v' || mode === 'extend'
-          ? trustedSourceVideoDurationSec
-          : 0,
+    inputImageCount:
+      mode === 'i2v'
+        ? 1
+        : mode === 'fl2v'
+          ? 2
+          : mode === 'ref2v'
+            ? normalizedReferenceImages.length
+            : 0,
+    inputVideoDurationSec: inputVideoDurationSec ?? (mode === 'v2v' || mode === 'extend' ? trustedSourceVideoDurationSec : 0),
     inheritedDurationSec,
     inputAudioDurationSec: trustedDurationSecByField.audio_url?.[0],
     trustedMediaPricingFacts: engine.id === 'minimax-h3-max' && mode === 'ref2v'

@@ -4,7 +4,7 @@ import test from 'node:test';
 import zh from '../frontend/messages/zh.json';
 import { maskAccountPhone, normalizeAccountEmail, resolveAccountDisplayLabel } from '../frontend/lib/account-identity';
 import { projectAllowedAnalyticsPayload } from '../frontend/lib/analytics/journey';
-import { scanRegistrations } from '../frontend/server/admin-overview-read';
+import { scanAuthRegistrationPages } from '../frontend/server/admin-registrations';
 import { bundleClientFlow, createClientFlowDom } from './helpers/client-flow-dom';
 
 // Phone sign-up accounts: auth.users.email is NULL, GoTrue returns `email: ""` and
@@ -61,15 +61,18 @@ test('admin user surfaces normalize empty emails and show the masked phone, neve
 });
 
 test('admin overview registrations list a phone-only signup by masked phone, not an empty email', async () => {
-  const result = await scanRegistrations('2026-11-13T00:00:00.000Z', '2026-11-14T00:00:00.000Z', new AbortController().signal, async () => [
+  const accounts = await scanAuthRegistrationPages(new AbortController().signal, async () => ({ users: [
     { ...PHONE_ONLY_USER, created_at: '2026-11-13T08:00:00Z' },
     { id: 'synthetic-email-user', email: 'existing@example.invalid', phone: '', created_at: '2026-11-13T09:00:00Z' },
-  ]);
-  assert.equal(result.count, 2);
-  assert.deepEqual(result.recent.map(({ id, email, phone }) => ({ id, email, phone })), [
+  ] }));
+  assert.equal(accounts.length, 2);
+  // The registration scan keeps the phone so the overview can project it masked, and an empty email is normalized away.
+  assert.deepEqual(accounts.map(({ id, email, phone }) => ({ id, email: normalizeAccountEmail(email), phone: maskAccountPhone(phone) })), [
     { id: 'synthetic-email-user', email: 'existing@example.invalid', phone: null },
     { id: PHONE_ONLY_USER.id, email: null, phone: '138****5678' },
   ]);
+  assert.match(readFileSync('frontend/server/admin-overview.ts', 'utf8'),
+    /email: normalizeAccountEmail\(account\.email\), phone: maskAccountPhone\(account\.phone\)/);
   assert.match(readFileSync('frontend/app/(core)/admin/_components/AdminDashboardView.tsx', 'utf8'), /user\.email \?\? user\.phone \?\? user\.id/);
 });
 

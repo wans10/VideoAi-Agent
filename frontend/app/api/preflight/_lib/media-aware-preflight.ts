@@ -1,10 +1,13 @@
 import { isKeyvoHiddenModelForViewer } from '@/config/keyvo-model-visibility';
 import { isSeedance25EngineId } from '@/lib/seedance-model-variants';
+import { getHappyWanInputVideoDurationSec, isHappyWanEngineId, isHappyWanSourceDuration } from '@/lib/happywan';
 import { isKlingV4FalQueueEngineId } from '@/lib/kling-v4-family';
 import { isFluxLtxSourceOperation, validateFluxLtxSource } from '@/lib/flux-ltx-operations';
 import { resolveOwnedFluxDraftSource } from '@/server/flux-draft-cache-store';
 import { fluxDraftQuoteBinding } from '@/server/flux-draft-cache';
 import { isH3SourceOperation, validateH3Source } from '@/lib/h3-source-operations';
+import { generationIssues } from '@/lib/generation-issue-guidance';
+import { hasOnlyH3MaxStartOrEndFrames } from '@/lib/h3-reference-controls';
 import { resolveOwnedLumaGenerationSource, lumaLineageQuoteBinding } from '@/server/agent-api/generation-luma-lineage';
 import { buildLumaAgentsVideoPayload } from '@/server/video-providers/luma-agents/payload';
 import { validateExtraInputValues } from '@/app/api/generate/_lib/extra-input-values';
@@ -308,7 +311,18 @@ export async function resolveAdmittedMediaAwarePreflight(
     );
   }
 
+  if (hasOnlyH3MaxStartOrEndFrames(engine.id, request.mode,
+    (fieldId) => request.inputs?.some((input) => input.slotId === fieldId) === true)) {
+    const guidance = generationIssues.h3MaxFrameOnly;
+    return mediaPricingFailure(guidance.code, guidance.en, { field: 'references' });
+  }
+
   const needsLumaSourceTiming = isLumaSourceVideoMode(engine.id, request.mode);
+  const isHappyWan = isHappyWanEngineId(engine.id);
+  if (isHappyWan) {
+    request.hasVideoInput = false;
+    request.audio ??= true;
+  }
   const needsReferenceTokenBudget = engine.id === 'minimax-h3-max' && request.mode === 'ref2v';
   const needsWanVideoDuration = ((engine.id === 'wan-3' || engine.id === 'wan-3-prime')
     && (request.mode === 'v2v' || request.mode === 'extend' || request.inputs?.some((reference) => reference.kind === 'video') === true))
@@ -424,6 +438,17 @@ export async function resolveAdmittedMediaAwarePreflight(
     return mediaPricingFailure('MEDIA_DURATION_UNSUPPORTED', 'Seedance 2.5 editing requires a verified source video between 4 and 30 seconds.', {field: 'video_url'});
   }
   let inheritedDurationSec: number | undefined;
+  if (isHappyWan) {
+    try { inputVideoDurationSec = getHappyWanInputVideoDurationSec(processed.trustedMediaReferences ?? []); }
+    catch { return mediaPricingFailure('PRICING_MEDIA_FACTS_UNVERIFIED', 'Verified video duration is required to calculate this price.'); }
+    if (request.mode === 'v2v') {
+      const sourceSeconds = processed.trustedDurationSecByField.video_url?.[0];
+      if (!isHappyWanSourceDuration(sourceSeconds)) {
+        return mediaPricingFailure('PRICING_MEDIA_FACTS_UNVERIFIED', 'HappyWan editing requires a verified source video.');
+      }
+      inheritedDurationSec = sourceSeconds;
+    }
+  }
   if (isKlingV4FalQueueEngineId(engine.id)) {
     inputVideoDurationSec = (processed.trustedMediaReferences ?? []).filter(ref => ref.kind === 'video')
       .reduce((sum,ref) => sum + (ref.durationSec ?? NaN), 0);
@@ -477,7 +502,7 @@ export async function resolveAdmittedMediaAwarePreflight(
   const priced = normalizeSeedancePricingContext({ ...request, engine, resolution: request.resolution ?? '480p', seedanceEditSource, seedanceSourceAspectRatio });
   return computeConfiguredPreflightFn({ ...request, durationSec: inheritedDurationSec ?? operationSeconds ?? (needsLumaSourceTiming && request.mode === 'v2v'
     ? lumaModifyTariffDurationSec(processed.trustedDurationSecByField.video_url![0]!) : priced.durationSec),
-    ...(isKlingV4FalQueueEngineId(engine.id) ? { hasVideoInput: Number(inputVideoDurationSec) > 0 } : {}),
+    ...(isHappyWan || isKlingV4FalQueueEngineId(engine.id) ? { hasVideoInput: Number(inputVideoDurationSec) > 0 } : {}),
     ...(seedanceEditSource ? { durationSec: seedanceEditSource.billedDurationSec, aspectRatio: seedanceEditSource.pricingAspectRatio } : {}),
   }, {
     seedanceWorkflowStep: input.trustedSeedanceWorkflow?.workflow.step,

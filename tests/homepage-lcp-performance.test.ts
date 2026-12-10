@@ -56,7 +56,7 @@ test('homepage renders a mobile source while preserving the exact desktop poster
   const { HomeLcpPoster } = await import(
     '../frontend/components/marketing/home/HomeLcpPoster.tsx'
   );
-  const picture = HomeLcpPoster({ alt: 'FLUX 3 Max The Uncrowned scene' });
+  const picture = HomeLcpPoster({ alt: 'HappyWan One Hand Free scene' });
   const [source, image] = React.Children.toArray(picture.props.children) as Array<
     React.ReactElement<Record<string, unknown>>
   >;

@@ -9,6 +9,8 @@ import { calculateGptImage26ListOutputComponents } from '@/lib/image/gptImage26P
 import { klingV4PricingUsage, KLING_V4_PRICING_SOURCE, KLING_V4_4K_PRICING_CHECKED_AT } from './kling-v4-pricing';
 import { NANO21_ENGINE_ID } from '@/lib/nano-banana-2-1';
 import { calculateNano21ListImageComponents } from '@/lib/nano-banana-2-1-pricing';
+import { NANO_BANANA_3_ENGINE_ID } from '@/lib/image/nano-banana-3';
+import { calculateNanoBanana3ListImageComponents } from '@/lib/image/nano-banana-3-pricing';
 import { isFluxLtxSourceOperation, fluxLtxReferenceRate, fluxLtxDurationBounds } from '../../lib/flux-ltx-operations';
 import { isH3SourceOperation, h3OperationRate } from '../../lib/h3-source-operations';
 import { klingOperationPublishedRate } from '@/lib/kling-operation-pricing';
@@ -48,6 +50,8 @@ import { applyEngineVariantPricing } from '@/lib/pricing-addons';
 import { normalizeSeedancePricingContext } from '@/lib/seedance-option-pricing';
 import { applyEnginePricingOverride, buildPricingDefinition } from '@/lib/pricing-definition';
 import { isWan3EngineId, withWan3InputVideoPricing } from '@/lib/wan3-pricing';
+import { isHappyWanEngineId } from '@/lib/happywan';
+import { computeHappyWanPricingFacts } from '@/lib/happywan-pricing';
 import { getPricingKernel } from '@/lib/pricing-kernel';
 import {
   computeSeedance2TokenQuote,
@@ -181,6 +185,12 @@ function buildBillingPricingFactsInternal(
   }
   if (engine.id === NANO21_ENGINE_ID) {
     const { partialListUsd, meta } = calculateNano21ListImageComponents(context, currency);
+    return resultFromFacts({ engineId: engine.id, currency, vendorSubtotalExactCents: partialListUsd * 100,
+      base: { seconds: 1, rate: partialListUsd, unit: 'image', amountCents: partialListUsd * 100 },
+      meta });
+  }
+  if (engine.id === NANO_BANANA_3_ENGINE_ID) {
+    const { partialListUsd, meta } = calculateNanoBanana3ListImageComponents(context, currency);
     return resultFromFacts({ engineId: engine.id, currency, vendorSubtotalExactCents: partialListUsd * 100,
       base: { seconds: 1, rate: partialListUsd, unit: 'image', amountCents: partialListUsd * 100 },
       meta });
@@ -661,7 +671,7 @@ function buildBillingPricingFactsInternal(
     ...definition,
     currency,
   };
-  let definitionFacts = computePricingDefinitionFacts(factualDefinition, {
+  const definitionInput = {
     durationSec,
     resolution,
     mode,
@@ -672,7 +682,11 @@ function buildBillingPricingFactsInternal(
       ? { referenceImageCount: context.referenceImageCount }
       : {}),
     ...(context.addons ? { addons: context.addons } : {}),
-  });
+  };
+  let definitionFacts = isHappyWanEngineId(engine.id)
+    ? computeHappyWanPricingFacts(factualDefinition, { ...definitionInput, inputVideoDurationSec: context.inputVideoDurationSec,
+      hasVideoInput: context.hasVideoInput, durationOption: context.durationOption })
+    : computePricingDefinitionFacts(factualDefinition, definitionInput);
   if (isWan3EngineId(engine.id)) {
     definitionFacts = withWan3InputVideoPricing(definitionFacts, context);
   }

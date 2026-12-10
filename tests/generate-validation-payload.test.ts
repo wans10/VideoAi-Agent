@@ -90,6 +90,31 @@ test('MiniMax H3 Max reference mode refuses start, middle and end frames before 
   assert.match(String(result.body.message ?? result.body.error), /is not supported for this engine mode/);
 });
 
+test('MiniMax H3 Max rejects a start image by itself in reference mode before billing', () => {
+  const result = buildGenerateValidationPayload({
+    ...h3ReferenceParams,
+    lastFrameUrl: null,
+    normalizedReferenceImages: [],
+    referenceValuesByField: { image_url: h3KeyframeSlots.image_url },
+    referenceMediaItems: h3ReferenceParams.referenceMediaItems.filter(({ fieldId }) => fieldId === 'image_url'),
+  });
+
+  if (result.ok) assert.fail('A start image alone must not reach Fal reference-to-video');
+  assert.equal(result.status, 400);
+  // Keyvo runs H3-Max on MiniMax's own V2 API, whose reference mode takes no start frame at all, so the request is
+  // refused by the engine-mode constraint (upstream guides the user with H3_MAX_REFERENCE_REQUIRED on the Fal route).
+  assert.equal(result.body.error, 'ENGINE_CONSTRAINT');
+  assert.match(String(result.body.message), /is not supported for this engine mode/);
+});
+
+test('MiniMax H3 Max rejects a middle frame with no time during request validation', () => {
+  const result = buildGenerateValidationPayload(h3ReferenceParams);
+
+  if (result.ok) assert.fail('Missing middle frame time passed request validation');
+  assert.equal(result.status, 400);
+  assert.match(String(result.body.message ?? result.body.error), /is not supported for this engine mode/);
+});
+
 test('MiniMax H3 Max reference mode accepts character references on their own (Keyvo V2 API)', () => {
   const result = buildGenerateValidationPayload({
     ...h3ReferenceParams,

@@ -161,6 +161,24 @@ test('editorial reference preference never outweighs requested capabilities or a
   assert.equal(specific.recommendations[0]?.model.id,'minimax-h3');
 });
 
+test('Nano Banana 3 leads compatible image recommendations and Nano Banana 2 stays executable by ID', async context => {
+  context.mock.timers.setTime(new Date('2026-12-09T12:00:00Z').getTime());
+  const catalogDeps = realRegistryDeps();
+  for (const mode of ['t2i', 'i2i'] as const) {
+    const { recommendations } = await recommendAgentModels({ surface: 'image', mode }, catalogDeps);
+    assert.equal(recommendations[0]?.model.id, 'nano-banana-3');
+    assert.ok(!recommendations.some(({ model }) => model.id === 'nano-banana-2'));
+  }
+  const eligible = await listPublicAgentGenerationEngines(catalogDeps);
+  assert.ok(eligible.some(({ engine }) => engine.id === 'nano-banana-2'));
+
+  const [older] = await listAgentModels({ id: 'nano-banana-2' }, catalogDeps);
+  assert.equal(older.lifecycle, 'legacy');
+  assert.equal(older.generationEnabled, true);
+  assert.deepEqual(older.successor, { id: 'nano-banana-3', slug: 'nano-banana-3' });
+  assert.equal(older.recommendedByDefault, false);
+});
+
 test('an overdue editorial review stops boosting a reference while on-request models remain explicit', async context => {
   context.mock.timers.setTime(new Date('2027-01-02T00:00:00Z').getTime());
   const result=await recommendAgentModels({},deps([candidate('wan-3'),candidate('alpha'),candidate('pika-text-to-video')]));
@@ -478,17 +496,35 @@ test('recommendations exclude public models disabled in the connected environmen
 });
 
 
-test('owner Modify preferences rank compatible options without changing Extend or explicit choice', async context => {
-  context.mock.timers.setTime(new Date('2026-11-30T12:00:00Z').getTime());
-  const catalog = deps(['gemini-omni-flash', 'kling-o3-standard', 'kling-o3-pro', 'wan-3', 'wan-3-prime', 'luma-ray-3-2']
+test('compatible open video requests recommend HappyWan, with explicit model and budget decisions preserved', async () => {
+  const catalog = realRegistryDeps();
+  for (const mode of ['t2v', 'i2v', 'ref2v', 'extend'] as const) {
+    const result = await recommendAgentModels({ surface: 'video', mode, resolution: '720p' }, catalog);
+    assert.equal(result.recommendations[0]?.model.id, 'happywan', mode);
+    assert.equal(result.nextAction, 'discuss_and_choose');
+  }
+  const exact = await recommendAgentModels({ id: 'wan-3', mode: 't2v' }, catalog);
+  assert.deepEqual(exact.recommendations.map(({ model }) => model.id), ['wan-3']);
+  const prime = await recommendAgentModels({ preferredModelIds: ['happywan-prime'], mode: 't2v' }, catalog);
+  assert.equal(prime.recommendations[0]?.model.id, 'happywan-prime');
+  const fourK = await recommendAgentModels({ surface: 'video', mode: 't2v', resolution: '4k' }, catalog);
+  assert.ok(fourK.recommendations.length);
+  assert.ok(fourK.recommendations.every(({ model }) => !model.id.startsWith('happywan')));
+  const priced = await recommendAgentModels({ mode: 't2v', priorities: ['lower_cost'] }, catalog);
+  assert.equal(priced.nextAction, 'calculate_project_budget');
+});
+
+test('owner Modify preferences put compatible HappyWan ahead of Wan 3 while honoring an explicit choice', async context => {
+  context.mock.timers.setTime(new Date('2026-12-08T12:00:00Z').getTime());
+  const catalog = deps(['gemini-omni-flash', 'kling-o3-standard', 'kling-o3-pro', 'wan-3', 'wan-3-prime', 'luma-ray-3-2', 'happywan-prime', 'happywan']
     .map(id => candidate(id, { modes: ['v2v', 'extend'] })));
   const modify = await recommendAgentModels({ mode: 'v2v' }, catalog);
-  assert.deepEqual(modify.recommendations.map(item => item.model.id), ['wan-3','wan-3-prime','kling-o3-pro']);
+  assert.deepEqual(modify.recommendations.map(item => item.model.id), ['happywan', 'happywan-prime', 'wan-3']);
   assert.ok(modify.recommendations.every(item => item.tradeoffs.some(reason => /editing an existing clip/i.test(reason))));
-  const explicit = await recommendAgentModels({ mode: 'v2v', preferredModelIds: ['luma-ray-3-2'] }, catalog);
-  assert.equal(explicit.recommendations[0]?.model.id, 'luma-ray-3-2');
-  const excluded = await recommendAgentModels({ mode: 'v2v', excludedModelIds: ['wan-3'] }, catalog);
-  assert.deepEqual(excluded.recommendations.slice(0,2).map(item => item.model.id), ['wan-3-prime','kling-o3-pro']);
+  const explicit = await recommendAgentModels({ mode: 'v2v', preferredModelIds: ['wan-3'] }, catalog);
+  assert.equal(explicit.recommendations[0]?.model.id, 'wan-3');
+  const excluded = await recommendAgentModels({ mode: 'v2v', excludedModelIds: ['happywan'] }, catalog);
+  assert.deepEqual(excluded.recommendations.slice(0, 2).map(item => item.model.id), ['happywan-prime', 'wan-3']);
   const extend = await recommendAgentModels({ mode: 'extend' }, catalog);
   assert.ok(extend.recommendations.every(item => !item.reasons.some(reason => /Owner's Modify/.test(reason))));
 });

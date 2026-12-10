@@ -32,6 +32,13 @@ export const generationIssues = {
     es: 'Elige dos imágenes distintas para el primer y el último fotograma.',
     zh: '请为首帧和尾帧选择两张不同的图片。',
   },
+  h3MaxFrameOnly: {
+    code: 'H3_MAX_REFERENCE_REQUIRED',
+    en: 'Use Image → Video to animate start or end images on their own. To stay in Reference mode, add an image, video or audio reference.',
+    fr: 'Pour animer vos images de début ou de fin seules, passez en mode Image → vidéo. En mode Références, ajoutez une image, une vidéo ou un audio de référence.',
+    es: 'Para animar solo los fotogramas de inicio o fin, elige Imagen → vídeo. En modo Referencias, añade una imagen, un vídeo o un audio de referencia.',
+    zh: '如需单独让首帧或尾帧图片动起来，请使用“图生视频”。若要停留在参考模式，请添加图片、视频或音频参考。',
+  },
   middleFrame: {
     code: 'invalid_middle_frame_time',
     diagnostic: /^Middle frame time must round strictly between the first and last requested frames at 24 fps\.$/,

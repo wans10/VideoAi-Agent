@@ -24,7 +24,9 @@ const KEYVO_OFFLINE_MODEL_SLUGS = [
 const HIDDEN_KEYVO_MODEL_SLUGS = new Set<string>(KEYVO_OFFLINE_MODEL_SLUGS);
 const isVisiblePath = (path: string) => !path.replace(/^\/ai-video-engines\//, '').split('-vs-').some((slug) => HIDDEN_KEYVO_MODEL_SLUGS.has(slug) || isKeyvoHiddenModel(slug));
 
-test('P1 and subsequent candidates add five net model routes while Keyvo publishes only visible comparison routes', () => {
+test('P1 and subsequent candidates add eight net model routes while Keyvo publishes only visible comparison routes', () => {
+  // 2026-12 upstream roster additions HappyWan, HappyWan Prime and Nano Banana 3 raise the net delta from five to eight (their pages are
+  // roster rows only; Keyvo's navigation and comparison routes keep hiding them).
   // Twelve upstream additions (including Kling Image 4.0) minus the seven model pages Keyvo took offline (Wan 2.5, Happy Horse 1.0,
   // Seedance 1.5 Pro, Seedream 5.0 Lite on 2026-11-11; Wan 2.6, Kling 2.5 Turbo, Kling 2.6 Pro on 2026-11-13),
   // which leave the published roster. It was eight net routes before 2026-11-13.
@@ -32,7 +34,7 @@ test('P1 and subsequent candidates add five net model routes while Keyvo publish
   // unpublished (no zh content), so they are not sitemap routes; they are excluded from this upstream-roster delta (5 -> 7 before exclusion).
   const UNPUBLISHED_UPSTREAM_MODEL_PATHS = ['/models/seedance-2-5-flash', '/models/seedream-5-5'];
   for (const path of UNPUBLISHED_UPSTREAM_MODEL_PATHS) assert.equal(dynamicPaths.has(path), false, path);
-  assert.equal(modelPaths.filter((path) => !UNPUBLISHED_UPSTREAM_MODEL_PATHS.includes(path)).length - fixture.publishedModelCount, 5);
+  assert.equal(modelPaths.filter((path) => !UNPUBLISHED_UPSTREAM_MODEL_PATHS.includes(path)).length - fixture.publishedModelCount, 8);
   for (const slug of KEYVO_OFFLINE_MODEL_SLUGS) {
     assert.equal(dynamicPaths.has(`/models/${slug}`), false, slug);
   }
@@ -64,10 +66,18 @@ test('P1 route delta: models stay in the roster while Keyvo hides non-Chinese-ve
     '/models/kling-v4-flash',
     '/models/gpt-image-2-6-flare',
     '/models/gpt-image-2-6-sunburst',
+    '/models/happywan',
+    '/models/happywan-prime',
+    '/models/nano-banana-3',
     '/ai-video-engines/kling-v4-vs-kling-v4-flash',
     '/ai-video-engines/flux-3-vs-flux-3-max',
     '/ai-video-engines/seedance-2-5-vs-wan-3',
     '/ai-video-engines/minimax-h3-max-vs-seedance-2-5',
+    '/ai-video-engines/happywan-vs-happywan-prime',
+    '/ai-video-engines/happywan-vs-wan-3',
+    '/ai-video-engines/happywan-vs-seedance-2-5',
+    '/ai-video-engines/happywan-vs-kling-v4',
+    '/ai-video-engines/happy-horse-1-1-vs-happywan',
   ];
   for (const path of expected) {
     assert.equal(dynamicPaths.has(path), path.startsWith('/models/') || isVisiblePath(path), path);
@@ -80,6 +90,7 @@ test('aliases and excluded products add no canonical route', () => {
     '/models/gemini-omni-1-1-flash',
     '/models/gemini-omni-flash-1-0',
     '/models/minimax-h3-max-turbo',
+    '/ai-video-engines/happywan-prime-vs-seedance-2-5',
   ]) {
     assert.equal(dynamicPaths.has(path), false, path);
   }

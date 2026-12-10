@@ -3,14 +3,21 @@ import { cinematicCapabilitiesSchema } from './model-page-capabilities';
 
 const text = z.string().trim().min(1);
 const id = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
+const shotBreakdown = z.object({
+  title: text,
+  caption: text,
+  shots: z.array(z.object({ id, title: text, detail: text }).strict()).min(2).max(6),
+}).strict();
 
 const heroSchema = z.object({
   modelSlug: id,
   variant: z.enum(['image', 'video']),
   heroAssetId: id.nullable(),
+  mobileCopyFirst: z.literal(true).optional(),
   titleLines: z.array(text).min(1).max(2),
   subtitle: text,
   primaryLabel: text,
+  watchWithSoundLabel: text.optional(),
   byline: text,
   overviewLabel: text,
   detailsLabel: text,
@@ -22,6 +29,12 @@ const heroSchema = z.object({
   pricingLabel: text,
   highlights: z.array(z.object({ target: id, title: text, body: text }).strict()).length(3).optional(),
   capabilities: cinematicCapabilitiesSchema.optional(),
+  providerCapabilities: z.object({
+    title: text,
+    intro: text,
+    items: z.array(z.object({ title: text, body: text }).strict()).min(1).max(5),
+    source: z.object({ label: text, href: z.string().url() }).strict(),
+  }).strict().optional(),
   benchmarkSource: z.object({ label: text, href: z.string().url() }).strict().optional(),
   alternatives: z.object({
     title: text,
@@ -32,7 +45,7 @@ const heroSchema = z.object({
     kind: z.enum(['draft', 'keyframes']), eyebrow: text, title: text, intro: text,
     steps: z.array(z.object({ label: text, body: text }).strict()).length(3),
     note: text, action: text, mode: z.enum(['t2v', 'ref2v']),
-    source: z.object({ label: text, href: z.string().url() }).strict(),
+    source: z.object({ label: text, href: z.string().url() }).strict().optional(),
     workspacePreview: z.object({ alt: text, caption: text }).strict(),
     draftPreview: z.object({
       draftLabel: text, draftLocation: text, draftHint: text,
@@ -58,11 +71,7 @@ const heroSchema = z.object({
       action: text, prompt: text, inspect: text,
       compactFacts: text.optional(), promptLabel: text.optional(), promptSummary: text.optional(), proofLabel: text.optional(), proofNote: text.optional(),
       createMode: z.enum(['t2v', 'i2v', 'ref2v']).optional(),
-      shotBreakdown: z.object({
-        title: text,
-        caption: text,
-        shots: z.array(z.object({ id, title: text, detail: text }).strict()).min(2).max(6),
-      }).strict().optional(),
+      shotBreakdown: shotBreakdown.optional(),
       timeline: z.object({ label: text, source: text, continuation: text, note: text }).strict().optional(),
       focus: z.object({
         id, eyebrow: text, title: text, body: text, assetId: id,
@@ -79,10 +88,20 @@ const heroSchema = z.object({
 export const cinematicExamplesSchema = z.object({
   title: text.optional(),
   intro: text.optional(),
+  imageGallery: z.object({
+    title: text,
+    intro: text,
+    items: z.array(z.object({ recipeId: id, title: text }).strict()).min(1).max(6),
+  }).strict().optional(),
   gallery: z.object({
     navLabel: text, title: text, intro: text, linkLabel: text,
-    previewAssetId: id.optional(), previewLabel: text,
-  }).strict().optional(),
+    previewAssetId: id.optional(), previewLabel: text.optional(),
+  }).strict().refine(gallery => !gallery.previewAssetId || Boolean(gallery.previewLabel), 'A gallery preview needs a label').optional(),
+  previewFilm: z.object({ id, title: text, eyebrow: text, body: text, soundLabel: text, dialogueLabel: text,
+    placement: z.literal('create').optional() }).strict().optional(),
+  showModesInExamples: z.boolean().optional(),
+  createFilm: z.object({ assetId: id, eyebrow: text, body: text, soundLabel: text.optional(), dialogueLabel: text.optional() }).strict().optional(),
+  createBreakdown: shotBreakdown.optional(),
   assetTitles: z.array(z.object({ id, title: text }).strict()).optional(),
   provenance: text,
   source: z.object({ label: text, href: z.string().url() }).strict().optional(),
@@ -94,7 +113,7 @@ export const cinematicExamplesSchema = z.object({
   panels: z.array(z.object({
     id,
     placement: z.enum(['examples', 'prompting', 'details']).optional(),
-    layout: z.enum(['edit', 'feature', 'cutout', 'grid', 'shots', 'series', 'poster']),
+    layout: z.enum(['edit', 'feature', 'cutout', 'grid', 'shots', 'series', 'poster', 'references']),
     showWhenReady: z.literal(true).optional(),
     eyebrow: text,
     title: text,
@@ -102,9 +121,12 @@ export const cinematicExamplesSchema = z.object({
     note: text,
     assetIds: z.array(id).min(1).max(6),
     recipe: z.object({ id, label: text }).strict().optional(),
+    downloadLabel: text.optional(),
+    source: z.object({ label: text, href: z.string().url().startsWith('https://') }).strict().optional(),
+    references: z.object({ title: text, captions: z.array(text).min(2).max(5) }).strict().optional(),
   }).strict()).max(6),
   shotPlans: z.array(z.object({ assetId: id, motion: text, sound: text, prompt: text.optional(), proofNote: text.optional() }).strict()).optional(),
-}).strict().refine(copy => copy.panels.length > 0 || copy.imageBriefs, 'A cinematic examples section needs proofs or image briefs');
+}).strict().refine(copy => copy.panels.length > 0 || copy.imageBriefs || copy.imageGallery || copy.gallery, 'A cinematic examples section needs proofs, briefs, or a family gallery');
 
 export type ModelCinematicContent = z.infer<typeof heroSchema>;
 export type ModelCinematicExamplesContent = z.infer<typeof cinematicExamplesSchema>;

@@ -5,6 +5,7 @@ import test from 'node:test';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { build } from 'esbuild';
+import happyWanIdentities from '../frontend/config/happywan-public-watch-identities.json';
 import { resolveVideoSeoRolloutIds, type PersistedVideoSeoEditorialEntry } from '../frontend/server/video-seo-editorial';
 import type { GalleryVideo } from '../frontend/server/videos-normalization';
 import type { PublicExampleCard } from '../frontend/server/local-public-examples-data';
@@ -171,3 +172,5 @@ test('primary watch data reads only the selected video before related examples',
   f.videos = {};
   assert.equal(await owner(video.id, { includeRelated: false }), null, 'deleted/private records remain unavailable');
 });
+
+// Upstream's curated HappyWan playback-alias test is omitted: Keyvo does not offer HappyWan, so no such alias exists.

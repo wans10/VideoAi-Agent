@@ -21,7 +21,7 @@ test('real generation zero media counts and unused source metadata resolve the c
       inputImageCount: scenario.context.inputImageCount ?? 0, inputVideoDurationSec: scenario.context.inputVideoDurationSec ?? 0 };
     assert.deepEqual(project(context).selector, scenario.selector, scenario.id);
     // MiniMax-H3 / H3-Max reference mode bills owned reference-video seconds (Keyvo 2026-11-13), like Wan 3.
-    if (!['gemini-omni-flash', 'wan-3', 'wan-3-prime', 'kling-v4', 'kling-v4-flash', 'minimax-h3', 'minimax-h3-max'].includes(scenario.modelId)
+    if (!['gemini-omni-flash', 'wan-3', 'wan-3-prime', 'kling-v4', 'kling-v4-flash', 'minimax-h3', 'minimax-h3-max', 'happywan', 'happywan-prime'].includes(scenario.modelId)
       && !supportsSeedanceInputTariff(scenario.modelId,scenario.selector.mode,scenario.selector.billingInputType)) {
       const extra = { ...context, inputVideoDurationSec: 3.25 };
       assert.equal(project(extra).facts.vendorSubtotalExactCents, project(context).facts.vendorSubtotalExactCents);

@@ -70,27 +70,23 @@ test('marketing top navigation stays clean while Best-For links live inside drop
   assert.match(marketingDesktopNavSource, /font-semibold text-text-primary/);
 });
 
-test('public dropdowns limit launch badges to the eight promoted current models with none on comparisons', () => {
+test('model menus share the localized launch badges with none on comparisons', () => {
   const badgedEntries = Object.values(MARKETING_NAV_DROPDOWNS)
     .flatMap((dropdown) => dropdown?.items ?? [])
     .filter(({ badge }) => badge === 'new')
     .map(({ key }) => key);
 
-  // FLUX 3 Max is hidden by the Keyvo visibility policy. MiniMax-H3-Max is served again (MiniMax's own API).
-  // seedance-2-5-flash (upstream launch) is registry-only on Keyvo and not offered, so it carries no badge here.
+  // Upstream badges three launch models (HappyWan, Seedance 2.5 Flash, Kling 4.0 Flash). Keyvo offers no HappyWan
+  // and keeps Seedance 2.5 Flash's model page unpublished, so only Kling 4.0 Flash keeps its launch badge.
   assert.deepEqual(badgedEntries, [
     'kling-v4-flash',
-    'kling-v4',
-    'minimax-h3',
-    'minimax-h3-max',
-    'seedance-2-5',
-    'wan-3',
-    'wan-3-prime',
   ]);
+  assert.deepEqual(FOOTER_MODELS.filter(item => item.badge).map(item => item.key), badgedEntries);
 
   for (const [surface, source] of [
     ['marketing desktop', marketingDesktopNavSource],
     ['marketing mobile', marketingMobileMenuSource],
+    ['marketing footer', marketingFooterSource],
     ['workspace header desktop', headerBarSource],
     ['workspace header mobile', headerMobileMenuSource],
   ] as const) {
@@ -156,7 +152,6 @@ test('editorial navigation promotes current models and preserves comparisons wit
   );
   const expectedComparisons = [
     'kling-v4-vs-seedance-2-5',
-    'kling-v4-vs-wan-3-prime',
     'minimax-h3-vs-seedance-2-5',
   ]; // LTX, Veo and Seedance 2.0 comparisons are hidden by the Keyvo visibility policy (owner allowlist 2026-11-14)
   const actualComparisons = MARKETING_NAV_DROPDOWNS.compare?.items
@@ -219,7 +214,8 @@ test('examples navigation exposes discoverable families without promoting archiv
   const examplesDropdown = MARKETING_NAV_DROPDOWNS.examples;
   assert.equal(examplesDropdown?.desktopColumns, 2);
   // The Veo family is admin-tier on the owner allowlist (2026-11-14): customers never see it in navigation.
-  assert.deepEqual(examplesDropdown?.items.map((item) => item.key), ['all-examples', 'kling', 'seedance', 'wan', 'hailuo', 'happy-horse']);
+  // HappyWan and LTX are not in keyvo-visible-families.json, so they stay out of the Keyvo dropdown.
+  assert.deepEqual(examplesDropdown?.items.map((item) => item.key), ['all-examples', 'kling', 'seedance', 'wan', 'hailuo']);
   assert.equal(hrefPath(examplesDropdown?.items[0].href), '/examples');
   assert.equal(examplesDropdown?.allLinkInItems, true, 'the root gallery is a primary entry instead of a duplicate heading action');
   for (const locale of ['en', 'fr', 'es']) {
@@ -229,6 +225,8 @@ test('examples navigation exposes discoverable families without promoting archiv
   }
   const allEntries = [...examplesDropdown!.items, ...examplesDropdown!.sections!.flatMap(section => section.items)];
   assert.deepEqual(allEntries.map(item => item.key).sort(), ['all-examples','seedance','kling','wan','happy-horse','hailuo'].sort());
+  // Upstream lists grok and flux as sections; both families are outside keyvo-visible-families.json.
+  assert.equal(allEntries.some(item => ['grok', 'flux'].includes(item.key)), false, 'grok and flux are hidden on Keyvo');
   assert.equal(new Set(allEntries.map(item => item.key)).size, allEntries.length);
   assert.equal(allEntries.some(item => item.key === 'pika'), false);
   // Keyvo's visible families exclude Pika (config/keyvo-visible-families.json), so its family page is not published.
@@ -247,25 +245,18 @@ test('marketing footer projects the current bounded model menu instead of a seco
   assert.doesNotMatch(marketingFooterSource, /slug: 'wan-2-6'/);
 });
 
-test('marketing footer promotes Kling 4 while preserving the previous visible model links', () => {
-  // FLUX 3 Max, Veo 3.1 and LTX 2.5 Pro are hidden by the Keyvo visibility policy.
-  const preservedModelKeys = [
-    'minimax-h3', 'seedance-2-5', 'kling-3-pro',
-    'wan-3', 'wan-3-prime',
-  ];
-  // seedance-2-5-flash is registry-only on Keyvo (not in keyvo-model-allowlist.json), so the footer leads with Kling 4.
-  assert.deepEqual(FOOTER_MODELS.map(item => item.key), ['kling-v4', ...preservedModelKeys]);
-  assert.equal(FOOTER_MODELS.some(item => item.key === 'seedance-2-5-flash'), false);
-  assert.deepEqual(FOOTER_MODELS[0].href, {
+test('marketing footer leads with the Keyvo-offered launch models and keeps their capacities', () => {
+  // HappyWan, FLUX 3 Max, Veo 3.1 (admin tier), LTX 2.5 Pro and Seedance 2.5 Flash (page unpublished) are hidden on Keyvo.
+  // The footer is a select() over the Keyvo-filtered navigation projection, so only offered models survive.
+  assert.deepEqual(FOOTER_MODELS.map(item => item.key), [
+    'kling-v4-flash', 'kling-v4', 'minimax-h3', 'seedance-2-5', 'wan-3',
+  ]);
+  assert.equal(FOOTER_MODELS.some(item => item.key === 'happywan'), false);
+  assert.deepEqual(FOOTER_MODELS.find(item => item.key === 'kling-v4')?.href, {
     pathname: '/models/[slug]', params: { slug: 'kling-v4' },
   });
-  assert.deepEqual(
-    FOOTER_MODELS.slice(1),
-    preservedModelKeys.map(key => MARKETING_NAV_MODELS.find(item => item.key === key)),
-    'Existing labels and destinations remain intact and in the same order',
-  );
   assert.deepEqual(FOOTER_EXAMPLES.map(item => item.key), [
-    'kling', 'seedance', 'wan', 'hailuo', 'happy-horse',
+    'kling', 'seedance', 'wan', 'hailuo',
   ]);
 });
 

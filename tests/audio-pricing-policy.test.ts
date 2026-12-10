@@ -12,8 +12,8 @@ import { buildPricingAuditScenarios } from '../frontend/src/lib/pricing-audit/sc
 
 const cases: Array<[string, AudioPricingInput, number]> = [
   ['shortest SFX', { pack: 'sfx_only', durationSec: 3 }, 5],
-  ['ten-second SFX', { pack: 'sfx_only', durationSec: 10 }, 5],
-  ['longest SFX', { pack: 'sfx_only', durationSec: 30 }, 10],
+  ['ten-second SFX', { pack: 'sfx_only', durationSec: 10 }, 10],
+  ['longest SFX', { pack: 'sfx_only', durationSec: 30 }, 20],
   ['instrumental clip', { pack: 'music_only', durationSec: 30, musicModel: 'clip' }, 15],
   ['long instrumental', { pack: 'music_only', durationSec: 120, musicModel: 'pro' }, 25],
   ['song', { pack: 'song', durationSec: 3 }, 45],
@@ -26,9 +26,11 @@ const cases: Array<[string, AudioPricingInput, number]> = [
   ['after threshold', { pack: 'voice_only', voiceModel: 'minimax', script: 'a'.repeat(501), durationSec: 20 }, 2],
   ['exact fractional Seed cost', { pack: 'voice_only', voiceModel: 'seed', script: 'Reference narration', durationSec: 21 }, 4],
   ['one minute Seed', { pack: 'voice_only', voiceModel: 'seed', durationSec: 60 }, 10],
-  ['video sound only', { pack: 'cinematic', durationSec: 10, musicEnabled: false }, 30],
+  ['video sound only, eight seconds', { pack: 'cinematic', durationSec: 8, musicEnabled: false }, 40],
+  ['video sound only, ten seconds', { pack: 'cinematic', durationSec: 10, musicEnabled: false }, 45],
   // The fal stem mix keeps the 3x audio margin; its Seed voice component now costs the CNY 1.00/min list.
-  ['combined stems round only once', { pack: 'cinematic_voice', durationSec: 10, musicEnabled: true }, 50],
+  // 2026-12-14 upstream Mirelo SFX 2.0 rate (1.5 cents/s) raises this 10-second mix by 15 cents (50 -> 65).
+  ['combined stems round only once', { pack: 'cinematic_voice', durationSec: 10, musicEnabled: true }, 65],
 ];
 for (const [label, input, expected] of cases) test(`Audio canonical price: ${label}`, async () => {
   const browser = quotePublicAudioPricingSnapshot(input);

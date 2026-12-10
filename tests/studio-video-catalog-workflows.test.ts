@@ -20,7 +20,7 @@ import {toolAssetRefSchema,type ToolAssetRef} from '../frontend/src/lib/toolbox/
 import {isWorkspaceModelCertifiedForBlock} from '../frontend/app/(core)/(workspace)/app/studio/_shared/_lib/models/workspace-model-certification';
 import {resolveStudioMedia} from '../frontend/src/server/studio/media-resolver';
 import {projectAgentModelModeDetails} from '../frontend/src/server/agent-api/model-details';
-import {workflowCatalog,workflowAction,workflowInput,workflowActor,workflowReference,workflowResolved,workflowLumaSource,workflowLumaSourceRow,workflowDraftSource} from './helpers/studio-video-workflow-fixtures';
+import {workflowCatalog,workflowAction,workflowInput,workflowActor,workflowReference,workflowResolved,workflowLumaSource,workflowLumaSourceRow,workflowDraftSource,workflowHappyWanMedia} from './helpers/studio-video-workflow-fixtures';
 
 const actor={authMethod:'studio-session' as const,userId:'workflow-owner',projectId:'workflow-project',clientId:null};
 const entries=listFalEngines();
@@ -50,8 +50,8 @@ test('Studio video discovery retains every executable public transport-neutral t
   for(const id of studioUncertified){assert.ok(canonical.some(e=>e.engine.id===id),id);assert.equal(studio.some(e=>e.engine.id===id),false,id);}
   assert.deepEqual(studio.map(e=>[e.engine.id,e.publicModes]),canonical.filter(e=>!studioUncertified.includes(e.engine.id)).map(e=>[e.engine.id,e.publicModes]));
   // -8: Keyvo took Wan 2.6, Kling 2.5 Turbo and Kling 2.6 Pro offline (no mainland route, 2026-11-13).
-  // Upstream 154 = every published tuple after Pika retirement and Flash addition; the Keyvo base is the 154 minus the -4 and -8 below.
-  assert.equal(studio.reduce((count,entry)=>count+entry.publicModes.length,0),154-4-8,'Conversation qualification preserves every proven public tuple.');
+  // Upstream 164 = every published tuple after Pika retirement and the Flash and HappyWan additions; the Keyvo base is the 164 minus the -4 and -8 below.
+  assert.equal(studio.reduce((count,entry)=>count+entry.publicModes.length,0),164-4-8,'Conversation qualification preserves every proven public tuple.');
   for(const id of ['wan-2-6','kling-2-5-turbo','kling-2-6-pro'])assert.equal(studio.some(e=>e.engine.id===id),false,id);
   // -4: Keyvo retired HappyHorse 1.0 (t2v/i2v/ref2v/v2v) from the app. MiniMax-H3-Max is published again (MiniMax's own
   // API); this catalogue treats every mode as executable, while Keyvo's runtime executes its v2v Recast/Relight only on Fal.
@@ -110,6 +110,7 @@ test('every certified video tuple preserves its authored request and provider me
   for(const candidate of catalog)for(const mode of candidate.publicModes)await t.test(candidate.engine.id+' '+mode,async()=>{
     const action=workflowAction(candidate,mode);
     const request=await studioMediaRequest(workflowActor,action,workflowInput,factories,true,{prepareFluxDraftSource:async()=>workflowDraftSource,resolveFluxDraftSource:async()=>workflowDraftSource,
+      happyWanMedia:workflowHappyWanMedia,
       inspectFluxLtxSource:async()=>({...workflowReference('video','source'),sourceSha256:'a'.repeat(64)}) as never,
       inspectH3Source:async()=>({...workflowReference('video','source'),sourceSha256:'a'.repeat(64),fps:24}) as never,
       lumaSourceExecutor:{query:async(sql,params)=>{

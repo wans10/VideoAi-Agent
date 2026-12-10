@@ -1,3 +1,4 @@
+import { jobMediaReadAccessFields } from '@/lib/library-media-access';
 import { isKlingV4FalQueueEngineId } from '@/lib/kling-v4-family';
 import { useWorkspaceActiveDraft } from './useWorkspaceActiveDraft';
 import { useWorkspaceRequestedPrompt } from './useWorkspaceRequestedPrompt';
@@ -535,6 +536,7 @@ export function useWorkspaceDraftHydration({
     setSelectedPreview({
       id: latestJobWithMedia.jobId,
       videoUrl: latestJobWithMedia.videoUrl ?? undefined,
+      mediaReadAccess: jobMediaReadAccessFields(latestJobWithMedia),
       previewVideoUrl: latestJobWithMedia.previewVideoUrl ?? undefined,
       playbackVideoUrl: latestJobWithMedia.playbackVideoUrl ?? undefined,
       lastFrameUrl: latestJobWithMedia.lastFrameUrl ?? undefined,

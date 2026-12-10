@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { startDisposablePostgres } from './helpers/disposable-postgres';
 import { marketingVideoReader } from '../frontend/server/marketing-media/public-read';
+import { readPublicMarketingWatchReferences, recordedMarketingWatchRecipe } from '../frontend/server/marketing-media/public-watch-references';
 import { readLegacyPlaylistVideos } from '../frontend/server/playlists/legacy-video-reader';
 import {
   BASE_SELECT,
@@ -39,6 +40,10 @@ test('public read overlay preserves page IDs, eligibility, settings and dimensio
     );
     await executor.query(readFileSync('neon/migrations/78_marketing_media.sql', 'utf8'));
     const [original] = await executor.query<any>('SELECT to_jsonb(app_jobs) AS job FROM app_jobs');
+    const copyId = 'abcd1234-9a9a-4567-8123-aabbccddeeff';
+    const copiedKey = 'marketing-media/' + copyId + '/reference.mp4';
+    const copiedUrl = 'https://media.example/' + copiedKey;
+    const unlistedUrl = 'https://media.example/unlisted.mp4';
     const snapshot = {
       schemaVersion: 1,
       surface: 'video',
@@ -49,26 +54,37 @@ test('public read overlay preserves page IDs, eligibility, settings and dimensio
       negativePrompt: 'no blur',
       core: { durationSec: 5, resolution: '1080p', fps: 24, aspectRatio: '9:16' },
       advanced: { seed: 42, extraInputValues: { strength: 0.7 } },
-      refs: { videoUrls: ['https://media.example/marketing-media/reference.mp4'] },
+      refs: { videoUrls: [copiedUrl], inputs: [
+        { slotId: 'video_url', kind: 'video', url: copiedUrl },
+        { slotId: 'reference_video_urls', kind: 'video', url: unlistedUrl },
+        { slotId: 'reference_video_urls', kind: 'video', url: copiedUrl + '?token=private' },
+        { slotId: 'reference_image_urls', kind: 'image', url: copiedUrl },
+      ] },
     };
+    const originalUrl = `https://media.example/marketing-media/${copyId}/${'a'.repeat(64)}.mp4`;
+    const hoverUrl = `https://media.example/marketing-media/${copyId}/hover-v1/${'b'.repeat(64)}.mp4`;
     const publication = {
       ...original.job,
       user_id: null,
-      video_url: 'https://media.example/marketing-media/original.mp4',
+      video_url: originalUrl,
+      hover_preview: { sourceUrl: originalUrl, url: hoverUrl },
       thumb_url: 'https://media.example/marketing-media/poster.jpg',
       settings_snapshot: snapshot,
       marketing_output_width: 1080,
       marketing_output_height: 1920,
     };
     await executor.query(
-      `INSERT INTO marketing_media(video_id,copy_id,state,source_user_id,source_fingerprint,source_snapshot,source_record,publication,recreation_snapshot,attempt_id,copied_by)
-   VALUES('stable-page',gen_random_uuid(),'ready','owner','fingerprint',$1,'{}',$2,$1,gen_random_uuid(),'admin')`,
-      [JSON.stringify(snapshot), JSON.stringify(publication)],
+      `INSERT INTO marketing_media(video_id,copy_id,state,source_user_id,source_fingerprint,source_snapshot,source_record,publication,recreation_snapshot,attempt_id,copied_by,files)
+   VALUES('stable-page',$3,'ready','owner','fingerprint',$1,'{}',$2,$1,gen_random_uuid(),'admin',$4)`,
+      [JSON.stringify(snapshot), JSON.stringify(publication), copyId, JSON.stringify([{ url: copiedUrl, key: copiedKey, mime: 'video/mp4' }])],
     );
     const reader = marketingVideoReader(executor, true);
     const rows = await reader.query<VideoRow>(`${BASE_SELECT} WHERE ${PUBLIC_VIDEO_SOURCE_ELIGIBILITY}`);
     assert.equal(rows.length, 1, 'one publication, no duplicate in a gallery');
-    assert.equal(rows[0].video_url, 'https://media.example/marketing-media/original.mp4');
+    assert.equal(rows[0].video_url, originalUrl);
+    assert.equal(mapGalleryVideoRow(rows[0]).hoverPreviewVideoUrl, hoverUrl);
+    assert.equal(mapGalleryVideoRow({ ...rows[0], video_url: originalUrl.replace(/a\.mp4$/, 'c.mp4') }).hoverPreviewVideoUrl, undefined);
+    assert.equal(mapGalleryVideoRow({ ...rows[0], visibility: 'private' }).hoverPreviewVideoUrl, undefined);
     assert.equal(rows[0].generation_mode, 'v2v', 'public copies retain their recorded mode without the full recipe');
     assert.equal(rows[0].recreation_snapshot, undefined, 'gallery reads must not transport the complete reuse recipe');
     const previousFlag = process.env.MARKETING_MEDIA_ENABLED;
@@ -76,6 +92,7 @@ test('public read overlay preserves page IDs, eligibility, settings and dimensio
     try {
       const playlist = await readLegacyPlaylistVideos({ slug: 'marketing-fixture' }, executor);
       assert.equal(playlist[0].id, 'stable-page');
+      assert.equal(playlist[0].hoverPreviewVideoUrl, hoverUrl);
       assert.equal(playlist[0].recreationSnapshot, undefined, 'direct playlist cards also omit the full recipe');
       await executor.query(`
         INSERT INTO app_jobs(job_id,user_id,engine_id,engine_label,prompt,video_url,thumb_url,status,surface,visibility,indexable,duration_sec,created_at)
@@ -106,6 +123,13 @@ test('public read overlay preserves page IDs, eligibility, settings and dimensio
     assert.equal(video.indexable, true);
     assert.equal(video.visibility, 'public');
     assert.deepEqual([video.outputWidth, video.outputHeight], [1080, 1920]);
+    const recorded = recordedMarketingWatchRecipe(video);
+    assert.ok(recorded);
+    assert.deepEqual(await readPublicMarketingWatchReferences(video, recorded, executor), [
+      { key: 'recorded-input-0', label: 'Source video', alt: 'Source video', url: copiedUrl, kind: 'video' },
+    ]);
+    assert.deepEqual(await readPublicMarketingWatchReferences({ ...video, visibility: 'private' }, recorded, executor), []);
+    assert.deepEqual(await readPublicMarketingWatchReferences({ ...video, videoUrl: unlistedUrl }, recorded, executor), []);
     const hydrated = buildVideoSettingsSnapshotFromSharedVideo(video as SharedVideoPreview);
     assert.deepEqual(hydrated, snapshot, 'the original generation settings replace the old derived t2v fallback');
     const [reuseRow] = await reader.query<VideoRow>(`${BASE_SELECT_FOR_REUSE} WHERE job_id=$1`, ['stable-page']);

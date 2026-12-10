@@ -1,8 +1,9 @@
+import { ADMIN_TIME_ZONE } from '@/lib/admin/reporting-window';
 import type { DeltaSnapshot, SmallStat } from './insights-types';
 
-const dayFormatter = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric' });
-const monthFormatter = new Intl.DateTimeFormat('en-US', { month: 'short', year: 'numeric' });
-const fullDateFormatter = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+const dayFormatter = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', timeZone: ADMIN_TIME_ZONE });
+const monthFormatter = new Intl.DateTimeFormat('en-US', { month: 'short', year: 'numeric', timeZone: ADMIN_TIME_ZONE });
+const fullDateFormatter = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: ADMIN_TIME_ZONE });
 const currencyFormatter = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
 const preciseCurrencyFormatter = new Intl.NumberFormat('en-US', {
   style: 'currency',
@@ -75,13 +76,14 @@ export function resolveDeltaTone(delta: DeltaSnapshot, positiveIsGood = true): S
 }
 
 export function formatCurrency(amount: number, options?: { precise?: boolean }) {
-  if (options?.precise) {
+  if (options?.precise ?? !Number.isInteger(amount)) {
     return preciseCurrencyFormatter.format(amount);
   }
   return currencyFormatter.format(amount);
 }
 
-export function formatSignedCurrency(amount: number) {
+export function formatSignedCurrency(amount: number | null) {
+  if (amount === null) return 'Unavailable';
   if (!Number.isFinite(amount)) {
     return '$0';
   }
@@ -96,8 +98,8 @@ export function formatAverageTicket(totals: { amountUsd: number; count: number }
   return formatCurrency(totals.amountUsd / totals.count, { precise: true });
 }
 
-export function formatNumber(value: number) {
-  return numberFormatter.format(value);
+export function formatNumber(value: number | null) {
+  return value === null ? 'Unavailable' : numberFormatter.format(value);
 }
 
 export function formatCompactNumber(value: number) {
@@ -118,7 +120,8 @@ export function formatAxisCurrency(value: number) {
   return `$${value.toFixed(1)}`;
 }
 
-export function formatPercent(value: number) {
+export function formatPercent(value: number | null) {
+  if (value === null) return 'Unavailable';
   if (!Number.isFinite(value)) {
     return '0%';
   }

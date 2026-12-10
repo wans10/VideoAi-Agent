@@ -14,6 +14,7 @@ import finalMedia from '../frontend/config/model-cinematic-final-media.json';
 import startFrames from '../frontend/config/model-cinematic-start-frames.json';
 import publicProofs from '../frontend/config/model-cinematic-public-proofs.json';
 import heroDisplays from '../frontend/config/model-cinematic-hero-displays.json';
+import nanoBanana3EditorialImages from '../frontend/config/nano-banana-3-editorial-images.json';
 import klingEditorialImages from '../frontend/config/model-kling-image-v4-editorial-images.json';
 import { parseSeedreamEditorialImages } from '../frontend/lib/seedream-editorial-images';
 import { mergeEngineLocalizedContent } from '../frontend/lib/models/i18n-normalization';
@@ -352,7 +353,8 @@ test('originals and displays retain measured geometry, immutable hashes and real
 });
 
 test('responsive cinematic hero displays retain their exact sources and immutable geometry', async () => {
-  const originals = [flashHero, ...parseSeedreamEditorialImages(seedreamRecords), ...startFrames, ...publicProofs, ...klingEditorialImages];
+  const originals = [flashHero, ...parseSeedreamEditorialImages(seedreamRecords), ...startFrames,
+    ...publicProofs, ...klingEditorialImages, ...nanoBanana3EditorialImages];
   for (const asset of heroDisplays.assets) {
     assert.equal(asset.originalSha256, originals.find(original => original.id === asset.id)?.original.sha256);
     assert.equal(asset.desktop.length, 3);
@@ -365,7 +367,9 @@ test('responsive cinematic hero displays retain their exact sources and immutabl
       assert.equal(meta.width, file.width);
       assert.equal(meta.height, file.height);
     }
-    assert.ok(asset.mobile.every(file => Math.abs(file.width / file.height - asset.crop.width / asset.crop.height) < 0.002));
+    for (const file of asset.mobile) {
+      assert.equal(file.height, Math.round(file.width * asset.crop.height / asset.crop.width), file.url);
+    }
   }
 });
 
@@ -415,7 +419,7 @@ test('cinematic pilots own a separate composition while the legacy model rendere
   const source = (name: string) => readFileSync(root + name, 'utf8');
   const layout = source('MarketingModelPageLayout.tsx');
   const renderer = source('ModelCinematicPage.tsx');
-  assert.match(layout, /if \(cinematic && templateData\) return <ModelCinematicPage/);
+  assert.match(layout, /if \(cinematic && templateData\) \{[\s\S]*?return <ModelCinematicPage/);
   assert.match(layout, /<ModelCurrentDetails/);
   assert.doesNotMatch(source('ModelExamplesSection.tsx'), /[Cc]inematic/);
   assert.doesNotMatch(renderer, /ModelPageContentSections|ModelCurrentDetails|ModelDecisionHeroSection|container-page|model-editorial/);

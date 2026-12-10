@@ -129,7 +129,7 @@ function loadGenericMetadataFallbacks(locale: (typeof LOCALES)[number]): Record<
 
 test('comparison documents are dynamically discovered with unique identities and required locales', () => {
   const files = contentFiles();
-  assert.equal(files.length, 79); // Includes six fully localized Seedance 2.5 Flash comparisons.
+  assert.equal(files.length, 84); // Includes five HappyWan comparisons (en/fr/es only; hidden on Keyvo).
   const identities = new Set<string>();
 
   for (const fileName of files) {
@@ -137,7 +137,8 @@ test('comparison documents are dynamically discovered with unique identities and
     assert.equal(document.slug, fileName.slice(0, -'.json'.length));
     assert.deepEqual(
       Object.keys(document).sort(),
-      ['en', 'es', 'fr', 'slug', 'zh'],
+      // Upstream ships its HappyWan comparisons without zh; Keyvo does not publish comparisons toward models it does not offer.
+      comparisonInvolvesHiddenModel(document.slug) && !('zh' in document) ? ['en', 'es', 'fr', 'slug'] : ['en', 'es', 'fr', 'slug', 'zh'],
     );
     assert.equal(identities.has(document.slug), false, `duplicate comparison identity ${document.slug}`);
     identities.add(document.slug);

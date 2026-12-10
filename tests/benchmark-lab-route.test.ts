@@ -277,7 +277,11 @@ test('page builder preserves Seedance 2.5 model guide as the public source for i
   // Keyvo does not offer the Dreamina mini route, so its public spec row is absent.
   assert.equal(dreamina, undefined);
   const modelGuide = 'https://docs.byteplus.com/en/docs/ModelArk/seedance-2-5';
-  assert.deepEqual(seedanceSource?.sources, [modelGuide, 'https://docs.byteplus.com/en/docs/ModelArk/create-video-generation-task-api']);
+  assert.deepEqual(seedanceSource?.sources, [
+    modelGuide,
+    'https://docs.byteplus.com/en/docs/ModelArk/create-video-generation-task-api',
+    'https://seed.bytedance.com/en/blog/one-take-creation-flexible-referencing-introducing-seedance-2-5',
+  ]);
   assert.equal(seedanceSource?.provenance?.basis, 'maxvideoai-release-candidate-contract');
   assert.equal(seedance?.sourceKind, 'external');
   assert.equal(seedance?.sourceUrl, modelGuide);
@@ -287,6 +291,7 @@ test('page builder preserves Seedance 2.5 model guide as the public source for i
     /dreamina-seedance-2-5-260628|console\.byteplus\.com/i
   );
   assert.ok(pageData.specs.every((row) => row.sourceUrl == null || /^https?:\/\//.test(row.sourceUrl)));
+  assert.doesNotMatch(JSON.stringify(pageData.specs), /\/\/(?:[^/]+\.)?fal\.(?:ai|media|run)\//i);
 
   const localizedLabels = {
     en: ['Keyvo production route contract', 'Generic API mechanics'],
@@ -304,6 +309,16 @@ test('page builder preserves Seedance 2.5 model guide as the public source for i
   assert.match(specsTableSource, /row\.sourceKind === 'route-contract'/);
   assert.match(specsTableSource, /copy\.specs\.routeContract/);
   assert.match(specsTableSource, /copy\.specs\.apiMechanics/);
+});
+
+test('HappyWan launch reviews stay out of the Keyvo benchmark scoreboard', async () => {
+  const staticData = await loadBenchmarkLabStaticData();
+  const page = buildBenchmarkPageData(staticData, { status: 'unavailable', windowDays: 30, asOf: null, rows: [] });
+  // Upstream publishes shared 9.3 launch scores for HappyWan and HappyWan Prime. Keyvo does not offer either model,
+  // so the visibility-filtered scoreboard carries no launch review rows.
+  assert.deepEqual(page.launchScores, []);
+  assert.equal(page.scores.find(row => row.modelSlug === 'seedance-2-5')?.overall, 9.1);
+  assert.ok(page.scores.every(row => !row.launchReview));
 });
 
 test('specification rows and localized tables include release information with a missing-value dash', async () => {
@@ -383,7 +398,7 @@ test('benchmark lab presentation stays split into focused server components', ()
   assert.match(scoreTable, /overflow-x-auto/);
   assert.match(specsTable, /overflow-x-auto/);
   assert.match(scoreTable, /role="region"/);
-  assert.match(scoreTable, /aria-label=\{copy\.scores\.title\}/);
+  assert.match(scoreTable, /aria-label=\{tableTitle\}/);
   assert.match(scoreTable, /tabIndex=\{0\}/);
   assert.match(scoreTable, /focus-visible:ring-2/);
   assert.match(specsTable, /role="region"/);

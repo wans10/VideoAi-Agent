@@ -25,11 +25,11 @@ function readDocument(locale: (typeof LOCALES)[number], slug: string) {
   };
 }
 
-test('all fourteen published image models own localized decision content', () => {
+test('all fifteen published image models own localized decision content', () => {
   // Upstream publishes its image model pages minus Seedream 5.0 Lite (retired by Keyvo, owner decision 2026-11-11). Keyvo
   // keeps the Seedream 5.0 Flash and Seedream 5.5 model pages unpublished (offered in the app only, no zh content;
-  // 2026-11-22 decisions), so 13 remain published; the 2026-12 upstream sync adds Kling Image 4.0 (kling-image-v4): 14.
-  assert.equal(IMAGE_SLUGS.length, 14);
+  // 2026-11-22 decisions), so 13 remain published; the 2026-12 upstream sync adds Kling Image 4.0 (kling-image-v4) and the 2026-12-10 sync adds Nano Banana 3 (registry-published; hidden on Keyvo's app surfaces): 15.
+  assert.equal(IMAGE_SLUGS.length, 15);
   assert.ok(IMAGE_SLUGS.includes('kling-image-v4'));
   assert.equal(IMAGE_SLUGS.includes('seedream'), false);
   assert.equal(IMAGE_SLUGS.includes('seedream-5-5'), false);

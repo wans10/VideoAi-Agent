@@ -90,9 +90,9 @@ const CAPABILITY_COPY: Record<string, { fr?: string; es?: string; zh?: string }>
   'up to 10 references for edit workflows': { zh: '编辑工作流最多 10 张参考图' },
   'up to 5 audio references; 15s combined; audio-only supported': { zh: '最多 5 个音频参考；总计 15 秒；支持纯音频参考' },
   'document or public webpage url; mutually exclusive': { zh: '文档或公开网页链接；二者只能选其一' },
-  'opening image only; no end frame': { zh: '仅支持首帧图；不支持尾帧' },
-  'up to 5 reference videos; 20s combined with video subjects': { zh: '最多 5 个参考视频；与视频主体合计 20 秒' },
-  'prompt-based camera and cuts; no structured shot fields': { zh: '基于提示词控制运镜与剪辑；无结构化镜头字段' },
+  'opening image only; no end frame': { fr: 'Image de départ uniquement', es: 'Solo imagen inicial', zh: '仅支持首帧图；不支持尾帧' },
+  'up to 5 reference videos; 20s combined with video subjects': { fr: 'Jusqu’à 5 vidéos de référence, 20 s au total avec les sujets vidéo', es: 'Hasta 5 vídeos de referencia, 20 s en total con los sujetos de vídeo', zh: '最多 5 个参考视频；与视频主体合计 20 秒' },
+  'prompt-based camera and cuts; no structured shot fields': { fr: 'Caméra et coupes guidées par le prompt', es: 'Cámara y cortes guiados por el prompt', zh: '基于提示词控制运镜与剪辑；无结构化镜头字段' },
   'supported in current omni 1.1 route': { fr: 'Pris en charge avec Omni 1.1 sur Keyvo', es: 'Compatible con Omni 1.1 en Keyvo', zh: 'Omni 1.1 当前路线支持' },
 };
 

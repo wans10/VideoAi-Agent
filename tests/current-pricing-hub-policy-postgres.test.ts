@@ -49,16 +49,24 @@ const nano21Inputs: PublicModelQuoteInput[] = [
 ];
 // Keyvo sells Kling 4.0 at 720p/1080p only (the native 4K tier is hidden), so upstream's kling-v4 10s 4K input is not
 // quoted here; the collector below still catches it, so a reappearing 4K quote fails the deepEqual.
+const nano3Inputs: PublicModelQuoteInput[] = [
+  { modelId: 'nano-banana-3', mode: 't2i', durationSec: 1, resolution: '1k', quantity: 1 },
+  { modelId: 'nano-banana-3', mode: 't2i', durationSec: 1, resolution: '4k', quantity: 1 },
+];
 const klingLaunchInputs: PublicModelQuoteInput[] = [
   { modelId: 'kling-image-v4', mode: 't2i', durationSec: 1, resolution: '2K', quantity: 1 },
   { modelId: 'kling-image-v4', mode: 't2i', durationSec: 1, resolution: '8K', quantity: 1 },
 ];
-// Each new Kling scenario (Kling Image V4 2K/8K) adds one attempt and one transaction on top of the
-// Keyvo baseline above (138 / 132). Upstream's H3 base presets now reach their zero-extra-reference tariff: Keyvo removed
-// H3 4K, so only the existing 768P attempt becomes a transaction (+0 attempts, +1 transaction).
+const happyWanPresetInputs: PublicModelQuoteInput[] = ['happywan', 'happywan-prime'].flatMap(modelId =>
+  ([[10, '720p', false], [5, '720p', false], [8, '1080p', false], [10, '1080p', false], [10, '1080p', true]] as const)
+    .map(([durationSec, resolution, audio]) => ({ modelId, mode: 't2v', durationSec, resolution, audio })),
+);
+// Every new launch preset adds one attempt and its own tariff transaction. Keyvo's H3 base presets keep only 768P
+// (its 4K tier is removed), so only that existing attempt becomes a transaction (+0 attempts, +1 transaction).
+const launchPresetCount = nano3Inputs.length + klingLaunchInputs.length + happyWanPresetInputs.length;
 const h3BaseResolutions = ['768P'];
-const MODEL_QUOTES = 138 + klingLaunchInputs.length;
-const TRANSACTIONS = 132 + klingLaunchInputs.length + h3BaseResolutions.length;
+const MODEL_QUOTES = 138 + launchPresetCount;
+const TRANSACTIONS = 132 + launchPresetCount + h3BaseResolutions.length;
 const actor = '11111111-1111-4111-8111-111111111111';
 const miniAmount = (data: Awaited<ReturnType<typeof buildCurrentPricingHubData>>) =>
   data.video.rows.find(row => row.id === miniInput.modelId)!.quotes['5s-720p'].amountCents;
@@ -113,9 +121,11 @@ test('default Pricing shares one successful policy read while preserving every i
       let attempts = 0;
       const maxInputs: PublicModelQuoteInput[] = [];
       const nativeInputs: PublicModelQuoteInput[] = [];
+      const nano3QuoteInputs: PublicModelQuoteInput[] = [];
       const launchInputs: PublicModelQuoteInput[] = [];
       const removedInputs: PublicModelQuoteInput[] = [];
       const klingInputs: PublicModelQuoteInput[] = [];
+      const happyWanInputs: PublicModelQuoteInput[] = [];
       const h3Inputs: PublicModelQuoteInput[] = [];
       const baseline = await buildCurrentPricingHubData(locale, async input => {
         attempts++;
@@ -123,7 +133,9 @@ test('default Pricing shares one successful policy read while preserving every i
           || (input.modelId === 'minimax-h3' && input.resolution.toLowerCase() === '4k')) removedInputs.push(input);
         if (input.modelId === 'minimax-h3') h3Inputs.push(input);
         if (input.modelId === 'flux-3-max') maxInputs.push(input);
+        if (input.modelId === 'happywan' || input.modelId === 'happywan-prime') happyWanInputs.push(input);
         if (input.modelId === 'nano-banana-2-1') nativeInputs.push(input);
+        if (input.modelId === 'nano-banana-3') nano3QuoteInputs.push(input);
         if (input.modelId === 'kling-image-v4' || (input.modelId === 'kling-v4' && input.resolution === '4k')) {
           klingInputs.push(input);
         }
@@ -135,7 +147,16 @@ test('default Pricing shares one successful policy read while preserving every i
       assert.deepEqual(removedInputs, [], 'retired models and the removed H3 4K tier are no longer quoted');
       assert.deepEqual(maxInputs, flux3MaxInputs);
       assert.deepEqual(nativeInputs, nano21Inputs);
+      assert.deepEqual(nano3QuoteInputs, nano3Inputs);
+      assert.deepEqual(nano3QuoteInputs.map(input => resolvePublicModelScenario(input)?.id), [
+        'engineId=nano-banana-3|mode=t2i|resolution=1K|durationSec=1',
+        'engineId=nano-banana-3|mode=t2i|resolution=4K|durationSec=1',
+      ]);
       assert.deepEqual(klingInputs, klingLaunchInputs);
+      assert.deepEqual(happyWanInputs, happyWanPresetInputs);
+      assert.deepEqual(happyWanInputs.map(input => resolvePublicModelScenario(input)?.selector), happyWanPresetInputs.map(input => ({
+        engineId: input.modelId, mode: 't2v', resolution: input.resolution, durationSec: String(input.durationSec),
+      })));
       assert.deepEqual(h3Inputs.map(input => resolvePublicModelScenario(input)?.selector), h3BaseResolutions.map(resolution => ({
         engineId: 'minimax-h3', mode: 't2v', durationSec: '10', resolution, referenceImageCount: '0',
       })));
@@ -163,8 +184,8 @@ test('default Pricing shares one successful policy read while preserving every i
       // Five Max inputs add five independent transactions, even when audio shares a tariff selector.
       // The two Nano21 reads and the launch reads keep independent transactions. Five inputs (four Qwen, one LTX-2.5 Fast)
       // have no public tariff scenario: attempts = MODEL_QUOTES, transactions = TRANSACTIONS.
-      assert.equal(MODEL_QUOTES, 140);
-      assert.equal(TRANSACTIONS, 135);
+      assert.equal(MODEL_QUOTES, 152);
+      assert.equal(TRANSACTIONS, 147);
       assert.equal(attempts, MODEL_QUOTES);
       assert.deepEqual(observe.counts, { policy: TRANSACTIONS, begin: TRANSACTIONS, state: TRANSACTIONS, selected: TRANSACTIONS,
         commit: TRANSACTIONS, rollback: 0, other: 0 });

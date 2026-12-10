@@ -1,6 +1,8 @@
 import { isSeedance25EngineId } from '@/lib/seedance-model-variants';
 import { isKlingImageV4EngineId, klingImageV4ReferenceFailure } from '@/lib/image/kling-image-v4';
+import { NANO_BANANA_3_ENGINE_ID, NANO_BANANA_3_MAX_REFERENCE_BYTES } from '@/lib/image/nano-banana-3';
 import { isKlingV4FalQueueEngineId } from '@/lib/kling-v4-family';
+import { isHappyWanEngineId } from '@/lib/happywan';
 import { resolveMediaFieldMinDuration } from '@/lib/media-field-constraints';
 import { isWan3EngineId } from '@/lib/wan3-pricing';
 import { getWanReferenceValidationMessage } from '@/lib/wan-image-failure-messages';
@@ -8,6 +10,10 @@ import { hasPromptDirectedNativeAudio } from '@/lib/prompt-directed-audio';
 import { gptImage26ReferenceFailure, isGptImage26EngineId } from '@/lib/image/gptImage26';
 import { isFluxLtxSourceOperation } from '@/lib/flux-ltx-operations';
 import { isH3SourceOperation } from '@/lib/h3-source-operations';
+import { generationIssues } from '@/lib/generation-issue-guidance';
+import { hasOnlyH3MaxStartOrEndFrames } from '@/lib/h3-reference-controls';
+import { isImageToVideoWithoutReferences } from '@/lib/video-image-intent';
+import { LumaAgentsError } from '@/server/video-providers/luma-agents/errors';
 import { validateLumaCanonicalShape } from './generation-luma-shape';
 import { validateOwnedKlingElements, isElementReference } from '@/lib/kling-owned-elements';
 import { resolveVideoOperationEngine, validateKlingEditSourceDimensions } from '@/lib/video-operation';
@@ -41,6 +47,7 @@ import type {
 } from './generation-types';
 import type { AgentPublicGenerationEngine } from './model-catalog';
 import type { ResolvedReference } from './reference-types';
+import { isNanoBanana3OwnedReferenceMimeType } from './reference-media-policy';
 import { toEngineGenerationMode } from './generation-mode-aliases';
 import {
   getVideoSchemaControlConstraintViolation,
@@ -138,6 +145,7 @@ export type ReferenceConstraintFailure =
   | 'duration_unverified'
   | 'duration_unsupported'
   | 'combined_duration_exceeded'
+  | 'video_frame_rate_unsupported'
   | 'size_exceeded'
   | 'format_unsupported'
   | 'image_aspect_ratio_unsupported'
@@ -244,6 +252,7 @@ function validateVideoModeCaps(
 ): void {
   if ((request.operation === 'kling-edit' || isH3SourceOperation(request.operation) || isFluxLtxSourceOperation(request.operation)) && (request.settings.durationSec !== undefined || request.settings.durationOption !== undefined)) fail('durationSec');
   const duration = request.settings.durationSec;
+  if (isHappyWanEngineId(request.engineId) && request.mode === 'v2v' && duration !== undefined) fail('durationSec');
   if (request.settings.durationOption !== undefined && (request.settings.durationOption !== 'auto'
     || !seedanceAutomaticDurationBounds(candidate.engine.id) || !caps.duration || !('options' in caps.duration)
     || !caps.duration.options.includes('auto'))) fail('durationOption');
@@ -544,6 +553,7 @@ function validateVideoExecutionConstraints(
   request: CanonicalGenerationRequest,
   candidate: AgentPublicGenerationEngine,
   options: GenerationCapabilityValidationOptions,
+  settingsOnly = false,
 ): void {
   const payload = buildProviderConstraintPayload(request, candidate, options);
   // Asset modality is unavailable during initial canonical ingress. Keep all other
@@ -558,7 +568,12 @@ function validateVideoExecutionConstraints(
     normalizedMode: toEngineGenerationMode(request.engineId, request.mode),
     payload,
   });
-  if (!provider.ok) fail(provider.error.field ?? 'settings');
+  if (!provider.ok) {
+    const field = provider.error.field;
+    if (!settingsOnly || (field && Object.hasOwn(payload, field) && payload[field] !== undefined)) {
+      fail(field ?? 'settings');
+    }
+  }
   const controls = validateProviderControls(payload);
   if (!controls.ok) fail(controls.error.field ?? 'settings');
 }
@@ -678,7 +693,7 @@ function fieldIdsForRole(
   }
   if (request.mode === 'extend') {
     if (role === 'source') return ['extension_source_videos', 'video_urls', 'video_url'];
-    return role === 'reference' ? ['reference_image_urls', 'image_urls', 'reference_audio_urls', 'audio_urls'] : [];
+    return role === 'reference' ? ['reference_image_urls', 'image_urls', 'reference_video_urls', 'reference_audio_urls', 'audio_urls'] : [];
   }
   if (request.mode === 'a2v') {
     if (role === 'source') return ['audio_url'];
@@ -836,6 +851,14 @@ function validateTrustedReferenceDuration(
   const resolved = resolvedReference(reference, options);
   if (!resolved) fail('references', 'reference_invalid');
   const durationSec = resolved.durationSec;
+  if (field.type === 'video' && isHappyWanEngineId(request.engineId)) {
+    const fps = resolved.fps;
+    const minFps = constraints?.minimumReferenceVideoFps;
+    const maxFps = constraints?.maximumReferenceVideoFps;
+    if (typeof fps !== 'number' || !Number.isFinite(fps)
+      || (typeof minFps === 'number' && fps < minFps)
+      || (typeof maxFps === 'number' && fps > maxFps)) fail('references', 'reference_invalid', 'video_frame_rate_unsupported');
+  }
   const requestedOutputDurationSec = request.settings.durationSec;
   if (field.id === 'video_url' && validateLumaSourceVideoTiming({ engineId: candidate.engine.id, mode: request.mode,
     sourceDurationSec: durationSec, durationSec: Number(requestedOutputDurationSec) })) {
@@ -894,11 +917,13 @@ function validateCombinedReferenceDurations(
       ) fail('references', 'reference_invalid', 'duration_unverified');
       durations.set(resolved.storageUrl, resolved.durationSec);
     }
-    // V4 billing/limits count every submitted occurrence; never deduplicate repeated video inputs.
-    const total = isKlingV4FalQueueEngineId(request.engineId)
+    const countOccurrences = isKlingV4FalQueueEngineId(request.engineId) || isHappyWanEngineId(request.engineId);
+    const total = countOccurrences
       ? options.resolvedReferences.filter(reference=>reference.mediaKind===kind).reduce((sum,reference)=>sum+(reference.durationSec ?? 0),0)
       : [...durations.values()].reduce((sum, durationSec) => sum + durationSec, 0);
-    if (total > limit) fail('references', 'reference_invalid', 'combined_duration_exceeded');
+    if (total > limit + (isHappyWanEngineId(request.engineId) ? 1e-8 : 0)) {
+      fail('references', 'reference_invalid', 'combined_duration_exceeded');
+    }
   }
 }
 
@@ -958,6 +983,16 @@ function validateReferences(
   if (options.resolvedReferences) {
     const resolvedKeys = new Set<string>();
     for (const resolved of options.resolvedReferences) {
+      if (request.engineId === NANO_BANANA_3_ENGINE_ID) {
+        if (resolved.mediaKind !== 'image' || !isNanoBanana3OwnedReferenceMimeType(resolved.mimeType)) {
+          fail('references', 'reference_invalid', 'format_unsupported');
+        }
+        const { sizeBytes } = resolved;
+        if (typeof sizeBytes !== 'number' || !Number.isSafeInteger(sizeBytes) || sizeBytes <= 0) {
+          fail('references', 'reference_invalid', 'metadata_unverified');
+        }
+        if (sizeBytes > NANO_BANANA_3_MAX_REFERENCE_BYTES) fail('references', 'reference_invalid', 'size_exceeded');
+      }
       if (isKlingImageV4EngineId(request.engineId)) {
         const failure = klingImageV4ReferenceFailure(resolved);
         if (resolved.mediaKind !== 'image' || failure) fail('references', 'reference_invalid', failure ?? 'format_unsupported');
@@ -1027,6 +1062,21 @@ function validateReferences(
         fail('references', 'reference_invalid', 'image_dimensions_too_small');
       }
     }
+    if (candidate.engine.id === 'kling-o3-pro' && request.mode === 'ref2v'
+      && fields.length === 1 && fields[0]!.id === 'image_urls' && options.resolvedReferences) {
+      // Only enforce a known bad ratio for the measured, owned reference images
+      // sent to this endpoint. Keep unresolved media and other modes unchanged.
+      const resolved = resolvedReference(reference, options);
+      const geometry = validateImageAspectRatio(
+        { type: 'image', imageAspectRatio: { min: 0.4, max: 2.5 } }, resolved?.width, resolved?.height,
+      );
+      if (geometry === 'unsupported') {
+        throw new ActionableReferenceCapabilityError(
+          'A Kling O3 Pro reference image is too wide or too tall. Crop or pad it to a width/height ratio between 0.4 and 2.5, then try again.',
+          'image_aspect_ratio_unsupported',
+        );
+      }
+    }
     if (fields.length === 1 && fields[0]!.imageAspectRatio) {
       if (reference.kind !== 'asset') {
         // Budget estimates may describe unverified media; executable quotes may not.
@@ -1046,6 +1096,11 @@ function validateReferences(
       counts.set(field, (counts.get(field) ?? 0) + 1);
     }
   }
+  if (hasOnlyH3MaxStartOrEndFrames(candidate.engine.id, request.mode,
+    (fieldId) => selectedFields.some((fields) => fields.some((field) => field.id === fieldId)))) {
+    throw new ActionableReferenceCapabilityError(generationIssues.h3MaxFrameOnly.en);
+  }
+
   const possibleFields = new Set(
     request.references.flatMap((reference) =>
       fieldsForReference(request, candidate, reference, null)),
@@ -1118,6 +1173,24 @@ function validateReferences(
   validateCombinedReferenceDurations(request, candidate, options);
 }
 
+const LUMA_SHAPE_FIELDS = new Map([
+  ['LUMA_AGENTS_10S_FRAME_UNSUPPORTED', 'durationSec'],
+  ['LUMA_AGENTS_HDR_RESOLUTION_UNSUPPORTED', 'resolution'],
+  ['LUMA_AGENTS_HDR_10S_UNSUPPORTED', 'durationSec'],
+  ['LUMA_AGENTS_HDR_LOOP_UNSUPPORTED', 'loop'],
+  ['LUMA_AGENTS_EXR_REQUIRES_HDR', 'exrExport'],
+]);
+
+function validateLumaGenerationShape(request: CanonicalGenerationRequest): void {
+  try {
+    validateLumaCanonicalShape(request, Object.fromEntries(Object.entries(request.settings)
+      .map(([key, value]) => [VIDEO_FIELD_BY_SETTING[key] ?? key, value])));
+  } catch (error) {
+    const field = error instanceof LumaAgentsError ? LUMA_SHAPE_FIELDS.get(error.code ?? '') : undefined;
+    fail(field ?? 'settings');
+  }
+}
+
 export function validateCanonicalGenerationCapabilities(
   request: CanonicalGenerationRequest,
   candidate: AgentPublicGenerationEngine,
@@ -1152,12 +1225,23 @@ export function validateCanonicalGenerationCapabilities(
   try { validateOwnedKlingElements(request, options.resolvedReferences); } catch { fail('elements', 'reference_invalid'); }
   const ordinaryRequest = request.engineId === 'luma-ray-3-2' && request.mode === 'extend' ? { ...request, references: [] } : request.elements ? { ...request, references: request.references.filter(ref => !isElementReference(ref, request.elements)) } : request;
   const ordinaryOptions = request.elements && options.resolvedReferences ? { ...options, resolvedReferences: options.resolvedReferences.filter(ref => !isElementReference(ref, request.elements)) } : options;
-  validateReferences(ordinaryRequest, candidate, ordinaryOptions);
+  try {
+    validateReferences(ordinaryRequest, candidate, ordinaryOptions);
+  } catch (error) {
+    if (error instanceof GenerationCapabilityError && error.kind === 'reference_required'
+      && isImageToVideoWithoutReferences(ordinaryRequest)) {
+      // Report incompatible settings already present in the request before asking for the image.
+      validateVideoExecutionConstraints(ordinaryRequest, candidate, ordinaryOptions, true);
+      if (request.engineId === 'luma-ray-3-2' && request.mode === 'i2v') {
+        // The shape check uses a placeholder only to test compatibility with a starting frame.
+        validateLumaGenerationShape({
+          ...request, references: [{ kind: 'asset', role: 'first_frame', assetId: 'shape-validation-only' }],
+        });
+      }
+    }
+    throw error;
+  }
   validateDerivedSourceFacts(ordinaryRequest, candidate, ordinaryOptions);
   if (request.surface === 'video') validateVideoExecutionConstraints(ordinaryRequest, candidate, ordinaryOptions);
-  if (request.engineId === 'luma-ray-3-2') {
-    try { validateLumaCanonicalShape(request, Object.fromEntries(Object.entries(request.settings)
-      .map(([key, value]) => [VIDEO_FIELD_BY_SETTING[key] ?? key, value]))); }
-    catch { fail('settings'); }
-  }
+  if (request.engineId === 'luma-ray-3-2') validateLumaGenerationShape(request);
 }

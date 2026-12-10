@@ -3,6 +3,7 @@ import { resolveBytePlusTransport } from '@/server/video-providers/byteplus-mode
 import { isKlingImageV4EngineId } from '@/lib/image/kling-image-v4';
 import {canonicalKlingV4PricingFacts} from './generation-kling-v4-pricing-facts';
 import { NANO21_ENGINE_ID, NANO21_DEFAULT_MAX_OUTPUT_TOKENS } from '@/lib/nano-banana-2-1';
+import { NANO_BANANA_3_ENGINE_ID } from '@/lib/image/nano-banana-3';
 import { isGptImage26EngineId } from '@/lib/image/gptImage26';
 import { canonicalOperationSourceDuration } from './generation-operation-facts';
 import { assertCanonicalLumaSourceTiming } from './generation-luma-source';
@@ -27,6 +28,7 @@ import { isMinimaxH3MaxEngineId } from '@/lib/minimax-h3-max';
 import { isMinimaxH3EngineId } from '@/lib/minimax-h3';
 import { calculateMinimaxH3MaxReferenceTokenBudget } from '@/lib/minimax-h3-max-pricing';
 import { getWan3InputVideoDurationSec, isWan3EngineId } from '@/lib/wan3-pricing';
+import { getHappyWanInputVideoDurationSec, isHappyWanEngineId, isHappyWanSourceDuration } from '@/lib/happywan';
 import {
   estimateImageGeneration,
   type ImageEstimateInput,
@@ -213,11 +215,12 @@ function canonicalInputVideoDurationSec(
   context: GenerationPricingReferenceContext,
 ): number | undefined {
   if (context.seedanceFinalFacts) return context.seedanceFinalFacts.inputVideoDurationSec;
+  const happyWan = isHappyWanEngineId(request.engineId);
   const bytePlus = isBytePlusInputVideoPricingModel(request.engineId);
   // H3-Max on MiniMax's own API bills reference-video seconds in reference mode only; MiniMax-H3 too (Bailian and
   // MiniMax list the same input-video rate).
   const h3Max = isMinimaxH3MaxEngineId(request.engineId) || isMinimaxH3EngineId(request.engineId);
-  if (!isWan3EngineId(request.engineId) && !bytePlus && !h3Max) return undefined;
+  if (!isWan3EngineId(request.engineId) && !happyWan && !bytePlus && !h3Max) return undefined;
   if (h3Max && request.mode !== 'ref2v') return undefined;
   if (request.mode !== 'ref2v' && request.mode !== 'v2v' && request.mode !== 'extend') return bytePlus ? undefined : 0;
   // Unresolved media cannot establish supplier usage. Active proportional
@@ -237,11 +240,30 @@ function canonicalInputVideoDurationSec(
     return [{ kind: resolved.mediaKind, url: resolved.storageUrl, durationSec: resolved.durationSec }];
   });
   const inputVideoDurationSec = bytePlus ? bytePlusInputVideoDurationSec(request.engineId, references)
-    : getWan3InputVideoDurationSec(references);
+    : happyWan ? getHappyWanInputVideoDurationSec(references) : getWan3InputVideoDurationSec(references);
   if ((request.mode === 'v2v' || request.mode === 'extend') && inputVideoDurationSec <= 0) {
     throw new Error('A trusted source video duration is required for reference pricing.');
   }
   return inputVideoDurationSec;
+}
+
+function canonicalHappyWanSourceDuration(
+  request: CanonicalGenerationRequest,
+  context: GenerationPricingReferenceContext,
+): number | undefined {
+  if (!isHappyWanEngineId(request.engineId) || request.mode !== 'v2v') return undefined;
+  const sources = request.references.filter(reference => reference.role === 'source');
+  const source = sources[0];
+  if (sources.length !== 1 || source?.kind !== 'asset' || request.settings.durationSec !== undefined) {
+    throw new Error('Exactly one owned HappyWan source must supply the output duration.');
+  }
+  const matches = context.resolvedReferences?.filter(reference => reference.assetId === source.assetId
+    && reference.role === source.role && reference.slot === source.slot && reference.mediaKind === 'video');
+  const durationSec = matches?.[0]?.durationSec;
+  if (matches?.length !== 1 || !isHappyWanSourceDuration(durationSec)) {
+    throw new Error('Verified HappyWan source duration is required.');
+  }
+  return durationSec;
 }
 
 function canonicalSeedanceEditSource(request: CanonicalGenerationRequest, context: GenerationPricingReferenceContext) {
@@ -321,6 +343,7 @@ function canonicalVideoExtraInputValues(
 function canonicalVideoTrustedMediaPricingFacts(
   request: CanonicalGenerationRequest,
   context: GenerationPricingReferenceContext,
+  inheritedDurationSec?: number,
 ): TrustedPreflightMediaPricingFacts {
   const inputAudioDurationSec = canonicalInputAudioDurationSec(request, context);
   const inputVideoDurationSec = canonicalInputVideoDurationSec(request, context);
@@ -334,6 +357,7 @@ function canonicalVideoTrustedMediaPricingFacts(
     ...(inputAudioDurationSec !== undefined ? { inputAudioDurationSec } : {}),
     ...(inputVideoDurationSec !== undefined ? { inputVideoDurationSec } : {}),
     ...(referenceTokenBudget !== undefined ? { referenceTokenBudget } : {}),
+    ...(inheritedDurationSec === undefined ? {} : { inheritedDurationSec }),
     ...canonicalOmniPricingFacts(request,context.resolvedReferences),
     ...canonicalKlingV4PricingFacts(request,context.resolvedReferences),
   };
@@ -405,11 +429,12 @@ export async function priceCanonicalGeneration(
     const engineMode = toEngineGenerationMode(request.engineId, request.mode);
     const aspectRatio = optionalString(settings, 'aspectRatio');
     const extraInputValues = canonicalVideoExtraInputValues(request);
+    const happyWanSourceDuration = canonicalHappyWanSourceDuration(request, referenceContext);
     const result = await dependencies.computeVideoPreflight({
       engine: request.engineId,
       mode: engineMode,
       ...(request.operation ? { operation: request.operation } : {}),
-      durationSec: canonicalSeedance25EditDuration(request, referenceContext) ?? canonicalOperationSourceDuration(request, referenceContext.resolvedReferences, referenceContext.fluxDraftSource) ?? lumaModifyDurationSec ?? canonicalKlingV4PricingFacts(request,referenceContext.resolvedReferences).inheritedDurationSec ?? requiredPositiveInteger(settings, 'durationSec'),
+      durationSec: happyWanSourceDuration ?? canonicalSeedance25EditDuration(request, referenceContext) ?? canonicalOperationSourceDuration(request, referenceContext.resolvedReferences, referenceContext.fluxDraftSource) ?? lumaModifyDurationSec ?? canonicalKlingV4PricingFacts(request,referenceContext.resolvedReferences).inheritedDurationSec ?? requiredPositiveInteger(settings, 'durationSec'),
       ...(settings.durationOption === 'auto' ? { durationOption: 'auto' } : {}),
       resolution: requiredString(settings, 'resolution') as PreflightRequest['resolution'],
       ...(aspectRatio === undefined
@@ -423,7 +448,7 @@ export async function priceCanonicalGeneration(
       user: { memberTier: membershipTier },
     }, {
       ...(request.seedanceWorkflow ? { seedanceWorkflowStep: request.seedanceWorkflow.step } : {}),
-      trustedMediaPricingFacts: canonicalVideoTrustedMediaPricingFacts(request, referenceContext),
+      trustedMediaPricingFacts: canonicalVideoTrustedMediaPricingFacts(request, referenceContext, happyWanSourceDuration),
       ...(referenceContext.resolvedEngine ? { resolvedEngine: referenceContext.resolvedEngine } : {}),
     });
     if (!result.ok || !result.pricing || result.total === undefined || !result.currency) {
@@ -448,6 +473,10 @@ export async function priceCanonicalGeneration(
     enableWebSearch: request.settings.enableWebSearch === true,
     ...(request.engineId === NANO21_ENGINE_ID ? { thinkingLevel: optionalString(settings, 'thinkingLevel') as ImageGenerationRequest['thinkingLevel'],
       maxOutputTokens: Number(settings.maxOutputTokens ?? NANO21_DEFAULT_MAX_OUTPUT_TOKENS), systemInstruction: optionalString(settings, 'systemInstruction'), enableImageSearch: settings.enableImageSearch === true } : {}),
+    ...(request.engineId === NANO_BANANA_3_ENGINE_ID ? {
+      background: settings.background as ImageGenerationRequest['background'],
+      thinkingLevel: settings.thinkingLevel as ImageGenerationRequest['thinkingLevel'],
+    } : {}),
     membershipTier,
   });
   return validatePricingResult(result.pricing, membershipTier);
@@ -490,7 +519,8 @@ export async function priceCanonicalGenerationWithBilling(
     const lumaModifyDurationSec = assertCanonicalLumaSourceTiming(request, referenceContext.resolvedReferences);
     const engineMode = toEngineGenerationMode(engine.id, request.mode);
     const pricingEngine = applyEngineVariantPricing(engine, engineMode);
-    const durationSec = canonicalSeedance25EditDuration(request, referenceContext) ?? canonicalOperationSourceDuration(request, referenceContext.resolvedReferences, referenceContext.fluxDraftSource) ?? lumaModifyDurationSec ?? canonicalKlingV4PricingFacts(request,referenceContext.resolvedReferences).inheritedDurationSec ?? requiredPositiveInteger(request.settings, 'durationSec');
+    const happyWanSourceDuration = canonicalHappyWanSourceDuration(request, referenceContext);
+    const durationSec = happyWanSourceDuration ?? canonicalSeedance25EditDuration(request, referenceContext) ?? canonicalOperationSourceDuration(request, referenceContext.resolvedReferences, referenceContext.fluxDraftSource) ?? lumaModifyDurationSec ?? canonicalKlingV4PricingFacts(request,referenceContext.resolvedReferences).inheritedDurationSec ?? requiredPositiveInteger(request.settings, 'durationSec');
     const seedanceEditSource = canonicalSeedanceEditSource(request, referenceContext);
     const seedanceSourceAspectRatio = seedanceEditSource ? undefined : canonicalSeedanceSourceAspect(request, referenceContext);
     const resolution = requiredString(request.settings, 'resolution');
@@ -515,6 +545,7 @@ export async function priceCanonicalGenerationWithBilling(
       referenceImageCount: canonicalReferenceImageCount(request, referenceContext),
       inputAudioDurationSec: canonicalInputAudioDurationSec(request, referenceContext),
       inputVideoDurationSec: canonicalInputVideoDurationSec(request, referenceContext),
+      ...(happyWanSourceDuration === undefined ? {} : { inheritedDurationSec: happyWanSourceDuration }),
       ...(seedanceEditSource ? { seedanceEditSource } : {}),
       ...(seedanceSourceAspectRatio ? { seedanceSourceAspectRatio } : {}),
       referenceTokenBudget: canonicalReferenceTokenBudget(request, referenceContext),
@@ -534,7 +565,7 @@ export async function priceCanonicalGenerationWithBilling(
       ? request.mode === 'i2i'
         ? Math.max(0, imageReferences.length - 1)
         : imageReferences.length
-      : engine.id === NANO21_ENGINE_ID || (isGptImage25EngineId(engine.id) || isGptImage26EngineId(engine.id)) && request.mode === 'i2i'
+      : [NANO21_ENGINE_ID, NANO_BANANA_3_ENGINE_ID].includes(engine.id) || (isGptImage25EngineId(engine.id) || isGptImage26EngineId(engine.id)) && request.mode === 'i2i'
         ? imageReferences.length
         : undefined;
     snapshot = await computeBillingSnapshot({

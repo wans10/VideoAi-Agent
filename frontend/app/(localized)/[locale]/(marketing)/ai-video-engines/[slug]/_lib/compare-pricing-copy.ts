@@ -1,6 +1,32 @@
 import type { AppLocale } from '@/i18n/locales';
 import type { ComparePricingDisplay } from './compare-page-types';
 
+function getReferencePrice(display: ComparePricingDisplay): string | null {
+  const { scenario } = display;
+  if (
+    display.quoteUnavailable ||
+    scenario?.mode !== 't2v' ||
+    scenario.durationSec !== 5 ||
+    scenario.aspectRatio !== '16:9' ||
+    scenario.audio !== true
+  ) {
+    return null;
+  }
+  return display.priceRows?.find((row) => row.resolution === '720p')?.totalPrice ?? null;
+}
+
+export function formatCompareReferencePrice(
+  left: { name: string; pricing: ComparePricingDisplay },
+  right: { name: string; pricing: ComparePricingDisplay },
+  locale: AppLocale = 'en',
+): string | null {
+  const leftPrice = getReferencePrice(left.pricing);
+  const rightPrice = getReferencePrice(right.pricing);
+  if (leftPrice === null || rightPrice === null) return null;
+  if (locale === 'zh') return `在 Keyvo 上，一段 5 秒 720p 文生视频（16:9，含音频）预估价格：${left.name} 为 ${leftPrice}，${right.name} 为 ${rightPrice}。`;
+  return `On Keyvo, a 5-second 720p text-to-video clip (16:9, audio on) is estimated at ${leftPrice} with ${left.name} and ${rightPrice} with ${right.name}.`;
+}
+
 // Route-local copy for the comparison pricing panel. Every locale is explicit so
 // zh never falls through to the English branch.
 type ScenarioInput = {

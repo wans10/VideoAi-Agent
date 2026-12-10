@@ -28,11 +28,12 @@ test('curated feeds retain workflow identity and guest detail reads only the sel
       export const getVideoById=async id=>{globalThis.__curatedRecall.detailReads.push(id);return globalThis.__curatedRecall.detail;};`,
     '@/server/membership/user-membership-status': `export const resolveAuthoritativeMembershipTier=${noWork};`,
     '@/server/media-library': `export const applyOutputsToJobPayload=${noWork};export const listJobOutputsByJobIds=${noWork};export const upsertLegacyJobOutputs=${noWork};`,
+    '@/server/media-library/job-video-read-access': `export const projectOwnedJobVideoReadAccess=${noWork};`,
     '@/server/generations/recent-generations': `export const readRecentGenerationRecordsForWeb=async()=>[];
       export const mapRecentGenerationRecordToWeb=${noWork};export const readOwnedGenerationRecordsByIds=${noWork};export const formatRecentGenerationCursor=${noWork};`,
     './_lib/jobs-stale-audio': `export const expireStaleAudioJob=${noWork};export const isStaleAudioJob=()=>false;`,
     './_lib/jobs-fal-refresh': 'export const refreshStaleFalJobs=async ({rows})=>rows;',
-    '@/server/generations/generation-status': `export const readOwnedGenerationRecord=async()=>null;export const mapGenerationStatusRecordToWeb=${noWork};`,
+    '@/server/generations/generation-status': `export const readOwnedGenerationRecord=async()=>null;export const getGenerationStatusRecordSurface=${noWork};export const mapGenerationStatusRecordToWeb=${noWork};`,
     '@/server/fal-job-queue': `export const resolveFalJobQueue=${noWork};`,
     '@/server/generation-poll-state': `export const claimGenerationPoll=${noWork};`,
     '@/server/refresh-direct-generation': `export const refreshDirectGeneration=${noWork};`,

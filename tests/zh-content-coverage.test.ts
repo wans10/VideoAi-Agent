@@ -4,6 +4,7 @@ import path from 'node:path';
 import test from 'node:test';
 import { parseMarkdownFile } from '../frontend/lib/content/markdown';
 import { normalizeLegacyBrandDeep } from '../frontend/lib/seo/brand-text';
+import { isKeyvoHiddenModel } from '../frontend/config/keyvo-model-visibility';
 import { getComparePageOverride } from '../frontend/app/(localized)/[locale]/(marketing)/ai-video-engines/[slug]/_lib/compare-page-overrides';
 
 const read = (file: string) => JSON.parse(readFileSync(file, 'utf8'));
@@ -11,6 +12,8 @@ const read = (file: string) => JSON.parse(readFileSync(file, 'utf8'));
 test('every comparison has a readable Chinese projection with localized editorial prose', () => {
   for (const file of readdirSync('content/comparisons').filter(file => file.endsWith('.json'))) {
     const document = read(`content/comparisons/${file}`);
+    // Keyvo does not publish comparisons that involve a model it does not offer (e.g. HappyWan); upstream ships those without zh.
+    if (!document.zh && String(document.slug).split('-vs-').some(isKeyvoHiddenModel)) continue;
     const zh = getComparePageOverride('zh', document.slug)!;
     assert.ok(zh, file);
     for (const value of [zh.heroIntro, zh.quickVerdict?.body, zh.meta?.title, zh.meta?.description].filter(Boolean)) {

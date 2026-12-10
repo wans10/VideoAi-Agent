@@ -100,6 +100,21 @@ test('public pricing baseline exhaustively covers eligible catalog and public su
   assert.equal(klingImageLaunch.rows.length, 9);
   assert.ok(klingImageLaunch.rows.every(row => row.engineId === 'kling-image-v4'
     && row.status === 'unavailable' && row.customerTotalCents === undefined));
+  const happyWanLaunch = JSON.parse(
+    readFileSync('tests/fixtures/happywan-public-projections-2026-12-07.json', 'utf8'),
+  ) as PublicProjectionFixture;
+  const nanoBanana3Launch = JSON.parse(
+    readFileSync('tests/fixtures/nano-banana-3-public-projections-2026-12-09.json', 'utf8'),
+  ) as PublicProjectionFixture;
+  assert.equal(nanoBanana3Launch.rows.length, 9);
+  assert.ok(nanoBanana3Launch.rows.every(row => row.engineId === 'nano-banana-3' &&
+    row.status === 'unavailable' && row.customerTotalCents === undefined));
+  assert.equal(happyWanLaunch.rows.length, 24);
+  for (const engineId of ['happywan', 'happywan-prime']) {
+    const rows = happyWanLaunch.rows.filter(row => row.engineId === engineId);
+    assert.equal(rows.length, 12);
+    assert.ok(rows.every(row => row.status === 'unavailable' && row.customerTotalCents === undefined));
+  }
   assert.equal(seedanceFlash.rows.length, 12);
   assert.ok(seedanceFlash.rows.every(row => row.engineId === 'seedance-2-5-flash' && row.status === 'unavailable' && row.customerTotalCents === undefined));
   assert.equal(fixture.version, 1);
@@ -133,7 +148,7 @@ test('public pricing baseline exhaustively covers eligible catalog and public su
   // Seedream 5.5 and the unoffered Seedance 2.5 Flash rows remain registry-only baselines.
   const rows = [...fixture.rows, ...launch.rows, ...fluxMaxLaunch.rows, ...nano21Launch.rows,
     ...seedreamLaunch.rows.filter(row => row.engineId !== 'seedream-5-0-flash'), ...seedanceFlash.rows,
-    ...klingPublicDiscovery.rows, ...klingPricingDiscovery.rows, ...novemberImages.rows, ...novemberMarketing.rows, ...klingImageLaunch.rows, ...keyvoTransition.rows];
+    ...happyWanLaunch.rows, ...nanoBanana3Launch.rows, ...klingPublicDiscovery.rows, ...klingPricingDiscovery.rows, ...novemberImages.rows, ...novemberMarketing.rows, ...klingImageLaunch.rows, ...keyvoTransition.rows];
   const ids = rows.map((row) => row.id);
   assert.equal(new Set(ids).size, ids.length, 'public projection scenario ids must be unique');
 

@@ -19,6 +19,7 @@ type FallbackCard = {
   modelSlug: string;
   mode: string;
   duration?: string;
+  imageSrc: string;
   price?: string;
   useCase: string;
   cta: string;
@@ -60,7 +61,7 @@ test('homepage real examples preview uses compact decision-oriented copy and CTA
       ['Seedance 2.5', 'Cinematic realism', 'Reference-to-video', '12s', 'Live price'],
       ['Kling 3 Pro', 'Camera motion', 'Image-to-video', '15s', 'Live price'],
       ['Veo 3.1', 'Premium realism', 'Image-to-video', '6s', 'Live price'],
-      ['Happy Horse 1.1', 'Audio-native workflows', 'Text/image/reference-to-video', '10s', 'Live price'],
+      ['HappyWan', 'Cinematic action', 'Text-to-video', '7s', 'Live price'],
       ['LTX 2.3 Fast', 'Fast drafts', 'Text-to-video', '10s', 'Live price'],
       // Keyvo 2026-11-13: Wan 2.6 is retired (unpublished); the Wan card now presents the current Wan 3.
       ['Wan 3', 'Structured video workflows', 'Text/image-to-video', '5s', 'Live price'],
@@ -78,7 +79,7 @@ test('homepage real examples preview uses compact decision-oriented copy and CTA
   }
 });
 
-test('homepage examples preview pins accurate recent 16:9 media for Wan, Veo, and Happy Horse', () => {
+test('homepage examples preview pins accurate 16:9 media for Wan, Veo, and HappyWan', () => {
   const homeRouteDataSource = readFileSync(
     "frontend/app/(localized)/[locale]/(marketing)/(home)/_lib/home-route-data/constants.ts",
     'utf8'
@@ -87,21 +88,18 @@ test('homepage examples preview pins accurate recent 16:9 media for Wan, Veo, an
   assert.match(homeRouteDataSource, /HOMEPAGE_EXAMPLE_VIDEO_OVERRIDES/);
   assert.match(homeRouteDataSource, /job_c36e082d-cd1d-4a25-9f17-02246a878eb9/);
   assert.match(homeRouteDataSource, /job_110f0282-bf5e-4d58-ab34-8b117c94d4e4/);
-  assert.match(homeRouteDataSource, /1212fdd0-0299-4e07-8546-c8fc0925432d\.webp/);
+  assert.match(homeRouteDataSource, /mfal_89ad89b739f3a4d484a38ccd3d689732c7a1c7d03d56a87b6cca84a8db65b140/);
   assert.doesNotMatch(homeRouteDataSource, /8a1ff925-a483-4dfd-8c29-8ba2e003b86d-job_2c795d5a/);
 
   const wan = cards.find((card) => card.engineId === 'wan-3');
   const happyHorse = cards.find((card) => card.engineId === 'happy-horse-1-1');
 
   assert.equal(wan?.mode, 'Text/image-to-video');
-  assert.equal(happyHorse?.mode, 'Text/image/reference-to-video');
-  assert.match(happyHorse?.imageSrc ?? '', /1212fdd0-0299-4e07-8546-c8fc0925432d\.webp/);
 });
 
 test('homepage examples preview keeps only real crawlable example routes', () => {
   const expectedExamples = new Map([
     ['Kling 3 Pro', 'kling'],
-    ['Happy Horse 1.1', 'happy-horse'],
     ['Wan 3', 'wan'],
   ]);
   // Keyvo unpublishes non-Chinese-vendor families, so their examples routes are not indexed.
@@ -112,7 +110,8 @@ test('homepage examples preview keeps only real crawlable example routes', () =>
 
   for (const [title, examplesSlug] of expectedExamples) {
     assert.equal(cards.find((card) => card.title === title)?.examplesSlug, examplesSlug);
-    assert.equal(isIndexedExampleFamilyId(examplesSlug), true, `Expected /examples/${examplesSlug} to be indexed`);
+    assert.equal(resolveExampleFamilyId(examplesSlug), examplesSlug);
+    assert.equal(isIndexedExampleFamilyId(examplesSlug), true);
   }
 
   assert.equal(cards.some((card) => card.title === 'Pika Text to Video' || card.engineId === 'pika-text-to-video'), false);
@@ -267,7 +266,8 @@ test('Keyvo homepage opens on the exact MiniMax H3 scene (mainland-vendor 4-item
     assert.ok(showcaseItems, `HomeHero should compose the ${locale} video showcase`);
     assert.deepEqual(
       showcaseItems.map((item) => item.engineId),
-      ['minimax-h3', 'seedance-2-5', 'wan-3', 'kling-3-pro'],
+      // Upstream's en/fr/es hero copy swaps Kling 3 Pro for HappyWan, which Keyvo does not offer, so that slot drops out.
+      ['minimax-h3', 'seedance-2-5', 'wan-3'],
       `HomeHero should keep the Keyvo mainland-vendor model order in ${locale}`,
     );
     assert.equal(showcaseItems[0]?.bestFor, expectedMiniMaxDescriptions[locale]);
@@ -277,7 +277,7 @@ test('Keyvo homepage opens on the exact MiniMax H3 scene (mainland-vendor 4-item
     // Upstream asserts the flux-3-max opener (The Uncrowned scene) here; flux is hidden on Keyvo, so the
     // upstream-selected recommendation stays in the copy data but is never rendered in the hero.
     assert.equal(showcaseItems.some((item) => item.engineId === 'flux-3-max'), false);
-    assert.equal(copy.mockup.engineRecommendations.find(item => item.selected)?.engineId, 'flux-3-max');
+    assert.equal(copy.mockup.engineRecommendations.find(item => item.selected)?.engineId, 'happywan'); // upstream 2026-12 selects HappyWan
     if (locale === 'en') englishItems = showcaseItems;
   }
 
@@ -320,15 +320,6 @@ test('Keyvo homepage opens on the exact MiniMax H3 scene (mainland-vendor 4-item
         duration: '0:22',
         resolution: '16:9',
       },
-      {
-        engineId: 'kling-3-pro',
-        mediaInfo: 'Image-to-video · 12s · 16:9',
-        modelHref: { pathname: '/models/[slug]', params: { slug: 'kling-3-pro' } },
-        posterSrc: 'https://media.maxvideoai.com/renders/301cc489-d689-477f-94c4-0b051deda0bc/01245e62-6bb2-4d5d-89c6-c60923a004ad.jpg',
-        videoSrc: 'https://media.maxvideoai.com/renders/301cc489-d689-477f-94c4-0b051deda0bc/7b1f1c7b-f7f0-473e-9610-82723604b690.mp4',
-        duration: '0:12',
-        resolution: '16:9',
-      },
     ],
   );
 });
@@ -364,7 +355,7 @@ test('homepage examples model CTAs keep visible text in accessible names', () =>
   assert.doesNotMatch(previewSource, /aria-label=\{example\.engine === 'Seedance 2\.0'/);
 });
 
-test('homepage supported engines strip includes the Happy Horse family', () => {
+test('homepage brands keep the Happy Horse examples link (Keyvo omits the upstream HappyWan brand tile)', () => {
   const providers = enMessages.home.redesign.providers.items;
   const happyHorse = providers.find((item) => item.providerKey === 'Alibaba' && item.model === 'Happy Horse');
   assert.ok(happyHorse);

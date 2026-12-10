@@ -83,7 +83,8 @@ test('a hub quotes each authored exact input once through at most eight distinct
     assert.equal(requests.filter(input => input.modelId === 'kling-image-v4' && input.mode === 't2i').length, KLING_IMAGE_T2I_QUOTES, 'Kling Image 4.0 is offered on Keyvo');
     assert.equal(requests.filter((input) => input.mode !== 't2i').length, VIDEO_QUOTES);
     assert.equal(MODEL_QUOTES, 58);
-    for (const retired of ['happy-horse-1-0', 'seedream']) {
+    // Upstream launches HappyWan and Nano Banana 3 are not in the Keyvo allowlist, so the hub never quotes them.
+    for (const retired of ['happy-horse-1-0', 'seedream', 'happywan', 'happywan-prime', 'nano-banana-3']) {
       assert.equal(requests.some((input) => input.modelId === retired), false, retired);
     }
     // MiniMax-H3-Max is quoted only at its official tiers; no 1080P input remains.

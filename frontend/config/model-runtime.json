@@ -312,6 +312,112 @@
       "successorSlug": null
     },
     {
+      "id": "happywan",
+      "label": "HappyWan",
+      "slug": "happywan",
+      "family": "happywan",
+      "category": "video",
+      "aliases": {
+        "internal": [],
+        "publicSlugs": []
+      },
+      "publication": {
+        "model": {
+          "published": true,
+          "indexable": true
+        },
+        "examples": {
+          "published": true,
+          "includeInFamilyCopy": true,
+          "current": true,
+          "familyRank": 0
+        },
+        "compare": {
+          "published": true,
+          "indexed": true,
+          "suggestedOpponentIds": [
+            "seedance-2-5",
+            "happywan-prime",
+            "wan-3",
+            "kling-v4",
+            "happy-horse-1-1"
+          ],
+          "publishedPairIds": [
+            "seedance-2-5",
+            "happywan-prime",
+            "wan-3",
+            "kling-v4",
+            "happy-horse-1-1"
+          ]
+        },
+        "app": {
+          "published": true,
+          "discoveryRank": 0,
+          "variantGroup": "happywan",
+          "variantLabel": "Standard",
+          "launchBadge": "new"
+        },
+        "pricing": {
+          "published": true
+        },
+        "sitemap": {
+          "published": true
+        }
+      },
+      "lifecycle": "current",
+      "successorId": null,
+      "successorSlug": null
+    },
+    {
+      "id": "happywan-prime",
+      "label": "HappyWan Prime",
+      "slug": "happywan-prime",
+      "family": "happywan",
+      "category": "video",
+      "aliases": {
+        "internal": [],
+        "publicSlugs": []
+      },
+      "publication": {
+        "model": {
+          "published": true,
+          "indexable": true
+        },
+        "examples": {
+          "published": true,
+          "includeInFamilyCopy": true,
+          "current": true,
+          "familyRank": 1
+        },
+        "compare": {
+          "published": true,
+          "indexed": true,
+          "suggestedOpponentIds": [
+            "happywan"
+          ],
+          "publishedPairIds": [
+            "happywan"
+          ]
+        },
+        "app": {
+          "published": true,
+          "discoveryRank": 1,
+          "variantGroup": "happywan",
+          "variantLabel": "Prime",
+          "launchBadge": "new"
+        },
+        "pricing": {
+          "published": true
+        },
+        "sitemap": {
+          "published": true
+        }
+      },
+      "lifecycle": "current",
+      "successorId": null,
+      "successorSlug": null
+    },
+    {
       "id": "kling-2-5-turbo",
       "slug": "kling-2-5-turbo",
       "family": "kling",
@@ -1772,9 +1878,9 @@
           "published": true
         }
       },
-      "lifecycle": "current",
-      "successorId": null,
-      "successorSlug": null
+      "lifecycle": "legacy",
+      "successorId": "nano-banana-3",
+      "successorSlug": "nano-banana-3"
     },
     {
       "id": "nano-banana-lite",
@@ -2245,6 +2351,7 @@
           "published": true,
           "indexed": true,
           "suggestedOpponentIds": [
+            "happywan",
             "wan-3",
             "minimax-h3-max",
             "seedance-2-0",
@@ -2253,6 +2360,7 @@
             "kling-v4"
           ],
           "publishedPairIds": [
+            "happywan",
             "seedance-2-0",
             "kling-3-pro",
             "minimax-h3",
@@ -2956,10 +3064,12 @@
           "published": true,
           "indexed": true,
           "suggestedOpponentIds": [
+            "happywan",
             "seedance-2-5",
             "wan-3-prime"
           ],
           "publishedPairIds": [
+            "happywan",
             "seedance-2-5",
             "wan-3-prime"
           ]
@@ -3409,6 +3519,48 @@
         },
         "app": {
           "published": true,
+          "discoveryRank": 6
+        },
+        "pricing": {
+          "published": true
+        },
+        "sitemap": {
+          "published": true
+        }
+      },
+      "lifecycle": "current",
+      "successorId": null,
+      "successorSlug": null
+    },
+    {
+      "id": "nano-banana-3",
+      "slug": "nano-banana-3",
+      "label": "Nano Banana 3",
+      "family": "nano-banana",
+      "category": "image",
+      "aliases": {
+        "internal": [],
+        "publicSlugs": []
+      },
+      "publication": {
+        "model": {
+          "published": true,
+          "indexable": true
+        },
+        "examples": {
+          "published": false,
+          "includeInFamilyCopy": false,
+          "current": false
+        },
+        "compare": {
+          "published": false,
+          "indexed": false,
+          "suggestedOpponentIds": [],
+          "publishedPairIds": []
+        },
+        "app": {
+          "published": true,
+          "discoveryRank": 5,
           "launchBadge": "new"
         },
         "pricing": {

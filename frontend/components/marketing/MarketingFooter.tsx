@@ -13,7 +13,8 @@ import { localizeMarketingHref } from '@/lib/i18n/marketing-locale-switch';
 import { MarketingFooterAssistants } from '@/components/marketing/MarketingFooterAssistants';
 import { LanguageToggle } from '@/components/marketing/LanguageToggle';
 import type { MarketingFooterNavigation } from '@/config/public-marketing-navigation';
-type FooterLink = { key: string; label: string; href: LocalizedLinkHref };
+
+type FooterLink = { key: string; label: string; href: LocalizedLinkHref; badgeLabel?: string };
 type PolicyLink = { label: string; href: string; locale?: boolean };
 type SupportedLocale = AppLocale;
 
@@ -61,10 +62,11 @@ function FooterContent({ navigation }: { navigation: MarketingFooterNavigation }
     href: (item.href.startsWith('/legal') || (item.href === '/return-policy' && locale === 'zh')) ? localizeFooterPath(locale, item.href) : item.href,
   }));
 
-  const engineLinks: FooterLink[] = [...FOOTER_MODELS.map((item) => ({
-    key: item.key,
-    label: labelFor(`nav.dropdown.models.items.${item.key}`, item.label),
-    href: item.href,
+  const engineLinks: FooterLink[] = [...FOOTER_MODELS.map((entry) => ({
+    key: entry.key,
+    label: labelFor(`nav.dropdown.models.items.${entry.key}`, entry.label),
+    href: entry.href,
+    badgeLabel: entry.badge ? labelFor(`nav.badges.${entry.badge}`, 'New') : undefined,
   })), { key: 'all-models', label: labelFor('nav.dropdown.allModels', 'All models'), href: '/models' }];
 
   const exampleLinks: FooterLink[] = [
@@ -153,6 +155,12 @@ function FooterContent({ navigation }: { navigation: MarketingFooterNavigation }
               {engineLinks.map((item) => (
                 <Link currentLocale={locale} key={item.key} href={item.href} prefetch={false} className={linkClass}>
                   {item.label}
+                  {item.badgeLabel ? (
+                    <>
+                      {' '}
+                      <span className="marketing-new-badge ml-1.5 align-middle">{item.badgeLabel}</span>
+                    </>
+                  ) : null}
                 </Link>
               ))}
             </nav>

@@ -5,7 +5,12 @@ export type ComparePageOverride = {
     titleBranding?: 'auto' | 'none';
   };
   heroIntro?: string;
+  capabilityScoreboard?: {
+    title: string;
+    scoreNote: string;
+  };
   decisionSummary?: string;
+  showReferencePrice?: boolean;
   decisionLinks?: Array<{ href: string; label: string }>;
   pricingCreditLink?: {
     href: '/pay-as-you-go-ai-video-generator';
