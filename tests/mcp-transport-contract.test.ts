@@ -710,6 +710,57 @@ test('JSON-only POST negotiation remains rejected by the Streamable HTTP transpo
   assert.match(await response.text(), /text\/event-stream/u);
 });
 
+test('SDK input limits keep the full project budget shape usable and report oversized arguments as input errors', async () => {
+  const events: McpAuditEvent[] = [];
+  let estimates = 0;
+  const diagnostics: boolean[] = [];
+  const local = deps({
+    runtimeCapabilities: { paidGeneration: false, referenceUploads: false, audioGeneration: false },
+    async recordEvent(event, afterInsert) {
+      events.push(event);
+      diagnostics.push(Boolean(afterInsert));
+      return true;
+    },
+  });
+  local.services = {
+    ...createDefaultMaxVideoAiMcpServices(local.config, { clientIp: null, userAgent: null }, local.runtimeCapabilities!),
+    async calculateProjectBudget(input) {
+      estimates++;
+      assert.equal(input.proposals.length, 4);
+      assert.equal(input.proposals[3].lines[13].referenceRoles?.length, 70);
+      throw new AgentApiError('REFERENCE_REQUIRED', 'Budget fixture reached the estimator.');
+    },
+  };
+  const call = (args: object, name = 'calculate_project_budget') => protocolRequest({
+    jsonrpc: '2.0', id: 21, method: 'tools/call',
+    params: { name, arguments: args },
+  });
+  const line = {
+    purpose: 'Talking portrait', engineId: 'happywan', mode: 'ref2v', clipCount: 1, attemptsPerClip: 1,
+    referenceRoles: Array(70).fill('reference'),
+    settings: { durationSec: 45, resolution: '720p', aspectRatio: '9:16', audio: true, fps: null, loop: null, keyframeIndexes: null },
+  };
+  const full = { proposals: Array.from({ length: 4 }, (_, n) => ({ name: 'Version ' + n, lines: Array(14).fill(line) })) };
+  const accepted = await readProtocolPayload(await handleMcpHttpRequest(call(full), local));
+  assert.equal(accepted.result.structuredContent.error.code, 'REFERENCE_REQUIRED');
+  assert.equal(estimates, 1);
+
+  const oversized = call({ proposals: [], privateNote: 'DO_NOT_ECHO', extra: Array(32_768).fill(0) });
+  assert.ok((await oversized.clone().arrayBuffer()).byteLength < 128 * 1024);
+  const refused = await readProtocolPayload(await handleMcpHttpRequest(oversized, local));
+  assert.equal(refused.result.isError, true);
+  assert.match(refused.result.content[0].text, /maximum of 32768 elements/);
+  assert.equal(estimates, 1);
+  const comparison = await readProtocolPayload(await handleMcpHttpRequest(
+    call({ extra: Array(32_768).fill(0) }, 'compare_generation_prices'), local,
+  ));
+  assert.equal(comparison.result.isError, true);
+  assert.match(comparison.result.content[0].text, /maximum of 32768 elements/);
+  assert.deepEqual(events.map(event => event.errorCode), ['REFERENCE_REQUIRED', 'PARAMETER_INVALID', 'PARAMETER_INVALID']);
+  assert.deepEqual(diagnostics, [true, false, false], 'Only normal failures should schedule schema diagnostics.');
+  assert.doesNotMatch(JSON.stringify({ refused, events }), /DO_NOT_ECHO/);
+});
+
 test('streaming body limit cancels an oversized body before draining it', async () => {
   for (const extraHeaders of [{}, { 'content-length': '1' }]) {
     let pulls = 0;
@@ -839,6 +890,43 @@ test('a comparison trace joins the recorded audit row and keeps only catalog fac
   assert.deepEqual(invalid.schemaFields, ['settings.resolution']);
 });
 
+test('comparison diagnostics disclose only fixed frame slot patterns and known repair fields', async () => {
+  const { buildComparisonDiagnostic } = await import('../frontend/src/server/mcp/comparison-diagnostic');
+  const first = { kind: 'asset', role: 'first_frame', assetId: 'PRIVATE_FACE', slot: 0 };
+  const last = { kind: 'asset', role: 'last_frame', assetId: 'PRIVATE_PLACE', slot: 1 };
+  for (const [references, pattern] of [
+    [[], 'none'], [[first], 'zero'], [[first, last], 'numbered_pair'],
+    [[first, { ...last, slot: 7 }], 'other'], [[{ ...first, slot: null }], 'omitted'],
+    [[{ ...last, role: 'reference' }], 'none'],
+  ] as const) {
+    const trace = buildComparisonDiagnostic('prepare_generation', { params: { arguments: { references } } }, {
+      result: { structuredContent: { error: { nextAction: { field: 'references.slot' } } } },
+    }, 'PARAMETER_INVALID');
+    assert.equal(trace.fixedFrameSlots, pattern);
+    assert.equal(trace.field, 'references.slot');
+    assert.doesNotMatch(JSON.stringify(trace), /PRIVATE_|assetId/);
+  }
+  const unknown = buildComparisonDiagnostic('prepare_generation', {}, {
+    result: { structuredContent: { error: { nextAction: { field: 'PRIVATE_PROMPT' } } } },
+  }, 'PARAMETER_INVALID');
+  assert.equal(unknown.field, null);
+  assert.doesNotMatch(JSON.stringify(unknown), /PRIVATE_/);
+});
+
+test('comparison diagnostics retain only known settings independently of any recovery fields', async () => {
+  const { buildComparisonDiagnostic } = await import('../frontend/src/server/mcp/comparison-diagnostic');
+  const trace = (settings: Record<string, unknown>) => buildComparisonDiagnostic('compare_generation_prices',
+    { params: { arguments: { settings } } }, { result: { structuredContent: { error: {
+      nextAction: { type: 'generation_comparison', requestedSettings: { aspectRatio: 'private-marker', audio: true } },
+    } } } }, 'REFERENCE_REQUIRED');
+  const valid = { audio: false, aspectRatio: '1:1', durationSec: 5, resolution: '4K' };
+  const { audio, aspectRatio, durationSec, resolution } = trace(valid);
+  assert.deepEqual({ audio, aspectRatio, durationSec, resolution }, valid);
+  const unknown = trace({ audio: 'private-marker', aspectRatio: '3210:1234', durationSec: 86401, resolution: '9754p' });
+  assert.deepEqual([unknown.audio, unknown.aspectRatio, unknown.durationSec, unknown.resolution], [null, null, null, null]);
+  assert.doesNotMatch(JSON.stringify(unknown), /private-marker|3210|9754|86401/);
+});
+
 test('success traces contain selected models and Luma failures report only recognized fields', async () => {
   const { buildComparisonDiagnostic } = await import('../frontend/src/server/mcp/comparison-diagnostic');
   const body = { params: { arguments: { engineId: 'luma-ray-3-2', mode: 'v2v', surface: 'video' } } };
@@ -886,4 +974,68 @@ test('invalid Wan generation preparation traces the audit row and the validated 
   assert.doesNotMatch(logs[0]!, /PRIVATE-|access-token|user-1|client-1/);
   const { auditEventId, reason, field } = JSON.parse(logs[0]!);
   assert.deepEqual({ auditEventId, reason, field }, { auditEventId:'523', reason:'generation_field', field:'durationSec' });
+});
+
+test('native transfer telemetry separates empty and partial batches without logging handles or names', async t => {
+  const traces: string[] = [];
+  const events: McpAuditEvent[] = [];
+  t.mock.method(console, 'info', (tag: string, value: string) => { if (tag === '[mcp:input]') traces.push(value); });
+  const options = deps({
+    runtimeCapabilities: { paidGeneration: false, referenceUploads: true, audioGeneration: false },
+    recordEvent: async (event, after) => { events.push(event); after?.(String(events.length)); return true; },
+  });
+  const files = [0,1].map(n => ({download_url:'https://private.example/media/'+n,file_id:'secret-'+n,file_name:'private.png'}));
+  const assets = files.map((_, index) => ({
+    index, kind:'image' as const, fileName:'private.png', mimeType:'image/png', sizeBytes:88,assetId:'private-id-'+index,
+  }));
+  const failures = files.map((_, index) => ({ index, fileName:'private.png',code:'REFERENCE_INVALID' }));
+  let batch = 0;
+  options.services = {
+    ...createDefaultMaxVideoAiMcpServices(options.config,{clientIp:null,userAgent:null},options.runtimeCapabilities!),
+    importReferenceFiles: async () => {
+      const completed = batch++;
+      return {assets:assets.slice(0,completed), failures:failures.slice(completed),
+        library:{type:'open_url', purpose:'media_library', url:'https://private.example/library',label:'Private'}};
+    },
+  };
+  for (const input of [files, files, files, [{file_name:'private.png'}]]) {
+    await handleMcpHttpRequest(protocolRequest({
+      jsonrpc:'2.0', id:41, method:'tools/call', params:{name:'import_reference_files',arguments:{files:input}},
+    }),options);
+  }
+  assert.equal(batch,3);
+  assert.deepEqual(events.map(event=>event.errorCode), ['REFERENCE_INVALID',null,null,'PARAMETER_INVALID']);
+  assert.deepEqual(events.map(event=>event.outcome),['failure','success','success','failure']);
+  assert.doesNotMatch(JSON.stringify({traces,events}),/private|secret-|https:|file_name|\.png/i);
+  const rows = traces.map(line=>JSON.parse(line));
+  assert.deepEqual(rows.map(row=>[row.auditEventId,row.requested,row.imported,row.failed]),[
+    ['1',2,0,2],['2',2,1,1],['3',2,2,0],['4',1,null,null],
+  ]);
+  assert.ok(rows.every(row=>Number.isSafeInteger(row.durationMs) && row.durationMs >= 0));
+  assert.deepEqual(rows[3].schemaFields,['files.download_url','files.file_id']);
+});
+
+test('Audio and budget failures expose only the affected setting and known public mode', async () => {
+  const { buildInputDiagnostic } = await import('../frontend/src/server/mcp/input-diagnostic');
+  const secret = 'PRIVATE-DO-NOT-LOG';
+  const audio = {params:{arguments:{
+    mode:'voice_only', surface:'audio',engineId:'audio-voice-only',settings:{script:secret,voiceGender:'female'},
+  }}};
+  const err = (data:object) => ({result:{structuredContent:{error:{message:secret,nextAction:data}}}});
+  const field = buildInputDiagnostic('prepare_audio_generation',audio,
+    err({type:'revise_request',field:'settings.voiceGender'}),'PARAMETER_INVALID',9);
+  assert.equal(field?.field,'settings.voiceGender');
+  assert.equal(field?.mode,'voice_only');
+  const invalid = buildInputDiagnostic('prepare_audio_generation',
+    {params:{arguments:{...audio.params.arguments,mode:secret,settings:{[secret]:secret,language:secret}}}}, err({field:secret}),'PARAMETER_INVALID',2);
+  assert.ok(invalid?.schemaFields.includes('settings.language'));
+  const line = {mode:'ref2v',engineId:'happywan',purpose:secret,referenceRoles:['reference'],settings:{},clipCount:1};
+  const budget = buildInputDiagnostic('calculate_project_budget',{params:{arguments:{proposals:[{name:secret,lines:[line]}]}}},
+    err({type:'edit_project_line',proposalIndex:0,lineIndex:0,field:'referenceRoles'}),'REFERENCE_REQUIRED',9);
+  assert.equal(budget?.mode,'ref2v');
+  assert.equal(budget?.field,'referenceRoles');
+  assert.doesNotMatch(JSON.stringify({field,invalid,budget}),/PRIVATE|voice-only|female|happywan/);
+  assert.equal(buildInputDiagnostic('prepare_audio_generation',audio,{},null,6),null);
+  assert.equal(buildInputDiagnostic('calculate_project_budget',{},err({field:secret}),null,6),null);
+  assert.equal(buildInputDiagnostic('unknown',audio,err({field:secret}),'PARAMETER_INVALID',6),null);
 });

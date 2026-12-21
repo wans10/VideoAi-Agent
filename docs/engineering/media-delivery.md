@@ -32,6 +32,15 @@ Give changed images a new URL. The legacy screenshot redirects in
 `tests/social-visual-assets.test.ts` and verify the rendered tags and actual image
 responses in Preview.
 
+The 12 December cinema home edition lives in `frontend/public/og/2026-12-12`.
+The English, French and Spanish JPEGs are signed-out captures of the protected
+cinema build at `8dda389630387fe9746cd795d3c716dd448a8d70`. Use a 960 × 504
+CSS viewport at 1.25 device scale with reduced motion. The first shot of The
+Leap should be visible with both calls to action and without the price strip.
+The cinema hero switch selects this edition with a localized alternative text
+for Open Graph. Turning off that hero restores the November asset and title.
+Keep the November files and their historical redirects intact.
+
 ## Browser video uploads
 
 Every browser video import uses `frontend/lib/client-video-upload.ts` and its
@@ -382,9 +391,20 @@ Automatic hero transitions retain the previous decoded frame on a local canvas (
 `ended` event and wraps after the last playable item. Do not add native `loop` or a
 timer: the selected model, price and links must follow the playing source. Automatic
 transitions preserve the sound preference, respect user pause and visibility, and
-load only the next selected source through the shared playback policy. Initial
-mobile/reduced-motion/data-saving playback remains manual; desktop initial playback
-retains visible idle scheduling. Late end events from replaced videos are ignored.
+load only the next selected source through the shared playback policy. Late end
+events from replaced videos are ignored. Desktop starts at visible idle. The
+classic `HeroVideoShowcase` still requires a tap on mobile.
+
+The cinema homepage `HeroPlayer` opts into muted, inline mobile autoplay for its
+single film. Request the mobile MP4 only after window load (or an already complete
+document), a settled critical poster, and a visible player and tab. A tap may start
+earlier. Stream the film and keep the poster until the first `playing` event.
+Reduced motion and Save-Data keep the manual start. A denied
+play request leaves the poster and Play button available until a tap. Reuse the
+same video in the tap handler. Keep the hero text and both action links above the
+film through playback, chapter changes and pause. The remaining image area is
+part of the existing play/pause button. Cover these paths in
+`tests/home-cinema-chapters.test.ts` and `tests/home-cinema-interactions.test.ts`.
 
 The critical homepage poster's authored identity and geometry stay in
 `home-lcp-image.ts`. `pnpm --prefix frontend media:home-posters:prepare` copies those
@@ -909,6 +929,16 @@ identity, narrow layouts and modal focus with the real components. Its standalon
 route context and image optimizer redirect are fixtures, not evidence of complete
 production-page performance.
 
+### Watch SEO and AI discovery
+
+Use this checklist for each public example, new model and version update.
+
+1. Watch the public cut. Confirm model and version, duration, sound, aspect ratio and original generation mode against the record. Distinguish the role of the prompt from the reference frames, video and subsequent editing. Never reconstruct a missing prompt or publish an unapproved reference.
+2. In Video SEO, replace working titles. Lead with the model and a concrete visual question, such as a camera move or how two characters exchange lines. Name the scene in a distinct H1. Use the actual film name for VideoObject. Keep the existing canonical slug and approval gates. The title preview uses the same helper as search, Open Graph and Twitter. Eligible pages with a nonempty prompt get a single mention even when the editor omits it.
+3. In the description say what the reader can watch and reuse. In the prompt explanation connect one instruction to a visible moment, state which input controls it and suggest one change to try. Keep it distinct from the introduction. The shared reader shows approved explanations under the original prompt, independently of reference display permissions. Check the original text, copy action, price basis, mobile player, Studio and reference requirements.
+4. Verify the watch URL returns the correct public film, canonical and robots in server HTML. Check the page and video sitemaps, VideoObject, poster, playback URL and gallery links. Include a relevant example in the model gallery and, where useful, a comparison or Milo lesson. Verify the EN, FR and ES link text and localized gallery paths. Use the same unprefixed watch URL across languages. Keep any reviewed ID-to-slug shortcuts in frontend/lib/examples/gallery-watch-path.ts aligned with the live canonical, especially after renames. Review frontend/lib/examples/prompt-films.ts when rotating selections. Remove stale examples from comparisons, Milo and llms.txt if withdrawn. Keep older editions searchable under their actual versions.
+5. Record the release time and URL inventory. Check live rendering immediately, then recent discovery and crawling. Keep Web impressions and clicks, AI citations by source URL, referrals, successful prompt copies and Studio clicks separate. A click does not establish a generation. Revisit as data arrives without delaying the next launch.
+
 ## Adding a public model example or replacing a media file
 
 1. Resolve the canonical model identity through the registry/runtime. Do not edit generated runtime/catalog/roster projections directly.
@@ -946,6 +976,17 @@ pnpm --prefix frontend run media:public-renditions:check
 ```
 
 Run the lifecycle in order: `prepare`, content review, `publish`, `check --http`, then `activate`. Preparation and publishing process at most five authored assets by default and twenty when explicitly raised. The implementation accepts one square-pixel, unrotated SDR H.264/yuv420p video stream up to 16,384×16,384 and 60 seconds, at constant 24, 25 or 30 fps, with zero or one AAC audio stream. Frame evidence is bounded to 2–3,600 frames. Desktop output is bounded to 1920×1080 at CRF 20; mobile to 1280×720 at CRF 22. Outputs must avoid upscale, preserve aspect ratio, complete frame timeline and cadence, video timing, and AAC packet payload/timing, decode successfully, use faststart, and save at least 15% of original bytes.
+
+A source can opt into `public-reel-v1` on mobile via `mobileReelFrames` in
+`public-video-sources.json`. List the zero-based chapter starts, including zero.
+The profile inherits the mobile H.264, CRF, GOP, faststart and AAC settings with a
+960 × 540 ceiling, 1,100 kb/s video cap and 1,100 kbit buffer. FFmpeg forces an
+additional keyframe at each cut. Preparation and publication measure the sync
+frames again, and the offline check compares them with the authored cuts.
+The manifest and projection retain their base `public-demo-v1` format. Each
+derivative's own version determines its immutable path. The current mobile
+file stays active during preparation and HTTP checks. Desktop, other films,
+watch pages, structured data and sitemaps keep their existing sources.
 
 The command checks FFmpeg scale-filter support before using an encoder. Some platform binaries from `@ffmpeg-installer/ffmpeg` are too old for `force_divisible_by`; if the bundled binary is incompatible, the command tries `ffmpeg` on PATH. Install a current FFmpeg with libx264, or explicitly select it with `PUBLIC_VIDEO_FFMPEG_PATH`. An incompatible explicit choice fails instead of silently selecting another binary. Quality CI installs and selects the system FFmpeg for the real encoding fixture. This selection belongs in `frontend/scripts/_lib/public-video-ffmpeg.ts`; it does not change the authored profile settings or already published media, and does not alter server-side generation/thumbnail binaries.
 
@@ -1141,6 +1182,16 @@ explicit public DTO and never exposes ownership, raw snapshots or private refere
 Source images use the existing approved-editorial/public-stable-media gate. The
 editorial single-video lookup is bounded to one row. No schema bootstrap belongs
 on this read path.
+
+On a standalone portrait watch page the existing reader container breakpoint
+separates the two presentations. Above 960px of inner width, the film and its
+transport stay together at left while the heading, settings and compact creation
+actions share the right column. Navigation, breadcrumbs and controls reserve
+224px of viewport height. The stage inherits its aspect ratio from the player
+and fullscreen uses a centered control strip. At 960px or less, retain the
+existing stacked layout and its 64dvh sizing rule (52dvh and a 280px width cap
+on phones). These wide-screen adjustments do not apply to the gallery dialog.
+`tests/example-reader-layout-browser.test.ts` covers both sides of the breakpoint.
 
 The reader uses a landscape media/tools layout and a portrait media column with
 tools and comparison offers alongside it. Container queries collapse these into
@@ -1420,7 +1471,10 @@ media originals are unchanged.
 Modify, Extend and Reframe sources, plus supported video/audio reference slots in
 Create. `VideoExcerptControl.client.tsx` owns its
 presentation session; both workspace and default composer reference surfaces use
-it. Opening, moving a control and cancelling create no media. Exact numeric ends
+it. Opening, moving a control and cancelling create no media. The dialog keeps
+the latest requested position while the media element is seeking. Flush that
+position on `seeked` so rapid range changes and Play cannot issue overlapping
+seeks during first-frame decoding. Exact numeric ends
 retain measured fractional duration; an unchanged full range is a no-op.
 Returning an excerpt to the legal full original restores its retained canonical
 identity, URL, filename, MIME, size and measured facts without another preparation.

@@ -3,6 +3,7 @@ import test from 'node:test';
 import {AjvJsonSchemaValidator} from '@modelcontextprotocol/sdk/validation/ajv';
 import type {JsonSchemaType} from '@modelcontextprotocol/sdk/validation';
 import {listFalEngines} from '../frontend/src/config/falEngines';
+import {MAGI_2_ID,MAGI_2_MODES} from '../frontend/lib/magi-2';
 import {listPublicAgentGenerationEngines} from '../frontend/src/server/agent-api/model-catalog';
 import {createStudioVideoGenerationService} from '../frontend/src/server/studio/image-generation-service';
 import {studioMediaRequest,validateStudioMediaRequest,type StudioMediaFactories} from '../frontend/src/server/studio/conversation-media-generation';
@@ -18,7 +19,7 @@ import {toolAssetRefSchema,type ToolAssetRef} from '../frontend/src/lib/toolbox/
 import {isWorkspaceModelCertifiedForBlock} from '../frontend/app/(core)/(workspace)/app/studio/_shared/_lib/models/workspace-model-certification';
 import {resolveStudioMedia} from '../frontend/src/server/studio/media-resolver';
 import {projectAgentModelModeDetails} from '../frontend/src/server/agent-api/model-details';
-import {workflowCatalog,workflowAction,workflowInput,workflowActor,workflowReference,workflowResolved,workflowLumaSource,workflowLumaSourceRow,workflowDraftSource,workflowHappyWanMedia} from './helpers/studio-video-workflow-fixtures';
+import {workflowCatalog,workflowAction,workflowInput,workflowLastFrameId,workflowActor,workflowReference,workflowResolved,workflowLumaSource,workflowLumaSourceRow,workflowDraftSource,workflowHappyWanMedia} from './helpers/studio-video-workflow-fixtures';
 
 const actor={authMethod:'studio-session' as const,userId:'workflow-owner',projectId:'workflow-project',clientId:null};
 const entries=listFalEngines();
@@ -42,7 +43,8 @@ test('Studio video discovery retains every executable public transport-neutral t
   const canonical=(await videoCatalog()).filter(e=>e.surface==='video');
   const studio=await createStudioVideoGenerationService(actor,{enabled:true,prepareDependencies:{listPublicEngines:async()=>canonical}}).catalog();
   assert.deepEqual(studio.map(e=>[e.engine.id,e.publicModes]),canonical.map(e=>[e.engine.id,e.publicModes]));
-  assert.equal(studio.reduce((count,entry)=>count+entry.publicModes.length,0),164,'Conversation qualification includes both HappyWan variants.');
+  assert.equal(studio.reduce((count,entry)=>count+entry.publicModes.length,0),164+MAGI_2_MODES.length);
+  assert.deepEqual(studio.find(e=>e.engine.id===MAGI_2_ID)!.publicModes,[...MAGI_2_MODES]);
   assert.equal(studio.some(entry=>entry.engine.id==='pika-text-to-video'),false,'Archived Pika cannot regain conversation execution.');
   assert.deepEqual(studio.find(e=>e.engine.id==='kling-v4-flash')!.publicModes,['t2v','i2v','ref2v']);
   assert.deepEqual(studio.find(e=>e.engine.id==='kling-v4')!.publicModes,['t2v','i2v','ref2v','v2v']);
@@ -90,7 +92,7 @@ test('strict video schema scopes each asset identity to its exact reviewed media
 });
 test('every certified video tuple preserves its authored request and provider media fields',async t=>{
   const catalog=await workflowCatalog();const factories={video:()=>({catalog:async()=>catalog,
-    resolveReferences:async(request:CanonicalGenerationRequest)=>request.references.map(ref=>({...workflowReference(ref.kind==='asset'&&ref.assetId===ids.image?'image':'video',ref.role,ref.slot,request.engineId),
+    resolveReferences:async(request:CanonicalGenerationRequest)=>request.references.map(ref=>({...workflowReference(ref.kind==='asset'&&workflowInput.references.includes(ref.assetId)?'image':'video',ref.role,ref.slot,request.engineId),
       ...(ref.role==='source'?{sourceSha256:'a'.repeat(64),...(request.operation==='h3-recast'?{fps:24}:{})}:{})}))})} as unknown as StudioMediaFactories;
   for(const candidate of catalog)for(const mode of candidate.publicModes)await t.test(candidate.engine.id+' '+mode,async()=>{
     const action=workflowAction(candidate,mode);
@@ -104,7 +106,7 @@ test('every certified video tuple preserves its authored request and provider me
       assert.equal(params?.[1],workflowActor.userId);
       if(sql.includes('FROM media_assets')){assert.equal(params?.[0],workflowLumaSource.assetId);return [{source_job_id:workflowLumaSource.sourceJobId,source_output_id:workflowLumaSource.outputId}] as never;}
       assert.equal(params?.[0],workflowLumaSource.sourceJobId);assert.equal(params?.[2],workflowLumaSource.assetId);return [workflowLumaSourceRow] as never;
-    }},resolveMedia:async(_userId,raw)=>{const ref=toolAssetRefSchema.parse(raw);const media=workflowReference(ref.kind,'source',undefined,candidate.engine.id);return {kind:media.mediaKind,url:media.storageUrl,mime:media.mimeType,width:media.width,height:media.height,durationSec:media.durationSec,sizeBytes:media.sizeBytes,originalName:media.originalName} as never;}}) as CanonicalGenerationRequest;
+    }},resolveMedia:async(_userId,raw)=>{const ref=toolAssetRefSchema.parse(raw);const media=workflowReference(ref.kind,ref.type==='asset'&&ref.assetId===workflowLastFrameId?'last_frame':'source',undefined,candidate.engine.id);return {kind:media.mediaKind,url:media.storageUrl,mime:media.mimeType,width:media.width,height:media.height,durationSec:media.durationSec,sizeBytes:media.sizeBytes,originalName:media.originalName} as never;}}) as CanonicalGenerationRequest;
     if(candidate.engine.id==='luma-ray-3-2'&&mode==='extend'){assert.equal(request.sourceJobId,workflowLumaSource.sourceJobId);assert.equal(request.sourceOutputId,workflowLumaSource.outputId);assert.deepEqual(request.references,[]);}
     const refs=workflowResolved(request,action);requireStudioGenerationRequest(request);validateCanonicalGenerationCapabilities(request,candidate,{resolvedReferences:refs});
     assert.equal(request.engineId,candidate.engine.id);assert.equal(request.mode,mode);

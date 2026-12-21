@@ -50,13 +50,44 @@ export function buildMcpClientEvidenceSql(relations: Pick<McpOutcomeRelations, '
   return `${reportedClients} ${landingClients}`;
 }
 
+// Both reports use $2 as their exclusive end. Retain earlier evidence, even
+// before $1. Once the client identifies itself, landing attribution cannot
+// override it. The RANGE frame includes all observations at the same instant.
+function buildClientPeriodsSql(relations: McpOutcomeRelations): string {
+  return `WITH ranked AS (
+    SELECT user_id, oauth_client_id, observed_at, client, priority,
+           MIN(priority) OVER (
+             PARTITION BY user_id, oauth_client_id ORDER BY observed_at
+             RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
+           ) AS best_priority
+      FROM (${buildMcpClientEvidenceSql(relations)}) evidence
+     WHERE observed_at < $2 AND oauth_client_id IS NOT NULL
+  ), preferred AS (
+    SELECT user_id, oauth_client_id, observed_at, MIN(client) AS client
+      FROM ranked
+     WHERE priority = best_priority
+     GROUP BY user_id, oauth_client_id, observed_at
+  ), changes AS (
+    SELECT *, LAG(client) OVER (
+      PARTITION BY user_id, oauth_client_id ORDER BY observed_at
+    ) AS previous_client
+    FROM preferred
+  )
+  SELECT user_id, oauth_client_id, client, observed_at,
+         LEAD(observed_at) OVER (
+           PARTITION BY user_id, oauth_client_id ORDER BY observed_at
+         ) AS next_change
+    FROM changes
+   WHERE client IS DISTINCT FROM previous_client`;
+}
+
 export function buildMcpGenerationItemsSql(relations: McpOutcomeRelations): string {
   return `/* admin-mcp:generation-items */
   WITH auth_clients AS (
     SELECT * FROM jsonb_to_recordset($3::jsonb -> 'clients')
       AS c(oauth_client_id text, family text)
-  ), client_evidence AS (
-    ${buildMcpClientEvidenceSql(relations)}
+  ), client_periods AS (
+    ${buildClientPeriodsSql(relations)}
   ), attributed_jobs AS (
     SELECT DISTINCT ON (job.job_id)
            job.job_id,
@@ -72,20 +103,15 @@ export function buildMcpGenerationItemsSql(relations: McpOutcomeRelations): stri
        AND job.user_id = quote.user_id
       LEFT JOIN auth_clients auth_client
         ON auth_client.oauth_client_id = quote.oauth_client_id
-      LEFT JOIN LATERAL (
-        SELECT evidence.client
-          FROM client_evidence evidence
-         WHERE evidence.user_id = job.user_id
-           AND quote.oauth_client_id IS NOT NULL
-           AND evidence.oauth_client_id = quote.oauth_client_id
-           AND evidence.observed_at <= job.created_at
-         ORDER BY evidence.priority, evidence.observed_at DESC, evidence.client
-         LIMIT 1
-      ) identity ON TRUE
+      LEFT JOIN client_periods identity
+        ON identity.user_id = job.user_id
+       AND identity.oauth_client_id = quote.oauth_client_id
+       AND identity.observed_at <= job.created_at
+       AND (identity.next_change IS NULL OR job.created_at < identity.next_change)
      WHERE quote.auth_origin = 'oauth'
        AND job.created_at >= $1
        AND job.created_at < $2
-       AND job.surface IN ('video', 'image')
+       AND job.surface IN ('video', 'image', 'audio')
      ORDER BY job.job_id, quote.created_at DESC, quote.oauth_client_id DESC
   )
   SELECT job_id, surface, engine_id, engine_label, status, created_at, client
@@ -101,12 +127,13 @@ export function buildMcpOutcomesSql(relations: McpOutcomeRelations): string {
       SELECT * FROM jsonb_to_recordset($3::jsonb -> 'profiles') AS p(user_id text, registered_at timestamptz)
     ), auth_clients AS (
       SELECT * FROM jsonb_to_recordset($3::jsonb -> 'clients') AS c(oauth_client_id text, family text)
-    ), client_evidence AS (${buildMcpClientEvidenceSql(relations)}),
+    ), client_periods AS (${buildClientPeriodsSql(relations)}),
     excluded_quote_origins AS (
       SELECT COUNT(*) FILTER (WHERE auth_origin = 'studio-session') AS studio,
              COUNT(*) FILTER (WHERE auth_origin = 'toolbox-session') AS toolbox,
+             COUNT(*) FILTER (WHERE auth_origin = 'mobile-session') AS mobile,
              COUNT(*) FILTER (WHERE auth_origin IS NULL
-               OR auth_origin NOT IN ('oauth', 'studio-session', 'toolbox-session')) AS unknown
+               OR auth_origin NOT IN ('oauth', 'studio-session', 'toolbox-session', 'mobile-session')) AS unknown
         FROM mcp_generation_quotes WHERE created_at < $2
     ),
     account_activity AS (
@@ -129,7 +156,7 @@ export function buildMcpOutcomesSql(relations: McpOutcomeRelations): string {
         JOIN app_jobs job ON job.job_id = quote.job_id AND job.user_id = quote.user_id
        WHERE quote.auth_origin = 'oauth'
          AND job.created_at >= $1 AND job.created_at < $2
-         AND job.surface IN ('video', 'image')
+         AND job.surface IN ('video', 'image', 'audio')
        ORDER BY job.job_id, quote.created_at DESC, quote.oauth_client_id DESC
     ), facts AS (
       SELECT account.observed_at, account.user_id, account.oauth_client_id,
@@ -145,20 +172,17 @@ export function buildMcpOutcomesSql(relations: McpOutcomeRelations): string {
         FROM facts
         LEFT JOIN auth_profiles auth_profile ON auth_profile.user_id = facts.user_id
         LEFT JOIN auth_clients auth_client ON auth_client.oauth_client_id = facts.oauth_client_id
-        LEFT JOIN LATERAL (
-          SELECT evidence.client FROM client_evidence evidence
-           WHERE evidence.user_id = facts.user_id
-             AND facts.oauth_client_id IS NOT NULL
-             AND evidence.oauth_client_id = facts.oauth_client_id
-             AND evidence.observed_at <= facts.observed_at
-           ORDER BY evidence.priority, evidence.observed_at DESC, evidence.client
-           LIMIT 1
-        ) identity ON TRUE
+        LEFT JOIN client_periods identity
+          ON identity.user_id = facts.user_id
+         AND identity.oauth_client_id = facts.oauth_client_id
+         AND identity.observed_at <= facts.observed_at
+         AND (identity.next_change IS NULL OR facts.observed_at < identity.next_change)
         ${relations.profiles ? 'LEFT JOIN profiles profile ON profile.id::text = facts.user_id' : ''}
     )
     SELECT COALESCE(client, 'all') AS client,
       (SELECT studio FROM excluded_quote_origins) AS studio_quotes_excluded,
       (SELECT toolbox FROM excluded_quote_origins) AS toolbox_quotes_excluded,
+      (SELECT mobile FROM excluded_quote_origins) AS mobile_quotes_excluded,
       (SELECT unknown FROM excluded_quote_origins) AS unknown_origin_quotes_excluded,
       COUNT(DISTINCT user_id) FILTER (WHERE kind = 'account')::bigint AS accounts,
       (ARRAY_AGG(DISTINCT user_id) FILTER (WHERE kind = 'account' AND NOT profile_known))[1:101] AS missing_user_ids,
@@ -170,11 +194,16 @@ export function buildMcpOutcomesSql(relations: McpOutcomeRelations): string {
       COUNT(DISTINCT job_id) FILTER (WHERE kind = 'video')::bigint AS submitted,
       COUNT(DISTINCT job_id) FILTER (WHERE kind = 'video' AND status = 'completed')::bigint AS videos,
       COUNT(DISTINCT job_id) FILTER (WHERE kind = 'video' AND status IN ('failed', 'error', 'cancelled', 'canceled'))::bigint AS failed,
-      COUNT(DISTINCT job_id) FILTER (WHERE kind = 'video' AND status NOT IN ('completed', 'failed', 'error', 'cancelled', 'canceled'))::bigint AS pending,
+      COUNT(DISTINCT job_id) FILTER (WHERE kind = 'video' AND COALESCE(status,'') NOT IN ('completed', 'failed', 'error', 'cancelled', 'canceled'))::bigint AS pending,
       COUNT(DISTINCT user_id) FILTER (WHERE kind = 'image' AND status = 'completed')::bigint AS image_generators,
       COUNT(DISTINCT job_id) FILTER (WHERE kind = 'image')::bigint AS images_submitted,
       COUNT(DISTINCT job_id) FILTER (WHERE kind = 'image' AND status = 'completed')::bigint AS images,
       COUNT(DISTINCT job_id) FILTER (WHERE kind = 'image' AND status IN ('failed', 'error', 'cancelled', 'canceled'))::bigint AS image_failed,
-      COUNT(DISTINCT job_id) FILTER (WHERE kind = 'image' AND status NOT IN ('completed', 'failed', 'error', 'cancelled', 'canceled'))::bigint AS image_pending
+      COUNT(DISTINCT job_id) FILTER (WHERE kind = 'image' AND COALESCE(status,'') NOT IN ('completed', 'failed', 'error', 'cancelled', 'canceled'))::bigint AS image_pending,
+      COUNT(DISTINCT user_id) FILTER (WHERE kind = 'audio' AND status = 'completed')::bigint AS audio_generators,
+      COUNT(DISTINCT job_id) FILTER (WHERE kind = 'audio')::bigint AS audios_submitted,
+      COUNT(DISTINCT job_id) FILTER (WHERE kind = 'audio' AND status = 'completed')::bigint AS audios,
+      COUNT(DISTINCT job_id) FILTER (WHERE kind = 'audio' AND status IN ('failed', 'error', 'cancelled', 'canceled'))::bigint AS audio_failed,
+      COUNT(DISTINCT job_id) FILTER (WHERE kind = 'audio' AND COALESCE(status,'') NOT IN ('completed', 'failed', 'error', 'cancelled', 'canceled'))::bigint AS audio_pending
     FROM attributed GROUP BY GROUPING SETS ((), (client))`;
 }

@@ -1,3 +1,6 @@
+import { getKnownGenerationFailureMessage } from '@/lib/generation-failure-messages';
+import { findGenerationIssue, generationIssues } from '@/lib/generation-issue-guidance';
+import { CONTENT_POLICY_VIOLATION, GENERATION_SERVICE_ERROR, getVideoFailureCodeFromSettingsSnapshot } from '@/lib/video-failure-codes';
 import { normalizeMediaUrl, isPlaceholderMediaUrl } from '@/lib/media';
 import {
   coerceNumber,
@@ -9,6 +12,16 @@ import {
 import { deriveOutcome, isRefundedJob } from './outcomes';
 import { isExternalFalImport } from '../app-job-origin';
 import type { AdminJobAuditRecord, RawJobAuditRow } from './types';
+
+function safeOrigin(value: string | null) {
+  return value && /^(?:fal|wallet|provider_terminal(?:_failure)?|provider_submission_rejected|provider_output_unavailable|submission_terminal|poll_internal|webhook)$/.test(value)
+    ? value : null;
+}
+
+const publicFailureCodes = new Set([
+  CONTENT_POLICY_VIOLATION, GENERATION_SERVICE_ERROR,
+  'prompt_blocked', 'reference_image_blocked', 'reference_video_blocked', 'reference_audio_blocked',
+]);
 
 const ARCHIVE_THRESHOLD_MS = 30 * 60 * 1000;
 
@@ -81,30 +94,28 @@ export function mapJobAuditRow(row: RawJobAuditRow, now = Date.now()): AdminJobA
   const thumbUrl = row.thumb_url ? normalizeMediaUrl(row.thumb_url) ?? row.thumb_url : null;
   const heroRenderId = row.hero_render_id ? normalizeMediaUrl(row.hero_render_id) ?? row.hero_render_id : null;
   const renderCount = row.render_count ?? 0;
-  const imageLikeSurface = surface === 'image' || surface === 'character' || surface === 'angle';
-  const placeholderVideo = isPlaceholderMediaUrl(videoUrl);
-  const outputUrl = imageLikeSurface ? heroRenderId ?? thumbUrl : videoUrl;
-  const placeholderOutput = imageLikeSurface ? false : placeholderVideo;
+  const imageLikeSurface = surface === 'image' || surface === 'character' || surface === 'angle' || surface === 'storyboard' || surface === 'background-removal';
+  const audioUrl = row.audio_url ? normalizeMediaUrl(row.audio_url) ?? row.audio_url : null;
+  const primaryUrl = surface==='audio' ? audioUrl??videoUrl : videoUrl;
+  const isPlaceholder = isPlaceholderMediaUrl(primaryUrl);
+  const outputUrl = imageLikeSurface ? heroRenderId ?? thumbUrl ?? primaryUrl : primaryUrl;
+  const placeholderOutput = imageLikeSurface ? false : isPlaceholder;
   const displayOk = imageLikeSurface
-    ? Boolean(heroRenderId) || renderCount > 0 || Boolean(thumbUrl)
-    : Boolean(videoUrl) && !placeholderVideo;
+    ? Boolean(heroRenderId) || renderCount > 0 || Boolean(thumbUrl) || (Boolean(primaryUrl) && !isPlaceholder)
+    : Boolean(primaryUrl) && !isPlaceholder;
   const receipts = normalizeReceipts(row.receipts);
 
-  const failureReason =
-    outcome === 'failed_action_required' || outcome === 'refunded_failure_resolved'
-      ? normalizeAuditText(
-          findFirstTextByKeys(row.fal_failure_payload, [
-            'reason',
-            'message',
-            'note',
-            'error',
-            'error_message',
-            'status_message',
-            'falError',
-            'detail',
-          ])
-        ) ?? normalizeAuditText(row.message)
-      : null;
+  const failed = outcome === 'failed_action_required' || outcome === 'refunded_failure_resolved';
+  const failureCode = getVideoFailureCodeFromSettingsSnapshot(row.settings_snapshot);
+  // A log may contain the whole submitted input or an opaque transport wrapper.
+  // Never project an arbitrary nested string in place of the settled job reason.
+  const legacyDiagnostic = failed ? normalizeAuditText(findFirstTextByKeys(row.fal_failure_payload,
+    ['reason', 'message', 'error_message', 'status_message', 'falError'])) : null;
+  const failureReason = failed
+    ? getKnownGenerationFailureMessage({ failureCode, message: row.message })
+      ?? findGenerationIssue(legacyDiagnostic)?.en
+      ?? generationIssues.unspecified.en
+    : null;
   const failureOrigin =
     normalizeAuditText(
       findFirstTextByKeys(row.latest_refund_metadata, ['failure_origin', 'failureOrigin'])
@@ -118,8 +129,12 @@ export function mapJobAuditRow(row: RawJobAuditRow, now = Date.now()): AdminJobA
       findFirstTextByKeys(row.latest_refund_metadata, ['note', 'reason', 'message'])
     ) ?? null;
 
-  const failureAt = row.fal_failure_created_at ?? (outcome === 'failed_action_required' ? row.updated_at : null);
-  const timeline = normalizeTimeline(row.fal_events, receipts);
+  const failureAt = row.fal_failure_created_at ?? (failed ? row.updated_at : null);
+  const timeline = normalizeTimeline(row.fal_events, receipts).map(event => {
+    if (!failed || event.source !== 'fal') return event;
+    const kind = /^(?:poll:)?(?:failed|error|running|queued|completed|pending|processing)$/.test(event.kind) ? event.kind : 'event';
+    return { ...event, kind, summary: /failed|error/.test(kind) ? failureReason! : `Fal ${kind}`, details: safeOrigin(event.details) };
+  });
 
   return {
     id: row.id,
@@ -130,7 +145,7 @@ export function mapJobAuditRow(row: RawJobAuditRow, now = Date.now()): AdminJobA
     hiddenByUser: row.hidden === true,
     status: row.status,
     progress: row.progress,
-    message: row.message,
+    message: failureReason ?? row.message,
     paymentStatus: row.payment_status,
     finalPriceCents: finalPrice,
     externalImport,
@@ -151,12 +166,14 @@ export function mapJobAuditRow(row: RawJobAuditRow, now = Date.now()): AdminJobA
     falStatus,
     falUpdatedAt: row.fal_created_at,
     outcome,
+    failureCode: failed && failureCode && publicFailureCodes.has(failureCode) ? failureCode : null,
     failureReason,
-    failureOrigin,
+    failureOrigin: failed ? safeOrigin(failureOrigin) : failureOrigin,
     failureAt,
     isRefunded: refunded,
     refundAt: row.latest_refund_created_at,
-    refundReason,
+    refundReason: failed && refundReason && refundReason !== 'Auto refund'
+      ? getKnownGenerationFailureMessage({ failureCode, message: refundReason }) : refundReason,
     falLogCount: row.fal_log_count ?? 0,
     timeline,
     outputUrl,

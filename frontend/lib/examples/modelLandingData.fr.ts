@@ -2,9 +2,9 @@ import { getEvergreenExampleFamilyCopy } from './family-overview';
 import type { CanonicalExampleModelSlug, LocalizedModelDescriptor } from '@/lib/examples/modelLandingTypes';
 
 export const FR_SEEDANCE_FLASH_ADDITION = {
-  summary: 'Seedance 2.5 Flash ajoute un parcours distinct de 4 à 30 secondes en 480p ou 720p. La version standard 2.5 conserve le 1080p et le brouillon natif vers rendu final ; les exemples Seedance précédents gardent leur modèle et leurs réglages réels.',
+  summary: 'Seedance 2.5 Flash crée des plans de 4 à 30 secondes en 480p ou 720p. Pour le 1080p ou le passage du brouillon au rendu final, choisissez la version 2.5 standard.',
   promptPatterns: 'Avec Flash, donnez un rôle clair à chaque référence image, vidéo ou audio. Décrivez l’action dans l’ordre, puis la caméra et le son. Distinguez le clip source pour modifier ou prolonger une vidéo.',
-  strengthsLimits: 'Flash accepte jusqu’à 10 images, 5 vidéos et 5 références audio, y compris des références audio seules. Les sorties MP4 et MOV sont disponibles. Il ne propose ni 1080p, ni 4K, ni brouillon natif vers rendu final. Comparez le résultat entier et le devis actuel, pas le nom de la variante.',
+  strengthsLimits: 'Flash accepte jusqu’à 10 images, 5 vidéos et 5 références audio. Vous pouvez fournir uniquement du son et exporter en MP4 ou MOV. Pour le 1080p ou le passage du brouillon au rendu final, utilisez la version 2.5 standard. Pour la 4K, choisissez la 2.0. Comparez les vidéos en entier et leurs devis.',
   faq: [{ question: 'Comment comparer les exemples Seedance 2.5 Flash et standard ?', answer: 'Gardez ensemble le modèle, le prompt et les réglages de chaque clip. Flash produit des scènes de 4 à 30 secondes en 480p ou 720p ; standard 2.5 propose aussi le 1080p et le brouillon natif vers rendu final. Les limites de références diffèrent. Consultez le comparatif standard contre Flash et un nouveau devis avant de recréer une scène.' }],
 } satisfies Pick<LocalizedModelDescriptor, 'summary' | 'promptPatterns' | 'strengthsLimits' | 'faq'>;
 
@@ -25,25 +25,27 @@ export const FR_KLING_V4_FLASH_ADDITION = {
 
 export const FR_MODEL_DATA: Partial<Record<CanonicalExampleModelSlug, LocalizedModelDescriptor>> = {
   sora: {
-    "metaTitle": "Exemples historiques Sora | MaxVideoAI",
-    "metaDescription": "Ces vidéos ont été créées avec Sora. Les nouvelles générations Sora sont fermées. Découvrez Seedance 2.5, MiniMax H3 et Wan 3 pour votre prochaine vidéo.",
-    "heroTitle": "Exemples historiques Sora",
-    "subtitle": "Ces vidéos ont été créées avec Sora. Les nouvelles générations Sora sont fermées. Découvrez Seedance 2.5, MiniMax H3 et Wan 3 pour votre prochaine vidéo.",
-    "intro": "La génération Sora est fermée. La date annoncée d’arrêt de l’API était le 24 septembre 2026. Choisissez Seedance 2.5, MiniMax H3 ou Wan 3 pour une nouvelle vidéo. Vos vidéos existantes restent dans votre bibliothèque.",
-    "promptPatterns": "Ces vidéos ont été créées avec Sora. Les nouvelles générations Sora sont fermées. Découvrez Seedance 2.5, MiniMax H3 et Wan 3 pour votre prochaine vidéo.",
-    "strengthsLimits": "Ces vidéos ont été créées avec Sora. Les nouvelles générations Sora sont fermées. Découvrez Seedance 2.5, MiniMax H3 et Wan 3 pour votre prochaine vidéo.",
-    "pricingNotes": "Les modèles archivés n’ont pas de tarif de génération actuel. Choisissez un modèle disponible et consultez un nouveau devis avant de générer.",
-    "faq": [
-        {
-            "question": "Peut-on encore générer avec Sora ?",
-            "answer": "La génération Sora est fermée. La date annoncée d’arrêt de l’API était le 24 septembre 2026. Choisissez Seedance 2.5, MiniMax H3 ou Wan 3 pour une nouvelle vidéo. Vos vidéos existantes restent dans votre bibliothèque."
-        },
-        {
-            "question": "Archives Sora et alternatives",
-            "answer": "Les modèles archivés n’ont pas de tarif de génération actuel. Choisissez un modèle disponible et consultez un nouveau devis avant de générer."
-        }
-    ]
-},
+    metaTitle: "Exemples historiques Sora | MaxVideoAI",
+    metaDescription: "Ces vidéos ont été créées avec Sora. Les nouvelles générations Sora sont fermées. Découvrez Seedance 2.5, MiniMax H3 et Wan 3 pour votre prochaine vidéo.",
+    heroTitle: "Exemples historiques Sora",
+    subtitle: "Sora 2 et Sora 2 Pro sont archivés. Vous pouvez encore regarder ces vidéos et lire les prompts publics. Sora n’est plus disponible pour créer de nouvelles vidéos.",
+    guideTitle: "Les archives de Sora",
+    intro: "Ouvrez une vidéo pour retrouver la version de Sora utilisée. Si le prompt et les réglages d’origine sont publics, comparez-les au mouvement que vous voyez à l’écran.",
+    sectionTitles: ["Décrypter un prompt Sora", "Les alternatives à Sora 2", "Estimer le prix d’une nouvelle vidéo"],
+    promptPatterns: "Regardez le plan deux fois, en suivant d’abord le sujet, puis la caméra. Dans un prompt comme « Une cycliste tourne à gauche. La caméra la suit de profil », le virage décrit la trajectoire de la cycliste et la seconde phrase précise le point de vue.",
+    strengthsLimits: "Pour un plan long avec plusieurs références, pensez à Seedance 2.5. MiniMax H3 peut créer le son en même temps que l’image. Pour modifier ou prolonger une vidéo, vérifiez les modes disponibles sur Wan 3.",
+    pricingNotes: "Il n’y a plus de tarif de génération pour Sora 2 ou Sora 2 Pro. Choisissez un modèle disponible. Si possible, reprenez la durée et la résolution de la vidéo d’origine, puis vérifiez le devis avant de lancer la création.",
+    faq: [
+      {
+        question: "Peut-on encore générer avec Sora ?",
+        answer: "Non. OpenAI avait annoncé l’arrêt de l’API pour le 24 septembre 2026. Vos vidéos MaxVideoAI restent dans votre bibliothèque, où vous pouvez regarder et télécharger les fichiers disponibles.",
+      },
+      {
+        question: "Archives Sora et alternatives",
+        answer: "Pour adapter un prompt Sora à Seedance 2.5, MiniMax H3 ou Wan 3, gardez l’action et le cadrage qui vous plaisent. Ajustez les consignes de caméra au modèle choisi. Chaque modèle peut interpréter le même texte différemment.",
+      },
+    ],
+  },
   veo: {
     metaTitle: "Exemples Veo 3.1, prompts et réglages vidéo | MaxVideoAI",
     metaDescription: "Regardez les exemples Veo 3.1 et leurs prompts. Retrouvez les réglages et le tarif actuel estimé, puis partez d’un texte ou d’une image pour votre vidéo.",
@@ -114,10 +116,44 @@ export const FR_MODEL_DATA: Partial<Record<CanonicalExampleModelSlug, LocalizedM
       },
     ],
   },
+  magi: {
+    "heroTitle": "Exemples vidéo MAGI-2 et prompts",
+    "metaTitle": "Exemples vidéo MAGI-2 et prompts",
+    "metaDescription": "Regardez les vidéos MAGI-2 avec leur prompt et leurs réglages. Comparez une poursuite avant et après retouche et découvrez les images de référence.",
+    "heroLink": {
+      "label": "Voir la fiche MAGI-2",
+      "href": "/fr/modeles/magi-2"
+    },
+    "subtitle": "Un adieu sur la plage, une course contre la montre dans le désert et une mante religieuse au volant. Ouvrez un film pour lire le prompt et retrouver les réglages du plan.",
+    "intro": "Dans Santa Cruz, écoutez le silence entre les deux répliques. Dans La serre, suivez la porte jaune jusqu’à son arrêt. Les deux prompts donnent une durée précise au dernier geste.",
+    "promptPatterns": "Pour reprendre La serre, fixez la caméra et décrivez un seul mouvement. La jardinière fait coulisser la porte vers la gauche, la lâche et reste à droite du cadre. Réservez la dernière seconde au cadrage final.",
+    "strengthsLimits": "The Last Second utilise une image pour la montre et une autre pour la conductrice. Suivez le cadran et le costume à chaque coupe. Pour fixer la composition de fin, fournissez les images de départ et de fin.",
+    "pricingNotes": "Lorsqu’elle est disponible, l’estimation porte sur un nouveau rendu de même durée. MAGI-2 produit de 4 à 30 secondes en 1080p. Le son est facultatif et son activation ne change pas le tarif. Vérifiez le devis dans l’app avant de lancer le rendu.",
+    "coverAlt": "Un funiculaire en papier approche d’une gare à flanc de falaise dans un décor miniature",
+    "faq": [
+      {
+        "question": "Quel exemple reprend un prompt seul ?",
+        "answer": "Santa Cruz décrit en 21 secondes l’arrivée de Riley, le cadeau de Ray et leur dernière étreinte. Le prompt précise les raccords du sac, du téléphone et de l’étui."
+      },
+      {
+        "question": "Comment comparer les deux versions de La boutonnière ?",
+        "answer": "Regardez d’abord la version originale avec le conducteur humain. Dans la version Vesper, une mante religieuse prend sa place. Le plan du marché aux fleurs a été corrigé en postproduction."
+      },
+      {
+        "question": "Puis-je réutiliser les réglages d’un film ?",
+        "answer": "Ouvrez le film, consultez ses sources et reprenez le prompt dans l’app. Vérifiez les médias joints et la durée avant de demander le devis. Le résultat varie à chaque génération."
+      }
+    ],
+    "sectionTitles": [
+      "Régler le rythme d’un plan",
+      "Choisir les bonnes références",
+      "Estimer le prix du rendu"
+    ]
+  },
   happywan: {
-    metaTitle: 'Exemples vidéo HappyWan et HappyWan Prime',
+    metaTitle: 'Exemples vidéo et prompts HappyWan et HappyWan Prime',
     metaDescription: 'Découvrez les exemples de HappyWan et HappyWan Prime. Ouvrez un clip pour connaître son modèle, son prompt, ses réglages et son tarif actuel estimé.',
-    heroTitle: 'Exemples vidéo HappyWan et HappyWan Prime',
+    heroTitle: 'Exemples vidéo et prompts HappyWan et HappyWan Prime',
     subtitle: 'Une galerie commune aux deux variantes HappyWan d’Alibaba. Retrouvez le prompt et les réglages sur la fiche de chaque vidéo.',
     intro: 'Chaque exemple publié indique la variante utilisée. Regardez le clip en entier et observez comment le prompt décrit l’ouverture, l’action et la fin. Les fiches modèles détaillent les réglages disponibles pour votre propre scène.',
     sectionTitles: ['Préparer un brief pour une scène longue', 'Choisir entre Créer, Modifier et Prolonger', 'Comparer les tarifs actuels'],
@@ -176,12 +212,12 @@ export const FR_MODEL_DATA: Partial<Record<CanonicalExampleModelSlug, LocalizedM
   },
   seedance: {
     ...getEvergreenExampleFamilyCopy('fr', 'Seedance'),
-    summary: "Seedance 2.5 permet de créer des vidéos de 4 à 30 secondes jusqu’en 1080p, avec audio généré, références, édition et prolongation. Seedance 2.0 reste disponible pour la 4K ; Fast sert aux rendus d’itération ordinaires et Mini aux séries axées sur le coût. Les vidéos 1.5 Pro gardent leur nom d’origine, mais les nouvelles générations 1.5 sont fermées.",
+    summary: "Seedance 2.5 permet de créer des vidéos de 4 à 30 secondes jusqu’en 1080p, avec audio généré, références, édition et prolongation. Seedance 2.0 reste disponible en 4K. Utilisez Fast pour tester plusieurs variantes et Mini pour limiter le coût d’une série. Les vidéos 1.5 Pro restent visibles. Vous ne pouvez plus en créer avec cette version.",
     promptPatterns:
-      'Pour Seedance 2.5, définissez une action principale, une direction caméra et le rôle de chaque référence avant d’ajouter les détails de scène. Gardez la même structure de prompt quand vous comparez 2.5 avec Seedance 2.0, Fast ou Mini.',
+      'Pour Seedance 2.5, décrivez l’action principale, le mouvement de caméra et le rôle de chaque référence avant de détailler le décor. Gardez la même structure de prompt quand vous comparez 2.5 avec Seedance 2.0, Fast ou Mini.',
     strengthsLimits:
       'Utilisez Seedance 2.5 quand la durée, l’audio généré, les références mixtes, l’édition ou l’extension comptent. Dans MaxVideoAI, ce modèle prend en charge les sorties paysage, carrées et verticales en 480p, 720p ou 1080p ; gardez Seedance 2.0 lorsque la 4K est requise.',
-    pricingNotes: "La durée, l’audio et les médias sources peuvent influencer le prix. La fiche affiche le tarif actuel estimé de l’exemple ; le générateur indique le devis actuel pour vos réglages avant le lancement.",
+    pricingNotes: "La durée, le son et les fichiers fournis peuvent modifier le prix. Consultez le tarif actuel estimé sur la fiche lorsqu’il est disponible. Vérifiez ensuite le devis pour vos propres réglages dans le studio.",
     faq: [
       {
         question: 'Tous les exemples Seedance de cette page ont-ils été générés avec Seedance 2.5 ?',
@@ -202,45 +238,43 @@ export const FR_MODEL_DATA: Partial<Record<CanonicalExampleModelSlug, LocalizedM
   },
   ltx: {
     ...getEvergreenExampleFamilyCopy('fr', 'LTX'),
-    sectionTitles: ['Prompts sur les modèles LTX', 'Forces et limites par modèle', 'Combien coûterait votre version ?'],
-    summary:
-      "LTX 2.5 Pro et Fast occupent le premier plan. Les exemples LTX 2.3 et LTX 2 conservent leur modèle d’origine pour comparer les générations sans confondre leurs capacités.",
-    promptPatterns: "Décrivez le sujet, l’action, le mouvement de caméra et le style visuel. En image-vers-vidéo, expliquez comment la scène doit s’animer depuis l’image de départ. Gardez ce point de départ et ne changez qu’une consigne à la fois.",
-    strengthsLimits: "Comparez tout le clip entre Pro et Fast : le mouvement suit-il le prompt et le sujet reste-t-il cohérent ? Utilisez la même image pour vos essais image-vers-vidéo. Un exemple réussi est un point de départ, pas la garantie d’un résultat identique. Reframe de LTX 2.3 standard accepte une source jusqu’à 60 secondes en 720p ou 1080p sans prompt et conserve sa durée. Cette opération ne se transfère pas à LTX 2.3 Fast ni à LTX 2.5 Fast/Pro.",
-    pricingNotes: "Le prix affiché est une estimation actuelle pour une nouvelle génération, pas le coût du rendu d’origine. Ouvrez l’exemple pour retrouver ses réglages enregistrés ; confirmez vos propres réglages et le devis dans l’application.",
+    sectionTitles: ['Prompts LTX 2.3 et 2.5', 'Comparer Pro et Fast', 'Combien coûterait votre version ?'],
+    summary: "LTX 2.5 Pro et Fast peuvent créer une scène à partir d’une voix enregistrée. En mode audio vers vidéo, utilisez un extrait de 2 à 10 secondes avec Pro ou de 2 à 20 secondes avec Fast. L’enregistrement donne le rythme à la scène. Ce mode ne clone pas la voix. Les exemples LTX 2.3 et LTX 2 conservent leurs réglages d’origine.",
+    promptPatterns: "Précisez le sujet, l’action, le mouvement de caméra et le style visuel. Essayez « Une potière soulève un bol bleu dans la lumière du matin. La caméra avance lentement. » Pour comparer, gardez la même action et passez au plan fixe.",
+    strengthsLimits: "Partez de la même image et regardez les deux vidéos jusqu’au bout. Le sujet reste-t-il reconnaissable quand la caméra bouge ? Pour recadrer sans prompt, Reframe de LTX 2.3 standard conserve la durée d’origine, jusqu’à 60 secondes en 720p ou 1080p. Cette fonction est absente de LTX 2.3 Fast, LTX 2.5 Fast et LTX 2.5 Pro.",
+    pricingNotes: "Le prix affiché, s’il est disponible, est une estimation au tarif actuel pour une nouvelle vidéo. À partir d’un texte ou d’une image, le prix de LTX 2.5 dépend de la durée et de la résolution du résultat. En mode audio vers vidéo, c’est la durée de l’enregistrement qui compte. Vérifiez le devis avant de lancer la création.",
     faq: [
       {
         question: "Où trouver des exemples de prompts LTX 2.3 ?",
-        answer: "Repérez les vidéos nommées LTX 2.3 Pro ou LTX 2.3 Fast dans cette galerie et utilisez Suivant pour parcourir les exemples plus anciens. Ouvrez une vidéo pour retrouver son prompt original et ses réglages, puis consultez la fiche LTX 2.3 liée pour les modes de cette version. Les exemples LTX 2.5 restent identifiés séparément ; le tarif actuel estimé n’est pas le coût historique du rendu.",
+        answer: "Repérez les vidéos LTX 2.3 Pro ou LTX 2.3 Fast dans la galerie. Ouvrez un exemple pour lire le prompt d’origine et les réglages, puis consultez la fiche du modèle pour connaître les modes disponibles. Utilisez « Suivant » pour voir les anciens exemples, dont ceux de LTX 2. La version affichée permet de les distinguer de LTX 2.5.",
       },
       {
-        question: 'Comment structurer un prompt LTX 2.3 ?',
-        answer: 'Partez d’un exemple identifié LTX 2.3 et consultez son prompt d’origine. Repérez le sujet, l’action principale, la direction de caméra et le style visuel. Pour un exemple image-vers-vidéo, distinguez ce que fournit déjà l’image de départ du mouvement décrit dans le prompt. Gardez la durée, le cadrage et la version du modèle à côté du texte pour comparer les résultats ; les exemples LTX 2.5 constituent un autre point de référence.',
+        question: "Comment structurer un prompt LTX 2.3 ?",
+        answer: "Indiquez le sujet et une seule action, puis précisez le mouvement de caméra et le style visuel. Pour animer une image, décrivez ce qui change après la première image. Pour comparer les prompts, gardez la même version de LTX 2.3, la même durée et le même cadrage.",
       },
       {
-        question: 'Quels sont les meilleurs exemples de prompts LTX 2.5 pour commencer ?',
-        answer:
-          'Le meilleur point de départ reste une structure simple : sujet, action, direction caméra et intention visuelle. Les exemples les plus utiles gardent cette structure stable et ne changent qu’une variable à la fois.',
+        question: "Quels sont les meilleurs exemples de prompts LTX 2.5 pour commencer ?",
+        answer: "Choisissez une vidéo LTX 2.5 avec une seule action facile à suivre. Lisez le prompt et revoyez le plan. Quels mots décrivent le mouvement du sujet ? Lesquels guident la caméra ?",
       },
       {
-        question: 'Comment faut-il structurer un prompt LTX 2.5 ?',
-        answer:
-          'Commencez par un sujet clair, une action principale, une instruction caméra et un repère de style visuel. Les prompts LTX 2.5 fonctionnent généralement mieux quand l’objectif de mouvement est explicite et que la scène reste compacte.',
+        question: "Comment faut-il structurer un prompt LTX 2.5 ?",
+        answer: "Décrivez le plan dans l’ordre où il se déroule. Essayez « Gros plan sur un bol bleu posé sur un tour de potier, dans une lumière douce. Le tour ralentit et s’arrête. La caméra reste fixe. » Modifiez une seule consigne à la fois pour en observer l’effet.",
       },
       {
-        question: 'Quels réglages comptent le plus pour les résultats LTX 2.5 ?',
-        answer:
-          'Les réglages les plus importants sont la durée, le ratio, l’image source pour l’image-vers-vidéo et le niveau de complexité de mouvement demandé. Les garder stables rend les tests beaucoup plus lisibles.',
+        question: "Quels réglages comptent le plus pour les résultats LTX 2.5 ?",
+        answer: "À partir d’un texte ou d’une image, comparez la durée, le format, la résolution et la fréquence d’images. Pour tester un mouvement de caméra, gardez le même modèle et la même image de départ. Avec une piste audio, vérifiez d’abord sa durée.",
       },
       {
-        question: 'Comment faut-il prompter LTX 2.5 en image-vers-vidéo ?',
-        answer:
-          'Partez d’une image de départ bien définie, puis ajoutez une instruction de mouvement, un mouvement caméra et un objectif de sortie. LTX 2.5 fonctionne mieux quand le prompt prolonge l’image d’origine au lieu de tenter de la remplacer par une scène totalement différente.',
+        question: "Comment faut-il prompter LTX 2.5 en image-vers-vidéo ?",
+        answer: "L’image de départ montre déjà le sujet et le décor. Précisez ce qui bouge, ce qui reste fixe et le cadrage final. Pour une photo de bol, essayez « Le bol tourne lentement. La caméra avance jusqu’à ce que l’émail remplisse le cadre. »",
       },
       {
-        question: 'Quel modèle LTX utiliser : LTX 2.5 Pro ou LTX 2.5 Fast ?',
-        answer:
-          'Comparez LTX 2.5 Pro et Fast avec le même prompt et les mêmes réglages. Appuyez-vous sur les exemples pour juger le résultat et sur la page des tarifs pour comparer les coûts actuels. Consultez chaque page modèle pour ses modes et limites ; les anciens exemples LTX décrivent la version indiquée sur leur étiquette.',
+        question: "Quel modèle LTX utiliser : LTX 2.5 Pro ou LTX 2.5 Fast ?",
+        answer: "Pour un enregistrement de 12 secondes, choisissez Fast. Pro accepte jusqu’à 10 secondes d’audio. Si l’extrait convient aux deux modèles, utilisez le même prompt et les mêmes fichiers, regardez les deux plans en entier et comparez les devis.",
+      },
+      {
+        question: "Peut-on utiliser une voix de référence avec le mode audio vers vidéo de LTX 2.5 ?",
+        answer: "Utilisez une voix enregistrée comme piste audio. Prévoyez de 2 à 10 secondes avec Pro ou de 2 à 20 secondes avec Fast. Sans image de départ, le prompt est obligatoire. Essayez « Elle lève les yeux quand la voix off marque une pause. » Ce mode ne permet pas de cloner la voix pour lui faire lire un autre texte.",
       },
     ],
   },
@@ -292,16 +326,16 @@ export const FR_MODEL_DATA: Partial<Record<CanonicalExampleModelSlug, LocalizedM
     ],
   },
   grok: {
-    heroTitle: 'Exemples Grok Imagine Video 1.5',
+    heroTitle: 'Exemples et prompts Grok Imagine Video 1.5',
     subtitle: 'Exemples Grok Imagine Video 1.5 en texte-vers-vidéo, animation depuis une image d’ouverture et références.',
     intro:
       'Explorez Grok Imagine Video 1.5, développé par xAI, avec des exemples à partir de texte, d’une image d’ouverture ou d’une à sept images de référence. La galerie sert à choisir une stratégie d’entrée, pas à supposer qu’un prompt unique fonctionnera dans tous les modes. Le texte convient quand la composition peut être inventée depuis le brief. Une image d’ouverture est préférable quand le premier cadrage, la place du sujet, le produit, la tenue ou la palette existent déjà. Plusieurs références sont utiles lorsque chaque source autorisée joue un rôle distinct : identité, objet, décor ou lumière. Pour lire un exemple, observez ensemble le prompt, le mode, la durée, la résolution, le cadrage et la sortie acceptée. Une belle vignette ne prouve ni la fidélité aux références, ni la stabilité des mains, ni la lisibilité d’un texte fortuit, ni la continuité jusqu’au dernier temps. Définissez donc les critères d’acceptation avant le rendu et conservez une validation humaine pour les ressemblances, les droits sur les sources et la sécurité de marque.',
     promptPatterns:
       'En texte-vers-vidéo, précisez le sujet, l’action, la caméra et la lumière, puis décrivez la fin qui doit rester visible à l’arrêt du clip. Gardez une action principale et une intention de caméra afin de pouvoir diagnostiquer un échec de mouvement. Avec une image d’ouverture, décrivez seulement ce qui doit évoluer : ce qui reste fixe, ce qui bouge, la réaction de la caméra et les détails visuels à préserver. Évitez de demander simultanément une refonte de la source et sa conservation exacte. Pour les références, attribuez un rôle clair à chaque image au lieu de répéter toutes ses caractéristiques dans le prompt. Nommez les images dans l’ordre et indiquez laquelle contrôle la personne, le vêtement, l’objet, le lieu ou la palette, puis expliquez comment ces rôles se rencontrent dans un seul plan. Une ou deux références précises sont souvent plus faciles à interpréter que sept sources contradictoires. Placez les contraintes négatives après la direction positive du plan et réservez-les aux risques visibles : logo indésirable, sujet dupliqué, membre supplémentaire, sous-titre accidentel ou coupe de caméra. Pour comparer deux prompts, ne changez qu’une variable et gardez les sources, la durée, la résolution et le cadrage identiques.',
     strengthsLimits:
-      'Grok accepte des départs flexibles en texte, image d’ouverture et multi-référence. Les modes texte et image peuvent utiliser le niveau de sortie supérieur affiché par leur page modèle, alors que le mode référence reste limité aux choix 480p ou 720p indiqués. En image-vers-vidéo, l’image d’ouverture détermine le cadrage ; il ne faut donc pas en déduire un réglage de ratio séparé. Le mode référence reçoit des images, pas une vidéo source, une piste audio ou un document générique. Ajouter des références complexifie la direction et ne garantit pas la cohérence. Évaluez séparément la lisibilité de l’ouverture, l’identité du sujet, le mouvement, l’anatomie, la géométrie, les textes ou filigranes indésirables et le dernier temps. Cette page ne revendique ni audio natif, ni exécution directe chez xAI, ni lip sync garanti, ni typographie parfaite, ni commande absente du mode choisi. Les files d’attente, la disponibilité et le devis exact peuvent évoluer sans modifier le contrat créatif ; consultez donc les détails live du modèle et le prix préalable au rendu. Pour une ressemblance ou un produit sensible, lancez d’abord un diagnostic court, inspectez toutes les images du clip et imposez une approbation humaine avant publication.',
+      'Partez d’un texte, d’une première image ou de plusieurs images de référence. Les modes texte et image peuvent utiliser le niveau de sortie supérieur affiché par leur page modèle, alors que le mode référence reste limité aux choix 480p ou 720p indiqués. En image-vers-vidéo, l’image d’ouverture détermine le cadrage ; il ne faut donc pas en déduire un réglage de ratio séparé. Le mode référence reçoit des images, pas une vidéo source, une piste audio ou un document générique. Ajouter des références complexifie la direction et ne garantit pas la cohérence. Évaluez séparément la lisibilité de l’ouverture, l’identité du sujet, le mouvement, l’anatomie, la géométrie, les textes ou filigranes indésirables et le dernier temps. Cette page ne revendique ni audio natif, ni exécution directe chez xAI, ni lip sync garanti, ni typographie parfaite, ni commande absente du mode choisi. Les files d’attente, la disponibilité et le devis exact peuvent évoluer sans modifier le contrat créatif ; consultez donc les détails live du modèle et le prix préalable au rendu. Pour une ressemblance ou un produit sensible, lancez d’abord un diagnostic court, inspectez toutes les images du clip et imposez une approbation humaine avant publication.',
     pricingNotes:
-      'Suivez le devis affiché avant la génération : cette page ne fixe ni tarif fournisseur ni coût final. Commencez par un diagnostic court en 480p ou 720p pour les références, ou par un test texte/image en 720p, avant d’augmenter les réglages disponibles du mode retenu. Le devis référence doit tenir compte du nombre réel d’images au lieu d’employer une hypothèse générique de texte-vers-vidéo. Comparez les coûts uniquement lorsque mode, durée, résolution et nombre de références correspondent. Conservez aussi les essais rejetés dans le suivi de production afin de ne pas juger vitesse et stabilité à partir des seuls résultats réussis.',
+      'Vérifiez le devis avec vos réglages avant de lancer la génération. Commencez par un diagnostic court en 480p ou 720p pour les références, ou par un test texte/image en 720p, avant d’augmenter les réglages disponibles du mode retenu. Le devis référence doit tenir compte du nombre réel d’images au lieu d’employer une hypothèse générique de texte-vers-vidéo. Comparez les coûts uniquement lorsque mode, durée, résolution et nombre de références correspondent. Conservez aussi les essais rejetés dans le suivi de production afin de ne pas juger vitesse et stabilité à partir des seuls résultats réussis.',
     faq: [
       { question: 'Grok peut-il partir d’une image ?', answer: 'Oui. L’image-vers-vidéo utilise une image d’ouverture et le prompt dirige le mouvement depuis cette composition. Le mode référence accepte plusieurs images avec des rôles nommés. Choisissez l’image d’ouverture pour un cadre autoritaire unique, et les références quand identité, objet, décor ou palette proviennent de sources autorisées distinctes.' },
       { question: 'Combien de références puis-je utiliser ?', answer: 'Le workflow référence accepte une à sept images. Cette capacité n’est pas un objectif : utilisez seulement les sources nécessaires, donnez à chacune une fonction distincte et retirez les éléments redondants ou contradictoires. Gardez aussi leur ordre stable entre deux tests afin d’attribuer les changements au prompt plutôt qu’à une liste réorganisée.' },

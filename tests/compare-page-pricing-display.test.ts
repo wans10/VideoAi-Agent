@@ -5,7 +5,7 @@ import { computeMarketingPricePoints } from '../frontend/src/lib/pricing-marketi
 import { CATALOG_BY_SLUG, PRICING_ENGINES } from '../frontend/app/(localized)/[locale]/(marketing)/ai-video-engines/[slug]/_lib/compare-page-config.ts';
 import { formatSpeedChip } from '../frontend/app/(localized)/[locale]/(marketing)/ai-video-engines/[slug]/_lib/compare-page-engine-formatting.ts';
 import { resolvePricingDisplay } from '../frontend/app/(localized)/[locale]/(marketing)/ai-video-engines/[slug]/_lib/compare-page-pricing.ts';
-import { formatCompareReferencePrice } from '../frontend/app/(localized)/[locale]/(marketing)/ai-video-engines/[slug]/_lib/compare-pricing-copy.ts';
+import { comparePriceLines, formatCompareReferencePrice } from '../frontend/app/(localized)/[locale]/(marketing)/ai-video-engines/[slug]/_lib/compare-pricing-copy.ts';
 import type { ComparePricingDisplay } from '../frontend/app/(localized)/[locale]/(marketing)/ai-video-engines/[slug]/_lib/compare-page-types.ts';
 
 test('the comparison intro uses the 720p customer quote for both models at the same settings', () => {
@@ -22,6 +22,10 @@ test('the comparison intro uses the 720p customer quote for both models at the s
   const happywan = { name: 'HappyWan', pricing: display('happywan', '$0.90') };
   const seedance = { name: 'Seedance 2.5', pricing: display('seedance-2-5', '$2.42') };
 
+  assert.match(formatCompareReferencePrice(happywan, seedance, 'es') ?? '', /^Un video de 5 s .*720p.*\$0\.90.*\$2\.42/);
+  const spanish = comparePriceLines(happywan.pricing, 'es');
+  assert.equal(spanish[0], 'Texto a video · 5 s · 16:9 · audio activado');
+  assert.equal(spanish[2], '720p: $0.90 por video ($0.20/s)');
   assert.match(formatCompareReferencePrice(happywan, seedance) ?? '', /On MaxVideoAI.*5-second 720p.*\$0\.90 with HappyWan and \$2\.42 with Seedance 2\.5/);
   assert.match(formatCompareReferencePrice(seedance, happywan) ?? '', /\$2\.42 with Seedance 2\.5 and \$0\.90 with HappyWan/);
   assert.equal(formatCompareReferencePrice(happywan, { ...seedance, pricing: { ...seedance.pricing, priceRows: [] } }), null);
@@ -30,6 +34,26 @@ test('the comparison intro uses the 720p customer quote for both models at the s
     pricing: { ...seedance.pricing, scenario: { ...seedance.pricing.scenario!, audio: false } },
   }), null);
   assert.equal(formatCompareReferencePrice(happywan, { ...seedance, pricing: { ...seedance.pricing, quoteUnavailable: true } }), null);
+});
+
+test('MAGI comparisons require two live 1080p rows and never mix in a 720p price', () => {
+  const display = (modelId: string, totalPrice: string): ComparePricingDisplay => ({
+    headline: '5s', subline: null, prices: [],
+    scenario: { modelId, mode: 't2v', durationSec: 5, resolution: '1080p', aspectRatio: '16:9', audio: true, amountCents: 64 },
+    priceRows: [
+      { resolution: '720p', unitPrice: '$0.05/s', totalPrice: '$0.25' },
+      { resolution: '1080p', unitPrice: '$0.128/s', totalPrice },
+    ],
+  });
+  const magi = { name: 'MAGI-2', pricing: display('magi-2', '$0.64') };
+  const other = { name: 'HappyWan', pricing: display('happywan', '$1.60') };
+  for (const locale of ['en', 'fr', 'es'] as const) {
+    assert.match(formatCompareReferencePrice(other, magi, locale) ?? '', /1080p.*\$1\.60.*\$0\.64/);
+    assert.match(formatCompareReferencePrice(magi, other, locale) ?? '', /1080p.*\$0\.64.*\$1\.60/);
+  }
+  assert.equal(formatCompareReferencePrice(magi, {
+    ...other, pricing: { ...other.pricing, priceRows: other.pricing.priceRows?.slice(0, 1) },
+  }), null);
 });
 
 test('Seedance 2.0 comparison pricing exposes exact quotes without an arbitrary price score', async () => {

@@ -3,8 +3,11 @@ import test from 'node:test';
 
 import { listFalEngines } from '../frontend/src/config/falEngines';
 import { ENV } from '../frontend/src/lib/env';
+import { MAGI_2_ID, MAGI_2_MODES } from '../frontend/lib/magi-2';
+import { getAgentModelDetails, projectAgentModelModeDetails } from '../frontend/src/server/agent-api/model-details';
 import {
   listAgentModels,
+  listPublicAgentCatalogEngines,
   listPublicAgentGenerationEngines,
   type AgentModelCatalogDeps,
 } from '../frontend/src/server/agent-api/model-catalog';
@@ -273,6 +276,34 @@ test('catalog applies the requested result limit after capability filtering', as
   assert.deepEqual(models.map((model) => model.id), ['video-1', 'video-2', 'video-3']);
 });
 
+test('MAGI-2 discovery requires storage and advertises the same five modes to MCP clients', async () => {
+  const entry = listFalEngines().find(candidate => candidate.id === MAGI_2_ID)!;
+  const providerEnv = {
+    SAND_AI_ENABLED: '1', SAND_API_KEY: 'test',
+    S3_BUCKET: 'test', S3_REGION: 'test', S3_ACCESS_KEY_ID: 'test', S3_SECRET_ACCESS_KEY: 'test',
+  };
+  const catalogFor = (overrides: Record<string, string> = {}): AgentModelCatalogDeps => {
+    const environment = { bytePlusEnabled: false, bytePlusApiKey: undefined, providerEnv: { ...providerEnv, ...overrides } };
+    return {
+      ...deps([entry.engine], { [MAGI_2_ID]: 'video' }),
+      isEngineExecutable: candidate => resolveAgentGenerationEngineExecutability(candidate, environment).executable,
+      isModeExecutable: (candidate, mode) => resolveAgentGenerationModeExecutability(candidate, mode, environment).executable,
+    };
+  };
+  for (const key of Object.keys(providerEnv)) {
+    assert.deepEqual(await listPublicAgentGenerationEngines(catalogFor({ [key]: '' })), [], key);
+  }
+  const catalog = catalogFor();
+  const details = await getAgentModelDetails(MAGI_2_ID, catalog);
+  assert.equal(details.generationEnabled, true);
+  assert.deepEqual(details.modes.map(item => item.mode), [...MAGI_2_MODES]);
+  assert.ok(details.modes.every(item => item.audio === 'optional'));
+  assert.ok(details.modes.every(item => item.references.every(reference => reference.assetRequired)));
+  assert.deepEqual(details.modes.find(item => item.mode === 'fl2v')?.references.map(r => r.roles), [['first_frame'], ['last_frame']]);
+  assert.deepEqual(details.modes.find(item => item.mode === 'ref2v')?.references.map(r => r.type), ['image', 'video', 'audio']);
+  assert.doesNotMatch(JSON.stringify(details), /sand[. _-]?ai|providerMeta|vendorShare|marginPercent/i);
+});
+
 test('catalog places executable HappyWan variants before Wan 3 and preserves exact lookup', async () => {
   const source = realRegistryDeps('test-fal-key');
   const engines = await source.listEngines();
@@ -297,6 +328,45 @@ test('both HappyWan variants match 45 seconds in every mode, including source-ti
     assert.ok(matching.every((model) => model.maxDurationSec === 45));
     assert.ok(!(await listAgentModels({ mode, maxDurationSec: 46 }, catalog)).some((model) => expected.has(model.id)));
   }
+});
+
+async function verifyImageFilters(catalog: AgentModelCatalogDeps) {
+  // Generation recovery also includes older models that should not be listed by default.
+  const current = await listPublicAgentCatalogEngines(catalog);
+  const modes = new Set(current.flatMap(candidate => candidate.publicModes));
+  const differences: string[] = [];
+  for (const mode of modes) {
+    const forMode = await listAgentModels({ mode }, catalog);
+    const withImage = new Set((await listAgentModels({ mode, referenceImages: true }, catalog)).map(model => model.id));
+    const withoutImage = new Set((await listAgentModels({ mode, referenceImages: false }, catalog)).map(model => model.id));
+    for (const candidate of current.filter(entry => entry.publicModes.includes(mode))) {
+      const id = candidate.engine.id;
+      const fields = projectAgentModelModeDetails(candidate, mode).references;
+      const expected = fields.some(field => field.type === 'image');
+      const summary = forMode.find(model => model.id === id);
+      if (summary?.referenceImages !== expected || withImage.has(id) !== expected || withoutImage.has(id) === expected) {
+        differences.push(id + '/' + mode + ' expects ' + expected);
+      }
+    }
+  }
+  assert.ok(modes.has('v2v') && modes.has('t2v') && modes.has('i2i'));
+  assert.ok(current.some(({ engine, publicModes }) => engine.id === 'kling-v4' && publicModes.includes('v2v')));
+  assert.deepEqual(differences, []);
+}
+
+test('reference image filters agree with all listed modes, including modes behind provider gates', async () => {
+  const catalog = realRegistryDeps('test-fal-key');
+  await verifyImageFilters(catalog);
+  // Cover every current schema without enabling providers or sending a request.
+  const { listEngines, surfaceByEngineId } = catalog;
+  const allSchemas = { listEngines, surfaceByEngineId };
+  await verifyImageFilters(allSchemas);
+  const supported = await listAgentModels({ mode: 'v2v', referenceImages: true }, allSchemas);
+  const ids = supported.map(model => model.id);
+  for (const id of ['happywan', 'wan-3', 'kling-v4', 'magi-2', 'seedance-2-5']) assert.ok(ids.includes(id), id);
+  for (const id of ['flux-3', 'gemini-omni-flash']) assert.ok(!ids.includes(id), id);
+  const standard = await listAgentModels({ id: 'kling-2-5-turbo', mode: 'i2v_standard', referenceImages: true }, allSchemas);
+  assert.equal(standard[0]?.referenceImages, true, 'explicit legacy alias still maps to its image mode');
 });
 
 test('HappyWan discovery reflects image guide fields in each mode', async () => {

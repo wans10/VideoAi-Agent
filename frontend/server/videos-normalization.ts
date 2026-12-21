@@ -9,7 +9,9 @@ import type { Mode, PricingSnapshot } from '@/types/engines';
 import { findLaunchExamplePrice } from './launch-example-pricing';
 import { sanitizePublicRecreationSnapshot } from './marketing-media/public-recreation';
 import { sanitizePublicVideoPricingSnapshot } from './marketing-media/public-pricing';
+import { getMagiDisplayCut, isMagiReviewJob } from './magi-2-publications';
 import { resolveGalleryHoverPreview } from './gallery-hover-preview-source';
+import { recordedVideoSettings } from './recorded-video-settings';
 
 export type VideoRow = {
   job_id: string;
@@ -54,6 +56,8 @@ export type GalleryVideo = {
   promptExcerpt: string;
   thumbUrl?: string;
   videoUrl?: string;
+  /** Original used only to verify a marketing recipe when playback uses a reviewed cut. */
+  marketingOriginalUrl?: string;
   previewVideoUrl?: string;
   hoverPreviewVideoUrl?: string;
   previewReviewHref?: string;
@@ -63,6 +67,8 @@ export type GalleryVideo = {
   outputHeight?: number | null;
   requestedResolution?: string;
   generationMode?: Mode | null;
+  /** Alternate recordings can describe a reference workflow without granting its source media. */
+  hasUnsharedReferences?: true;
   operation?: VideoOperation;
   createdAt: string;
   visibility: 'public' | 'private';
@@ -84,10 +90,15 @@ function formatPromptExcerpt(prompt: string, maxLength = 160): string {
 }
 
 export function mapGalleryVideoRow(row: VideoRow): GalleryVideo {
-  const requestedResolution = publicExampleRequestedResolution(row.requested_resolution);
+  const recorded = row.visibility === 'public'
+    ? recordedVideoSettings(row.settings_snapshot, row.engine_id, row.prompt) : undefined;
+  const requestedResolution = publicExampleRequestedResolution(row.requested_resolution ?? recorded?.core?.resolution);
   const videoUrl = row.video_url ? normalizeMediaUrl(row.video_url) ?? undefined : undefined;
+  const publicTrial = row.visibility === 'public' && isMagiReviewJob(row.engine_id, row.job_id);
+  const cut = row.visibility === 'public' && row.indexable
+    ? getMagiDisplayCut(row.engine_id, row.job_id, videoUrl) : undefined;
   const hoverPreviewVideoUrl = row.visibility === 'public' ? resolveGalleryHoverPreview(videoUrl, row.marketing_hover_preview) : undefined;
-  const generationMode = publicExampleGenerationMode(row.generation_mode);
+  const generationMode = publicExampleGenerationMode(row.generation_mode ?? recorded?.inputMode);
   let operation: VideoOperation | undefined;
   if (generationMode && row.generation_operation != null) {
     try {
@@ -99,7 +110,7 @@ export function mapGalleryVideoRow(row: VideoRow): GalleryVideo {
   const routed = isPurchaseRoutingEngine(row.engine_id);
   const creativeSettings = (raw: unknown) => routed ? projectRoutedVideoSettings(row.engine_id, raw) : raw;
   const recipe = sanitizePublicRecreationSnapshot(creativeSettings(row.recreation_snapshot));
-  const settings = creativeSettings(row.settings_snapshot);
+  const settings = creativeSettings(recorded === undefined ? row.settings_snapshot : recorded);
   const personal = row.visibility === 'private' && row.recreation_snapshot == null;
   const recreationSnapshot = operation && recipe && typeof recipe === 'object' && !Array.isArray(recipe)
     && !Object.hasOwn(recipe, 'operation')
@@ -125,7 +136,8 @@ export function mapGalleryVideoRow(row: VideoRow): GalleryVideo {
     prompt: row.prompt,
     promptExcerpt: formatPromptExcerpt(row.prompt),
     thumbUrl: normalizeMediaUrl(row.thumb_url) ?? undefined,
-    videoUrl,
+    videoUrl: cut?.url ?? videoUrl,
+    ...(publicTrial && row.video_url && (cut || videoUrl !== row.video_url) ? { marketingOriginalUrl: row.video_url } : {}),
     previewVideoUrl: row.preview_video_url ? normalizeMediaUrl(row.preview_video_url) ?? undefined : undefined,
     ...(hoverPreviewVideoUrl ? { hoverPreviewVideoUrl } : {}),
     keyframeUrls: normalizeJobKeyframeUrls(row.keyframe_urls),
@@ -134,15 +146,16 @@ export function mapGalleryVideoRow(row: VideoRow): GalleryVideo {
     outputHeight: typeof row.output_height === 'number' && Number.isFinite(row.output_height) ? row.output_height : null,
     ...(requestedResolution ? { requestedResolution } : {}),
     ...(generationMode ? { generationMode } : {}),
+    ...(recorded && recorded.inputMode !== 't2v' ? { hasUnsharedReferences: true } : {}),
     ...(operation ? { operation } : {}),
     createdAt: row.created_at,
     visibility: (row.visibility ?? 'public') === 'private' ? 'private' : 'public',
     indexable: Boolean(row.indexable ?? true),
     hasAudio: Boolean(row.has_audio ?? false),
     canUpscale: Boolean(row.can_upscale ?? false),
-    finalPriceCents: row.final_price_cents ?? historicalPrice?.totalCents ?? undefined,
-    currency: row.currency ?? historicalPrice?.currency ?? undefined,
-    pricingSnapshot: pricingSnapshot ?? undefined,
+    finalPriceCents: publicTrial ? undefined : row.final_price_cents ?? historicalPrice?.totalCents ?? undefined,
+    currency: publicTrial ? undefined : row.currency ?? historicalPrice?.currency ?? undefined,
+    pricingSnapshot: publicTrial ? undefined : pricingSnapshot ?? undefined,
     settingsSnapshot: routed && !personal ? sanitizePublicRecreationSnapshot(settings) ?? undefined : settings ?? undefined,
     recreationSnapshot: recreationSnapshot ?? undefined,
     playlistOrder: typeof row.order_index === 'number' ? row.order_index : null,
