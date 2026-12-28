@@ -33,7 +33,7 @@ export async function startStudioTrialFixture(trial=true) {
   const previous=process.env.DATABASE_URL;
   const previousFlag=process.env.STUDIO_MILO_TRIAL;
   const runtime=await startStudioIntegrationRuntime({mcp:{studioMontageCreation:true},privateStorage:true,
-    conversation:true,conversationTasks:true,conversationTrial:trial,initializeDatabase:async db=>{
+    conversation:true,conversationTasks:true,conversationTrial:trial,englishExperience:true,initializeDatabase:async db=>{
       await initializeStudioConnectedFixture(db,{libraryPicker:true});
       // Exercise the real listing and selection queries, not a mock successful picker.
       await db.pool.query(`

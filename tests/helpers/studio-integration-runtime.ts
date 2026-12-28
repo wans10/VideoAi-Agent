@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { spawn, spawnSync, type ChildProcess } from 'node:child_process';
 import { existsSync } from 'node:fs';
-import { mkdtemp, realpath, rm, symlink } from 'node:fs/promises';
+import { mkdtemp, realpath, rm, symlink, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
@@ -62,6 +62,8 @@ export async function startStudioIntegrationRuntime(options: {
   conversationTasks?:boolean;
   /** New Studio UI with the same disposable member, database and transports. */
   conversationTrial?:boolean;
+  /** Upstream journeys written against English copy: serves the disposable snapshot in English. Keyvo itself publishes zh only. */
+  englishExperience?:boolean;
   /** Explicit offline fixture profile; never inherits provider keys or a host tariff. */
   analysisPolicy?:import('../../frontend/src/server/studio/media-analysis/policy').StudioAnalysisPolicy;
 }) {
@@ -131,6 +133,8 @@ export async function startStudioIntegrationRuntime(options: {
       ON CONFLICT DO NOTHING
     `, [[...STUDIO_FIXTURE_OWNERS]]);
     await archiveSnapshot(root, temporaryRoot, revision);
+    if (options.englishExperience) await writeFile(join(temporaryRoot, 'frontend/config/site-experience.json'),
+      JSON.stringify({ publishedLocales: ['en'], defaultLocale: 'en' }));
     const port = await freeLoopbackPort();
     const origin = `http://127.0.0.1:${port}`;
     // NextURL normalizes loopback rewrites to localhost. Keep that authority while tests

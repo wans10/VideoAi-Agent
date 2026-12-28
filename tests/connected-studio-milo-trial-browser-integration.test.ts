@@ -90,7 +90,7 @@ test('Studio trial joins the native chat and persisted timeline on desktop and p
       await expect(button('Tools')).toBeVisible({timeout:60000});
       await expect(timeline).toHaveAttribute('data-revision',/^\d+$/,{timeout:60000});
       await expect(button('Send to Milo')).toBeVisible();
-      if(await button('Reject all').isVisible())await button('Reject all').click();
+      if(await button('全部拒绝').isVisible())await button('全部拒绝').click(); // Keyvo's cookie banner is Chinese only
       await expect(button('Review the edit')).toHaveCount(0);
       await expect(returnTab).toHaveCount(0);
       await expect(page.getByText('Animate this photo.',{exact:false}).first()).toBeVisible();
@@ -201,7 +201,7 @@ test('Studio trial joins the native chat and persisted timeline on desktop and p
       await expect(page).toHaveURL(runtime.browserOrigin+project);
       await field.fill('');
       const initial=await revision();
-      const library=page.getByRole('dialog',{name:'MaxVideoAI library',exact:true});
+      const library=page.getByRole('dialog',{name:'Keyvo library',exact:true});
       await button('Open library').click();
       const image=library.getByRole('row',{name:'Montre',exact:true});
       await expect(image).toBeVisible({timeout:30000});

@@ -163,10 +163,10 @@ test('mobile chat keeps reading space, references and navigation without changin
     await expect(launch).toContainText('250');
     await expect(launch).toBeInViewport();
     await page.getByRole('button',{name:'Max',exact:true}).click();
-    await expect(page.getByRole('button',{name:'Continue with Max',exact:true})).toBeInViewport();
-    await expect(page.getByText('Purchased balance',{exact:true})).toHaveCount(0);
-    await expect(page.getByText('Add credits',{exact:true})).toBeInViewport();
-    await expect(page.getByRole('button',{name:'Review $2 Milo pack',exact:true})).toBeHidden();
+    await expect(page.getByRole('button',{name:copy('Continue with Max'),exact:true})).toBeInViewport();
+    await expect(page.getByText(zh?'购买积分':'Purchased balance',{exact:true})).toHaveCount(0);
+    await expect(page.getByText(zh?'增加积分':'Add credits',{exact:true})).toBeInViewport();
+    await expect(page.getByRole('button',{name:zh?/^核对 .+ 的 Milo 积分包$/:'Review $2 Milo pack',exact:true})).toBeHidden();
     await page.screenshot({path:join(evidence,browserName+'-max.png')});
     await page.keyboard.press('Escape');
     await expect(page.getByRole('button',{name:copy('Milo settings and credits'),exact:true})).toBeFocused();
@@ -201,7 +201,7 @@ test('mobile chat keeps reading space, references and navigation without changin
       assert.ok((await geometry()).logHeight>size.height*.5,'Short mobile viewports retain readable history.');
     }
     await page.setViewportSize({width:1440,height:900});
-    await expect(page.getByRole('button',{name:/References ·/})).not.toBeVisible();
+    await expect(page.getByRole('button',{name:/(References|参考素材) ·/})).not.toBeVisible();
     await expect(page.getByRole('complementary',{name:copy('Media panel'),exact:true})).toBeVisible();
     await expect(page.getByRole('button',{name:copy('Remove ')+'Image 2',exact:true})).toBeVisible();
     await expect(page.getByRole('button',{name:copy('Open library'),exact:true})).toBeVisible();
