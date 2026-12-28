@@ -16,6 +16,7 @@ import { kling34kTemplateConfig } from './model-page-templates/kling-3-4k';
 import { kling3ProTemplateConfig } from './model-page-templates/kling-3-pro';
 import { klingImageV4TemplateConfig } from './model-page-templates/kling-image-v4';
 import { klingV4TemplateConfig } from './model-page-templates/kling-v4';
+import { klingV45PreviewTemplateConfig } from './model-page-templates/kling-v4-5-preview';
 import { kling3StandardTemplateConfig } from './model-page-templates/kling-3-standard';
 import { kling3TurboProTemplateConfig, kling3TurboStandardTemplateConfig } from './model-page-templates/kling-3-turbo';
 import { klingO34kTemplateConfig } from './model-page-templates/kling-o3-4k';
@@ -49,6 +50,7 @@ import { seedance15ProTemplateConfig } from './model-page-templates/seedance-1-5
 import { seedance20TemplateConfig } from './model-page-templates/seedance-2-0';
 import { seedance20FastTemplateConfig } from './model-page-templates/seedance-2-0-fast';
 import { seedance20MiniTemplateConfig } from './model-page-templates/seedance-2-0-mini';
+import { seedance26TemplateConfig, seedance26FlashTemplateConfig } from './model-page-templates/seedance-2-6';
 import { seedance25TemplateConfig } from './model-page-templates/seedance-2-5';
 import { seedream55TemplateConfig } from './model-page-templates/seedream-5-5';
 import { seedream50FlashTemplateConfig } from './model-page-templates/seedream-5-0-flash';
@@ -87,6 +89,7 @@ const MODEL_PAGE_TEMPLATE_REGISTRY: Record<string, ModelPageTemplateConfig> = {
   [kling3ProTemplateConfig.slug]: kling3ProTemplateConfig,
   [klingImageV4TemplateConfig.slug]: klingImageV4TemplateConfig,
   [klingV4TemplateConfig.slug]: klingV4TemplateConfig,
+  [klingV45PreviewTemplateConfig.slug]: klingV45PreviewTemplateConfig,
   [kling3StandardTemplateConfig.slug]: kling3StandardTemplateConfig,
   [kling3TurboProTemplateConfig.slug]: kling3TurboProTemplateConfig,
   [kling3TurboStandardTemplateConfig.slug]: kling3TurboStandardTemplateConfig,
@@ -121,6 +124,8 @@ const MODEL_PAGE_TEMPLATE_REGISTRY: Record<string, ModelPageTemplateConfig> = {
   [seedance20TemplateConfig.slug]: seedance20TemplateConfig,
   [seedance20FastTemplateConfig.slug]: seedance20FastTemplateConfig,
   [seedance20MiniTemplateConfig.slug]: seedance20MiniTemplateConfig,
+  [seedance26TemplateConfig.slug]: seedance26TemplateConfig,
+  [seedance26FlashTemplateConfig.slug]: seedance26FlashTemplateConfig,
   [seedance25TemplateConfig.slug]: seedance25TemplateConfig,
   [seedream55TemplateConfig.slug]: seedream55TemplateConfig,
   [seedream50FlashTemplateConfig.slug]: seedream50FlashTemplateConfig,

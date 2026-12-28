@@ -10,6 +10,7 @@ export const USE_CASE_MAP: Record<string, string> = {
   'veo-3-1-lite': 'budget Veo drafts with start-image and first/last control',
   'seedance-1-5-pro': 'cinematic motion with camera lock',
   'kling-v4': 'multi-shot scenes, visual references, and source-video editing',
+  'kling-v4-5-preview': 'testing 480p Drafts and finishing the selected take in 1080p',
   'kling-2-6-pro': 'motion-realistic cinematic clips',
   'kling-3-standard': 'multi-shot cinematic sequences with voice control',
   'kling-3-pro': 'multi-shot cinematic sequences with voice control',
@@ -39,6 +40,12 @@ export const USE_CASE_MAP: Record<string, string> = {
 
 export const MODEL_CARD_DESCRIPTION_OVERRIDES: Partial<Record<AppLocale, Record<string, string>>> = {
   en: {
+    'kling-v4-5-preview':
+      'Try 3–45 second films with sound in 480p Draft. Finish your chosen take in 1080p within 14 days or generate in 1080p directly.',
+    'seedance-2-6':
+      'Create a multi-shot video from one prompt. Use image and video references to guide the subject and camera for 4–30 seconds in up to 4K.',
+    'seedance-2-6-flash':
+      'Open an umbrella two seconds later. Try both openings in a 9:16 video at up to 1080p and see who catches the bride’s signal.',
     'nano-banana-3': 'Create images up to 4K, edit with visual references, or export transparent PNG assets.',
     'seedream-5-5':
       'Create and refine images with up to 10 references, 1K–2K output and native transparent PNGs.',
@@ -48,6 +55,12 @@ export const MODEL_CARD_DESCRIPTION_OVERRIDES: Partial<Record<AppLocale, Record<
       'Multi-shot scenes from text, images or references, plus source-video editing. Generate 3–30 seconds at 720p or 1080p with native audio.',
   },
   fr: {
+    'kling-v4-5-preview':
+      'Testez de 3 à 45 secondes de vidéo avec son en mode Draft 480p. Finalisez votre prise en 1080p sous 14 jours ou générez directement en 1080p.',
+    'seedance-2-6':
+      'Créez une vidéo en plusieurs plans à partir d’un seul prompt. Guidez le sujet et la caméra avec vos références, de 4 à 30 secondes, jusqu’en 4K.',
+    'seedance-2-6-flash':
+      'Retardez de deux secondes l’ouverture du parapluie. Essayez les deux débuts en 9:16 jusqu’en 1080p. Avez-vous vu le signe de la mariée ?',
     'nano-banana-3': 'Créez des images jusqu’en 4K, retouchez-les à partir de références ou exportez des PNG transparents.',
     'seedream-5-5':
       'Créez et retouchez des images avec 10 références maximum, en 1K, 1.5K ou 2K, avec des PNG transparents natifs.',
@@ -109,6 +122,12 @@ export const MODEL_CARD_DESCRIPTION_OVERRIDES: Partial<Record<AppLocale, Record<
       'Idéal pour créer des références propres avant Seedance, des packshots produit et des visuels publicitaires contrôlés.',
   },
   es: {
+    'kling-v4-5-preview':
+      'Prueba de 3 a 45 segundos de video con audio en modo Draft a 480p. Tienes hasta 14 días para finalizar la toma en 1080p. También puedes empezar en 1080p.',
+    'seedance-2-6':
+      'Crea un video de varios planos con un solo prompt. Usa tus referencias para guiar al sujeto y la cámara durante 4 a 30 segundos, hasta en 4K.',
+    'seedance-2-6-flash':
+      'Retrasa dos segundos la apertura del paraguas. Prueba los dos inicios en 9:16 hasta 1080p. ¿Has visto la señal de la novia?',
     'nano-banana-3': 'Crea imágenes hasta 4K, edítalas con referencias visuales o exporta recursos en PNG transparente.',
     'seedream-5-5':
       'Crea y retoca imágenes con hasta 10 referencias, salida en 1K, 1.5K o 2K y PNG transparentes nativos.',

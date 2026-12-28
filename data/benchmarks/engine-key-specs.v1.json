@@ -1,6 +1,6 @@
 {
   "version": "v1",
-  "last_updated": "2026-12-12",
+  "last_updated": "2026-12-22",
   "specs": [
     {
       "modelSlug": "sora-2",
@@ -2071,6 +2071,61 @@
       }
     },
     {
+      "modelSlug": "kling-v4-5-preview",
+      "sources": [
+        "https://kling.ai/feature/kling-4-5-preview",
+        "https://kling.ai/document-api/api/video/4-5-preview/draft-to-video",
+        "https://kling.ai/document-api/api/video/4-5-preview/text-to-video",
+        "https://kling.ai/document-api/api/video/4-5-preview/image-to-video",
+        "https://kling.ai/dev/model-release/kling-4-5-preview"
+      ],
+      "provenance": {
+        "basis": "maxvideoai-release-candidate-contract",
+        "reviewedAt": "2026-12-22",
+        "note": "Text-to-video offers six fixed aspect ratios and automatic framing. Image-to-video follows the opening frame, with an optional ending frame. Duration is adjustable in whole seconds. Eligible 480p Drafts can be finalized as complete takes in 1080p before their individual deadlines. The first two 480p receipts on MaxVideoAI, one from text and one from an image, each allowed approximately one hour for finalization. Use the actual deadline on each take. The two steps require separate quotes and confirmations. The second step accepts no changes to settings. Direct 1080p generation remains available. Quality, speed and reliability remain ungraded for this version."
+      },
+      "keySpecs": {
+        "textToVideo": "Supported",
+        "imageToVideo": "Supported",
+        "referenceToVideo": "Not supported",
+        "videoToVideo": "Not supported",
+        "extension": "Not supported",
+        "firstLastFrame": "Supported (start image + optional end image)",
+        "workflows": [
+          "Text-to-video",
+          "Image-to-video",
+          "First and last frames",
+          "Draft to video"
+        ],
+        "nativeDraft": "480p → 1080p",
+        "referenceImageStyle": "Single start image plus optional end frame",
+        "referenceVideo": "Not supported",
+        "referenceAudio": "Not supported",
+        "maxResolution": "480p / 1080p",
+        "maxDuration": "3–45 s",
+        "aspectRatios": [
+          "16:9",
+          "9:16",
+          "1:1",
+          "4:3",
+          "3:4",
+          "21:9"
+        ],
+        "fpsOptions": [
+          "Frame rate set by the model"
+        ],
+        "outputFormats": [
+          "MP4"
+        ],
+        "audioOutput": "Supported",
+        "nativeAudioGeneration": "Native sound on every clip",
+        "lipSync": "Prompt-directed native dialogue",
+        "cameraMotionControls": "Describe camera moves and cuts in one prompt",
+        "watermark": "No visible MaxVideoAI watermark",
+        "releaseDate": "2026-12"
+      }
+    },
+    {
       "modelSlug": "kling-v4-flash",
       "sources": [
         "https://kling.ai/document-api/api/video/4-0-flash",
@@ -2274,6 +2329,105 @@
         "lipSync": "Prompt-directed native dialogue",
         "cameraMotionControls": "Prompt-based only",
         "releaseDate": "Dec 2026"
+      }
+    },
+    {
+      "modelSlug": "seedance-2-6",
+      "sources": [
+        "https://ai.byteplus.com/ark/region%3Aap-southeast-1/model/detail?Id=dreamina-seedance-2-6",
+        "https://ai.byteplus.com/ark/region%3Aap-southeast-1/docs/seedance-2-5-and-2-6",
+        "https://ai.byteplus.com/ark/region%3Aap-southeast-1/docs/model-pricing?lang=en",
+        "https://ai.byteplus.com/ark/region%3Aap-southeast-1/docs/create-video-generation-task-api"
+      ],
+      "provenance": {
+        "basis": "maxvideoai-release-candidate-contract",
+        "reviewedAt": "2026-12-18",
+        "note": "The MaxVideoAI adapter for dreamina-seedance-2-6-261215 offers six workflows in 16:9 and 9:16. BytePlus documents up to 30 seconds, 720p, 1080p and 4K. The application exposes a subset of provider aspect ratios and outputs MP4."
+      },
+      "keySpecs": {
+        "textToVideo": "Supported",
+        "imageToVideo": "Supported",
+        "referenceToVideo": "Supported",
+        "videoToVideo": "Supported",
+        "extension": "Supported",
+        "firstLastFrame": "Supported (start image + optional end image)",
+        "workflows": [
+          "Text-to-video",
+          "Image-to-video",
+          "First and last frames",
+          "Reference-to-video",
+          "Video editing",
+          "Extension"
+        ],
+        "referenceImageStyle": "Supported",
+        "referenceVideo": "Supported",
+        "referenceAudio": "Supported",
+        "maxResolution": "720p / 1080p / 4K",
+        "maxDuration": "4-30s",
+        "aspectRatios": [
+          "16:9",
+          "9:16"
+        ],
+        "fpsOptions": [
+          "24 fps"
+        ],
+        "outputFormats": [
+          "MP4"
+        ],
+        "audioOutput": "Optional generated audio",
+        "nativeAudioGeneration": "Optional",
+        "lipSync": "No separate lip-sync control",
+        "cameraMotionControls": "Prompt-based only",
+        "watermark": "No (MaxVideoAI)"
+      }
+    },
+    {
+      "modelSlug": "seedance-2-6-flash",
+      "sources": [
+        "https://ai.byteplus.com/ark/region%3Aap-southeast-1/model/detail?Id=dreamina-seedance-2-6-flash",
+        "https://docs.byteplus.com/en/docs/modelark/model-pricing?redirect=1",
+        "https://ai.byteplus.com/ark/region%3Aap-southeast-1/docs/create-video-generation-task-api"
+      ],
+      "provenance": {
+        "basis": "maxvideoai-release-candidate-contract",
+        "reviewedAt": "2026-12-17",
+        "note": "The MaxVideoAI adapter for dreamina-seedance-2-6-flash-261215 covers text, one or two key images, mixed references, a single edit source and a single extension source. The catalog GET lists all three task types. Validate submissions, source limits and receipts per mode before release."
+      },
+      "keySpecs": {
+        "textToVideo": "Supported",
+        "imageToVideo": "Supported",
+        "referenceToVideo": "Supported",
+        "videoToVideo": "Supported",
+        "extension": "Supported",
+        "firstLastFrame": "Supported (start image + optional end image)",
+        "workflows": [
+          "Text-to-video",
+          "Image-to-video",
+          "First and last frames",
+          "Reference-to-video",
+          "Video editing",
+          "Extension"
+        ],
+        "referenceImageStyle": "Supported",
+        "referenceVideo": "Supported",
+        "referenceAudio": "Supported",
+        "maxResolution": "720p / 1080p",
+        "maxDuration": "4-30s",
+        "aspectRatios": [
+          "16:9",
+          "9:16"
+        ],
+        "fpsOptions": [
+          "24 fps"
+        ],
+        "outputFormats": [
+          "MP4"
+        ],
+        "audioOutput": "Optional generated audio",
+        "nativeAudioGeneration": "Optional",
+        "lipSync": "No separate lip-sync control",
+        "cameraMotionControls": "Prompt-based only",
+        "watermark": "No (MaxVideoAI)"
       }
     },
     {

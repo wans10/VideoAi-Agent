@@ -11,6 +11,7 @@ import { LibraryOrganizationError, requireLibraryOwner, onlyFields } from './org
 import { normalizeLibraryBrowseScope, libraryBrowseLimit, parseBrowseCursor, browseCursorBinding, encodeBrowseCursor } from './browse-validation';
 import { listStoryboardKlingFirstFrameOutputs } from './job-outputs';
 import { buildRecentOutputStoryboardHandoff, buildRecentOutputImage } from './output-handoff';
+import { publishedUploadRecipes } from './published-upload-recipes';
 import { libraryBrowseCtes, browseOrder } from './browse-sql';
 import { assertBrowseCollection, browseRowReference, type BrowseRow } from './browse-projection';
 export async function browseLibrary(input: {
@@ -43,24 +44,32 @@ export async function browseLibrary(input: {
           AND COALESCE(output.storage_url,output.url)=page.display_url
           AND output.metadata->>'origin'='${EXTERNAL_FAL_IMPORT_ORIGIN}'
           AND output.metadata->'externalImport'->>'videoAssetId'=page.public_id
-      ) END AS external_fal_job_id FROM page
+      ) END AS external_fal_job_id,
+      sb.storyboard_sequence, sb.storyboard_script FROM page
+      LEFT JOIN LATERAL (
+        SELECT j.settings_snapshot->'storyboardSequence' AS storyboard_sequence, COALESCE(j.settings_snapshot->'storyboardReview',
+              jsonb_build_object('script',j.settings_snapshot->'storyboardScript','version',0)) AS storyboard_script
+        FROM app_jobs j WHERE j.user_id=$1 AND j.job_id=page."jobId" AND j.surface='storyboard' AND j.hidden IS NOT TRUE
+      ) sb ON $2::jsonb->>'surface'='storyboard' AND page."jobId" IS NOT NULL
     )
     SELECT $4::text AS cursor_name,(SELECT count(*) FROM browse_filtered) AS total_count,(SELECT min(identity_error) FROM browse_ranked WHERE matches_search) AS error,
       COALESCE((SELECT jsonb_agg(to_jsonb(page_with_job_details) ORDER BY ${browseOrder(scope.sort)}) FROM page_with_job_details),'[]'::jsonb) AS rows`, [input.userId, JSON.stringify(scope), buildMediaLibrarySearchPattern(scope.q), cursor?.name ?? null, cursor?.time ?? null, cursor?.key ?? null, limit + 1]);
     if (result.error)
         throw new LibraryOrganizationError(result.error, 409);
     const rows = result.rows.slice(0, limit), hasMore = result.rows.length > limit;
+    const recipeIds = await publishedUploadRecipes(input.userId, rows, { query });
     const records = await projectMissingAudioDurations(input.userId, rows.map(row => mapAssetRow({ ...row, id: row.display_id, url: row.display_url, user_id: input.userId, source_job_id: row.jobId, source_output_id: row.outputId,
         metadata: { ...normalizeMetadata(row.metadata), ...(row.original_name ? { originalName: row.original_name } : {}) } })));
     const firstFrames = scope.surface === 'storyboard' ? await listStoryboardKlingFirstFrameOutputs({ userId: input.userId, parentJobIds: rows.flatMap(row => row.jobId ? [row.jobId] : []) }, { ensureSchema: false }) : new Map();
     const assets: LibraryBrowseAsset[] = await Promise.all(records.map(async (record, index) => {
         const row = rows[index], libraryRef = browseRowReference(row);
         return { ...serializeLibraryAsset(record, await createLibraryMediaReadAccess(input.userId, record, browseRowReference(row))),
+            ...(recipeIds.has(row.display_id) ? { publicRecipeVideoId: recipeIds.get(row.display_id) } : {}),
             ...(row.external_fal_job_id ? { externalFalJobId: row.external_fal_job_id } : {}),
             ...(libraryRef.type === 'job-output' ? { ref: { type: 'job-output' as const, jobId: libraryRef.jobId, outputId: libraryRef.outputId, kind: libraryRef.kind } } : {}),
             libraryRef, sourceRevision: row.revision, organization: { key: row.organization_key, favorite: row.favorite, trashedAt: row.trashed_at, collectionIds: row.collection_ids },
             position: row.position ?? undefined, status: 'ready', isSaved: Boolean(row.saved_asset_id), savedAssetId: row.saved_asset_id,
-            storyboard: scope.surface === 'storyboard' ? buildRecentOutputStoryboardHandoff({ ...record, jobId: row.jobId!, storageUrl: null, position: row.position ?? 0, jobPrompt: row.job_prompt, jobDurationSec: row.job_duration_sec, jobAspectRatio: row.job_aspect_ratio }) : null,
+            storyboard: scope.surface === 'storyboard' ? buildRecentOutputStoryboardHandoff({ ...record, jobId: row.jobId!, storageUrl: null, position: row.position ?? 0, jobPrompt: row.job_prompt, storyboardSequence: row.storyboard_sequence, storyboardScript: row.storyboard_script, jobDurationSec: row.job_duration_sec, jobAspectRatio: row.job_aspect_ratio }) : null,
             klingFirstFrame: scope.surface === 'storyboard' ? buildRecentOutputImage(firstFrames.get(row.jobId!)) : null, role: normalizeMetadata(row.metadata).role === 'last_frame' ? 'last_frame' : undefined };
     }));
     const last = rows.at(-1);

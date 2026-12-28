@@ -52,12 +52,16 @@ const MARKETING_CORE_PATHS = [
   '/examples',
   '/benchmarks',
   '/tools',
+  '/tools/storyboard',
+  '/tools/recast',
+  '/tools/video-restoration',
   '/tools/angle',
   '/tools/character-builder',
   '/tools/upscale',
   '/sitemap-video.xml',
   '/workflows',
   '/pricing',
+  '/academy',
   '/docs',
   '/blog',
   '/company',
@@ -285,8 +289,10 @@ module.exports = {
   outDir: './.next/generated-sitemaps',
   // The host-aware app route owns robots.txt; next-sitemap must not overwrite it.
   generateRobotsTxt: false,
+  // This secondary build artifact must not represent build time as a content edit.
+  autoLastmod: false,
   sitemapSize: 7000,
-  exclude: ['/_next/*', ...MCP_PRIVATE_EXCLUDE_PATTERNS],
+  exclude: ['/_next/*', '/academy/download/*', ...MCP_PRIVATE_EXCLUDE_PATTERNS],
   changefreq: 'weekly',
   priority: 0.8,
   // robotsTxtOptions are no longer used (robots.txt is route-owned).
@@ -308,7 +314,6 @@ module.exports = {
       loc,
       changefreq: config.changefreq,
       priority: config.priority,
-      lastmod: config.autoLastmod ? new Date().toISOString() : undefined,
       alternateRefs,
     };
   },

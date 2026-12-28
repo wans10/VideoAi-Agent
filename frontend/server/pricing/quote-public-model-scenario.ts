@@ -2,7 +2,7 @@ import { isHappyWanEngineId, HAPPYWAN_REFERENCE_LIMITS } from '@/lib/happywan';
 import { isKlingImageV4EngineId } from '@/lib/image/kling-image-v4';
 import { isNewSeedreamEngineId } from '@/lib/image/seedream-pricing';
 import { NANO_BANANA_3_ENGINE_ID } from '@/lib/image/nano-banana-3';
-import { isSeedance25EngineId } from '@/lib/seedance-model-variants';
+import { isSeedance25EngineId, isSeedance26EngineId } from '@/lib/seedance-model-variants';
 import { videoOperationTariffContexts } from '@/lib/pricing-audit/video-operation-tariff-inventory';
 import { operationContinuousTariffBounds } from './video-operation-continuous-tariff';
 import { createHash } from 'node:crypto';
@@ -37,7 +37,7 @@ import { getBytePlusSeedanceModeResolutions } from '@/lib/byteplus-mode-capabili
 import { resolveSeedance25ModeAvailability } from '@/server/engine-mode-availability';
 import { resolveBytePlusTransport } from '@/server/video-providers/byteplus-modelark-transport';
 
-import { computeCanonicalPublicSnapshot, computeCurrentPublicSnapshot } from './quote-public';
+import { computeCanonicalPublicSnapshot, computeCurrentPublicSnapshot, createScopedCurrentPublicSnapshot } from './quote-public';
 import { createScopedPublicPolicyLoader } from './scoped-public-policy';
 
 export async function quoteWithVerifiedPolicy(
@@ -56,10 +56,14 @@ export function createScopedPublicPricingReaders(
   loadOverrides: () => Promise<PricingPolicyOverrideLoadResult> = loadPricingPolicyOverrides,
 ): {
   currentSnapshot: (context: PricingContext) => Promise<PricingSnapshot>;
+  imageGridSnapshot: (context: PricingContext) => Promise<PricingSnapshot>;
   quoteModel: (input: PublicModelQuoteInput) => Promise<PublicModelQuote>;
 } {
   const loadScopedPolicy = createScopedPublicPolicyLoader(loadOverrides);
   return {
+    // Only the public image table submits simultaneous cells. Use the same render policy
+    // and the selected, read-only tariff batch reader already used by comparisons.
+    imageGridSnapshot: createScopedCurrentPublicSnapshot(loadScopedPolicy),
     currentSnapshot: (context) => computeCurrentPublicSnapshot(context, { pricingPolicy: { loadOverrides: loadScopedPolicy } }),
     quoteModel: (input) => quotePublicModelScenario(input, (scenario) => quoteWithVerifiedPolicy(scenario, loadScopedPolicy)),
   };
@@ -141,6 +145,26 @@ function resolveHappyWanPublicScenario(input: PublicModelQuoteInput): ManualTari
   }
 }
 
+// A draft conversion must first resolve its owned source on the server. Public
+// estimates only select a direct video, including the equivalent 1080p price.
+const klingV45QuoteFields = new Set([
+  'modelId', 'mode', 'durationSec', 'resolution', 'aspectRatio', 'referenceImageCount', 'audio', 'quantity', 'hasVideoInput',
+]);
+
+function resolveKlingV45PublicScenario(input: PublicModelQuoteInput): ManualTariffCoverageScenario | null {
+  const engine = getFalEngineById(input.modelId)?.engine;
+  const { mode, resolution, durationSec, aspectRatio } = input;
+  if (!engine || (mode !== 't2v' && mode !== 'i2v') || (input.audio !== undefined && input.audio !== true)
+    || input.hasVideoInput || Object.entries(input).some(([key, value]) => value !== undefined && !klingV45QuoteFields.has(key))) return null;
+  const inputImageCount = input.referenceImageCount ?? (mode === 'i2v' ? 1 : 0);
+  if (mode === 'i2v' && (inputImageCount < 1 || aspectRatio !== undefined)) return null;
+  try {
+    return buildManualTariffCoverageScenario({
+      engine, mode, resolution, durationSec, aspectRatio, inputImageCount, hasVideoInput: false, addons: { audio: true },
+    }, `${engine.id}:${mode}:${resolution}`);
+  } catch { return null; }
+}
+
 /** Public quoting accepts only catalog-supported exact scenarios and public model identities. */
 export function resolvePublicModelScenario(input: PublicModelQuoteInput): ManualTariffCoverageScenario | null {
   const model = getRuntimeModelById(input.modelId);
@@ -153,6 +177,7 @@ export function resolvePublicModelScenario(input: PublicModelQuoteInput): Manual
         ? !Number.isSafeInteger(input.durationSec) : input.durationSec > 120) ||
       !input.mode || !input.resolution || (input.quantity ?? 1) !== 1) return null;
   if (isHappyWanEngineId(model.id)) return resolveHappyWanPublicScenario(input);
+  if (model.id === 'kling-v4-5-preview') return resolveKlingV45PublicScenario(input);
   if (input.referenceImageCount !== undefined && (!Number.isSafeInteger(input.referenceImageCount)
     || input.referenceImageCount < 0 || input.referenceImageCount > 32)) return null;
   if (input.operation !== undefined) {
@@ -233,8 +258,8 @@ export function resolvePublicModelScenario(input: PublicModelQuoteInput): Manual
   if (automaticDuration && input.durationOption !== 'auto' && mode.ui.duration && 'options' in mode.ui.duration
     && !mode.ui.duration.options.some(value => numericTariffDuration(value) === input.durationSec)) return null;
   let billedDuration = input.durationSec;
-  const inheritsEditSource = isSeedance25EngineId(entry!.id) && mode.mode === 'v2v'
-    && resolveSeedance25ModeAvailability(entry!.engine, mode.mode)?.inheritsSourceVideo === true;
+  const inheritsEditSource = mode.mode === 'v2v' && (isSeedance26EngineId(entry!.id) ||
+    (isSeedance25EngineId(entry!.id) && resolveSeedance25ModeAvailability(entry!.engine, mode.mode)?.inheritsSourceVideo === true));
   if (inheritsEditSource) {
     if (typeof input.inputVideoDurationSec !== 'number' || !Number.isFinite(input.inputVideoDurationSec)
       || input.inputVideoDurationSec < 4 || input.inputVideoDurationSec > 30) return null;
@@ -404,8 +429,8 @@ export async function quotePublicModelScenario(
       tariffRevision: snapshot.meta?.customerTariffRevision ?? null,
       policy: snapshot.meta?.pricingPolicy ?? null })).digest('hex').slice(0, 20);
     const seconds = Number(scenario.selector.durationSec);
-    const inheritsEditSource = (entry && isSeedance25EngineId(entry.id)) && mode === 'v2v'
-      && resolveSeedance25ModeAvailability(entry.engine, mode)?.inheritsSourceVideo === true;
+    const inheritsEditSource = entry && mode === 'v2v' && (isSeedance26EngineId(entry.id) ||
+      (isSeedance25EngineId(entry.id) && resolveSeedance25ModeAvailability(entry.engine, mode)?.inheritsSourceVideo === true));
     const automatic = snapshot.meta?.seedanceAutomaticPricing as { durationRange?: { min: number; max: number }; billedDurationSec?: number } | undefined;
     const quantityLabel = input.operation === 'kling-edit' ? `${input.inputVideoDurationSec}s source` : automatic?.durationRange
       ? `Auto (${automatic.durationRange.min}–${automatic.durationRange.max}s) · ${automatic.billedDurationSec}s price bracket`

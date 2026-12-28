@@ -7,7 +7,9 @@ import {
   LUMA_RAY2_ERROR_UNSUPPORTED,
 } from '@/lib/luma-ray2';
 import { isHappyHorseEngineId } from '@/lib/happy-horse-workflow';
-import { isSeedance25EngineId } from '@/lib/seedance-model-variants';
+import { isKlingV45EngineId } from '@/lib/kling-v4-5-preview-controls';
+import { klingTakeCopy } from './workspace-kling-v45';
+import { isSeedance25Or26EngineId } from '@/lib/seedance-model-variants';
 import { isArchivedGenerationModel, archivedGenerationMessage } from '@/lib/model-generation-policy';
 import { getEngineModeUnavailableMessage } from '@/lib/engine-mode-availability';
 import type { EngineCaps, EngineInputSchema, Mode } from '@/types/engines';
@@ -60,7 +62,7 @@ export type StartRenderValidationOptions = {
   >;
   inputAssets: Record<string, (ReferenceAsset | null)[]>;
   extraInputFields: WorkspaceInputFieldEntry[];
-  form: Pick<FormState, 'extraInputValues'>;
+  form: Pick<FormState, 'extraInputValues'> & Partial<Pick<FormState, 'engineId'>>;
   lumaContext: LumaRay2GenerationContext;
 };
 
@@ -124,6 +126,7 @@ export function getStartRenderValidationMessage(options: StartRenderValidationOp
   }
 
   if (options.promptCharLimitExceeded && typeof options.promptMaxChars === 'number') {
+    if (isKlingV45EngineId(options.form.engineId)) return klingTakeCopy().prompt;
     const overflow = options.promptLength - options.promptMaxChars;
     return `Prompt is ${overflow} character${overflow === 1 ? '' : 's'} over the ${options.promptMaxChars}-character limit for ${options.selectedEngineLabel}.`;
   }
@@ -219,10 +222,10 @@ export function getGenerationIterationGuardMessage(options: GenerationIterationG
   if (isReferenceImageMode) {
     if (options.isUnifiedSeedance) {
       if (options.referenceImageUrls.length === 0 && options.referenceVideoUrls.length === 0
-        && !(isSeedance25EngineId(options.selectedEngineId) && options.referenceAudioUrls.length > 0)) {
+        && !(isSeedance25Or26EngineId(options.selectedEngineId) && options.referenceAudioUrls.length > 0)) {
         return options.referenceAudioUrls.length > 0
           ? options.addReferenceMediaBeforeAudioMessage ?? 'Add reference media before adding audio.'
-          : isSeedance25EngineId(options.selectedEngineId)
+          : isSeedance25Or26EngineId(options.selectedEngineId)
             ? 'Add at least one reference image, video or audio clip before running Seedance Reference → Video.'
             : 'Add at least one reference image or reference video before running Seedance Reference → Video.';
       }

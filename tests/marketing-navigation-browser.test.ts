@@ -77,12 +77,14 @@ test('native mobile navigation keeps a small SSR DOM and stable decoration slots
       bytes:new TextEncoder().encode(node.outerHTML).length,
       elements:node.querySelectorAll('*').length,
       svgCount:node.querySelectorAll('svg').length,
+      destinations:Array.from(node.querySelectorAll('.marketing-menu-create a')).map(link=>link.getAttribute('href')),
       slots:Array.from(node.querySelectorAll('.marketing-menu-icon')).map(slot=>{const rect=slot.getBoundingClientRect();return [rect.width,rect.height].map(value=>Math.round(value*1000)/1000)}),
     }));
     assert.equal(before.svgCount,0,'decorative SVGs must wait for an observed opening after JS');
     assert.ok(before.elements<=70,`native SSR navigation should stay below 70 elements, got ${before.elements}`);
     assert.ok(before.bytes<=8500,`native SSR navigation should stay below 8.5KB, got ${before.bytes}`);
-    assert.deepEqual(before.slots,[[21,21],[21,21],[21,21],...Array.from({length:6},()=>[18,18])]);
+    assert.deepEqual(before.destinations,['/app','/app/image','/app/audio','/app/studio']);
+    assert.deepEqual(before.slots,[...before.destinations.map(()=>[21,21]),...Array.from({length:6},()=>[18,18])]);
     assert.equal(await menu.locator('.marketing-menu-close-icon').evaluate(node=>getComputedStyle(node,'::before').content),'""');
     assert.equal(await menu.locator('.marketing-menu-chevron').first().evaluate(node=>getComputedStyle(node,'::before').content),'""');
     fixture.releaseHydration();
@@ -92,7 +94,7 @@ test('native mobile navigation keeps a small SSR DOM and stable decoration slots
       svgCount:node.querySelectorAll('svg').length,
       slots:Array.from(node.querySelectorAll('.marketing-menu-icon')).map(slot=>{const rect=slot.getBoundingClientRect();return [rect.width,rect.height].map(value=>Math.round(value*1000)/1000)}),
     }));
-    assert.ok(after.svgCount>=10,'opening adopts the six top-level entries, media icons and language control');
+    assert.ok(after.svgCount>=11,'opening adopts the six top-level entries, four creation shortcuts and language control');
     assert.deepEqual(after.slots,before.slots,'enhancement must preserve icon geometry');
     assert.deepEqual(await page.evaluate(()=>(window as any).__fixtureHydrationErrors),[]);
     if(process.env.MARKETING_NAV_EVIDENCE_DIR) {
@@ -386,6 +388,31 @@ test('localized platform comparisons appear in the desktop and mobile Compare se
       const mobileSection = mobile.getByText(title, { exact: true }).locator('..');
       await mobileSection.waitFor();
       assert.deepEqual(await mobileSection.locator('a').evaluateAll(links => links.map(link => link.getAttribute('href'))), expected);
+    }
+  } finally {
+    await browser.close();
+    await fixture.close();
+  }
+});
+
+test('the Spanish Academy header keeps the creation link in view at the desktop breakpoint', async () => {
+  const fixture = await createMarketingNavigationBrowserFixture();
+  const browser = await chromium.launch();
+  try {
+    const page = await browser.newPage({ viewport: { width: 1024, height: 768 } });
+    fixture.releaseHydration();
+    await page.goto(new URL('/es/academy', fixture.url).href);
+    const header = page.locator('.marketing-site > header');
+    const pricing = header.locator('.marketing-desktop-nav .marketing-nav-trigger').last();
+    const create = header.getByRole('link', { name: 'Empezar a crear', exact: true });
+    for (const width of [1024, 1040, 1080, 1081, 1120, 1199, 1200, 1279, 1280]) {
+      await page.setViewportSize({ width, height: 768 });
+      const action = await create.boundingBox();
+      const lastLink = await pricing.boundingBox();
+      assert.ok(action && lastLink, 'Desktop navigation and its primary action must stay visible');
+      assert.ok(action.x + action.width <= width - 8, `The creation link needs a right margin at ${width}px`);
+      assert.ok(action.y >= 0 && action.y + action.height <= 65, 'The creation link fits on the first line');
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
     }
   } finally {
     await browser.close();

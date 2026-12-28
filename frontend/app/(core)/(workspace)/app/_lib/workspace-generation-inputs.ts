@@ -1,5 +1,8 @@
-import { isSeedance25EngineId } from '@/lib/seedance-model-variants';
-import { isKlingV4FalQueueEngineId } from '@/lib/kling-v4-family';
+import { isSeedance25Or26EngineId } from '@/lib/seedance-model-variants';
+import { isKlingV4FalQueueEngineId, isKlingV4SubjectEngineId } from '@/lib/kling-v4-family';
+import { workspaceKlingSubjectsActive } from '@/lib/kling-subject-mode';
+import { isKlingV45EngineId } from '@/lib/kling-v4-5-preview-controls';
+import { klingTakeFrameError, klingTakeInputError, klingTakeCopy } from './workspace-kling-v45';
 import { getWorkspaceKlingV4ActiveAssets, getWorkspaceKlingV4MediaError } from './workspace-kling-v4-media';
 import { getWorkspaceMultiPromptState } from './workspace-multi-prompt-state';
 import type { MultiPromptScene } from '@/components/Composer';
@@ -143,17 +146,12 @@ function buildAttachmentPayload(
 
 type KlingElementsMode = Pick<PrepareGenerationInputsOptions, 'selectedEngineId' | 'supportsKlingV3Controls' | 'submissionMode'>;
 
-export function workspaceKlingSubjectsActive({ selectedEngineId, supportsKlingV3Controls, submissionMode }: KlingElementsMode) {
-  const referenceOrEdit = submissionMode === 'ref2v' || submissionMode === 'v2v';
-  if (isKlingV4FalQueueEngineId(selectedEngineId)) return referenceOrEdit;
-  if (!supportsKlingV3Controls) return false;
-  return selectedEngineId.startsWith('kling-o3-') ? referenceOrEdit : submissionMode === 'i2v' || submissionMode === 'ref2v';
-}
+export { workspaceKlingSubjectsActive };
 
 export function buildKlingElementsPayload(
   options: KlingElementsMode & Pick<PrepareGenerationInputsOptions, 'klingElements'>,
 ): GenerationInputPreparationResult {
-  const isKlingV4 = isKlingV4FalQueueEngineId(options.selectedEngineId);
+  const isKlingV4 = isKlingV4SubjectEngineId(options.selectedEngineId);
   if (!workspaceKlingSubjectsActive(options)) {
     return {
       ok: true,
@@ -246,7 +244,11 @@ export function buildKlingElementsPayload(
 
 export function prepareGenerationInputs(options: PrepareGenerationInputsOptions): GenerationInputPreparationResult {
   const isKlingV4 = isKlingV4FalQueueEngineId(options.selectedEngineId);
-  if (isKlingV4) {
+  if (isKlingV45EngineId(options.selectedEngineId)) {
+    const message = options.multiPromptActive ? klingTakeCopy().unsupported
+      : klingTakeInputError(options.form.durationSec) ?? klingTakeFrameError(options.submissionMode, options.inputAssets);
+    if (message) return { ok: false, message };
+  } else if (isKlingV4) {
     if (options.selectedEngineId === 'kling-v4-flash' && options.multiPromptActive) return {ok:false,message:'Flash does not support a structured shot plan.'};
     const mediaError = getWorkspaceKlingV4MediaError({ engineId: options.selectedEngineId, mode: options.submissionMode, inputAssets: options.inputAssets, klingElements: options.klingElements });
     if (mediaError) return { ok: false, message: mediaError };
@@ -257,7 +259,7 @@ export function prepareGenerationInputs(options: PrepareGenerationInputsOptions)
   }
   const schemaFields = [...(options.inputSchema?.required ?? []), ...(options.inputSchema?.optional ?? [])];
   if (((!isUnifiedSeedanceEngineId(options.selectedEngineId) && hasMultimodalReferenceFields(schemaFields))
-      || (isSeedance25EngineId(options.selectedEngineId) && options.submissionMode === 'v2v'))
+      || (isSeedance25Or26EngineId(options.selectedEngineId) && options.submissionMode === 'v2v'))
     && !workspaceAssetsSupportMode(schemaFields, options.inputAssets, options.submissionMode)) {
     return { ok: false, message: 'Remove incompatible media before running this mode.' };
   }

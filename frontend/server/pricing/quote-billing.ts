@@ -1,9 +1,10 @@
+import { isSeedance26EngineId } from '@/lib/seedance-model-variants';
 import { MAGI_2_ID } from '@/lib/magi-2';
 import { isHappyWanEngineId } from '@/lib/happywan';
 import { isKlingImageV4EngineId } from '@/lib/image/kling-image-v4';
 import { isNewSeedreamEngineId } from '@/lib/image/seedream-pricing';
 import { isGptImage26EngineId } from '@/lib/image/gptImage26';
-import { isKlingV4FalQueueEngineId } from '@/lib/kling-v4-family';
+import { isKlingV4SubjectEngineId } from '@/lib/kling-v4-family';
 import { NANO21_ENGINE_ID } from '@/lib/nano-banana-2-1';
 import { NANO_BANANA_3_ENGINE_ID } from '@/lib/image/nano-banana-3';
 import { videoOperationTariffIdentity } from '@/lib/video-operation';
@@ -80,6 +81,21 @@ export async function computeCanonicalBillingSnapshot(
 ): Promise<PricingSnapshot> {
   const requestedContext = context;
   context = normalizeSeedancePricingContext(context);
+  if (isSeedance26EngineId(context.engine.id)) {
+    const mode = context.mode ?? 't2v';
+    const input = context.inputVideoDurationSec;
+    const source = mode === 'v2v' || mode === 'extend';
+    const video = source || (mode === 'ref2v' && context.hasVideoInput === true);
+    if (!Number.isInteger(context.durationSec) || context.durationSec < 4 || context.durationSec > 30 ||
+      (context.aspectRatio != null && !['16:9', '9:16'].includes(context.aspectRatio)) ||
+      !context.engine.modes.includes(mode) || !context.engine.resolutions.some(r => r === context.resolution) ||
+      context.durationOption === 'auto' || context.workflowStep ||
+      (source && context.hasVideoInput !== true) || (mode === 'ref2v' && typeof context.hasVideoInput !== 'boolean') ||
+      (video ? (typeof input !== 'number' || !Number.isFinite(input) || input < (mode === 'v2v' ? 4 : 2) || input > 30 ||
+        (mode === 'v2v' && context.durationSec !== Math.ceil(input))) : (context.hasVideoInput || (input ?? 0) !== 0))) {
+      throw new CustomerTariffUnavailableError('Unsupported Seedance 2.6 tariff selection.');
+    }
+  }
   if (seedanceAutomaticDurationBounds(context.engine.id) && isSeedanceAdaptiveAspect(context.aspectRatio)) {
     const snapshots = await Promise.all(SEEDANCE_REVIEWED_PRICING_ASPECTS.map(aspectRatio =>
       computeCanonicalBillingSnapshot({ ...context, aspectRatio }, dependencies)));
@@ -96,9 +112,10 @@ export async function computeCanonicalBillingSnapshot(
   }
   assertSeedanceWorkflowPricing(context);
   const requiresKlingImageV4Tariff = isKlingImageV4EngineId(context.engine.id);
+  const requiresKlingV45Tariff = context.engine.id === 'kling-v4-5-preview';
   const requiresNanoBanana3Tariff = context.engine.id === NANO_BANANA_3_ENGINE_ID;
-  const pricingDetails = context.engine.pricingDetails ?? (requiresKlingImageV4Tariff || requiresNanoBanana3Tariff ||
-    isKlingV4FalQueueEngineId(context.engine.id) || isGptImage26EngineId(context.engine.id) ? undefined : await getPricingDetails(context.engine.id));
+  const pricingDetails = context.engine.pricingDetails ?? (requiresKlingV45Tariff || requiresKlingImageV4Tariff || requiresNanoBanana3Tariff ||
+    isKlingV4SubjectEngineId(context.engine.id) || isGptImage26EngineId(context.engine.id) ? undefined : await getPricingDetails(context.engine.id));
   const { policy, vendorAccountId } = await resolveServerBillingPolicy(
     {
       engineId: context.engine.id,
@@ -118,7 +135,8 @@ export async function computeCanonicalBillingSnapshot(
     && context.mode === 'i2v' && [4,6].includes(context.durationSec));
   const requiresLasTariff = !context.workflowStep && isSeedance25LasInputPricing(context.engine.id, context.mode);
   const requiresEditTariff = !context.workflowStep && isSeedance25EditInputPricing(context.engine.id, context.mode);
-  const requiresKlingV4Tariff = isKlingV4FalQueueEngineId(context.engine.id);
+  const requiresKlingV4Tariff = isKlingV4SubjectEngineId(context.engine.id);
+  const requiresSeedance26Tariff = isSeedance26EngineId(context.engine.id);
   const requiresSeedanceFlashTariff = context.engine.id === 'seedance-2-5-flash';
   const requiresSeedance4kTariff = context.engine.id === 'seedance-2-5' && context.resolution === '4k';
   const requiresNano21Tariff = context.engine.id === NANO21_ENGINE_ID;
@@ -126,7 +144,7 @@ export async function computeCanonicalBillingSnapshot(
   const requiresNewSeedreamTariff = isNewSeedreamEngineId(context.engine.id);
   const requiresHappyWanTariff = isHappyWanEngineId(context.engine.id);
   const requiresMagiTariff = context.engine.id === MAGI_2_ID;
-  if (requiresMagiTariff || requiresHappyWanTariff || requiresKlingImageV4Tariff || requiresSeedance4kTariff || requiresSeedanceFlashTariff || requiresNewSeedreamTariff || requiresGpt26Tariff || requiresKlingV4Tariff || requiresNano21Tariff || requiresNanoBanana3Tariff || requiresOperationTariff || requiresEditTariff || context.workflowStep || dependencies.loadCustomerTariffState || dependencies.loadCustomerTariffQuoteState || customerTariffsEnabledByCode()) {
+  if (requiresKlingV45Tariff || requiresSeedance26Tariff || requiresMagiTariff || requiresHappyWanTariff || requiresKlingImageV4Tariff || requiresSeedance4kTariff || requiresSeedanceFlashTariff || requiresNewSeedreamTariff || requiresGpt26Tariff || requiresKlingV4Tariff || requiresNano21Tariff || requiresNanoBanana3Tariff || requiresOperationTariff || requiresEditTariff || context.workflowStep || dependencies.loadCustomerTariffState || dependencies.loadCustomerTariffQuoteState || customerTariffsEnabledByCode()) {
     const selector = buildManualTariffScenario(context, billingFacts.facts).selector;
     const tariffState = await (dependencies.loadCustomerTariffState
       ? dependencies.loadCustomerTariffState()
@@ -164,10 +182,12 @@ export async function computeCanonicalBillingSnapshot(
       });
     }
   }
+  if (requiresKlingV45Tariff) throw new CustomerTariffUnavailableError('An active Kling 4.5 Preview customer tariff is required.');
   if (requiresMagiTariff) throw new CustomerTariffUnavailableError('An active MAGI-2 customer tariff is required.');
   if (requiresHappyWanTariff) throw new CustomerTariffUnavailableError('An active HappyWan customer tariff is required.');
   if (requiresKlingImageV4Tariff) throw new CustomerTariffUnavailableError('An active reviewed Kling Image 4.0 customer tariff is required.');
   if (requiresNewSeedreamTariff) throw new CustomerTariffUnavailableError('An active reviewed Seedream customer tariff is required.');
+  if (requiresSeedance26Tariff) throw new CustomerTariffUnavailableError('An active reviewed Seedance 2.6 tariff is required.');
   if (requiresSeedanceFlashTariff) throw new CustomerTariffUnavailableError('An active reviewed Seedance 2.5 Flash tariff is required.');
   if (requiresSeedance4kTariff) throw new CustomerTariffUnavailableError('An active reviewed Seedance 2.5 4K tariff is required.');
   if (requiresKlingV4Tariff) throw new CustomerTariffUnavailableError('A separate active reviewed Kling V4 customer tariff is required.');

@@ -1,4 +1,5 @@
 import type { AppLocale } from '@/i18n/locales';
+import { klingPreviewPromptLinks, type PromptCard } from './kling-v45-gallery-prompts';
 
 // Each example is an editorial choice with a verified public watch URL. Keep
 // prices and replay settings on the actual film, never in the link.
@@ -19,6 +20,18 @@ const dialogue: Film = {
 const frames: Film = {
   family: 'magi', slug: 'magi-2-greenhouse',
   text: { en: 'MAGI-2 prompt with first and last frames', fr: 'Prompt MAGI-2 avec images de début et de fin', es: 'Prompt de MAGI-2 con fotogramas inicial y final' },
+};
+const multiShot: Film = {
+  family: 'seedance', slug: 'seedance-2-6-the-drowned-heir',
+  text: { en: 'Seedance 2.6 prompt for a 30-second multi-shot scene', fr: 'Prompt Seedance 2.6 pour enchaîner plusieurs plans en 30 s', es: 'Prompt de Seedance 2.6 para enlazar varios planos en 30 s' },
+};
+const cast: Film = {
+  family: 'seedance', slug: 'seedance-2-6-every-floor',
+  text: { en: 'Seedance 2.6 prompt with four visual references', fr: 'Prompt Seedance 2.6 avec quatre références visuelles', es: 'Prompt de Seedance 2.6 con cuatro referencias visuales' },
+};
+const freezeFrame: Film = {
+  family: 'seedance', slug: 'seedance-2-6-hold-that-smile',
+  text: { en: 'Seedance 2.6 prompt for a freeze frame and a reaction shot', fr: 'Prompt Seedance 2.6 pour enchaîner un arrêt sur image et un plan de réaction', es: 'Prompt de Seedance 2.6 para enlazar un fotograma congelado y un plano de reacción' },
 };
 const flight: Film = {
   family: 'seedance', slug: 'seedance-2-5-fpv-camera-path-landmark-city',
@@ -61,7 +74,7 @@ const light: Film = {
   text: { en: 'Kling 4.0 prompt · from neon to daylight', fr: 'Prompt Kling 4.0 · du néon à la lumière du jour', es: 'Prompt de Kling 4.0 · del neón a la luz del día' },
 };
 const films = [
-  longTake, characters, dialogue, frames, flight, ad, rally,
+  longTake, characters, dialogue, frames, multiShot, cast, freezeFrame, flight, ad, rally,
   matchCuts, musicVideo, animation, references, outdoorCinema,
 ];
 const link = (film: Film, locale: AppLocale) => ({ href: '/video/' + film.slug, label: film.text[locale] });
@@ -75,9 +88,10 @@ export function promptStudyLinks(locale: AppLocale) {
 }
 
 export function galleryPromptLinks(family: string | null | undefined, locale: AppLocale,
-  cards: readonly { href: string; sourcePromptExcerpt?: string | null }[]) {
+  cards: readonly PromptCard[]) {
   const available = new Set(cards.filter(card => card.sourcePromptExcerpt?.trim()).map(card => card.href));
-  return films.filter(film => film.family === family && available.has('/video/' + film.slug)).map(film => link(film, locale));
+  const existing = films.filter(film => film.family === family && available.has('/video/' + film.slug)).map(film => link(film, locale));
+  return family === 'kling' ? [...klingPreviewPromptLinks(locale, cards), ...existing] : existing;
 }
 
 export function comparisonPromptLinks(left: string, right: string, locale: AppLocale) {

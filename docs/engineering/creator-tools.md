@@ -106,6 +106,42 @@ requires the current web pricing-policy header. HTTP authenticates, checks origi
 checks account restrictions and bounds streamed JSON before executing a paid
 action. Ownership is rechecked server-side; browser settings are never authority.
 
+## Performance and retouch profiles (23 December 2026)
+
+`src/lib/toolbox/creator-clip-methods.ts` selects options by tool ID and open
+profile. The fresh standalone Motion Transfer and Product Video workspaces
+prefer Follow the performance and Retouch. Lip Sync keeps Short take first.
+Existing operations keep their profile and revision. A request without an
+explicit new profile keeps the previous server selection. The server still
+owns eligibility and canonical requests.
+
+`src/server/tools/creator-profiles-happywan.ts` owns four HappyWan profiles.
+Video passages must measure 2–45 s at 24–60 fps with a 100 MiB limit. Voice
+input uses MP3 or WAV up to 15 MiB. The selected asset, real media facts and
+accepted quote are rechecked before a paid start.
+
+| Profile | Mode | Timing and sound |
+| --- | --- | --- |
+| `motion-happywan-reference-v1` | ref2v | Generate whole seconds rounded up, trim only the extra video tail, then keep the selected source sound or mute. |
+| `product-video-happywan-v1` | v2v | Inherit the source duration and frame. Send no duration or aspect override. Preserve or mute source sound. |
+| `lip-photo-happywan-v1` | ref2v | Round up for generation and mux the complete selected voice over the matching video interval. |
+| `lip-video-happywan-v1` | v2v | Inherit the selected video timing. Require equal voice and picture lengths, with one frame of tolerance for explicit cuts. |
+
+The estimate accounts for the generated duration and any charged video input.
+For a 7.5 s movement, the reference method requests 8 s and delivers 7.5 s.
+An edit instead uses 7.5 s of input and 7.5 s of output. `quote-creator.ts`
+checks the engine, mode and durations before applying the existing scoped
+creator policy. `creator-finalize.ts` validates the saved timing contract.
+`tests/creator-tools-performance-postgres.test.ts` uses real reservations and
+mock provider/probe boundaries. Local FFmpeg tests exercise the selected
+media and long audio without charging a customer.
+
+Product Photo Editor maps Balanced to direct Flare 2.5 and Fine detail to
+direct Sunburst 2.5. Creative variation retains Nano Banana 2. Products with
+their own 2.6 pricing policy remain independent. Saved operations, provenance
+on filmed demonstrations and the dedicated Studio profiles keep their original
+identities.
+
 ## Results and audio
 
 An accepted provider job is not a finished tool result. Status passes through
@@ -297,6 +333,15 @@ captions requires their original document revision explicitly.
 It never starts paid generation. Product Video comparison uses manual synchronized
 readers, with the selected source offset and refreshed private URLs.
 
+Completed transcription operations return `result.documentId` and
+`result.revision`. The transcription job and document have different IDs.
+Web document GET, sidecar downloads, MCP document reads and text exports opt
+into `document-or-job` lookup. The repository uses the stored
+`(user_id, transcription_job_id)` mapping. It selects the exact owned document
+first and then checks the requested revision. Callers must use the returned
+canonical ID for edits, rendering and pinned Studio references. Those operations
+retain exact lookup. Recovery needs no provider call or new charge.
+
 The transcript library is `/app/library/subtitles`, with an account-filtered
 cursor list and exact-revision edit/download links. Source removal does not erase
 saved text. Studio uses the conversational shelf/timeline and reversible commands;
@@ -313,6 +358,72 @@ quote exposes transcription and included mix preparation as separate line items;
 only transcription contributes to the total. It does not consume Studio free quota. The mix source records sequence revision and audio-manifest hash.
 Changing the underlying audio invalidates that binding. Studio MP4 export
 availability remains an independent gate.
+
+## Video Background Remover and photo cutouts
+
+The public guide stays on the existing localized `/tools/background-removal`
+URLs. Video is the default in the guide and the workspace. Both show an
+interactive comparison, media switch and background choices before sign-in.
+Guest settings carry only the media kind and export choices through login.
+The photo form accepts a single owned JPEG, PNG or WebP. The video form also
+accepts a public HTTPS URL and limits the measured clip to 60 seconds.
+
+`BackgroundRemovalWorkspace.tsx` owns the session keyed by account. Source,
+quote, submission and library actions have separate hooks. Display the server
+total at import and on the confirmation button. Invalidate the previous quote
+on file, export, audio or account changes. Uploading never starts a paid job.
+Keep an already completed export available without another paid button for
+the same settings. The local example does not call either paid endpoint.
+
+- `POST /api/tools/quote` resolves the original as the authenticated owner.
+  `background-removal-prepare.ts` uses bounded probing for video.
+  `background-image-source.ts` reads the original dimensions, orientation
+  and digest. Concurrent color previews may share a pending inspection for
+  that exact account and input. Read URLs can rotate independently.
+- `POST /api/tools/background-removal` checks rights, account and web pricing
+  policy. It repeats source and price validation before charging. A changed
+  source, export, owner or price requires another confirmation. The quote ID
+  selects a single job. Transactional reservation, completion and compensation
+  live in `background-removal-job-persistence.ts` and
+  `background-removal-complete.ts`. Failed compensation leaves a pending job
+  for reconciliation. Check the exact job, output and ledger before retrying.
+- The default video price uses the queued Bria v3 rate of USD 0.05 per started
+  second, the configured multiplier (default 2) and the existing product floor.
+  Apply migration `115_background_removal_image.sql` before exposing photos.
+  It seeds the independent `background-removal-image-v3` price at USD 0.05 per
+  image and preserves administrator overrides on subsequent runs.
+- The video export contract lives in `toolbox/quick-formats.ts`. Only WebM VP9
+  offers transparency here. Its solid-color choice uses the same codec with a
+  selected color. MP4, MOV, MKV and GIF require a solid background. GIF is
+  silent. Verify the returned container, codec, alpha declaration, duration and
+  sound before publishing. Retain the legacy ProRes cleanup rules.
+- For a transparent WebM, create the still with the libvpx VP9 decoder and
+  retain its alpha in a WebP thumbnail. A native VP9 decode or JPEG can
+  show the original scene. Never substitute the provider's opaque poster.
+  The original WebM is a compositing asset. Players ignoring alpha may
+  show the underlying video, so explain this before confirmation.
+  When viewing a transparent result, `useVp9AlphaPreview` checks the
+  browser with a 597-byte silent sample, never the user's media. Only
+  enable native playback if the transparent and opaque halves decode
+  correctly. Otherwise keep the WebP still and the original download.
+  A solid WebM, the source tab and the guest example skip this check.
+- The photo result uses the Bria mask on the oriented original. Reject masks
+  with mismatched dimensions or missing alpha, preserve source transparency and
+  clear RGB under fully transparent pixels. Save only the processed PNG and
+  its derived display assets. Use the resulting job output for library handoff.
+
+The signed-out example under `public/assets/tools/cutout` uses a poster and a
+manual two-second clip. `CutoutMotion.client.tsx` decodes three synchronized
+854 × 480 bands (original, foreground and matte) from one muted display copy.
+Only mount it on Play. The original demonstration and its masked photo are
+separate from customer outputs. When changing the example, use a new
+content-hashed path and recheck initial requests, first play, pause, replay
+and removal on mode change in Chromium and WebKit.
+
+Run `tests/background-removal-*.test.ts`, the toolbox quote and metadata
+contracts and the tool journey tests. Use the disposable PostgreSQL 17 runner
+for payment and billing product coverage. Check the three canonical guides,
+their localized alternates, visible FAQ and JSON-LD after copy changes.
 
 ## Product presentation and workspace journeys
 
@@ -380,9 +491,23 @@ owned photo or video. The video mode reuses the reference timeline to select an
 explicit 1–30 second passage before the quote. It uses Proteus `prob-4` with
 `Normal` or `Strong` Focus Fix. The photo mode uses Topaz Lens Blur V2 via fal
 and returns a PNG at the source dimensions. Motion blur still uses its own
-finishing profile. The public comparison illustration is simulated. The
-authenticated workbench compares the actual original and saved result, using
-the selected source times for video and a draggable divider for photos.
+finishing profile. `VideoFocusIllustration` reuses the same responsive WebP
+for both halves and labels the simulated blur. `ToolImageComparison` owns
+the range input, clip and draggable handle shared with `CutoutIllustration`.
+It never imports private media. The workbench compares the original and the
+saved result, using the selected source times for video and a draggable
+divider for photos.
+
+The public Focus Fix, Lip Sync and Subtitles guides share
+`CREATOR_HERO_SIZES` in `CreatorArtwork.tsx`. A 12px scrollbar moves a
+768px WebKit viewport across the 760px layout breakpoint after the preload
+scanner has made its choice. A continuous length based on viewport units
+gives both passes the same source. The hint covers the larger layout in
+that narrow interval and returns to a smaller two-column slot at tablet
+widths. `tests/creator-marketing-browser.test.ts` exercises the 768px and
+820px requests at both pixel densities, the disclosure and the full slider
+range. When changing the grids, check the selected URL and transferred bytes.
+A browser can report two entries for a preload used from cache.
 
 The specialist uses the documented Topaz Video Express API. After the wallet
 quote is claimed, it sends one request with a short-lived URL for the prepared

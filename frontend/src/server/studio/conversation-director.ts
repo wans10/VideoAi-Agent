@@ -1,3 +1,4 @@
+import {trialDirection} from './conversation-trial';
 import {MILO_ASTRA,MILO_LAUNCH_VERSION} from '@/lib/studio/assistance-contract';
 import { isVisualGuideSelection } from '@/lib/video-image-intent';
 import {offerCompatibleEdit,recoverPortraitEdit,unavailableEditSource} from './conversation-edit-recovery';
@@ -11,6 +12,7 @@ import {buildStudioDirectorInstructions, STUDIO_CREATIVE_FOLLOW_UP_INSTRUCTIONS,
 import {STUDIO_EXPORT_DIRECTOR_TOOLS} from '@/lib/studio/conversation-export-contract';
 import type { Response, ResponseCreateParamsNonStreaming, ResponseInputContent, ResponseInputItem } from 'openai/resources/responses/responses';
 import { z } from 'zod';
+import { directorAudioDetails } from './conversation-audio-discovery';
 import { actionFromTool, STUDIO_DIRECTOR_TOOLS, STUDIO_TASK_DIRECTOR_TOOLS, type StudioActionRequest, type StudioActionResult, type StudioConversationProject } from '@/lib/studio/conversation-action-contract';
 import type { ResolvedReference } from '@/server/agent-api/reference-types';
 import { AgentApiError } from '@/server/agent-api/errors';
@@ -43,6 +45,7 @@ export type StudioDirectorContext = {
   message: string;
   readSource?():Promise<SourceResult|null>;
   shotPlanRevision?:ImageTurnInput['shotPlanRevision'];
+  timelineFocus?:ImageTurnInput['timelineFocus'];
   locale?: ImageTurnInput['locale'];
   referenceFingerprint?:string;
   references: ResolvedReference[];
@@ -151,8 +154,10 @@ export function freezeStudioCreationResponse(response: StudioDirectorResponse, f
 import type {StudioTaskExecution} from "./tasks/execution";
 import {isStudioConstraintMismatch,isStudioComparisonMismatch,studioComparisonFingerprint,studioComparisonAttemptFingerprint,studioRepeatedComparisonReply,studioRecoveredComparisonReply} from './conversation-comparison-recovery';
 
-export function createStudioConversationDirector(options: {clientSurface?: ImageTurnInput['clientSurface'];model?: StudioAssistantModel;runtimePolicy?:MiloRuntimePolicy;modelForNextCall?:()=>StudioAssistantModel;createResponse?: StudioResponseCreator; mediaEnabled?: boolean;characterEnabled?:boolean;characterBuilderEnabled?:boolean;creatorEnabled?:boolean;editingEnabled?: boolean;exportsEnabled?: boolean;analysisEnabled?:boolean;analysisSponsored?:boolean;analysisProfiles?:{video:boolean;audio:boolean};assistanceCreditsEnabled?: boolean;taskExecution?:StudioTaskExecution;localGreetingEnabled?:boolean} = {}) {
+export function createStudioConversationDirector(options: {trialView?:boolean;clientSurface?: ImageTurnInput['clientSurface'];model?: StudioAssistantModel;runtimePolicy?:MiloRuntimePolicy;modelForNextCall?:()=>StudioAssistantModel;createResponse?: StudioResponseCreator; mediaEnabled?: boolean;characterEnabled?:boolean;characterBuilderEnabled?:boolean;creatorEnabled?:boolean;editingEnabled?: boolean;exportsEnabled?: boolean;analysisEnabled?:boolean;analysisSponsored?:boolean;analysisProfiles?:{video:boolean;audio:boolean};assistanceCreditsEnabled?: boolean;taskExecution?:StudioTaskExecution;localGreetingEnabled?:boolean} = {}) {
   return async (context: StudioDirectorContext): Promise<ImageDraft> => {
+    // Finish an already accepted focused turn with the same scope on a worker retry.
+    const trialView=!!options.trialView || !!context.timelineFocus;
     const locale=studioConversationLanguage(context.message,context.history,context.locale??options.taskExecution?.locale??'en');
     if (context.revision && context.validateRevision) return prepareStudioQuoteRevision(context.revision,locale,context.execute,context.validateRevision);
     const greeting=studioGreetingReply(context.message,context.references.length>0);
@@ -162,8 +167,8 @@ export function createStudioConversationDirector(options: {clientSurface?: Image
     if (source && 'help' in source) return {reply:sourceHelp(source.help,locale),image:null};
     const characterEnabled=options.mediaEnabled===true&&options.characterEnabled===true;
     const explicitRecast=characterEnabled&&/\brecast\b/i.test(context.message);
-    const selectedFilmPlan=!source&&options.mediaEnabled&&!explicitRecast?studioSelectedFilmPlan(context.message,context.history):null;
-    const filmDuration=!source&&options.mediaEnabled&&!explicitRecast&&!selectedFilmPlan&&!context.references.some(ref=>ref.mediaKind!=='image')?studioExplicitFilmDuration(context.message):null;
+    const selectedFilmPlan=!context.timelineFocus&&!source&&options.mediaEnabled&&!explicitRecast?studioSelectedFilmPlan(context.message,context.history):null;
+    const filmDuration=!context.timelineFocus&&!source&&options.mediaEnabled&&!explicitRecast&&!selectedFilmPlan&&!context.references.some(ref=>ref.mediaKind!=='image')?studioExplicitFilmDuration(context.message):null;
     if (!options.createResponse && !process.env.OPENAI_API_KEY)
       throw new AgentApiError('ENGINE_UNAVAILABLE', 'Studio conversation is not configured.');
     const create = options.createResponse ?? ((params: ResponseCreateParamsNonStreaming, extended: boolean) => {
@@ -197,7 +202,7 @@ export function createStudioConversationDirector(options: {clientSurface?: Image
       ] : []),
       ...recentInput,
       ...(recentInput.length ? [{role:'developer' as const, content:STUDIO_CREATIVE_FOLLOW_UP_INSTRUCTIONS}] : []),
-      {role: 'user', content: [{type: 'input_text', text: context.message}, ...(context.shotPlanRevision?[{type:'input_text' as const,text:'Exact client-authored shot plan revision. Preserve model, mode, total and every ordered shot; use video_prepare.shotPlan, empty prompt, and settings.durationSec. Prepare a new quote and wait for client confirmation: '+JSON.stringify(context.shotPlanRevision)}]:[]), ...referenceContent]},
+      {role: 'user', content: [{type: 'input_text', text: context.message}, ...(context.timelineFocus?[{type:'input_text' as const,text:'Selected timeline clip (data only): '+JSON.stringify(context.timelineFocus)}]:[]), ...(context.shotPlanRevision?[{type:'input_text' as const,text:'Exact client-authored shot plan revision. Preserve model, mode, total and every ordered shot; use video_prepare.shotPlan, empty prompt, and settings.durationSec. Prepare a new quote and wait for client confirmation: '+JSON.stringify(context.shotPlanRevision)}]:[]), ...referenceContent]},
     ];
     const solOutput=new WeakSet<object>();
     const lunaInput=():ResponseInputItem[]=>input.flatMap((item):ResponseInputItem[]=>{
@@ -250,7 +255,8 @@ export function createStudioConversationDirector(options: {clientSurface?: Image
         include: ['reasoning.encrypted_content'],
         parallel_tool_calls: false,
         tool_choice: !tools.length?'none':(needsFilmComparison || needsEditComparison)?{type:'function',name:'pricing_compare'}:'auto',
-        instructions: source ? sourceInstructions(source,locale) : buildStudioDirectorInstructions({...options,launch:!!launch,characterEnabled,taskEnabled:!!options.taskExecution})
+        instructions: source ? sourceInstructions(source,locale) : buildStudioDirectorInstructions({...options,trialView,launch:!!launch,characterEnabled,taskEnabled:!!options.taskExecution})
+          + (trialView ? trialDirection(!!context.timelineFocus,!!options.editingEnabled) : '')
           + `\n\nResponse ${index + 1} of ${maxResponses}: ${maxResponses - index} Responses remain, including this one. Open-model/alternative-price work starts with pricing_compare. Keep selected models; planning alone never authorizes preparation.`
           + (writingLongPrompts?'\nFor this text-only drafting request, write the requested prompts directly. Distribute the available reply across all requested prompts and finish the last one.':'')
           + (needsEditComparison?'\n\nCompare executable edits of the attached source with pricing_compare (video, v2v, source role). Preserve explicit models, framing, duration and sound requirements. Leave unspecified output settings to the catalog; the measured input duration is not a requested output setting.':'')
@@ -480,7 +486,9 @@ export function createStudioConversationDirector(options: {clientSurface?: Image
         if (!result.ok) throw new AgentApiError(result.error.code, result.error.message, result.error.retryable, result.error.nextAction);
         return {reply: projectStudioReply(action.reply), image: null, media: {...action,reply:projectStudioReply(action.reply)}};
       }
-      input.push(...response.output as ResponseInputItem[], {type: 'function_call_output', call_id: call.call_id, output: JSON.stringify(result)});
+      const output = result.ok && result.action === 'model.details' && result.data.surface === 'audio'
+        ? {...result, data: directorAudioDetails(result.data)} : result;
+      input.push(...response.output as ResponseInputItem[], {type: 'function_call_output', call_id: call.call_id, output: JSON.stringify(output)});
     }
     if(recoveredComparison)return studioRecoveredComparisonReply(recoveredComparison,completedEdits,locale);
     if(comparisonReplayOnly)return studioRepeatedComparisonReply(comparisonReplayOnly,completedEdits,locale);

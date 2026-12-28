@@ -1,7 +1,8 @@
-import { isSeedance25EngineId } from '@/lib/seedance-model-variants';
+import { isSeedance25Or26EngineId } from '@/lib/seedance-model-variants';
 import { isKlingImageV4EngineId, klingImageV4ReferenceFailure } from '@/lib/image/kling-image-v4';
 import { NANO_BANANA_3_ENGINE_ID, NANO_BANANA_3_MAX_REFERENCE_BYTES } from '@/lib/image/nano-banana-3';
-import { isKlingV4FalQueueEngineId } from '@/lib/kling-v4-family';
+import { isKlingV4FalQueueEngineId, isKlingV4SubjectEngineId } from '@/lib/kling-v4-family';
+import { isKlingV45EngineId, isKlingV45PromptWithinLimit } from '@/lib/kling-v4-5-preview-controls';
 import { isHappyWanEngineId } from '@/lib/happywan';
 import { resolveMediaFieldMinDuration } from '@/lib/media-field-constraints';
 import { isWan3EngineId } from '@/lib/wan3-pricing';
@@ -544,7 +545,9 @@ function buildProviderConstraintPayload(
   }
   for (const [fieldId, values] of valuesByField) {
     const field = applicableField(candidate, fieldId, request.mode);
-    payload[fieldId] = (field?.maxCount ?? 1) > 1 ? values : values[0];
+    // The provider requires a list even when the variant accepts a single source.
+    const list = fieldId === 'extension_source_videos' || (field?.maxCount ?? 1) > 1;
+    payload[fieldId] = list ? values : values[0];
   }
   return payload;
 }
@@ -560,7 +563,7 @@ function validateVideoExecutionConstraints(
   // validation active; check the complete permutation after owned facts resolve.
   if (request.engineId === 'minimax-h3-max' && request.references.some(reference => !resolvedMediaKind(reference, options))) delete payload.reference_order;
   // Only the mobile field-bound workflow qualifies an audio-only Seedance source.
-  if (isSeedance25EngineId(request.engineId) && request.mode === 'ref2v'
+  if (isSeedance25Or26EngineId(request.engineId) && request.mode === 'ref2v'
     && !payload.image_urls && !payload.video_urls && payload.audio_urls && !request.orderedMediaReferences)
     fail('references', 'parameter_invalid');
   const provider = validateProviderSpecificConstraints({
@@ -1046,7 +1049,7 @@ function validateReferences(
       }
     }
     // Executable references use owned, measured originals, never caller dimensions.
-    const minimumImageSide = ['minimax-h3', 'kling-v4', 'kling-v4-flash', 'wan-3', 'wan-3-prime'].includes(candidate.engine.id)
+    const minimumImageSide = isKlingV4FalQueueEngineId(candidate.engine.id) || ['minimax-h3', 'wan-3', 'wan-3-prime'].includes(candidate.engine.id)
       ? candidate.engine.inputSchema?.constraints?.minImageSidePx : undefined;
     if (fields.length === 1 && fields[0]!.type === 'image'
       && typeof minimumImageSide === 'number' && minimumImageSide > 0 && options.resolvedReferences) {
@@ -1154,7 +1157,7 @@ function validateReferences(
       reference.role === 'first_frame'
       && selectedFields[index]?.some((field) => field.type === 'image'))
   ) fail('prompt');
-  if (isKlingV4FalQueueEngineId(request.engineId) && request.mode === 'ref2v') {
+  if (isKlingV4SubjectEngineId(request.engineId) && request.mode === 'ref2v') {
     const flatImages = request.references.filter((reference,index)=>
       !(reference.role==='reference' && reference.slot!==undefined && subjectKinds.has(reference.slot))
       && selectedFields[index]?.length===1 && selectedFields[index][0].type==='image');
@@ -1218,6 +1221,7 @@ export function validateCanonicalGenerationCapabilities(
   }
   const modeCaps = candidate.modeCaps[request.mode];
   if (!modeCaps) fail('mode');
+  if (isKlingV45EngineId(request.engineId) && (!request.prompt.trim() || !isKlingV45PromptWithinLimit(request.prompt))) fail('prompt');
   if (['h3-relight','ltx23-reframe','flux-draft-enhance'].includes(request.operation??'') && request.prompt.trim()) fail('prompt');
   if (request.operation === 'h3-recast' && request.prompt.length>2000) fail('prompt');
   if (request.surface === 'video') validateVideoModeCaps(request, modeCaps, candidate);

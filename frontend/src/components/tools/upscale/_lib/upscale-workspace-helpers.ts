@@ -1,3 +1,4 @@
+import { currencyLocale } from '@/i18n/currency-locale';
 import type { AssetLibrarySource } from '@/components/library/AssetLibraryBrowser';
 import { authFetch } from '@/lib/authFetch';
 import { uploadVideoFile } from '@/lib/client-video-upload';
@@ -109,7 +110,7 @@ export function resolveRecentUpscaleMedia(job: Job | null | undefined, preferred
     };
   }
 
-  const imageUrl = firstUsableUrl(job.heroRenderId, renderIds[preferredImageIndex], renderIds[0], job.thumbUrl, job.previewFrame);
+  const imageUrl = firstUsableUrl(renderIds[preferredImageIndex], job.heroRenderId, renderIds[0]);
   if (!imageUrl) return null;
   return {
     url: imageUrl,
@@ -140,7 +141,7 @@ export function resolveRecentUpscaleJobFromGroup(group: GroupSummary): Job | nul
 export function resolveGeneratedImageSource(job: Job | null | undefined): UploadedAsset | null {
   if (!job) return null;
   const renderIds = Array.isArray(job.renderIds) ? job.renderIds.filter((value): value is string => typeof value === 'string') : [];
-  const imageUrl = firstUsableUrl(job.heroRenderId, renderIds[0], job.thumbUrl, job.previewFrame);
+  const imageUrl = firstUsableUrl(job.heroRenderId, renderIds[0]);
   if (!imageUrl) return null;
   return {
     id: null,
@@ -199,7 +200,7 @@ export async function uploadSourceFile(file: File, mediaType: UpscaleMediaType):
 export function formatCurrency(amountCents?: number | null, currency = 'USD', locale?: string): string {
   if (typeof amountCents !== 'number') return '-';
   try {
-    return new Intl.NumberFormat(locale, {
+    return new Intl.NumberFormat(currencyLocale(locale), {
       style: 'currency',
       currency,
     }).format(amountCents / 100);

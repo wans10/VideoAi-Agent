@@ -2,7 +2,7 @@ import { compareDurationDetails, compareDurationLabels } from './compare-duratio
 import { comparePriceLines } from './compare-pricing-copy';
 import type { AppLocale } from '@/i18n/locales';
 import type { ComparePageCopy } from './compare-page-copy';
-import type { ComparePageOverride } from './compare-page-overrides';
+import type { ComparePagePresentation } from './compare-page-overrides-types';
 import type { ComparePricingDisplay, CompareSpecValues, EngineCatalogEntry } from './compare-page-types';
 import {
   formatEngineName,
@@ -16,6 +16,7 @@ import {
 export type CompareFaqItem = {
   question: string;
   answer: string | string[];
+  referencePromptLabel?: string;
 };
 
 type CompareStatusLabels = {
@@ -58,7 +59,7 @@ export function buildCompareFaqItems({
   rightPricingDisplay: ComparePricingDisplay;
   leftSpecs: CompareSpecValues;
   rightSpecs: CompareSpecValues;
-  pageOverride?: ComparePageOverride | null;
+  pageOverride?: ComparePagePresentation | null;
   pairHasKling3Native4k: boolean;
   pairHasNativeAudio: boolean;
   specLabels: Record<string, string>;
@@ -195,7 +196,7 @@ export function buildCompareFaqItems({
       answer: [
         `${formatEngineName(left)} — ${comparePriceLines(leftPricingDisplay, activeLocale).join('; ')}.`,
         `${formatEngineName(right)} — ${comparePriceLines(rightPricingDisplay, activeLocale).join('; ')}.`,
-        activeLocale === 'fr' ? 'Comparez à réglages équivalents. Ces montants sont des estimations en USD, pas des devis réservés.' : activeLocale === 'es' ? 'Compara con los mismos ajustes. Estos importes son estimaciones en USD, no presupuestos reservados.' : 'Compare equivalent settings. These are estimates in USD, not reserved quotes.',
+        activeLocale === 'fr' ? 'Comparez à réglages équivalents. Ces montants sont des estimations en USD, pas des devis réservés.' : activeLocale === 'es' ? 'Compara con los mismos ajustes. Estos montos son estimaciones en USD, no presupuestos reservados.' : 'Compare equivalent settings. These are estimates in USD, not reserved quotes.',
       ],
     },
     {
@@ -251,7 +252,7 @@ export function buildCompareFaqItems({
       ),
     },
   ];
-  return prioritizeCompareFaq(items, pageOverride?.quickVerdict?.body);
+  return prioritizeCompareFaq(items, pageOverride?.generationNotice ?? pageOverride?.quickVerdict?.body);
 
 }
 

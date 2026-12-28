@@ -1,0 +1,2813 @@
+[
+  {
+    "id": "01",
+    "group": "start",
+    "slug": "text-to-video",
+    "title": "Créer une vidéo à partir d’un texte",
+    "searchQuestion": "Comment créer un clip à partir d’un texte seul, sans image de départ ?",
+    "answer": "Dans **Créer → Vidéo**, saisissez ou collez votre texte dans **Prompt**. Vous partez d’une idée ? Choisissez d’abord le modèle et les réglages du plan, puis donnez votre idée à Milo dans **Assistant IA**. Relisez sa proposition et cliquez sur **Utiliser le prompt**.",
+    "steps": [
+      {
+        "title": "Choisir le modèle et les réglages",
+        "body": "Ouvrez **Créer** à gauche, puis **Vidéo** en haut. Gardez le mode **Créer**. Sous **Prompt**, cliquez sur le nom du modèle et choisissez-en un dans la liste.",
+        "more": "Laissez **Références** vide. Réglez la durée, la résolution, le format et le son selon les options du modèle. Pour une seule vidéo, gardez **1x**.",
+        "link": [
+          "/fr/academy/choose-model",
+          "Choisir un modèle vidéo"
+        ]
+      },
+      {
+        "title": "Saisir le texte ou demander à Milo",
+        "body": "",
+        "choices": [
+          [
+            "Prompt",
+            "Cliquez dans le champ **Prompt** et écrivez ou collez votre texte."
+          ],
+          [
+            "Assistant IA",
+            "Ouvrez **Assistant IA**. Dans **Message à Milo**, décrivez votre idée en quelques mots et cliquez sur la flèche. Milo prépare le texte en tenant compte du modèle et de vos réglages."
+          ]
+        ],
+        "more": "Si vous passez par Milo, cliquez sur **Voir le prompt** pour relire ou modifier sa proposition. **Utiliser le prompt** la place dans le champ **Prompt** sans lancer la vidéo.",
+        "link": [
+          "/fr/academy/milo-prompt",
+          "Utiliser Milo dans le générateur vidéo"
+        ]
+      },
+      {
+        "title": "Vérifier le prix et générer",
+        "body": "Vérifiez le texte et les réglages sous **Prompt**. Si vous avez changé la durée ou le format depuis la réponse de Milo, assurez-vous que le texte convient toujours.",
+        "more": "Attendez que le prix sur **Générer** se mette à jour. Si le montant vous convient et que le bouton est actif, cliquez dessus une seule fois.",
+        "link": [
+          "/fr/academy/check-price",
+          "Vérifier le montant avant de lancer"
+        ]
+      },
+      {
+        "title": "Voir et télécharger la vidéo",
+        "body": "Sur ordinateur, ouvrez **Activité** à droite, à côté de **Récents**. Cliquez sur la vignette du plan terminé pour le revoir dans le lecteur. La flèche sous la vidéo permet de la télécharger.",
+        "more": "Pour la retrouver plus tard, ouvrez **Médias → Vidéos**, cliquez sur la vignette, puis sur **Télécharger l’original** si le fichier est disponible.",
+        "link": [
+          "/fr/academy/find-download",
+          "Retrouver une vidéo"
+        ]
+      }
+    ],
+    "helpTitle": "Si vous êtes bloqué",
+    "help": [
+      [
+        "attachment",
+        "Une ancienne photo est encore jointe",
+        "Ouvrez **Références** et choisissez **Retirer** sur le fichier à enlever de ce brouillon."
+      ],
+      [
+        "check",
+        "Un prix s’affiche, mais le bouton est grisé",
+        "Vérifiez que **Prompt** contient le texte à générer. Dans **Assistant IA**, cliquez sur **Utiliser le prompt**. Si **Vérifier et utiliser** apparaît, relisez les changements avant de choisir **Utiliser avec ces réglages**. Vérifiez aussi les fichiers exigés par le modèle."
+      ],
+      [
+        "quote",
+        "Le prix est en cours de calcul ou indisponible",
+        "Attendez qu’un montant s’affiche avant de lancer. Vérifiez votre connexion et les réglages. Si vous avez déjà cliqué sur **Générer**, regardez d’abord dans **Activité**."
+      ],
+      [
+        "credits",
+        "Quels crédits sont utilisés ?",
+        "La vidéo est réglée avec le portefeuille MaxVideoAI. Les réponses de Milo utilisent des crédits d’assistance en modes Standard et Max. Le mode Lite répond sans consommer de crédits Milo. [Comprendre les deux soldes](/fr/academy/milo-credits)"
+      ],
+      [
+        "recent",
+        "Comment réutiliser une vidéo sans remplacer mon texte ?",
+        "Pour la joindre à votre brouillon, ouvrez **Récents → Vidéos**, sélectionnez la prise et vérifiez le rôle proposé avant de l’ajouter. Dans **Activité**, ouvrir une ancienne prise peut aussi rappeler son texte et ses réglages."
+      ]
+    ],
+    "cta": "Ouvrir le générateur vidéo",
+    "href": "/app",
+    "related": [
+      "10",
+      "35",
+      "27"
+    ],
+    "aliases": [
+      "texte en vidéo",
+      "faire un film avec un prompt",
+      "vidéo sans photo",
+      "premier clip IA",
+      "text to video ai",
+      "Generate",
+      "Create",
+      "Seedance 2.6"
+    ]
+  },
+  {
+    "id": "02",
+    "group": "start",
+    "slug": "choose-model",
+    "title": "Choisir un modèle vidéo",
+    "searchQuestion": "Où choisir un modèle vidéo pour partir d’un texte, d’une photo ou d’un clip ?",
+    "answer": "Dans **Créer** → **Vidéo**, cliquez sur le nom du modèle sous **Prompt**, puis sur la ligne de la version voulue. L’éditeur adapte les réglages et les champs disponibles.",
+    "steps": [
+      {
+        "title": "Choisir une version",
+        "body": "Parcourez **Notre sélection** ou tapez un nom dans **Rechercher un modèle**. Les montants à droite sont des estimations. Pour les comparer, vérifiez que les réglages indiqués sous chaque nom sont les mêmes. Cliquez sur la ligne de la version voulue."
+      },
+      {
+        "title": "Ajuster les réglages du plan",
+        "body": "La liste se ferme et le nouveau nom apparaît sous **Prompt**. Cliquez sur la résolution actuelle pour voir les choix proposés. Réglez la durée et le format du plan."
+      },
+      {
+        "title": "Joindre un fichier ou décrire le plan",
+        "body": "Si vous utilisez un fichier, joignez-le avant de décrire le plan. Dans **Références**, le champ de début fixe la première image. Dans **Images**, une photo guide le sujet ou le style. Dans **Vidéos**, un clip guide le mouvement. Saisissez votre texte dans **Prompt**. Vous pouvez aussi donner votre idée à Milo dans **Assistant IA**, puis cliquer sur **Utiliser le prompt** après relecture."
+      },
+      {
+        "title": "Générer et ouvrir le résultat",
+        "body": "Vérifiez le prix sur **Générer** avec les réglages du plan et les fichiers joints. Si le montant vous convient, cliquez une fois sur **Générer**. Quand le plan est prêt, ouvrez sa vignette dans **Activité**."
+      }
+    ],
+    "helpTitle": "Si vous êtes bloqué",
+    "help": [
+      [
+        "fichier-absent",
+        "La commande ou le champ que je cherche manque. Que faire ?",
+        "Sous **Prompt**, cliquez sur le nom du modèle et sélectionnez une autre version. Si vous avez joint des fichiers, le panneau **Références** indique ceux que l’éditeur a mis de côté."
+      ],
+      [
+        "milo-modele",
+        "Milo tient-il compte du modèle choisi ?",
+        "Oui. Dans **Assistant IA**, le nom du modèle apparaît à côté de Milo. Décrivez votre idée en quelques mots. Milo prépare le texte pour ce modèle avec les réglages du brouillon. Relisez sa proposition, puis cliquez sur **Utiliser le prompt**."
+      ],
+      [
+        "mode-clip",
+        "Je veux retoucher une vidéo ou en créer la suite. Quelle commande choisir ?",
+        "Pour retoucher le clip lui-même, cliquez sur [Modifier](/fr/academy/modify-video). Pour en créer la suite, choisissez [Prolonger](/fr/academy/extend-video). Ces commandes dépendent du modèle choisi."
+      ]
+    ],
+    "cta": "Ouvrir le générateur vidéo",
+    "href": "/app",
+    "related": [
+      "10",
+      "13",
+      "03"
+    ],
+    "aliases": [
+      "choisir un modèle",
+      "changer de modèle",
+      "comparatif des modèles",
+      "quelle ia vidéo",
+      "Seedance 2.6",
+      "quel modèle choisir pour mon film",
+      "wingsuit rallye HappyWan MAGI-2"
+    ]
+  },
+  {
+    "id": "03",
+    "group": "start",
+    "slug": "check-price",
+    "title": "Vérifier le prix d’une vidéo",
+    "searchQuestion": "Où lire le prix de ma vidéo et comparer deux résolutions avant de générer ?",
+    "answer": "Dans **Créer** → **Vidéo**, le montant à droite de **Générer** indique le total pour le nombre de vidéos choisi. Modifiez la résolution pour comparer deux prix sans lancer de génération.",
+    "steps": [
+      {
+        "title": "Préparer le brouillon",
+        "body": "Sous **Prompt**, cliquez sur le nom du modèle et choisissez une version. Ajoutez vos fichiers si nécessaire. Réglez la durée, la résolution, le format et le son selon les options proposées. Pour une seule vidéo, gardez **1x**."
+      },
+      {
+        "title": "Relever le premier montant",
+        "body": "Saisissez votre texte dans **Prompt**. Vous pouvez aussi donner votre idée à Milo dans **Assistant IA**, puis cliquer sur **Utiliser le prompt** après relecture. Attendez la fin du calcul et notez le total sur **Générer** sans cliquer."
+      },
+      {
+        "title": "Comparer deux résolutions",
+        "body": "Cliquez sur la résolution actuelle et changez uniquement cette valeur. Gardez le même texte, les mêmes fichiers et les autres réglages. Attendez la mise à jour du prix sur **Générer**, puis comparez les deux totaux. Vous pouvez rétablir la première résolution."
+      }
+    ],
+    "helpTitle": "Si vous êtes bloqué",
+    "help": [
+      [
+        "tableau",
+        "Pourquoi le tableau des tarifs indique-t-il un autre prix ?",
+        "Sur la page [Tarifs](/fr/tarifs), **Comparer les tarifs vidéo** affiche des configurations prédéfinies. Cliquez sur **Vérifier un prix dans l’app** pour obtenir le prix de votre propre brouillon."
+      ],
+      [
+        "calcul",
+        "Que faire si le prix reste indisponible ?",
+        "Vérifiez les fichiers requis et les messages du générateur. Attendez un montant pour le brouillon complet avant de commander."
+      ],
+      [
+        "duree-auto",
+        "Que signifie Auto à côté de l’horloge ?",
+        "Le modèle choisit la durée de la vidéo. Selon le modèle, le prix peut être calculé sur la durée maximale. Pour comparer deux résolutions à durée égale, choisissez un nombre de secondes avant de relever les deux montants."
+      ]
+    ],
+    "cta": "Ouvrir le générateur vidéo",
+    "href": "/app",
+    "related": [
+      "02",
+      "41",
+      "14"
+    ],
+    "aliases": [
+      "HappyWan",
+      "prix vidéo",
+      "comparer les prix",
+      "combien coûte une vidéo",
+      "tarifs",
+      "paiement à l’usage",
+      "prix avant génération",
+      "720p",
+      "1080p",
+      "prix par plan",
+      "combien coûte un plan",
+      "480p ou 720p"
+    ]
+  },
+  {
+    "id": "04",
+    "group": "start",
+    "slug": "find-download",
+    "title": "Télécharger sa vidéo originale",
+    "searchQuestion": "Où télécharger le fichier original d’une vidéo déjà créée ?",
+    "answer": "Dans **Médias** → **Vidéos**, ouvrez la vignette du rendu. Si le fichier est disponible, cliquez sur **Télécharger l’original** sous le lecteur pour l’enregistrer sur votre appareil.",
+    "steps": [
+      {
+        "title": "Retrouver la prise",
+        "body": "Dans la barre latérale, cliquez sur **Médias**, puis choisissez **Vidéos**. Repérez la prise par sa vignette et sa durée, si elle est indiquée."
+      },
+      {
+        "title": "Ouvrir la bonne version",
+        "body": "Cliquez au centre de la vignette. Si deux versions se ressemblent, avancez dans le lecteur jusqu’au mouvement ou à la réplique qui les distingue."
+      },
+      {
+        "title": "Télécharger l’original",
+        "body": "Sous le lecteur, cliquez sur **Télécharger l’original**. Ouvrez le fichier téléchargé et retrouvez le même passage."
+      }
+    ],
+    "helpTitle": "Si vous êtes bloqué",
+    "help": [
+      [
+        "enregistrer",
+        "À quoi sert « Enregistrer dans Médias » ?",
+        "**Enregistrer dans Médias** conserve le rendu dans votre bibliothèque pour le réutiliser. Pour obtenir le fichier sur votre appareil, choisissez **Télécharger l’original** sous la vidéo."
+      ],
+      [
+        "video-absente",
+        "Ma vidéo n’apparaît pas dans Médias. Dois-je la relancer ?",
+        "Consultez d’abord **Activité**. Si la demande est **En cours**, attendez sa fin. Si elle est terminée, effacez votre recherche dans **Médias**, ouvrez **Filtres** et choisissez **Rendus récents** dans **Vue de la bibliothèque**."
+      ]
+    ],
+    "cta": "Ouvrir Médias",
+    "href": "/app/library",
+    "related": [
+      "40",
+      "16"
+    ],
+    "aliases": [
+      "où sont mes vidéos",
+      "enregistrer sur mon appareil",
+      "retrouver une ancienne génération",
+      "fichier original",
+      "On Three",
+      "Media",
+      "download original",
+      "save video",
+      "library",
+      "dragon doré",
+      "récupérer le fichier original du film"
+    ]
+  },
+  {
+    "id": "05",
+    "group": "image",
+    "slug": "text-to-image",
+    "title": "Créer une image à partir d’un texte",
+    "searchQuestion": "Comment créer une image avec une simple description, sans fournir de photo ?",
+    "answer": "Dans **Créer** → **Image**, laissez **Références** vide. Choisissez le format, décrivez l’image dans **Prompt**, puis vérifiez le prix avant de cliquer sur **Générer**.",
+    "steps": [
+      {
+        "title": "Partir du texte seul",
+        "body": "Sous **Prompt**, cliquez sur le nom du modèle, puis sur la ligne de votre choix. Si des photos sont jointes, ouvrez **Références** et cliquez sur **Retirer** pour chacune."
+      },
+      {
+        "title": "Régler le format",
+        "body": "Sous le champ de texte, cliquez sur le format actuel. Faites défiler la liste pour choisir les proportions, par exemple **Portrait 4:5** pour une couverture. Réglez la résolution et le nombre d’images si ces options sont proposées."
+      },
+      {
+        "title": "Décrire l’image",
+        "body": "Saisissez ou collez votre description dans **Prompt**. Vous pouvez aussi [donner votre idée à Milo](/fr/academy/milo-prompt) dans **Assistant IA**. Milo rédige un prompt adapté au modèle et à vos réglages. Relisez sa proposition, puis cliquez sur **Utiliser le prompt**."
+      },
+      {
+        "title": "Générer et télécharger",
+        "body": "Vérifiez le montant et cliquez sur **Générer**. Dans **Activité**, cliquez sur la nouvelle vignette dès que l’image est prête. Sélectionnez **Télécharger l’original** sous l’image pour l’enregistrer sur votre appareil."
+      }
+    ],
+    "helpTitle": "Si vous êtes bloqué",
+    "help": [
+      [
+        "source-demandee",
+        "Pourquoi une image source est-elle demandée ?",
+        "Certains modèles servent uniquement à retoucher des images. Si une photo reste obligatoire, cliquez sur le nom du modèle sous **Prompt** et choisissez une autre version."
+      ]
+    ],
+    "cta": "Ouvrir le générateur d’images",
+    "href": "/app/image",
+    "related": [
+      "06",
+      "09",
+      "07"
+    ],
+    "aliases": [
+      "texte en image",
+      "créer une affiche",
+      "générer une image ia",
+      "text to image",
+      "Nano Banana 3",
+      "dessiner une image avec une phrase",
+      "couverture lune en papier"
+    ]
+  },
+  {
+    "id": "06",
+    "group": "image",
+    "slug": "image-edit",
+    "title": "Modifier le texte d’une image",
+    "searchQuestion": "Comment remplacer un titre dans une image en conservant la mise en page ?",
+    "answer": "Dans **Créer** → **Image**, cliquez sur le crayon **Modifier cette image** sous l’aperçu ou ajoutez l’original à **Références**. Dans **Prompt**, précisez quel texte remplacer et par quels mots.",
+    "steps": [
+      {
+        "title": "Joindre l’original",
+        "body": "Si l’image est déjà affichée, cliquez sur le crayon sous l’aperçu. Sinon, ouvrez **Références**, puis **Importer** ou **Choisir dans Médias**. Gardez uniquement la vignette de l’original."
+      },
+      {
+        "title": "Régler le format et corriger le texte",
+        "body": "Choisissez les proportions de l’original dans **Format**, puis réglez la résolution. Dans **Prompt**, indiquez le texte actuel, le nouveau texte et les retours à la ligne souhaités."
+      },
+      {
+        "title": "Lancer la retouche",
+        "body": "Pour [confier la correction à Milo](/fr/academy/milo-prompt), ouvrez **Assistant IA**. Indiquez les mots à remplacer et le nouveau texte. Relisez sa proposition et cliquez sur **Utiliser le prompt**. Vérifiez le montant avant de cliquer sur **Générer**."
+      },
+      {
+        "title": "Vérifier le résultat",
+        "body": "Dans **Activité**, ouvrez la nouvelle vignette. Relisez les mots et les accents, puis comparez les marges et le dessin avec l’original. Si le résultat vous convient, cliquez sur **Télécharger l’original**."
+      }
+    ],
+    "helpTitle": "Si vous êtes bloqué",
+    "help": [
+      [
+        "zones-modifiees",
+        "Comment refaire la retouche si le dessin a changé ?",
+        "Vérifiez que **Références** contient encore l’image de départ. Retirez toute version intermédiaire et précisez les éléments à conserver. La génération peut aussi modifier des détails autour du texte."
+      ]
+    ],
+    "cta": "Ouvrir le générateur d’images",
+    "href": "/app/image",
+    "related": [
+      "05",
+      "08"
+    ],
+    "aliases": [
+      "modifier le texte sur une photo",
+      "changer le titre",
+      "retouche d’image",
+      "traduire une affiche",
+      "image to image",
+      "Nano Banana 3",
+      "affiche Signal nocturne",
+      "corriger une faute de frappe sur une affiche"
+    ]
+  },
+  {
+    "id": "07",
+    "group": "image",
+    "slug": "camera-angle",
+    "title": "Changer l’angle de caméra d’une photo",
+    "searchQuestion": "Comment obtenir un champ et un contrechamp à partir d’une seule photo ?",
+    "answer": "Ouvrez **Outils → Image → Angles de caméra**. Choisissez un cadrage dans **Plans de référence**, ajustez la **Rotation** et enregistrez la première vue avant de changer de côté.",
+    "steps": [
+      {
+        "title": "Choisir la photo de départ",
+        "body": "Dans **Image source**, cliquez sur **Importer** ou sur **Choisir dans Médias**. Pour un dialogue, partez d’une photo où les deux personnes sont visibles. La photo reste dans les contrôles de la caméra."
+      },
+      {
+        "title": "Cadrer le premier plan",
+        "body": "Essayez **Contrechamp**, puis **Champ**. L’exemple illustre le mouvement de caméra. Faites pivoter la photo dans **Caméra 3D** ou réglez l’angle avec les curseurs.",
+        "more": "Pour suivre la vidéo, ouvrez **Cadrage** et choisissez **Inclinaison complète**. Réglez l’**Inclinaison** à 2°, la **Rotation** à 92° et le **Zoom** à 1,2. Ces valeurs conviennent à cette scène. Adaptez-les à votre photo."
+      },
+      {
+        "title": "Générer une seule vue",
+        "body": "Laissez **Générer quatre vues** décoché. Vérifiez le prix estimé et cliquez sur **Générer**. Dans **Votre nouveau point de vue**, on regarde la femme par-dessus l’épaule de l’homme."
+      },
+      {
+        "title": "Enregistrer le champ et passer au contrechamp",
+        "body": "Cliquez sur la flèche de téléchargement. Gardez la même photo et passez la **Rotation** à 272°. Vérifiez le prix et générez le contrechamp. On regarde maintenant par-dessus l’épaule de la femme.",
+        "more": "Chaque génération est facturée séparément. Avant de monter les deux plans, vérifiez les visages, la direction des regards et la distance entre les personnages."
+      }
+    ],
+    "helpTitle": "Si vous êtes bloqué",
+    "help": [
+      [
+        "tranche",
+        "Pourquoi l’image disparaît-elle presque à 90° ?",
+        "Dans la vue 3D, la photo se présente de profil. Le résultat apparaît après la génération. Les détails invisibles sur l’original sont reconstitués et peuvent changer d’une vue à l’autre."
+      ],
+      [
+        "modele-modifie",
+        "Pourquoi le prix change-t-il quand j’incline la caméra ?",
+        "La contre-plongée active **Inclinaison complète** dans **Cadrage**. Vérifiez le cadrage et le nombre de vues avant de lancer la génération."
+      ]
+    ],
+    "cta": "Ouvrir Angles de caméra",
+    "href": "/app/tools/angle",
+    "related": [
+      "05",
+      "10"
+    ],
+    "aliases": [
+      "autre point de vue",
+      "tourner un produit",
+      "vue de trois quarts",
+      "changer la perspective",
+      "changer l’angle",
+      "autre angle de vue",
+      "rotation du produit",
+      "angle caméra",
+      "voir le même produit de côté",
+      "champ contrechamp",
+      "plan par-dessus l’épaule",
+      "contre-plongée",
+      "angles de caméra",
+      "inclinaison complète"
+    ]
+  },
+  {
+    "id": "08",
+    "group": "image",
+    "slug": "remove-image-background",
+    "title": "Détourer une photo et garder un fond transparent",
+    "searchQuestion": "Comment retirer le fond d’une image et télécharger un PNG transparent ?",
+    "answer": "Ouvrez **Outils → Image → Détourage photo**. Importez l’image, choisissez **Transparent** et vérifiez le total. Le PNG garde les dimensions d’origine.",
+    "steps": [
+      {
+        "title": "Importer la photo et vérifier le prix",
+        "body": "Connectez-vous, cliquez sur **Importer** et choisissez un fichier JPG, PNG ou WebP. Si la photo est déjà dans votre bibliothèque, ouvrez **Médias**. Si vous arrivez sur la vidéo, passez sur **Image**.",
+        "more": "Le total porte sur une photo. Dans l’exemple, le devis est de 0,05 $US. L’import seul ne lance aucun traitement."
+      },
+      {
+        "title": "Choisir un PNG transparent",
+        "body": "Dans **Fond**, cliquez sur le damier. Vérifiez les mentions **Transparent** et **PNG**. Cliquez sur **Détourer** quand le bouton affiche le montant attendu.",
+        "more": "Une pastille de couleur ajoute un fond uni au fichier. Revenez au damier pour pouvoir placer le sujet sur une autre image."
+      },
+      {
+        "title": "Vérifier les contours et télécharger",
+        "body": "Faites glisser le séparateur sur les cheveux et le casque. Côté résultat, on doit voir le damier entre les mèches. Cliquez sur **Télécharger le PNG**. Vous retrouverez aussi le détourage dans **Médias**."
+      }
+    ],
+    "helpTitle": "Si vous êtes bloqué",
+    "help": [
+      [
+        "fond-blanc",
+        "Pourquoi le fond de mon PNG paraît-il blanc ?",
+        "Posez le fichier sur un calque sombre. Si la couleur du calque passe à travers, l’image est transparente. Si le blanc reste visible, vérifiez que vous n’avez pas choisi la pastille blanche ou converti le fichier en JPEG."
+      ],
+      [
+        "format",
+        "Faut-il écrire un prompt ou choisir un modèle ?",
+        "Non. L’outil isole le sujet de la photo existante. Pour inventer un décor, [retouchez la photo](/fr/academy/image-edit). Pour un sujet en mouvement, consultez le guide du [détourage vidéo](/fr/academy/video-cutout)."
+      ]
+    ],
+    "cta": "Ouvrir Détourage photo",
+    "href": "/app/tools/background-removal?kind=image",
+    "related": [
+      "06",
+      "19"
+    ],
+    "aliases": [
+      "supprimer le fond d’une photo",
+      "fond transparent",
+      "enlever le fond blanc",
+      "PNG avec transparence",
+      "image sans fond",
+      "retirer l’arrière-plan",
+      "détourage png",
+      "image transparente",
+      "logo transparent",
+      "enlever le fond d’une photo",
+      "PNG transparent",
+      "détourer une image",
+      "supprimer un fond blanc",
+      "détourage photo",
+      "canal alpha",
+      "cheveux"
+    ]
+  },
+  {
+    "id": "09",
+    "group": "image",
+    "slug": "upscale-image",
+    "title": "Agrandir une image en 2×",
+    "searchQuestion": "Comment doubler la largeur et la hauteur d’une photo ?",
+    "answer": "Dans **Outils → Image → Agrandir une image**, choisissez **Facteur** au-dessus de **Taille**, puis **2×**. Le zoom agit seulement sur l’aperçu. Vérifiez les dimensions du fichier téléchargé.",
+    "steps": [
+      {
+        "title": "Relever les dimensions d’origine",
+        "body": "Cliquez sur **Importer** ou sur **Choisir dans Médias**. Dans **Original**, notez la largeur et la hauteur. L’image du film mesure 2 816 × 1 584 pixels.",
+        "more": "Passez à **100%** et repérez les ampoules dans le mot LAST. Revenez sur **Adapter** pour retrouver la photo entière."
+      },
+      {
+        "title": "Régler la taille sur 2×",
+        "body": "Cliquez sur **Facteur** et choisissez **2×** dans **Taille**. Ouvrez **Options** pour vérifier le format du fichier. Lisez le prix sur **Agrandir**, puis cliquez sur ce bouton pour lancer le traitement.",
+        "more": "Doubler chaque côté multiplie par quatre le nombre de pixels. Pour cette photo, on vise 5 632 × 3 168 pixels."
+      },
+      {
+        "title": "Vérifier le nouveau fichier",
+        "body": "Après le traitement, ouvrez **Résultat**. Avec **Comparer**, observez le bord des mêmes lettres. Cliquez sur **Télécharger** et vérifiez les dimensions dans les propriétés du fichier."
+      }
+    ],
+    "helpTitle": "Si vous êtes bloqué",
+    "help": [
+      [
+        "taille",
+        "Pourquoi la taille indique-t-elle 1080p au lieu de 2× ?",
+        "Vous avez choisi une résolution cible. Cliquez sur **Facteur** juste au-dessus de **Taille** pour retrouver les multiplicateurs."
+      ],
+      [
+        "devis-incomplet",
+        "Pourquoi le bouton Agrandir reste-t-il grisé ?",
+        "Connectez-vous et attendez la fin de l’import. Si le prix ne se charge pas, cliquez sur **Actualiser le prix** et vérifiez le total avant de lancer le traitement."
+      ],
+      [
+        "zoom",
+        "Le zoom a-t-il changé la taille de l’image ?",
+        "Non. Revenez sur **Adapter** pour revoir les dimensions. Seul le traitement produit un fichier plus grand."
+      ]
+    ],
+    "cta": "Ouvrir Agrandir une image",
+    "href": "/app/tools/upscale?kind=image",
+    "related": [
+      "20",
+      "06"
+    ],
+    "aliases": [
+      "augmenter la résolution d’une image",
+      "agrandir sans recadrer",
+      "upscale photo",
+      "doubler la taille",
+      "agrandir une image",
+      "upscale image",
+      "2x",
+      "améliorer la définition",
+      "passer une photo en x2",
+      "The Last Light",
+      "image 2×",
+      "facteur ou résolution",
+      "résolution d’image"
+    ]
+  },
+  {
+    "id": "10",
+    "group": "video",
+    "slug": "animate-photo",
+    "title": "Animer une photo en vidéo",
+    "searchQuestion": "Comment faire démarrer une vidéo sur ma photo dans MaxVideoAI ?",
+    "answer": "Dans **Créer** → **Vidéo**, ouvrez **Références** et placez la photo dans **Start image** ou **First frame**. Elle donne le cadrage de départ. Le champ **Images** guide le plan sans imposer sa première image.",
+    "steps": [
+      {
+        "title": "Choisir le modèle",
+        "body": "Dans **Créer** → **Vidéo**, cliquez sur le nom du modèle sous **Prompt**. Sélectionnez le modèle de votre choix dans la liste. Son nom apparaît sous le champ."
+      },
+      {
+        "title": "Placer la photo au début du plan",
+        "body": "Connectez-vous pour importer votre photo. Dans **Références**, sélectionnez le champ de début, puis **Importer** ou **Choisir dans Médias**. Vérifiez la miniature. Laissez le champ de fin vide s’il est facultatif."
+      },
+      {
+        "title": "Indiquer le mouvement",
+        "body": "Réglez la durée. Si le format est proposé, choisissez les proportions de la photo. Décrivez le mouvement dans **Prompt**. Vous pouvez aussi [donner votre idée à Milo](/fr/academy/milo-prompt) dans **Assistant IA**. Relisez sa proposition et cliquez sur **Utiliser le prompt**. Vérifiez le prix, puis cliquez sur **Générer**."
+      },
+      {
+        "title": "Retrouver la vidéo et vérifier le départ",
+        "body": "Suivez la génération dans **Activité**. Ouvrez la nouvelle vignette et lancez la lecture depuis le début. Comparez la position du sujet et les bords du cadre à la photo. Retrouvez la prise dans **Médias** → **Vidéos**."
+      }
+    ],
+    "helpTitle": "Si vous êtes bloqué",
+    "help": [
+      [
+        "debut-bloque",
+        "Le champ de début est grisé. Comment l’activer ?",
+        "Si la photo est déjà dans **Images**, retirez-la puis ajoutez-la au champ de début. Certains modèles séparent ces deux usages."
+      ],
+      [
+        "sans-format",
+        "Le réglage Format a disparu après l’import. Est-ce normal ?",
+        "Oui. Certains modèles reprennent les proportions de l’image de départ. Pour changer le cadrage, recadrez votre photo avant de l’importer."
+      ]
+    ],
+    "cta": "Ouvrir le générateur vidéo",
+    "href": "/app",
+    "related": [
+      "11",
+      "12",
+      "15"
+    ],
+    "aliases": [
+      "commencer une vidéo par ma photo",
+      "image de départ",
+      "garder la pose initiale",
+      "first frame",
+      "start image",
+      "image to video first frame",
+      "Seedance 2.6",
+      "commencer la vidéo sur ma photo exacte",
+      "première image identique",
+      "danseuse en jupe safran",
+      "le film commence exactement sur ma photo",
+      "animer une image",
+      "transformer une photo en vidéo",
+      "image to video ai",
+      "photo to video",
+      "donner vie à une photo",
+      "photo qui bouge",
+      "image to video",
+      "photo to video ai",
+      "animate a photo",
+      "animate an image",
+      "transformer une image en vidéo",
+      "transformer votre photo en vidéo",
+      "animer une photo ia",
+      "imagen a vídeo ia",
+      "faire bouger ma photo",
+      "animer une image fixe",
+      "j’aimerais l’animer"
+    ]
+  },
+  {
+    "id": "11",
+    "group": "video",
+    "slug": "first-last-frame",
+    "title": "Relier deux photos en vidéo",
+    "searchQuestion": "Comment choisir la première et la dernière image d’une vidéo ?",
+    "answer": "Dans **Créer** → **Vidéo**, ouvrez **Références**. Placez la première photo dans **Start image** et la seconde dans **End image**. Selon le modèle, ces champs peuvent s’appeler **First frame** et **Last frame**.",
+    "steps": [
+      {
+        "title": "Ouvrir Références",
+        "body": "Sous **Prompt**, choisissez le modèle, puis cliquez sur **Références**. Utilisez les deux champs de début et de fin."
+      },
+      {
+        "title": "Placer chaque photo",
+        "body": "Dans **Start image**, cliquez sur **Importer** ou **Choisir dans Médias**. Ajoutez la seconde photo dans **End image**. Une miniature doit apparaître dans chaque champ."
+      },
+      {
+        "title": "Relier les deux images",
+        "body": "Choisissez la durée et décrivez le mouvement entre les deux photos dans **Prompt**. Vous préférez [donner votre idée à Milo](/fr/academy/milo-prompt) ? Ouvrez **Assistant IA** et indiquez le mouvement voulu. Relisez sa proposition, puis cliquez sur **Utiliser le prompt**. Vérifiez le montant avec les deux photos jointes avant de cliquer sur **Générer**."
+      },
+      {
+        "title": "Comparer le début et la fin",
+        "body": "Dans **Activité**, ouvrez la nouvelle vignette. Comparez la première et la dernière image du plan à vos photos, puis regardez le passage entre les deux. Retrouvez la vidéo dans **Médias** → **Vidéos**."
+      }
+    ],
+    "helpTitle": "Si vous êtes bloqué",
+    "help": [
+      [
+        "images-groupees",
+        "Mes deux photos sont dans Images. Leur ordre suffit-il ?",
+        "Le champ **Images** regroupe des références visuelles. Retirez les deux photos de cette rubrique, puis joignez la première au champ de début et la seconde au champ de fin."
+      ],
+      [
+        "champ-fin",
+        "Le champ de fin manque. Que faire ?",
+        "Dans **Créer** → **Vidéo**, retirez les photos placées dans **Images**. Si seul le début est proposé, changez de modèle sous **Prompt**, puis rouvrez **Références**."
+      ]
+    ],
+    "cta": "Ouvrir le générateur vidéo",
+    "href": "/app",
+    "related": [
+      "10",
+      "02",
+      "05"
+    ],
+    "aliases": [
+      "première et dernière image",
+      "vidéo entre deux photos",
+      "deux images clés",
+      "relier deux poses",
+      "start image",
+      "end image",
+      "first and last frame",
+      "Seedance 2.6",
+      "navigatrice et voile rouge"
+    ]
+  },
+  {
+    "id": "12",
+    "group": "video",
+    "slug": "reference-image",
+    "title": "Créer une vidéo avec plusieurs photos de référence",
+    "searchQuestion": "Comment réunir des personnages et un décor dans une vidéo sans imposer la première image ?",
+    "answer": "Dans **Créer** → **Vidéo**, ajoutez toutes les photos dans **Références** → **Images**. Elles guident l’apparence des personnages, des objets et du décor. Le premier cadrage reste libre.",
+    "steps": [
+      {
+        "title": "Ouvrir le champ Images",
+        "body": "Sous **Prompt**, cliquez sur le nom du modèle, puis faites votre choix dans la liste. Ouvrez **Références** et sélectionnez **Images**. Laissez les champs de début et de fin vides."
+      },
+      {
+        "title": "Ajouter les photos",
+        "body": "Connectez-vous puis cliquez sur **Importer** ou **Choisir dans Médias**. Ajoutez les photos une à une dans **Images**. Vérifiez le compteur et l’ordre des miniatures avant de fermer le panneau."
+      },
+      {
+        "title": "Préparer la scène",
+        "body": "Réglez la durée et le format. Décrivez la scène dans **Prompt** ou [donnez votre idée à Milo](/fr/academy/milo-prompt) dans **Assistant IA**. Avec Milo, précisez le rôle de chaque photo. Relisez sa proposition et cliquez sur **Utiliser le prompt**. Vérifiez le montant avant de cliquer sur **Générer**."
+      },
+      {
+        "title": "Retrouver les éléments des photos",
+        "body": "Dans **Activité**, ouvrez la nouvelle vignette. Lancez la vidéo et comparez les personnages et le décor à vos photos, même si le cadrage change. Retrouvez le clip dans **Médias** → **Vidéos**."
+      }
+    ],
+    "helpTitle": "Si vous êtes bloqué",
+    "help": [
+      [
+        "quatrieme-photo",
+        "Je vois trois miniatures et « +1 ». Où est ma quatrième photo ?",
+        "La quatrième photo est bien jointe. Cliquez sur **+1** pour la retrouver dans **Références**."
+      ],
+      [
+        "images-indisponible",
+        "Pourquoi le champ Images est-il grisé ?",
+        "Si vous avez déjà joint une image de début ou de fin, retirez-la puis revenez dans **Images**."
+      ],
+      [
+        "premiere-image",
+        "La première photo fixe-t-elle le début de la vidéo ?",
+        "Dans **Images**, l’ordre sert à repérer les photos. Pour choisir le premier cadrage, retirez les photos de ce champ et placez celle de votre choix dans **Start image** ou **First frame**."
+      ]
+    ],
+    "cta": "Ouvrir le générateur vidéo",
+    "href": "/app",
+    "related": [
+      "10",
+      "11",
+      "13"
+    ],
+    "aliases": [
+      "image de référence",
+      "reference to video",
+      "HappyWan",
+      "plusieurs photos de référence",
+      "Every Floor",
+      "images de référence",
+      "plusieurs images en vidéo",
+      "réunir des photos"
+    ]
+  },
+  {
+    "id": "13",
+    "group": "video",
+    "slug": "video-reference",
+    "title": "Créer un plan à partir d’une vidéo de référence",
+    "searchQuestion": "Comment reprendre le mouvement d’une vidéo dans un nouveau plan ?",
+    "answer": "Dans **Créer** → **Vidéo**, ouvrez **Références** → **Vidéos**. Le clip guide le mouvement du nouveau plan. Pour retoucher le clip lui-même, [utilisez le mode Modifier](/fr/academy/modify-video).",
+    "steps": [
+      {
+        "title": "Ouvrir les références vidéo",
+        "body": "Sous **Prompt**, cliquez sur le nom du modèle et choisissez-en un dans la liste. En mode **Créer**, ouvrez **Références**, puis **Vidéos**."
+      },
+      {
+        "title": "Joindre le clip et les photos",
+        "body": "Cliquez sur **Importer** pour choisir un fichier sur votre appareil ou sur **Choisir dans Médias**. Pour garder tout le clip, laissez la durée affichée. Vous pouvez aussi ajouter des photos dans **Images**. Cliquez sur **Fermer**."
+      },
+      {
+        "title": "Lancer la génération",
+        "body": "Réglez la durée et le format du nouveau plan. Dans **Prompt**, indiquez le mouvement à reprendre et ce qui change. Vous pouvez aussi [donner votre idée à Milo](/fr/academy/milo-prompt) dans **Assistant IA**. Relisez sa proposition et cliquez sur **Utiliser le prompt**. Vérifiez le montant avant de cliquer sur **Générer**."
+      },
+      {
+        "title": "Comparer les deux plans",
+        "body": "Dans **Activité**, cliquez sur la nouvelle vignette. Regardez à quel moment la planche passe au-dessus de la canette dans chaque vidéo. Le nouveau plan reste disponible dans **Médias** → **Vidéos**."
+      }
+    ],
+    "helpTitle": "Si vous êtes bloqué",
+    "help": [
+      [
+        "passage",
+        "Comment utiliser une partie de la vidéo ?",
+        "Si **Choisir un passage** apparaît sous le clip, ouvrez-le. Déplacez les deux poignées et cliquez sur **Lire le passage**. Validez avec **Utiliser ce passage**, ou cliquez sur **Annuler** pour garder le clip entier."
+      ],
+      [
+        "images-seules",
+        "Je ne vois pas Vidéos. Que faire ?",
+        "Revenez en mode **Créer**. Si vous avez joint une image de début ou de fin, retirez-la puis rouvrez **Références**. Si **Vidéos** manque encore, changez de modèle sous **Prompt**."
+      ],
+      [
+        "duree",
+        "La durée du clip fixe-t-elle celle du nouveau plan ?",
+        "La durée sous le clip est celle de la référence. Pour régler la durée du résultat, cliquez sur le nombre de secondes à côté de l’horloge, sous **Prompt**, si ce réglage est disponible."
+      ]
+    ],
+    "cta": "Ouvrir le générateur vidéo",
+    "href": "/app",
+    "related": [
+      "12",
+      "16",
+      "14"
+    ],
+    "aliases": [
+      "clip de référence",
+      "reprendre un mouvement de caméra",
+      "s’inspirer d’une vidéo",
+      "nouveau plan à partir d’un clip",
+      "reference to video",
+      "video reference",
+      "Seedance 2.6",
+      "FIZZ skate canette",
+      "FIZZ",
+      "vidéo de référence"
+    ]
+  },
+  {
+    "id": "14",
+    "group": "video",
+    "slug": "video-sound",
+    "title": "Générer une vidéo avec ou sans son",
+    "searchQuestion": "Comment activer ou désactiver le son avant de générer une vidéo ?",
+    "answer": "Dans **Créer** → **Vidéo**, ouvrez le réglage **Audio** sous **Prompt**. Choisissez **On** pour demander du son ou **Off** pour une vidéo muette. Le haut-parleur du lecteur règle seulement l’écoute.",
+    "steps": [
+      {
+        "title": "Choisir le modèle",
+        "body": "Sous **Prompt**, cliquez sur le nom du modèle et faites votre choix dans la liste. Réglez la durée et le format."
+      },
+      {
+        "title": "Régler le son de la vidéo",
+        "body": "Dans la barre des réglages, cliquez sur le haut-parleur à côté de **On** ou **Off**. Sélectionnez **On** pour une vidéo avec son ou **Off** pour une vidéo muette. La valeur choisie reste affichée sous **Prompt**."
+      },
+      {
+        "title": "Lancer la génération",
+        "body": "Décrivez la scène dans **Prompt**. Pour [donner votre idée à Milo](/fr/academy/milo-prompt), ouvrez **Assistant IA** et précisez ce que vous voulez entendre. Relisez sa proposition, puis cliquez sur **Utiliser le prompt**. Vérifiez le montant avant de cliquer sur **Générer**."
+      },
+      {
+        "title": "Écouter le résultat",
+        "body": "Dans **Activité**, ouvrez la nouvelle vignette. Si le haut-parleur sous la vidéo est barré, cliquez dessus pour activer le son du lecteur. Retrouvez la prise dans **Médias** → **Vidéos**."
+      }
+    ],
+    "helpTitle": "Si vous êtes bloqué",
+    "help": [
+      [
+        "lecture",
+        "J’ai choisi On. Pourquoi je n’entends rien ?",
+        "Sous la vidéo, cliquez sur **Activer le son** si le haut-parleur est barré. Vérifiez aussi le volume de votre appareil. Ce bouton ne change pas le fichier."
+      ],
+      [
+        "audio-verrouille",
+        "Le réglage Audio est absent ou bloqué. Pourquoi ?",
+        "Selon le modèle et le mode choisis, le son peut être inclus d’office ou indisponible. Pour changer de modèle, cliquez sur son nom sous **Prompt**."
+      ],
+      [
+        "son-apres",
+        "Puis-je activer le son sur une vidéo créée avec Off ?",
+        "Le bouton du lecteur ne crée pas de piste audio. Vous pouvez [créer un bruitage séparé](/fr/academy/sound-effects) ou générer une nouvelle prise avec **On**. Une nouvelle génération est payante et les images peuvent changer."
+      ]
+    ],
+    "cta": "Ouvrir le générateur vidéo",
+    "href": "/app",
+    "related": [
+      "04",
+      "03",
+      "28"
+    ],
+    "aliases": [
+      "vidéo avec son",
+      "vidéo muette",
+      "activer ou désactiver le son",
+      "bruitages synchronisés",
+      "créer une vidéo avec du son",
+      "vidéo sans son",
+      "audio natif",
+      "HappyWan",
+      "voiture de rallye gravier"
+    ]
+  },
+  {
+    "id": "15",
+    "group": "video",
+    "slug": "vertical-video",
+    "title": "Créer une vidéo verticale en 9:16",
+    "searchQuestion": "Où choisir le format vertical 9:16 pour ma vidéo ?",
+    "answer": "Dans **Créer** → **Vidéo**, cliquez sur le format actuel sous **Prompt** et choisissez **9:16** en faisant défiler la liste si nécessaire.",
+    "steps": [
+      {
+        "title": "Repérer le format",
+        "body": "Sous **Prompt**, cliquez sur le nom du modèle et faites votre choix. Dans la rangée de réglages, repérez les proportions affichées à côté de la résolution, par exemple **16:9**."
+      },
+      {
+        "title": "Passer en 9:16",
+        "body": "Cliquez sur les proportions. Si **Plus d’options ↓** apparaît, faites défiler le menu vers le bas. Sélectionnez **9:16**. Le menu se ferme et le bouton affiche **9:16**. Réglez ensuite la durée du plan."
+      },
+      {
+        "title": "Créer et vérifier la vidéo",
+        "body": "Saisissez votre texte dans **Prompt** ou [donnez une idée à Milo](/fr/academy/milo-prompt) dans **Assistant IA**. Avec Milo, relisez la proposition et cliquez sur **Utiliser le prompt**. Vérifiez le format et le prix avant de cliquer sur **Générer**. Dans **Activité**, ouvrez le résultat et vérifiez que le sujet reste visible pendant tout le mouvement."
+      }
+    ],
+    "helpTitle": "Si vous êtes bloqué",
+    "help": [
+      [
+        "format-absent",
+        "Je ne vois pas 9:16. Que faire ?",
+        "Faites défiler la liste jusqu’en bas. Les formats dépendent du modèle et du mode. Si une vidéo source impose son cadrage, le sélecteur peut disparaître. Pour partir d’un texte, revenez en mode **Créer** et choisissez au besoin un autre modèle sous **Prompt**."
+      ],
+      [
+        "resolution",
+        "Comment distinguer 9:16 et 1080p ?",
+        "**9:16** indique les proportions du cadre vertical. **1080p** désigne la résolution. Dans **Médias** → **Vidéos**, ouvrez la prise. Si les dimensions sont affichées sous le lecteur, **1 080 × 1 920** correspond au format vertical 9:16."
+      ]
+    ],
+    "cta": "Ouvrir le générateur vidéo",
+    "href": "/app",
+    "related": [
+      "22",
+      "02"
+    ],
+    "aliases": [
+      "vidéo portrait",
+      "format pour Reels",
+      "format YouTube Shorts",
+      "vidéo pour téléphone",
+      "9:16",
+      "9x16",
+      "shorts",
+      "reels",
+      "vertical video",
+      "portrait",
+      "Seedance 2.6",
+      "passer en vertical pour un Short",
+      "manchot girafe"
+    ]
+  },
+  {
+    "id": "16",
+    "group": "video",
+    "slug": "extend-video",
+    "title": "Prolonger une vidéo",
+    "searchQuestion": "Comment ajouter quelques secondes à la fin d’une vidéo ?",
+    "answer": "Dans **Créer** → **Vidéo**, choisissez **Prolonger**, ajoutez votre clip dans **Vidéo à prolonger** et réglez la durée de la suite. Gardez l’original, car le nouveau fichier peut contenir uniquement les secondes ajoutées.",
+    "steps": [
+      {
+        "title": "Passer en mode Prolonger",
+        "body": "Au-dessus du champ **Prompt**, cliquez sur **Prolonger**, à droite de **Modifier**. Le bouton **Vidéo à prolonger** apparaît sous le champ."
+      },
+      {
+        "title": "Ajouter la vidéo source",
+        "body": "Ouvrez **Vidéo à prolonger**. Cliquez sur **Importer** ou sur **Choisir dans Médias**. Pour garder le clip entier, attendez que la vignette et la durée apparaissent, puis cliquez sur **Fermer**."
+      },
+      {
+        "title": "Régler la durée et le son de la suite",
+        "body": "Cliquez sur la durée à côté de l’horloge. Ici, on ajoute 7 secondes à une vidéo de 16 secondes. Pour demander du son, choisissez **On** dans le menu du haut-parleur, si disponible. Décrivez la suite dans **Prompt** ou [donnez votre idée à Milo](/fr/academy/milo-prompt) dans **Assistant IA**. Avec Milo, relisez la proposition et cliquez sur **Utiliser le prompt**."
+      },
+      {
+        "title": "Générer et vérifier le raccord",
+        "body": "Vérifiez le montant et cliquez sur **Prolonger la vidéo**. Ouvrez la nouvelle vignette dans **Activité**. Ici, le fichier contient les 7 secondes ajoutées. Au montage, placez-le juste après l’original et vérifiez le raccord."
+      }
+    ],
+    "helpTitle": "Si vous êtes bloqué",
+    "help": [
+      [
+        "mode-absent",
+        "Je ne vois pas Prolonger. Où le trouver ?",
+        "Sous **Prompt**, cliquez sur le nom du modèle et [choisissez un autre modèle](/fr/academy/choose-model). Si le mode **Créer** est actif, cliquez sur **Prolonger**."
+      ],
+      [
+        "source-interdite",
+        "Pourquoi ne puis-je pas importer mon fichier ?",
+        "Certains modèles n’acceptent que des vidéos déjà générées sur votre compte. Choisissez alors une prise dans la liste proposée."
+      ],
+      [
+        "passage",
+        "Comment repartir de la fin d’un clip trop long ?",
+        "Si **Choisir un passage** est disponible, ouvrez-le. Déplacez le début de la sélection en gardant la dernière image dans l’extrait, puis cliquez sur **Utiliser ce passage**."
+      ],
+      [
+        "raccord",
+        "Dois-je assembler les deux fichiers ?",
+        "Regardez le début du nouveau fichier. S’il commence là où la vidéo source se termine, placez les deux fichiers à la suite. S’il reprend déjà le clip entier, gardez uniquement le nouveau fichier."
+      ]
+    ],
+    "cta": "Ouvrir le générateur vidéo",
+    "href": "/app",
+    "related": [
+      "17",
+      "04"
+    ],
+    "aliases": [
+      "rallonger un clip",
+      "continuer une vidéo",
+      "ajouter des secondes à la fin",
+      "prolonger le dernier plan",
+      "ai video extender",
+      "extend video ai",
+      "video extension",
+      "Extend",
+      "Seedance 2.6",
+      "extend video",
+      "prolonger une vidéo",
+      "rallonger une vidéo",
+      "alargar un vídeo",
+      "gorille portes bleues"
+    ]
+  },
+  {
+    "id": "17",
+    "group": "edit",
+    "slug": "modify-video",
+    "title": "Modifier une vidéo",
+    "searchQuestion": "Comment retoucher un élément de ma vidéo en conservant le mouvement ?",
+    "answer": "Dans **Créer** → **Vidéo**, cliquez sur **Modifier**. Ouvrez **Vidéo à modifier** pour joindre le clip source, puis décrivez ce qui doit changer et ce qui doit rester en place.",
+    "steps": [
+      {
+        "title": "Activer le mode Modifier",
+        "body": "Dans l’éditeur, cliquez sur **Modifier** à côté de **Créer**. La commande **Vidéo à modifier** apparaît sous **Prompt**."
+      },
+      {
+        "title": "Joindre le clip source",
+        "body": "Ouvrez **Vidéo à modifier**. Cliquez sur **Importer** ou **Choisir dans Médias**. Quand la miniature et la durée du clip apparaissent, cliquez sur **Fermer**. Pour préciser le rendu, vous pouvez ajouter une photo dans **Références** → **Images** si ce champ est proposé."
+      },
+      {
+        "title": "Régler la sortie et décrire la retouche",
+        "body": "Réglez la durée, le format et le son si ces options sont disponibles. Dans **Prompt**, précisez ce qu’il faut remplacer et le mouvement à garder. Vous pouvez aussi donner votre idée à Milo dans **Assistant IA**, puis cliquer sur **Utiliser le prompt** après relecture. Vérifiez le prix et cliquez une fois sur **Modifier la vidéo**."
+      },
+      {
+        "title": "Comparer les deux versions",
+        "body": "Quand le résultat est prêt, ouvrez sa vignette dans **Activité**. Comparez les deux versions au même instant. Regardez aussi le mouvement des éléments voisins et vérifiez le son."
+      }
+    ],
+    "helpTitle": "Si vous êtes bloqué",
+    "help": [
+      [
+        "mode-absent",
+        "Je ne vois pas Modifier. Où le trouver ?",
+        "Sous **Prompt**, cliquez sur le nom du modèle, [choisissez une autre version](/fr/academy/choose-model), puis cliquez sur **Modifier**."
+      ],
+      [
+        "source-absente",
+        "Pourquoi le prix manque-t-il après l’ajout de la vidéo ?",
+        "Vérifiez que le clip occupe le champ source et que sa durée respecte les limites affichées. Si un passage est demandé, terminez sa sélection pour obtenir le prix."
+      ],
+      [
+        "audio-source",
+        "La voix du clip d’origine sera-t-elle conservée ?",
+        "Pas nécessairement. Dans cette démonstration, **Audio généré** est désactivé et la nouvelle vidéo est muette. Pour garder la voix d’origine, conservez la piste du premier clip et recalez-la au montage."
+      ]
+    ],
+    "cta": "Ouvrir le générateur vidéo",
+    "href": "/app",
+    "related": [
+      "13",
+      "18"
+    ],
+    "aliases": [
+      "transformer une vidéo",
+      "transformer votre vidéo",
+      "modifier une vidéo ia",
+      "retoucher une vidéo",
+      "vidéo vers vidéo",
+      "video to video ai",
+      "Modify",
+      "Seedance 2.6",
+      "video to video",
+      "modifier une vidéo",
+      "transformar un video",
+      "modifier une vidéo existante",
+      "retoucher un clip existant",
+      "retoucher juste un bout du film",
+      "planète dans la main",
+      "Modifier une partie d’une vidéo avec l’IA"
+    ]
+  },
+  {
+    "id": "18",
+    "group": "edit",
+    "slug": "video-background",
+    "title": "Changer le décor d’une vidéo",
+    "searchQuestion": "Comment changer le fond d’une vidéo sans perdre le dialogue ?",
+    "answer": "Pour créer un nouveau décor, ouvrez **Créer → Vidéo → Modifier**. Ajoutez le clip dans **Vidéo à modifier** et décrivez le décor dans **Prompt**. Pour retrouver les voix à l’identique, conservez la piste audio d’origine au montage.",
+    "steps": [
+      {
+        "title": "Ajouter la vidéo à modifier",
+        "body": "Cliquez sur **Modifier**, à côté de **Créer**. Sous **Prompt**, ouvrez **Vidéo à modifier**. Cliquez sur **Importer** ou sur **Choisir dans Médias**. Pour utiliser la prise entière, cliquez sur **Fermer**."
+      },
+      {
+        "title": "Régler le son",
+        "body": "Sous **Prompt**, vérifiez la durée et la résolution du plan. Si **Audio généré** est proposé, activez-le pour obtenir une vidéo avec du son. Les voix peuvent changer."
+      },
+      {
+        "title": "Décrire le nouveau décor",
+        "body": "Dans **Prompt**, précisez ce qui doit rester en place pendant le changement de décor. Vous pouvez aussi [donner votre idée à Milo](/fr/academy/milo-prompt) dans **Assistant IA**, puis cliquer sur **Utiliser le prompt** après relecture. Vérifiez le montant avant de cliquer sur **Modifier la vidéo**."
+      },
+      {
+        "title": "Comparer le mouvement et les voix",
+        "body": "Dans **Activité**, ouvrez la nouvelle vignette. Regardez le contour des cheveux quand la personne bouge devant le fond. Réécoutez la même réplique dans chaque prise et vérifiez le mouvement des lèvres."
+      }
+    ],
+    "helpTitle": "Si vous êtes bloqué",
+    "help": [
+      [
+        "duree",
+        "Où régler la durée de la retouche ?",
+        "Si vous voyez **Durée de la vidéo source**, le modèle reprend la durée du clip. Pour travailler sur un extrait, ouvrez **Vidéo source** et utilisez **Choisir un passage** si cette commande apparaît."
+      ],
+      [
+        "garder-original",
+        "Comment garder exactement la voix enregistrée ?",
+        "Au montage, coupez le son de la nouvelle vidéo et placez dessous la piste audio de l’original. Vérifiez que les lèvres et la voix restent synchronisées, surtout après chaque changement de plan."
+      ],
+      [
+        "sujet",
+        "Comment garder la personne telle qu’elle a été filmée ?",
+        "Isolez la personne avec [Détourage vidéo](/fr/academy/video-cutout). Choisissez **WebM VP9 · Transparent** pour placer une autre vidéo à l’arrière-plan ou une couleur unie pour enregistrer le plan sur un fond simple."
+      ]
+    ],
+    "cta": "Ouvrir le générateur vidéo",
+    "href": "/app",
+    "related": [
+      "19",
+      "17",
+      "14"
+    ],
+    "aliases": [
+      "changer le fond d’une vidéo",
+      "remplacer la pièce",
+      "garder la voix d’origine",
+      "nouveau décor face caméra",
+      "changer arrière-plan vidéo",
+      "modifier le fond d’une vidéo",
+      "changer de lieu",
+      "Modify",
+      "Wan 3",
+      "photographe décor",
+      "remplacer le décor",
+      "préserver le dialogue",
+      "garder le son d’origine"
+    ]
+  },
+  {
+    "id": "19",
+    "group": "edit",
+    "slug": "video-cutout",
+    "title": "Détourer une vidéo et garder la transparence",
+    "searchQuestion": "Comment enlever le fond d’une vidéo et exporter un WebM transparent ?",
+    "answer": "Dans **Détourage vidéo**, choisissez **WebM VP9 · Transparent** sous **Export**. C’est la seule sortie vidéo de cet outil qui conserve le canal alpha.",
+    "steps": [
+      {
+        "title": "Importer la vidéo et vérifier le total",
+        "body": "Ouvrez **Outils → Vidéo → Détourage vidéo** et connectez-vous. Cliquez sur **Importer** pour choisir un MP4, MOV ou WebM de 60 secondes maximum. Pour un clip déjà enregistré, ouvrez **Médias**.",
+        "more": "Vérifiez la durée facturée et le total. Chaque seconde entamée compte. Le devis pour les deux secondes de l’exemple est de 0,20 $US. L’import seul ne lance pas le traitement."
+      },
+      {
+        "title": "Choisir entre transparence et fond uni",
+        "body": "Pour une incrustation, sélectionnez le damier et vérifiez **Export → WebM VP9 · Transparent**. Laissez **Garder le son** coché si vous souhaitez conserver l’audio. Vérifiez le prix puis cliquez sur **Détourer**.",
+        "more": "Pour un fond uni, choisissez une couleur et une sortie marquée **Fond uni**. Les formats MP4, MOV, MKV et GIF ont ici un fond uni. Le GIF est muet. WebM VP9 existe aussi en version unie, vérifiez donc le libellé complet."
+      },
+      {
+        "title": "Télécharger et tester le résultat",
+        "body": "Comparez **Original** et **Résultat**. Laissez **Résultat** sélectionné puis cliquez sur la flèche de téléchargement. Dans un logiciel qui lit le canal alpha du VP9, posez le WebM au-dessus d’un calque de couleur. Lancez la lecture et observez le contour des cheveux en mouvement."
+      }
+    ],
+    "helpTitle": "Si vous êtes bloqué",
+    "help": [
+      [
+        "fond-noir",
+        "Pourquoi le fond apparaît-il noir ou identique à l’original ?",
+        "Certains lecteurs ignorent le canal alpha ou affichent un aperçu fixe. Ouvrez le WebM téléchargé dans un logiciel compatible. Si vous voyez la couleur du calque placé dessous, le détourage fonctionne. Un damier à côté de la vidéo d’origine ne suffit pas à le vérifier."
+      ],
+      [
+        "format",
+        "Comment remplacer le décor ?",
+        "Pour un aplat, choisissez **Fond uni**. Pour recréer un lieu avec sa lumière, [changez le décor de la vidéo](/fr/academy/video-background). Pour une photo, [exportez un PNG transparent](/fr/academy/remove-image-background)."
+      ]
+    ],
+    "cta": "Ouvrir Détourage vidéo",
+    "href": "/app/tools/background-removal",
+    "related": [
+      "18",
+      "08"
+    ],
+    "aliases": [
+      "vidéo transparente",
+      "isoler une personne",
+      "supprimer un fond sans écran vert",
+      "exporter un canal alpha",
+      "détourer une vidéo",
+      "supprimer le fond d’une vidéo",
+      "canal alpha",
+      "WEBM",
+      "détourer une main",
+      "détourage vidéo",
+      "enlever le fond d’une vidéo",
+      "WebM VP9 alpha",
+      "fond vert",
+      "MP4 fond uni",
+      "supprimer arrière-plan",
+      "garder le son"
+    ]
+  },
+  {
+    "id": "20",
+    "group": "edit",
+    "slug": "video-upscale",
+    "title": "Agrandir une vidéo en 1080p",
+    "searchQuestion": "Comment passer d’une vidéo 720p à un MP4 en 1080p ?",
+    "answer": "Ouvrez **Outils → Vidéo → Agrandir une vidéo**. Choisissez **Résolution** au-dessus de **Taille**, puis **1080p** et vérifiez le format **MP4** dans **Options**. Avec une source 720p, le facteur **2×** dépasse le 1080p.",
+    "steps": [
+      {
+        "title": "Lire la résolution d’origine",
+        "body": "Cliquez sur **Importer** ou sur **Choisir dans Médias**, puis ouvrez **Original**. Cet extrait en 16:9 mesure 1 280 × 720 pixels. Repérez un détail qui bouge, comme le nœud papillon du marié."
+      },
+      {
+        "title": "Choisir 1080p et MP4",
+        "body": "Cliquez sur **Résolution**, puis sur **1080p** dans **Taille**. Pour ce plan, on vise 1 920 × 1 080 pixels. Ouvrez **Options** et vérifiez le **Format**.",
+        "more": "Avant de lancer le traitement, essayez **Facteur → 2×**. Les deux côtés doublent, soit 2 560 × 1 440 pixels. Le prix change aussi. Revenez sur **Résolution → 1080p** pour un export Full HD."
+      },
+      {
+        "title": "Vérifier le prix et les contours en mouvement",
+        "body": "Lisez le prix sur **Agrandir**, puis cliquez dessus pour lancer le traitement. Une fois le fichier prêt, lisez **Original** et **Résultat** au même instant du plan. Dans **Résultat**, cliquez sur **Télécharger** et vérifiez les dimensions."
+      }
+    ],
+    "helpTitle": "Si vous êtes bloqué",
+    "help": [
+      [
+        "facteur",
+        "Comment passer de 2× à 1080p ?",
+        "Cliquez sur **Résolution** juste au-dessus de **Taille**. S’il manque une résolution, vérifiez la **Méthode de traitement** dans **Options**. Revérifiez ensuite la taille, le format et le prix."
+      ],
+      [
+        "detail",
+        "Quels détails comparer en mouvement ?",
+        "Gardez la même taille d’affichage. Suivez le bord sombre du nœud papillon, puis les éclats de bois sur le ciel. Cherchez un scintillement ou un liseré clair qui n’apparaissait pas dans l’original."
+      ]
+    ],
+    "cta": "Ouvrir Agrandir une vidéo",
+    "href": "/app/tools/upscale?kind=video",
+    "related": [
+      "21",
+      "09"
+    ],
+    "aliases": [
+      "augmenter la résolution vidéo",
+      "passer de 720p à 1080p",
+      "exporter en Full HD",
+      "upscale vidéo",
+      "augmenter la définition",
+      "720p en 1080p",
+      "passer un clip en 1080p",
+      "nœud papillon",
+      "MP4 1080p",
+      "vidéo Full HD",
+      "résolution ou facteur",
+      "de 720p à 1440p"
+    ]
+  },
+  {
+    "id": "21",
+    "group": "edit",
+    "slug": "video-focus",
+    "title": "Corriger la mise au point d’une vidéo",
+    "searchQuestion": "Comment corriger la mise au point sur quelques secondes seulement ?",
+    "answer": "Ouvrez **Outils → Vidéo → Corriger la mise au point** et choisissez **Vidéo**. Importez le plan, cliquez sur **Choisir un passage** et réglez **Début** et **Fin**. Regardez l’extrait avant de demander son prix.",
+    "steps": [
+      {
+        "title": "Importer le plan",
+        "body": "Sous **Plan à corriger**, cliquez sur **Importer une vidéo** ou **Choisir dans Médias**. Pour traiter le plan entier, utilisez un MP4 ou MOV de 1 à 60 secondes, jusqu’à 100 Mo, 4K UHD et 60 images par seconde."
+      },
+      {
+        "title": "Délimiter le passage à corriger",
+        "body": "Cliquez sur **Choisir un passage**. Saisissez 22,5 s dans **Début** et 25 s dans **Fin**. Cliquez sur **Lire le passage** et regardez la bague, puis les yeux. Validez avec **Utiliser ce passage**. Vérifiez que **Passage sélectionné** indique bien 22,5–25 s.",
+        "more": "Un extrait dure de 1 à 30 secondes. Au-delà d’une minute de vidéo, la sélection est obligatoire. Sur une poignée, les flèches du clavier déplacent la limite d’un dixième de seconde."
+      },
+      {
+        "title": "Vérifier la mise au point et le prix",
+        "body": "Commencez par **Normale** dans **Intensité de la correction**. Cliquez sur **Voir le prix** pour chiffrer le passage. Dans ce plan, la netteté passe de la bague aux yeux du personnage. Si vous voulez conserver cet effet, gardez l’original. Si vous souhaitez corriger le passage et que le montant vous convient, cliquez sur **Confirmer le prix et créer**."
+      },
+      {
+        "title": "Contrôler le fichier obtenu",
+        "body": "Si vous lancez la correction, comparez le même passage en mouvement dans **Avant / après**. Vérifiez que le contour des yeux reste stable, puis cliquez sur **Télécharger**. Le fichier contient le passage corrigé."
+      }
+    ],
+    "helpTitle": "Si vous êtes bloqué",
+    "help": [
+      [
+        "passage",
+        "Comment reprendre la sélection avant de lancer la correction ?",
+        "Cliquez sur **Modifier le passage** pour ajuster ses limites. Si la durée le permet, **Utiliser la vidéo entière** annule la sélection. Vérifiez de nouveau le prix."
+      ],
+      [
+        "acces",
+        "Faut-il corriger un changement de mise au point ?",
+        "Observez ce qui attire le regard. Ici, la bague devient floue au moment où le visage devient net. Gardez cette bascule si elle sert le récit. Si un sujet rapide laisse une traînée, essayez **Corriger le flou de mouvement** dans **Outils**."
+      ]
+    ],
+    "cta": "Ouvrir Corriger la mise au point",
+    "href": "/app/tools/video-focus-fix",
+    "related": [
+      "20"
+    ],
+    "aliases": [
+      "vidéo mal mise au point",
+      "rendre un visage plus net",
+      "netteté vidéo",
+      "corriger un passage flou",
+      "améliorer la netteté",
+      "vidéo floue",
+      "revoir la mise au point",
+      "mauvais point",
+      "choisir un passage",
+      "netteté des yeux",
+      "bascule de point"
+    ]
+  },
+  {
+    "id": "22",
+    "group": "edit",
+    "slug": "subtitles",
+    "title": "Télécharger des sous-titres en SRT",
+    "searchQuestion": "Comment corriger un sous-titre et conserver son minutage dans un fichier SRT ?",
+    "answer": "Dans **Outils → Vidéo**, ouvrez **Sous-titres** sous **Retouche et animation**. Transcrivez le fichier ou rouvrez une version enregistrée. Corrigez la réplique, enregistrez et cliquez sur **Télécharger le SRT**.",
+    "steps": [
+      {
+        "title": "Importer la vidéo ou l’audio",
+        "body": "Choisissez **Vidéo** ou **Audio** selon votre fichier. Importez un enregistrement qui contient de la parole ou cliquez sur **Choisir dans Médias**. Dans **Langue**, choisissez la langue que vous entendez. Pour ce dialogue en anglais, sélectionnez **English**. Vous pouvez aussi laisser **Automatique**."
+      },
+      {
+        "title": "Lancer ou rouvrir une transcription",
+        "body": "Pour une nouvelle transcription, cliquez sur **Voir le prix**, puis sur **Confirmer le prix et créer** si le montant vous convient. Pour reprendre un texte, dépliez **Vos sous-titres enregistrés** en bas et cliquez sur **Ouvrir les sous-titres**.",
+        "more": "Le film reprend la version 1. Le lien **Mes sous-titres enregistrés**, en haut, vous donne aussi accès aux anciennes transcriptions."
+      },
+      {
+        "title": "Relire et enregistrer les corrections",
+        "body": "Dans **Modifiez le texte**, relisez chaque ligne en écoutant la réplique. Ici, le dernier mot monte comme une question. Remplacez « Please. » par « Please? ». Les temps **Début** et **Fin** correspondent déjà à la voix. Modifiez-les en secondes si nécessaire, puis cliquez sur **Enregistrer les modifications**."
+      },
+      {
+        "title": "Enregistrer et télécharger le SRT",
+        "body": "Une fois les corrections enregistrées, cliquez sur **Télécharger le SRT**. Chargez le fichier avec la vidéo dans votre lecteur. La quatrième réplique, « Please? », doit apparaître de 13,947 à 14,810 secondes. Si votre lecteur web demande du WebVTT, cliquez sur **Télécharger le VTT**."
+      }
+    ],
+    "helpTitle": "Si vous êtes bloqué",
+    "help": [
+      [
+        "sauvegarde",
+        "Pourquoi le téléchargement est-il grisé ?",
+        "Enregistrez vos changements. Si l’enregistrement échoue, vérifiez que chaque ligne contient du texte, reste dans la durée du média et ne chevauche pas la suivante."
+      ],
+      [
+        "export",
+        "Comment conserver le style à l’écran ?",
+        "Le SRT et le VTT contiennent le texte et les minutages. Pour une vidéo, réglez le style et la position, enregistrez puis cliquez sur **Préparer l’export MP4** et **Créer le MP4**. Cet export est inclus avec la transcription. Une fois la vidéo prête, cliquez sur **Télécharger**. Pour un fichier audio, les exports sont le SRT et le VTT."
+      ]
+    ],
+    "cta": "Ouvrir Sous-titres",
+    "href": "/app/tools/subtitles",
+    "related": [
+      "35",
+      "27"
+    ],
+    "aliases": [
+      "sous-titres automatiques",
+      "transcrire une vidéo",
+      "recaler les sous-titres",
+      "télécharger les sous-titres",
+      "ajouter des sous-titres automatiques",
+      "sous-titrage",
+      "SRT",
+      "WebVTT",
+      "transcription",
+      "éditeur de sous-titres",
+      "transcription enregistrée",
+      "MP4 sous-titré",
+      "télécharger le VTT",
+      "minutage SRT"
+    ]
+  },
+  {
+    "id": "23",
+    "group": "character",
+    "slug": "create-character",
+    "title": "Enregistrer un personnage réutilisable",
+    "searchQuestion": "Comment retrouver le même personnage pour une autre scène ?",
+    "answer": "Ouvrez **Outils → Character Studio → Mes images**. Cliquez sur **Garder ce personnage** sous le portrait et donnez-lui un nom. Vous retrouverez cette identité dans **Mes personnages**.",
+    "steps": [
+      {
+        "title": "Retrouver le portrait",
+        "body": "Dans **Mes images**, cliquez sur le portrait pour le voir en entier, puis fermez l’aperçu. Le personnage du film s’appelle Vesper Velours."
+      },
+      {
+        "title": "Choisir ce que vous enregistrez",
+        "body": "Cliquez sur **Garder ce personnage** sous le portrait. L’icône à étincelles, **Enregistrer dans Mes médias**, conserve uniquement le fichier image."
+      },
+      {
+        "title": "Nommer le personnage",
+        "body": "Saisissez un **Nom** et cliquez sur **Enregistrer**. **Mes personnages** s’ouvre sur le portrait d’origine et son nom. **Nouveau look** permet de créer une autre tenue pour le même personnage.",
+        "more": "Vous avez déjà une bonne prise ? Cliquez sur **Utiliser dans Recast**. Vérifiez le nom sous **Personnage de remplacement**, puis ajoutez la vidéo source. Pour partir d’une image fixe, [animez le portrait](/fr/academy/use-character)."
+      }
+    ],
+    "helpTitle": "Si vous êtes bloqué",
+    "help": [
+      [
+        "fichier",
+        "Mon image est dans Médias. Pourquoi le personnage manque-t-il ?",
+        "**Enregistrer dans Mes médias** conserve l’image seule. Dans **Character Studio**, retrouvez le rendu dans **Mes images** et cliquez sur **Garder ce personnage**."
+      ],
+      [
+        "look",
+        "Pourquoi le bouton indique-t-il « Enregistrer le look » ?",
+        "Vous travaillez sur une apparence liée à un personnage existant. Ce look sera classé avec lui. Pour créer une autre identité, choisissez **Nouveau personnage**."
+      ],
+      [
+        "portrait",
+        "Je n’ai pas encore de portrait. Comment en créer un ?",
+        "Dans **Explorer**, choisissez **Partir de zéro**. Réglez les traits et la tenue. Sélectionnez **Portrait** pour une seule vue. Lisez le prix avant de cliquer sur **Générer le personnage**."
+      ]
+    ],
+    "cta": "Ouvrir Character Studio",
+    "href": "/app/tools/character-builder",
+    "related": [
+      "24",
+      "25"
+    ],
+    "aliases": [
+      "réutiliser le même visage",
+      "créer un avatar",
+      "personnage cohérent",
+      "sauvegarder un personnage",
+      "fiche personnage",
+      "le même personnage sur plusieurs plans",
+      "Vesper Velours",
+      "utiliser dans Recast",
+      "garder ce personnage",
+      "mes personnages",
+      "nouveau look",
+      "personnage de remplacement"
+    ]
+  },
+  {
+    "id": "24",
+    "group": "character",
+    "slug": "use-character",
+    "title": "Animer un personnage enregistré",
+    "searchQuestion": "Comment utiliser un personnage enregistré comme première image de ma vidéo ?",
+    "answer": "Dans **Médias → Personnages**, ouvrez le portrait et cliquez sur **Animer cette image**. Choisissez **Image de début** pour que la vidéo commence sur ce portrait.",
+    "steps": [
+      {
+        "title": "Choisir l’apparence",
+        "body": "Sélectionnez le personnage, puis **Identité** pour le portrait d’origine ou un look enregistré pour une autre tenue. Cliquez sur **Animer cette image**.",
+        "more": "Pour reprendre une prise existante, ouvrez **Character Studio → Mes personnages**, puis **Utiliser dans Recast**. Ajoutez le clip dans **Vidéo source** et vérifiez le portrait de remplacement. Pour guider les gestes avec un autre clip, essayez le [transfert de mouvement](/fr/academy/motion-transfer).",
+        "link": [
+          "/fr/outils/recast",
+          "Voir comment remplacer un personnage avec Recast"
+        ]
+      },
+      {
+        "title": "Placer l’image au début",
+        "body": "Dans **Utiliser comme référence**, choisissez **Image de début** sous **Rôle de la référence**. Cliquez sur **Ajouter**. Si la place est prise, sélectionnez l’image à remplacer dans **Emplacement**, puis cliquez sur **Remplacer**."
+      },
+      {
+        "title": "Lancer l’animation",
+        "body": "Vérifiez la miniature sous **Prompt** et choisissez la durée. Décrivez le mouvement souhaité dans **Prompt** ou donnez votre idée à Milo dans **Assistant IA**. Avec Milo, relisez la proposition et cliquez sur **Utiliser le prompt**. Vérifiez le prix, puis cliquez sur **Générer**. Retrouvez la vidéo terminée dans **Médias** → **Vidéos**."
+      }
+    ],
+    "helpTitle": "Si vous êtes bloqué",
+    "help": [
+      [
+        "role",
+        "Que faire si « Image de début » manque ?",
+        "Fermez le panneau. Dans **Vidéo**, revenez à **Créer**, cliquez sur le nom du modèle sous **Prompt** et choisissez une autre version. Reprenez le portrait dans **Médias** et attribuez-lui le rôle d’[image de début](/fr/academy/animate-photo) si ce choix apparaît."
+      ],
+      [
+        "vide",
+        "Comment ajouter un personnage à la liste ?",
+        "Si la liste est vide, cliquez sur **Ouvrir Character Studio** pour [enregistrer une identité](/fr/academy/create-character). Une fiche apparaît après la sauvegarde du personnage."
+      ]
+    ],
+    "cta": "Ouvrir les personnages dans Médias",
+    "href": "/app/library?section=characters",
+    "related": [
+      "26",
+      "25",
+      "23"
+    ],
+    "aliases": [
+      "faire bouger un personnage",
+      "animer un portrait enregistré",
+      "utiliser un personnage en vidéo",
+      "garder la même tenue",
+      "garder le même visage",
+      "animer un personnage",
+      "cohérence du personnage",
+      "Vesper Velours",
+      "portrait en image de départ",
+      "Recast ou animation",
+      "look enregistré"
+    ]
+  },
+  {
+    "id": "25",
+    "group": "character",
+    "slug": "motion-transfer",
+    "title": "Transférer un mouvement à un personnage",
+    "searchQuestion": "Comment faire danser le personnage d’une photo à partir d’une vidéo ?",
+    "answer": "Dans **Outils → Transfert de mouvement**, ajoutez la photo du personnage et une vidéo du geste. Choisissez **Comment guider le mouvement**. Vérifiez le cadrage, le son et le prix avant de commencer.",
+    "steps": [
+      {
+        "title": "Ajouter la photo et la vidéo du mouvement",
+        "body": "Cliquez sur **Importer une photo** sous **La photo du personnage**, puis sur **Importer une vidéo** sous **Vidéo du mouvement**. Pour un fichier déjà enregistré, utilisez **Choisir dans Médias**. La femme en bleu donne l’apparence, le danseur en blanc le mouvement."
+      },
+      {
+        "title": "Garder tout le plan ou isoler un geste",
+        "body": "Cochez **Choisir un passage**. Placez **Début ici** à 1 seconde et **Fin ici** à 5 secondes. Cliquez sur **Lire le passage** pour vérifier ces quatre secondes. Décochez la case pour garder les huit secondes du film."
+      },
+      {
+        "title": "Choisir le mouvement et le son",
+        "body": "Ouvrez **Comment guider le mouvement**. **Suivre la gestuelle** prend la pose et le rythme de la vidéo comme repères. **Inspiration vidéo** laisse plus de liberté au personnage. Le film utilise ce deuxième choix.",
+        "more": "Ouvrez **Options avancées** pour régler le cadrage, la résolution et le son. Choisissez **Sans son** pour cet extrait muet. Choisissez **Garder le son original** si la piste couvre tout le passage."
+      },
+      {
+        "title": "Comparer les deux interprétations",
+        "body": "Cliquez sur **Voir le prix** et vérifiez le total. Si le montant vous convient, cliquez sur **Confirmer le prix et créer**. Après traitement, passez d’**Original** à **Résultat**. Comparez le mouvement du bras, puis la fente. Cliquez sur **Télécharger**.",
+        "more": "Le film montre une prise déjà réalisée avec ces fichiers. Repérez le moment où le mouvement commence. Les pas peuvent varier."
+      }
+    ],
+    "helpTitle": "Si vous êtes bloqué",
+    "help": [
+      [
+        "limites",
+        "Quelles vidéos utiliser avec Inspiration vidéo ?",
+        "Choisissez 2 à 15 secondes, avec un début et une fin en secondes entières. La vidéo doit faire au moins 16 images par seconde et peser au maximum 100 Mo."
+      ],
+      [
+        "duree",
+        "Comment utiliser plus de 15 secondes ?",
+        "Choisissez **Suivre la gestuelle** pour un passage de 2 à 45 secondes. La vidéo source doit faire de 24 à 60 images par seconde et peser au maximum 100 Mo. Vérifiez à nouveau le prix."
+      ]
+    ],
+    "cta": "Ouvrir Transfert de mouvement",
+    "href": "/app/tools/motion-transfer",
+    "related": [
+      "13",
+      "24"
+    ],
+    "aliases": [
+      "reproduire une danse",
+      "animer un personnage avec une vidéo",
+      "copier un geste",
+      "reprendre une chorégraphie",
+      "AI motion transfer",
+      "video inspiration",
+      "transfer a dance",
+      "Wan 3",
+      "danse en bleu",
+      "suivre la gestuelle",
+      "transfert de mouvement 45 secondes",
+      "reproduire des gestes",
+      "vidéo de danse",
+      "vidéo du mouvement"
+    ]
+  },
+  {
+    "id": "26",
+    "group": "character",
+    "slug": "lip-sync",
+    "title": "Faire parler une photo avec Lip Sync",
+    "searchQuestion": "Comment faire parler un portrait avec ma voix ?",
+    "answer": "Ouvrez **Outils → Lip Sync → Photo**. Choisissez **Prise courte** pour 2 à 15 secondes ou **Prise longue** pour 2 à 45 secondes. Ajoutez le portrait et votre voix. Si vous avez seulement un texte, [créez une voix off](/fr/academy/voice-over).",
+    "steps": [
+      {
+        "title": "Choisir la prise et importer les fichiers",
+        "body": "Dans **Durée de la prise**, choisissez **Prise courte** pour la réplique du film. Cliquez sur **Importer une photo** et choisissez un visage net, bouche dégagée. Dans **Enregistrement vocal**, cliquez sur **Importer un audio** ou **Choisir dans Médias**.",
+        "more": "Utilisez un MP3 ou WAV de 15 Mo maximum. Pour partir d’un visage en mouvement, passez sur **Vidéo** et sélectionnez deux passages audio et vidéo de même durée."
+      },
+      {
+        "title": "Écouter les mots retenus",
+        "body": "Cochez **Choisir un passage**, réglez **Début** et **Fin**, puis cliquez sur **Lire le passage**. Écoutez le premier et le dernier mot. Décochez la case pour garder tout l’enregistrement si sa durée le permet.",
+        "more": "Dans le film, la réplique dure 10,37 secondes. En **Prise courte**, l’outil prépare 11 secondes de vidéo puis retire les images en trop à la fin. La réplique reste entière."
+      },
+      {
+        "title": "Vérifier le prix et la synchronisation",
+        "body": "Choisissez la **Résolution**, cliquez sur **Voir le prix** et vérifiez le total. Si le prix vous convient, cliquez sur **Confirmer le prix et créer**. Lisez le **Résultat** avec le son. Dans le film, regardez la bouche sur le mot « tonight ». Cliquez sur **Télécharger** ou **Ouvrir Médias**."
+      }
+    ],
+    "helpTitle": "Si vous êtes bloqué",
+    "help": [
+      [
+        "duree",
+        "Comment utiliser une voix de 30 secondes ?",
+        "Dans **Durée de la prise**, passez sur **Prise longue**. Vérifiez la **Durée sélectionnée** avant de demander le prix. Au-delà de 45 secondes, sélectionnez un passage plus court."
+      ],
+      [
+        "format-archive",
+        "Pourquoi l’exemple est-il plus large que le portrait ?",
+        "Le film reprend un résultat antérieur en 16:9 obtenu avec ce portrait en 4:3. Vérifiez le cadrage autour du visage sur votre propre résultat, surtout sur les bords de l’image."
+      ]
+    ],
+    "cta": "Ouvrir Lip Sync",
+    "href": "/app/tools/lip-sync",
+    "related": [
+      "22",
+      "25"
+    ],
+    "aliases": [
+      "faire parler une photo",
+      "synchronisation labiale",
+      "portrait parlant",
+      "caler une voix sur une vidéo",
+      "faire parler une image",
+      "animer un visage",
+      "lip sync",
+      "dernier train",
+      "prise courte",
+      "prise longue",
+      "photo parlante 45 secondes",
+      "synchronisation labiale 30 secondes",
+      "faire parler un portrait"
+    ]
+  },
+  {
+    "id": "27",
+    "group": "audio",
+    "slug": "voice-over",
+    "title": "Créer une voix off",
+    "searchQuestion": "Comment faire lire un texte par une voix et récupérer le fichier audio ?",
+    "answer": "Dans **Créer** → **Audio**, choisissez **Voix off**. Sélectionnez une voix, saisissez le texte à lire puis générez la narration. Vous pourrez télécharger le fichier audio seul.",
+    "steps": [
+      {
+        "title": "Choisir la voix et la langue",
+        "body": "Sous **Votre script**, choisissez le **Modèle**, la **Voix** et la **Langue** du texte. Si **Écouter la voix** apparaît, lancez la préécoute pour entendre un extrait de démonstration."
+      },
+      {
+        "title": "Saisir le texte à lire",
+        "body": "Dans **Votre script**, écrivez uniquement les mots à prononcer (5 000 caractères maximum). Vous pouvez aussi envoyer votre idée à Milo dans **Assistant IA**. Relisez sa proposition avec **Voir le texte**, puis cliquez sur **Utiliser le texte**."
+      },
+      {
+        "title": "Écouter et télécharger",
+        "body": "Vérifiez le montant affiché sur **Générer**, puis cliquez sur ce bouton. Dans **Écouter**, lancez la lecture pour contrôler la prononciation. Cliquez sur **Télécharger l’original** sous le lecteur."
+      }
+    ],
+    "helpTitle": "Si vous êtes bloqué",
+    "help": [
+      [
+        "reference",
+        "Pourquoi les menus de modèle et de voix sont-ils bloqués ?",
+        "Une **Référence vocale** fixe ces deux choix. Retirez-la pour retrouver les menus de modèle et de voix."
+      ],
+      [
+        "correction",
+        "Comment corriger une phrase en gardant la même voix ?",
+        "Sélectionnez le rendu dans **Créations récentes**. Si l’icône **Réutiliser les réglages** apparaît, cliquez dessus. Corrigez le script et contrôlez le nouveau prix avant de relancer."
+      ]
+    ],
+    "cta": "Ouvrir la création de voix off",
+    "href": "/app/audio?intent=voice",
+    "related": [
+      "26",
+      "29"
+    ],
+    "aliases": [
+      "texte en voix",
+      "synthèse vocale",
+      "faire lire un texte",
+      "narration IA",
+      "voix off",
+      "Eleven v4",
+      "Every story Friendly Person"
+    ]
+  },
+  {
+    "id": "28",
+    "group": "audio",
+    "slug": "sound-effects",
+    "title": "Créer un bruitage pour une vidéo",
+    "searchQuestion": "Comment ajouter un effet sonore tout en conservant le son de ma vidéo ?",
+    "answer": "Dans **Créer** → **Audio**, choisissez **Effets sonores**. Vous obtenez un fichier séparé à ajouter dans votre montage. Le son de la vidéo reste sur sa propre piste.",
+    "steps": [
+      {
+        "title": "Choisir la durée du son",
+        "body": "Dans **Durée**, sélectionnez 3, 5, 8, 10, 15, 20 ou 30 secondes. Si votre geste est plus court, vous pourrez raccourcir le bruitage au montage."
+      },
+      {
+        "title": "Décrire et générer le bruitage",
+        "body": "Dans **Décrivez le son**, précisez le bruit, sa fin et ce qu’il faut éviter (450 caractères maximum). Si vous passez par **Assistant IA**, envoyez votre idée à Milo, puis cliquez sur **Voir le prompt** et **Utiliser le prompt**. Vérifiez le prix et cliquez sur **Générer**."
+      },
+      {
+        "title": "Caler le son sur le geste",
+        "body": "Dans **Écouter**, repérez le premier bruit utile. Cliquez sur **Télécharger l’original** sous le lecteur. Dans votre montage, ajoutez le fichier sur une autre piste. Alignez le bruit avec le geste, puis écoutez les deux pistes ensemble."
+      }
+    ],
+    "helpTitle": "Si vous êtes bloqué",
+    "help": [
+      [
+        "synchroniser",
+        "Quand utiliser « Synchroniser avec une vidéo » ?",
+        "Cette commande sert à sonoriser automatiquement une vidéo de 3 à 10 secondes. Le mix produit remplace la bande-son de la vidéo de sortie. Pour récupérer aussi le son séparément, activez **Exporter un fichier audio** avant de lancer la génération."
+      ]
+    ],
+    "cta": "Ouvrir les effets sonores",
+    "href": "/app/audio?intent=sfx",
+    "related": [
+      "14",
+      "35"
+    ],
+    "aliases": [
+      "générer un effet sonore",
+      "bruitage à partir de texte",
+      "caler un bruit sur une image",
+      "effet SFX",
+      "créer un bruitage",
+      "effet sonore",
+      "caler le son",
+      "caler un bruitage sur un plan",
+      "FIZZ clic ouverture canette"
+    ]
+  },
+  {
+    "id": "29",
+    "group": "audio",
+    "slug": "music",
+    "title": "Créer une musique de fond",
+    "searchQuestion": "Comment préparer une musique de fond qui laisse la voix off audible ?",
+    "answer": "Dans **Créer** → **Audio**, choisissez **Instrumentale** pour obtenir une musique sans chant. Vous pourrez l’ajouter sous la voix off et ajuster son volume au montage.",
+    "steps": [
+      {
+        "title": "Choisir une durée",
+        "body": "Pour une piste de 30 secondes, choisissez **30 s**. Pour une autre longueur, sélectionnez **jusqu’à 3 min 04**, puis choisissez une valeur dans **Durée**."
+      },
+      {
+        "title": "Régler le tempo et décrire la musique",
+        "body": "Dans **Tempo**, indiquez le rythme souhaité en battements par minute. Décrivez les instruments et l’ambiance dans **Direction musicale**. Si vous passez par **Assistant IA**, envoyez votre idée à Milo, puis cliquez sur **Voir le prompt** et **Utiliser le prompt**."
+      },
+      {
+        "title": "Écouter le résultat avec la voix",
+        "body": "Vérifiez le montant avant de cliquer sur **Générer**. Dans **Écouter**, cliquez sur **Télécharger l’original**. Au montage, lisez la musique et la narration ensemble, puis baissez la piste musicale jusqu’à ce que chaque mot reste clair."
+      }
+    ],
+    "helpTitle": "Si vous êtes bloqué",
+    "help": [
+      [
+        "duree",
+        "Comment ajuster une durée absente de la liste ?",
+        "Si une durée supérieure est proposée, choisissez-la puis raccourcissez la piste au montage. Lorsque **Détails** affiche une **Durée mesurée**, utilisez-la pour vérifier la longueur réelle du fichier."
+      ]
+    ],
+    "cta": "Ouvrir la création instrumentale",
+    "href": "/app/audio?intent=music",
+    "related": [
+      "27",
+      "30"
+    ],
+    "aliases": [
+      "musique sans paroles",
+      "bande-son pour une narration",
+      "musique instrumentale",
+      "musique sous une voix",
+      "créer une musique de fond",
+      "baisser la musique",
+      "Lyria 3 Clip",
+      "Electro-funk"
+    ]
+  },
+  {
+    "id": "30",
+    "group": "audio",
+    "slug": "song",
+    "title": "Transformer des paroles en chanson",
+    "searchQuestion": "Où saisir mes paroles pour les faire chanter avec un accompagnement ?",
+    "answer": "Dans **Créer** → **Audio**, choisissez **Musique chantée**. Décrivez le style dans **Direction musicale** et collez le texte à chanter dans **Paroles**.",
+    "steps": [
+      {
+        "title": "Décrire le style",
+        "body": "Dans **Direction musicale**, décrivez le style, les instruments et la voix (10 à 2 000 caractères). Si vous passez par **Assistant IA**, envoyez votre idée à Milo, puis cliquez sur **Voir le prompt** et **Utiliser le prompt**."
+      },
+      {
+        "title": "Ajouter les paroles",
+        "body": "Dans **Paroles**, collez le texte à chanter, jusqu’à 3 500 caractères. Séparez les couplets et le refrain par des retours à la ligne. Vérifiez le compteur et la dernière ligne après le collage."
+      },
+      {
+        "title": "Écouter et enregistrer",
+        "body": "Vérifiez le montant sur **Générer**, puis cliquez. Dans **Écouter**, suivez les paroles pendant la lecture pour repérer les mots omis ou répétés. Cliquez sur **Télécharger l’original** sous le lecteur pour récupérer la chanson."
+      }
+    ],
+    "helpTitle": "Si vous êtes bloqué",
+    "help": [
+      [
+        "duree",
+        "Où régler la durée du morceau ?",
+        "La durée suit les paroles. Ce mode génère un morceau complet sans réglage de durée exacte. Si vous préparez un [clip dans Studio](/fr/academy/music-video), partez de la durée du fichier obtenu."
+      ],
+      [
+        "paroles",
+        "Pourquoi le champ « Paroles » manque-t-il ?",
+        "Vérifiez que **Musique chantée** est sélectionné. **Instrumentale** sert à créer un accompagnement sans chant."
+      ]
+    ],
+    "cta": "Ouvrir la création de chanson",
+    "href": "/app/audio?intent=song",
+    "related": [
+      "29",
+      "22"
+    ],
+    "aliases": [
+      "faire chanter mon texte",
+      "créer une chanson",
+      "ajouter du chant",
+      "couplet et refrain",
+      "générer une chanson",
+      "transformer un texte en chanson",
+      "musique chantée",
+      "refrain",
+      "MiniMax Music",
+      "Airwalk",
+      "refrain Airwalk"
+    ]
+  },
+  {
+    "id": "31",
+    "group": "studio",
+    "slug": "milo-prompt",
+    "title": "Faire écrire le prompt vidéo par Milo",
+    "searchQuestion": "Comment demander à Milo de rédiger un prompt vidéo sans lancer de génération ?",
+    "answer": "Dans **Créer** → **Vidéo**, choisissez vos réglages. Ouvrez **Assistant IA** et dites à Milo ce que vous voulez voir. **Utiliser le prompt** place sa proposition dans **Prompt** sans lancer la vidéo.",
+    "steps": [
+      {
+        "title": "Choisir les réglages",
+        "body": "Gardez le modèle actuel ou cliquez sur son nom sous **Prompt** pour en changer. Choisissez la durée et le format du plan. Ajustez la résolution et le son si besoin. Cliquez sur **Assistant IA**, à côté de **Prompt**."
+      },
+      {
+        "title": "Décrire votre idée",
+        "body": "Dans **Message à Milo**, décrivez la scène en une phrase. Cliquez sur la flèche d’envoi. Si Milo vous pose une question, répondez dans le même champ."
+      },
+      {
+        "title": "Relire et appliquer le texte",
+        "body": "Cliquez sur **Voir le prompt** pour relire ou modifier le texte, puis sur **Utiliser le prompt**. L’onglet **Prompt** se rouvre avec la mention **Proposition appliquée**. Pour lancer la vidéo, attendez que le prix s’affiche et cliquez sur **Générer**."
+      }
+    ],
+    "helpTitle": "Si vous êtes bloqué",
+    "help": [
+      [
+        "modifier",
+        "Milo me demande ce que je veux modifier. Que dois-je écrire ?",
+        "Milo a déjà un texte de départ. Dites-lui en une phrase ce que vous souhaitez changer, puis envoyez votre message."
+      ],
+      [
+        "reglages",
+        "Pourquoi Milo me demande-t-il de vérifier les réglages ?",
+        "Les réglages ont changé. Cliquez sur **Vérifier et utiliser**. Comparez les modifications, puis choisissez **Utiliser avec ces réglages** si le texte convient toujours."
+      ],
+      [
+        "assistance",
+        "Le message à Milo coûte-t-il le prix de la vidéo ?",
+        "Le prix sur **Générer** concerne la vidéo. Standard et Max utilisent des [crédits d’assistance](/fr/academy/milo-credits). Lite répond sans décompter de crédits Milo."
+      ]
+    ],
+    "cta": "Ouvrir le générateur vidéo",
+    "href": "/app",
+    "related": [
+      "01",
+      "32"
+    ],
+    "aliases": [
+      "assistant IA",
+      "faire écrire un prompt par Milo",
+      "sans écrire de prompt",
+      "j’ai une idée",
+      "aide au prompt",
+      "Utiliser le prompt",
+      "je ne sais pas écrire de prompt",
+      "écrire un prompt à ma place",
+      "que Milo me fasse un prompt",
+      "je voudrais rédiger un prompt",
+      "skateur et canette",
+      "Use prompt"
+    ]
+  },
+  {
+    "id": "32",
+    "group": "studio",
+    "slug": "studio-brief",
+    "title": "Démarrer un film dans Studio",
+    "searchQuestion": "Comment partir d’une idée et créer un premier plan avec Milo dans Studio ?",
+    "answer": "Ouvrez **Studio** et décrivez votre idée à Milo dans la conversation. Milo peut proposer un découpage et rédiger les prompts. Vous choisissez le premier plan à produire.",
+    "steps": [
+      {
+        "title": "Ouvrir une conversation",
+        "body": "Dans le menu de gauche, ouvrez **Studio**. Si un autre projet s’ouvre, copiez tout message en cours avant de choisir **Projets** → **Nouvelle conversation**."
+      },
+      {
+        "title": "Demander un découpage",
+        "body": "Pour préparer plusieurs scènes, utilisez Milo **Standard** ou **Max**. Décrivez votre idée, demandez à Milo des plans numérotés avec une durée et cliquez sur la flèche d’envoi."
+      },
+      {
+        "title": "Choisir le premier plan",
+        "body": "Indiquez le numéro du plan à réaliser. Si nécessaire, [joignez des photos](/fr/academy/studio-references) et précisez leur rôle. Demandez le devis de ce plan. Ouvrez **Voir la direction et les réglages** pour relire la consigne. Vérifiez la durée, les références et le prix avant de cliquer sur **Créer la vidéo**."
+      },
+      {
+        "title": "Regarder la prise",
+        "body": "Lancez la lecture dans la conversation. **Ouvrir l’original** affiche le fichier dans un nouvel onglet. Pour continuer, demandez à Milo une modification, le plan suivant ou le montage de plusieurs prises."
+      }
+    ],
+    "helpTitle": "Si vous êtes bloqué",
+    "help": [
+      [
+        "mode",
+        "Comment passer de Lite à Standard ?",
+        "Cliquez sur le chevron près de **Milo** ou sur le bouton d’information selon la vue. Dans **Modes et crédits**, choisissez **Standard**, puis **Continuer avec Standard** si proposé. Les crédits d’assistance sont distincts du prix de la vidéo."
+      ],
+      [
+        "devis",
+        "Le devis n’est plus valable. Comment le renouveler ?",
+        "Cliquez sur **Redemander un devis** si ce bouton apparaît. Relisez le nouveau montant avant de confirmer."
+      ]
+    ],
+    "cta": "Ouvrir Studio",
+    "href": "/app/studio",
+    "related": [
+      "31",
+      "35",
+      "33"
+    ],
+    "aliases": [
+      "studio",
+      "comment utiliser Milo",
+      "comment marche Studio",
+      "créer un film avec l’IA",
+      "simple idée",
+      "discussion",
+      "conversation",
+      "sans prompt",
+      "faut-il un prompt pour Milo",
+      "une idée pour Milo",
+      "j’ai juste une idée",
+      "partir d’une idée de film",
+      "faire un film avec une idée",
+      "The Last Pair"
+    ]
+  },
+  {
+    "id": "33",
+    "group": "studio",
+    "slug": "storyboard",
+    "title": "Créer un storyboard et un prompt vidéo minuté avec Milo",
+    "searchQuestion": "Comment découper une scène en plans et envoyer le storyboard dans Create ?",
+    "answer": "Ouvrez **Outils → Storyboard Maker**. Décrivez la scène à Milo, vérifiez les plans et créez la planche. Ajustez les coupes sur la timeline, puis envoyez la planche, le prompt minuté et les réglages vidéo dans **Create**.",
+    "steps": [
+      {
+        "title": "Passer d’une phrase à six plans",
+        "body": "Réglez la **Durée** sur 10 secondes, **Plans** sur 6 et le format sur **16:9**. Choisissez un modèle vidéo ou décidez plus tard. Essayez « Une coursière tente de prendre le dernier train dans une gare inondée. Une raie manta géante passe au-dessus d’elle. » Cliquez sur **Demander à Milo**.",
+        "more": "Ajoutez vos images de référence avec **+**. Relisez le découpage et cliquez sur **Utiliser les plans**. Vérifiez le prix puis cliquez sur **Créer le storyboard**. Vous obtenez une image de six cases que vous pourrez rouvrir dans **Mes storyboards**."
+      },
+      {
+        "title": "Déplacer une coupe et ajouter une réplique",
+        "body": "Cliquez sur **Lire**. Faites glisser la première coupe de 2 à 2,5 secondes. Le plan 2 va maintenant de 2,5 à 3,5 secondes. Sélectionnez-le, ouvrez **Dialogue et son** et ajoutez « Attendez ! » et un coup de sifflet. Cliquez sur **Enregistrer le script**. La scène dure toujours 10 secondes.",
+        "more": "Les changements de durée ou de dialogue conservent les images. Pour modifier une case, sélectionnez-la. Ajoutez-en une autre avec **+**, puis cliquez sur **Retoucher l’image**. Le film montre le prix d’une retouche groupée des cases 3 et 5. Les quatre autres restent intactes. Vérifiez le prix avant de valider."
+      },
+      {
+        "title": "Vérifier le prompt dans Create",
+        "body": "Cliquez sur **Exporter vers Create**. Vérifiez le minutage, la réplique et le son de la deuxième case. Choisissez un modèle compatible et une résolution, puis **Ouvrir dans Create**. La planche arrive en une seule référence. Relisez le prompt et vérifiez le prix de la vidéo avant de la lancer.",
+        "more": "Pour un récit plus long, essayez **Prolonger → 45 s · 3 × 15 s · HappyWan**. Validez une planche à la fois et poursuivez avec **Planche suivante**. Vous pouvez aussi télécharger la planche en image."
+      }
+    ],
+    "helpTitle": "Si vous êtes bloqué",
+    "help": [
+      [
+        "storyboard-visuel",
+        "Pourquoi n’ai-je qu’une liste de plans ?",
+        "**Utiliser les plans** valide le découpage. **Créer le storyboard** est l’étape payante qui dessine les cases. Pour une publicité dans Studio, vous pouvez [partir d’une fiche produit](/fr/academy/product-page-to-video), puis reprendre la description de la scène dans Storyboard Maker."
+      ],
+      [
+        "create-price",
+        "Pourquoi Create affiche-t-il « Prix indisponible » avec HappyWan ?",
+        "Connectez-vous pour que Create puisse vérifier vos références. Le lien HappyWan de l’article ouvre le mode **Références**. Ajoutez-y votre planche. Pour envoyer la planche et le prompt minuté ensemble, utilisez **Exporter vers Create** dans Storyboard Maker. Vérifiez le prix avant de lancer la vidéo."
+      ]
+    ],
+    "cta": "Ouvrir Storyboard Maker",
+    "href": "/app/tools/storyboard",
+    "related": [
+      "34",
+      "35",
+      "46"
+    ],
+    "aliases": [
+      "créer un storyboard",
+      "scénario de pub",
+      "publicité produit",
+      "découpage",
+      "liste de plans",
+      "script",
+      "photo produit",
+      "Milo",
+      "publicité skate",
+      "Storyboard Maker",
+      "découpage plan par plan",
+      "prompt minuté",
+      "storyboard en vidéo",
+      "dialogue",
+      "retoucher une case",
+      "multi-shot",
+      "continuer un storyboard",
+      "45 secondes",
+      "Marée haute",
+      "storyboard avec Milo"
+    ]
+  },
+  {
+    "id": "34",
+    "group": "studio",
+    "slug": "studio-references",
+    "title": "Joindre des photos à Milo dans Studio",
+    "searchQuestion": "Comment savoir quelles photos Milo reçoit et lesquelles serviront à la vidéo ?",
+    "answer": "Dans **Studio**, cliquez sur **+** et joignez vos photos au message. Les noms au-dessus du champ indiquent ce que Milo recevra. Le devis précise les références retenues pour le plan, selon le modèle et le mode choisis.",
+    "steps": [
+      {
+        "title": "Choisir les photos",
+        "body": "Cliquez sur **+** sous le champ de saisie. Dans la bibliothèque, cochez les photos puis cliquez sur **Ajouter à la conversation** en bas à droite."
+      },
+      {
+        "title": "Indiquer le rôle des photos",
+        "body": "Cliquez sur chaque nom au-dessus du message pour repérer la photo. La croix la retire du prochain envoi. Dites à Milo ce qu’il doit garder ou suivre, puis cliquez sur la flèche. Le nombre de références jointes apparaît sous votre message."
+      },
+      {
+        "title": "Contrôler le devis du plan",
+        "body": "Demandez à Milo un devis pour ce plan. Comparez les références indiquées sur le devis avec vos photos. Si seul un nombre apparaît, demandez à Milo quelles images il a retenues. Faites corriger la sélection avant de confirmer."
+      }
+    ],
+    "helpTitle": "Si vous êtes bloqué",
+    "help": [
+      [
+        "photo-existante",
+        "Ma photo est déjà visible dans Studio. Sera-t-elle jointe au prochain message ?",
+        "Regardez les noms au-dessus du message. Si une photo manque, sélectionnez sa vignette, puis cliquez sur la coche **Joindre au prochain message**. Son nom réapparaît au-dessus du champ."
+      ]
+    ],
+    "cta": "Ouvrir Studio",
+    "href": "/app/studio",
+    "related": [
+      "12",
+      "32"
+    ],
+    "aliases": [
+      "image de référence",
+      "joindre une photo",
+      "montrer des photos",
+      "ajouter des images à Milo",
+      "joindre un fichier",
+      "personnages",
+      "Every Floor",
+      "voiture Every Floor",
+      "fournir ses propres photos à Milo"
+    ]
+  },
+  {
+    "id": "35",
+    "group": "studio",
+    "slug": "timeline",
+    "title": "Raccourcir un plan avec Milo",
+    "searchQuestion": "Comment demander à Milo de couper un seul plan dans la timeline de Studio ?",
+    "answer": "Dans **Studio**, ouvrez le montage et cliquez sur la vignette du plan à raccourcir. Dites à Milo combien de temps retirer et à quel bout du plan. Relisez le raccord dans la timeline.",
+    "steps": [
+      {
+        "title": "Ouvrir le montage",
+        "body": "Avec Milo **Standard** ou **Max**, ouvrez **Outils** sous le message, puis **Montage du projet**. Si vos prises sont encore séparées, demandez à Milo de les assembler dans l’ordre souhaité. Cliquez sur **Voir le montage** dans sa réponse."
+      },
+      {
+        "title": "Sélectionner le plan",
+        "body": "Mettez la vidéo en pause. Cliquez sur la vignette du plan dans la timeline ou sur **Modifier ce plan** dans l’image. Retrouvez son numéro au-dessus du message et sa durée sous la timeline."
+      },
+      {
+        "title": "Demander la coupe",
+        "body": "Précisez le temps à retirer au début ou à la fin du plan. Pour couper une seconde à la fin, cliquez sur **Raccourcir de 1 s** si ce bouton apparaît. Relisez le message et envoyez-le avec la flèche."
+      },
+      {
+        "title": "Vérifier le raccord",
+        "body": "Relancez la lecture juste avant la coupe et écoutez le raccord. Sélectionnez à nouveau le plan pour vérifier sa durée. Les plans suivants peuvent commencer plus tôt. Vérifiez que vous retrouvez les mêmes images et le même son."
+      }
+    ],
+    "helpTitle": "Si vous êtes bloqué",
+    "help": [
+      [
+        "raccourci",
+        "Pourquoi « Raccourcir de 1 s » ne s’affiche-t-il pas ?",
+        "Sélectionnez un plan vidéo ou une image sur une piste déverrouillée. Il faut au moins deux secondes et un message vide pour afficher ce raccourci. Vous pouvez aussi écrire la demande directement. Gardez au moins une seconde après la coupe."
+      ],
+      [
+        "selection",
+        "Pourquoi Milo affiche-t-il « Le montage a changé » ?",
+        "La sélection correspond à une version précédente. Cliquez sur **Resélectionner** si ce choix apparaît ou cliquez à nouveau sur le plan dans la timeline."
+      ]
+    ],
+    "cta": "Ouvrir Studio",
+    "href": "/app/studio",
+    "related": [
+      "47",
+      "16",
+      "48"
+    ],
+    "aliases": [
+      "montage vidéo IA",
+      "assembler deux vidéos",
+      "monter mes plans",
+      "monter une vidéo",
+      "couper une vidéo",
+      "couper le début",
+      "raccourcir un plan",
+      "faire un montage avec Milo",
+      "monter avec l’IA",
+      "timeline",
+      "skate",
+      "FIZZ",
+      "coller deux vidéos",
+      "assembler deux clips",
+      "enlever quelques secondes au début",
+      "raccourcir le deuxième plan"
+    ]
+  },
+  {
+    "id": "36",
+    "group": "connect",
+    "slug": "chatgpt",
+    "title": "Connecter MaxVideoAI à ChatGPT",
+    "searchQuestion": "Comment vérifier que ChatGPT utilise mon compte MaxVideoAI sans lancer de vidéo ?",
+    "answer": "Dans ChatGPT, ouvrez **Paramètres → Plugins → MaxVideoAI** pour vérifier le compte connecté. Cette vérification ne lance aucune création.",
+    "steps": [
+      {
+        "title": "Ouvrir la fiche du plugin",
+        "body": "Ouvrez la [fiche MaxVideoAI dans ChatGPT](https://chatgpt.com/plugins/plugin_asdk_app_6af7c45d28c48191982cf5be6eb7e058). Cliquez sur **Connecter** si ce bouton apparaît. Selon votre interface, commencez par **Installer le plugin** ou **+**."
+      },
+      {
+        "title": "Autoriser le bon compte",
+        "body": "Connectez-vous au compte MaxVideoAI où se trouvent vos médias. Lisez les autorisations demandées. Si vous remplissez la condition d’âge et acceptez les accès, cochez la case et cliquez sur **Autoriser la connexion**. Cette demande peut apparaître à la première utilisation."
+      },
+      {
+        "title": "Vérifier la connexion",
+        "body": "Dans **Paramètres → Plugins**, ouvrez **MaxVideoAI** et vérifiez le compte associé. Pour utiliser le plugin, ouvrez une conversation, tapez **@MaxVideoAI** puis sélectionnez-le dans la liste."
+      }
+    ],
+    "helpTitle": "Si vous êtes bloqué",
+    "help": [
+      [
+        "autre-compte",
+        "ChatGPT affiche le plugin, mais est-ce le bon compte ?",
+        "Le catalogue des modèles est public. Consultez le compte associé dans les paramètres du plugin. Pour le changer, suivez les [étapes de gestion des connexions](https://help.openai.com/fr-fr/articles/20001494-connecting-and-managing-app-accounts-in-chatgpt)."
+      ]
+    ],
+    "cta": "Voir le guide MaxVideoAI pour ChatGPT",
+    "href": "/integrations/chatgpt",
+    "related": [
+      "37",
+      "40",
+      "39"
+    ],
+    "aliases": [
+      "installer le plugin ChatGPT",
+      "lier mon compte MaxVideoAI",
+      "ajouter MaxVideoAI à ChatGPT",
+      "trouver MaxVideoAI dans le chat",
+      "connecter le compte",
+      "installer le plugin",
+      "extension ChatGPT",
+      "application ChatGPT",
+      "brancher MaxVideoAI sur ChatGPT",
+      "activer le plugin dans ChatGPT"
+    ]
+  },
+  {
+    "id": "37",
+    "group": "connect",
+    "slug": "chatgpt-photo",
+    "title": "Créer une vidéo de produit dans ChatGPT",
+    "searchQuestion": "Comment faire démarrer une vidéo sur ma photo de produit et contrôler le prix dans ChatGPT ?",
+    "answer": "Dans ChatGPT, sélectionnez **@MaxVideoAI** et joignez la photo du produit. Demandez une seule vidéo avec cette photo en première image. Vérifiez le devis et le prix exact avant de donner votre accord.",
+    "steps": [
+      {
+        "title": "Joindre la photo",
+        "body": "Dans une [conversation connectée à MaxVideoAI](/fr/academy/chatgpt), cliquez sur **+**, puis sur **Ajouter des photos et des fichiers**. Choisissez la photo du produit. Si elle est déjà dans **Médias**, demandez à ChatGPT de la retrouver et vérifiez l’aperçu."
+      },
+      {
+        "title": "Préciser le mouvement",
+        "body": "Indiquez la durée, le mouvement souhaité et les détails à préserver. Précisez que la vidéo doit commencer sur la photo jointe. Si l’import dans MaxVideoAI demande votre accord, vérifiez le fichier avant de l’autoriser. Cette étape ne lance aucune vidéo."
+      },
+      {
+        "title": "Contrôler le devis",
+        "body": "Demandez le devis d’une seule prise. Vérifiez que la photo sert de première image, puis contrôlez le modèle, la durée, le format, la résolution, le son, le prix et la devise. Si tout convient, confirmez uniquement cette prise. Après un changement de réglage, demandez un nouveau devis."
+      },
+      {
+        "title": "Comparer la première image",
+        "body": "Ouvrez la vidéo terminée et revenez au début. Comparez le cadrage à votre photo. Mettez ensuite la lecture en pause pour contrôler la forme du produit et les inscriptions pendant le mouvement."
+      }
+    ],
+    "helpTitle": "Si vous êtes bloqué",
+    "help": [
+      [
+        "import-prive",
+        "Comment utiliser le formulaire d’import privé ?",
+        "Si ce formulaire apparaît, cliquez sur **Choisir des fichiers**, puis sur **Ajouter à MaxVideoAI**. Attendez la confirmation de l’import avant de demander le devis. Si le solde est nul, l’import destiné à une génération payante peut être suspendu."
+      ]
+    ],
+    "cta": "Voir le guide MaxVideoAI pour ChatGPT",
+    "href": "/integrations/chatgpt",
+    "related": [
+      "40",
+      "10"
+    ],
+    "aliases": [
+      "animer une photo de produit",
+      "publicité à partir d’une image",
+      "joindre une image dans ChatGPT",
+      "faire une démo produit",
+      "pub IA",
+      "créer une pub avec ChatGPT",
+      "photo produit",
+      "vidéo ChatGPT",
+      "publicité",
+      "montre bracelet bleu"
+    ]
+  },
+  {
+    "id": "38",
+    "group": "connect",
+    "slug": "claude",
+    "title": "Connecter MaxVideoAI à Claude",
+    "searchQuestion": "Comment ajouter MaxVideoAI à Claude et l’activer dans ma conversation ?",
+    "answer": "Dans Claude, ajoutez MaxVideoAI comme connecteur personnalisé, autorisez votre compte, puis activez le connecteur dans la discussion où vous voulez l’utiliser.",
+    "steps": [
+      {
+        "title": "Ouvrir les connecteurs",
+        "body": "Sur la [page MaxVideoAI pour Claude](/fr/integrations/claude), cliquez sur **Copier l’adresse du serveur**. Remontez en haut de la page et cliquez sur **Ouvrir les connecteurs Claude**. Dans Claude, choisissez **Ajouter** → **Ajouter un connecteur personnalisé**. Si le menu propose **Personnalisé**, choisissez **Web**."
+      },
+      {
+        "title": "Renseigner le serveur",
+        "body": "Collez https://api.maxvideoai.com/mcp dans le champ du serveur MCP et cliquez sur **Continuer**. Saisissez ou vérifiez le nom **MaxVideoAI**. Gardez **OAuth** et, si Claude demande un type de client, choisissez l’enregistrement automatique. Cliquez sur **Ajouter**."
+      },
+      {
+        "title": "Autoriser le compte",
+        "body": "Cliquez sur **Connecter** si Claude le propose. Identifiez-vous avec le compte MaxVideoAI qui contient vos médias. Lisez les accès demandés avant de les accorder, puis revenez dans Claude."
+      },
+      {
+        "title": "Activer et tester dans la discussion",
+        "body": "En bas à gauche du message, ouvrez **+** → **Connecteurs**, puis activez MaxVideoAI pour cette discussion. Demandez « Utilise MaxVideoAI pour lister deux modèles vidéo, sans créer de vidéo. » Vérifiez que Claude a utilisé le connecteur pour répondre."
+      }
+    ],
+    "helpTitle": "Si vous êtes bloqué",
+    "help": [
+      [
+        "serveur-existant",
+        "Claude connaît déjà cette adresse. Que faire ?",
+        "Cherchez MaxVideoAI dans vos connecteurs. S’il est déjà ajouté, connectez votre compte si nécessaire et activez-le dans votre discussion."
+      ],
+      [
+        "espace-equipe",
+        "Je ne peux pas ajouter le connecteur dans mon espace de travail. Que faire ?",
+        "En Team ou Enterprise, une personne habilitée doit d’abord [ajouter le connecteur à l’organisation](https://support.claude.com/fr/articles/11175166-commencer-avec-les-connecteurs-personnalises-utilisant-mcp-distant). Vous pourrez ensuite connecter votre compte et activer MaxVideoAI dans votre discussion."
+      ]
+    ],
+    "cta": "Ouvrir la page MaxVideoAI pour Claude",
+    "href": "/integrations/claude",
+    "related": [
+      "40",
+      "36"
+    ],
+    "aliases": [
+      "serveur MCP Claude",
+      "ajouter un connecteur personnalisé",
+      "adresse du serveur MaxVideoAI",
+      "activer MaxVideoAI dans Claude",
+      "Claude MCP",
+      "serveur MCP",
+      "connecteur personnalisé",
+      "adresse du serveur",
+      "connecteurs de Claude"
+    ]
+  },
+  {
+    "id": "39",
+    "group": "connect",
+    "slug": "codex",
+    "title": "Estimer le prix d’un plan vidéo dans Codex",
+    "searchQuestion": "Comment comparer le prix de deux modèles pour un plan de mon projet dans Codex ?",
+    "answer": "Dans Codex, indiquez le fichier et le plan à reprendre. Demandez à MaxVideoAI deux estimations pour une même prise, puis le devis exact du modèle retenu.",
+    "steps": [
+      {
+        "title": "Indiquer le bon fichier",
+        "body": "Ouvrez le dossier du projet dans Codex. Si vous utilisez le terminal, lancez **codex** depuis ce dossier. Indiquez le nom du fichier et le plan à lire. Dans le [découpage Eclipse](/media/mcp/guide-redesign/eclipse-shot-list.md), le troisième plan commence à **00:04**."
+      },
+      {
+        "title": "Préciser le changement",
+        "body": "Avec le [plugin MaxVideoAI](https://chatgpt.com/plugins/plugin_asdk_app_6af7c45d28c48191982cf5be6eb7e058) installé, écrivez par exemple « Lis eclipse-shot-list.md. Utilise MaxVideoAI pour préparer une version du plan 3 où l’ombre apparaît plus lentement. Pars du texte seul. » Si Codex le demande, connectez votre compte MaxVideoAI."
+      },
+      {
+        "title": "Comparer les estimations",
+        "body": "Demandez le coût d’une prise à deux modèles avec les mêmes réglages. Si les options diffèrent, demandez un réglage commun. Le 20 décembre 2026, pour **5 s en 720p, 16:9, sans son** à partir de texte, MaxVideoAI estimait la prise à **0,65 $ US avec Wan 3** et **0,80 $ US avec HappyWan**. L’enrichissement automatique du texte était activé par défaut sur Wan 3."
+      },
+      {
+        "title": "Obtenir le devis",
+        "body": "Choisissez le modèle et demandez « Donne-moi le devis exact de cette prise et attends mon accord. » Vérifiez le plan, les réglages, le montant et la devise. Seul votre accord explicite sur ce devis autorise la tentative."
+      }
+    ],
+    "helpTitle": "Si vous êtes bloqué",
+    "help": [
+      [
+        "fichier-introuvable",
+        "Codex ne trouve pas le fichier ?",
+        "Vérifiez que le dossier fait partie du [projet local ouvert](https://learn.chatgpt.com/docs/projects). Donnez le chemin du fichier depuis ce dossier. Pour reprendre Eclipse, enregistrez d’abord le découpage dans votre dossier."
+      ],
+      [
+        "plugin-introuvable",
+        "Où trouver MaxVideoAI dans Codex ?",
+        "Dans l’application de bureau, tapez **@** et choisissez MaxVideoAI. Si votre tâche affiche **Sources**, vous pouvez passer par **Utiliser des plugins**. Dans Codex CLI, ouvrez **/plugins** ou suivez le [guide d’installation](/fr/integrations/codex). Après l’installation, démarrez une nouvelle conversation."
+      ],
+      [
+        "une-option",
+        "Un seul modèle répond à ma demande. Comment comparer ?",
+        "Demandez à Codex quel réglage limite le choix. Si vous acceptez de le modifier, demandez une nouvelle estimation pour les deux modèles avec ce réglage."
+      ],
+      [
+        "photo",
+        "Et si je pars d’une photo ?",
+        "Gardez la même photo dans le même rôle pour les deux estimations. Si MaxVideoAI demande son import, vérifiez le fichier avant d’accepter. La photo citée dans le découpage Eclipse est un fichier séparé."
+      ]
+    ],
+    "cta": "Voir le guide MaxVideoAI pour Codex",
+    "href": "/integrations/codex",
+    "related": [
+      "03",
+      "40"
+    ],
+    "aliases": [
+      "plugin vidéo Codex",
+      "utiliser le brief du projet",
+      "préparer un lancement produit",
+      "estimer le coût dans Codex",
+      "plugin Codex",
+      "comparer deux modèles",
+      "estimer le prix",
+      "brief de lancement",
+      "planifier",
+      "faire une vidéo avec Codex",
+      "utiliser Codex pour créer une vidéo",
+      "Eclipse shot list"
+    ]
+  },
+  {
+    "id": "40",
+    "group": "connect",
+    "slug": "mcp-quote",
+    "title": "Retrouver une vidéo après une coupure",
+    "searchQuestion": "Comment retrouver ma vidéo MaxVideoAI si le chat se coupe après mon accord ?",
+    "answer": "Demandez à l’assistant de retrouver la tâche existante sans relancer la création. Si vous avez perdu son numéro, demandez la liste de vos vidéos récentes ou ouvrez **Activité** dans MaxVideoAI.",
+    "steps": [
+      {
+        "title": "Retrouver le numéro de tâche",
+        "body": "Rouvrez la conversation avec le même compte MaxVideoAI. Après votre accord, cherchez le numéro de tâche dans la réponse de l’assistant. Le numéro du devis identifie seulement la proposition."
+      },
+      {
+        "title": "Demander où en est la vidéo",
+        "body": "Si vous avez le numéro de tâche, indiquez-le à l’assistant pour connaître son état. Sinon, dites-lui « Retrouve mes vidéos récentes, y compris celles en cours, sans rien relancer. »"
+      },
+      {
+        "title": "Ouvrir le résultat dans MaxVideoAI",
+        "body": "Dans **Activité**, ouvrez **Toutes les sources** et choisissez **Vidéo**. Gardez **Tous les statuts**. Repérez la vidéo à sa description et à sa date. Si la tâche est encore en cours, attendez. Quand elle indique **Terminé**, cliquez sur la miniature puis sur **Télécharger l’original** sous le lecteur."
+      }
+    ],
+    "helpTitle": "Si vous êtes bloqué",
+    "help": [
+      [
+        "introuvable",
+        "Et si je ne trouve pas la vidéo ?",
+        "Vérifiez le compte connecté puis cliquez sur **Charger plus** si ce bouton apparaît. Le filtre de statut porte sur les tâches déjà chargées. Un devis seul ne lance aucune création et ne débite rien."
+      ],
+      [
+        "echec",
+        "Que faire si la tâche a échoué ?",
+        "Demandez à l’assistant le motif et l’état du paiement. Consultez [les mouvements du portefeuille](/fr/academy/wallet-activity) pour vérifier un éventuel remboursement. Une nouvelle tentative demande un nouveau devis et votre accord."
+      ]
+    ],
+    "cta": "Ouvrir Activité",
+    "href": "/docs/mcp",
+    "actionHref": "/jobs",
+    "related": [
+      "04",
+      "36",
+      "38"
+    ],
+    "aliases": [
+      "récupérer une vidéo",
+      "retrouver mon identifiant de tâche",
+      "suivre une génération",
+      "réponse du chat perdue",
+      "vidéo introuvable",
+      "génération en cours",
+      "statut de la tâche",
+      "historique",
+      "devis",
+      "job ID",
+      "chat bloqué",
+      "MCP",
+      "retrouver une génération dans le chat",
+      "où est ma vidéo dans ChatGPT",
+      "j’ai validé mais le chat s’est bloqué",
+      "vidéo perdue dans Claude",
+      "après validation",
+      "numéro de tâche"
+    ]
+  },
+  {
+    "id": "41",
+    "group": "account",
+    "slug": "top-up",
+    "title": "Recharger le portefeuille",
+    "searchQuestion": "Comment ajouter des crédits à mon portefeuille MaxVideoAI ?",
+    "answer": "Connectez-vous puis cliquez sur le solde en haut de MaxVideoAI pour ouvrir la facturation. Choisissez les crédits à ajouter au portefeuille puis vérifiez la devise et le montant à payer.",
+    "steps": [
+      {
+        "title": "Vérifier le solde",
+        "body": "Consultez **Solde actuel**. Si vous venez déjà de payer une recharge, cliquez sur **Actualiser le solde** avant d’en commencer une autre."
+      },
+      {
+        "title": "Choisir les crédits",
+        "body": "Sous **Choisir les crédits du portefeuille**, sélectionnez un montant en dollars américains. Pour saisir un autre montant, cliquez sur **Autre**, remplissez **Montant personnalisé** puis cliquez sur **Définir le montant**."
+      },
+      {
+        "title": "Contrôler le paiement",
+        "body": "Dans **Vérifier le paiement**, choisissez la devise sous **Payer en**. Comparez **Montant hors taxes** et **Crédits reçus**. Le montant à payer peut être précisé à l’étape suivante. Cliquez sur **Continuer sur Stripe**, puis contrôlez la devise et le total, taxes éventuelles comprises, avant de confirmer."
+      },
+      {
+        "title": "Vérifier la recharge",
+        "body": "Au retour, recherchez le message indiquant le montant ajouté et vérifiez le nouveau solde. Sans confirmation, [vérifiez la recharge en attente](/fr/academy/pending-top-up) avant de recommencer."
+      }
+    ],
+    "helpTitle": "Si vous êtes bloqué",
+    "help": [
+      [
+        "minimum",
+        "Le montant minimum affiché correspond-il au prix d’une génération ?",
+        "Ce minimum concerne la recharge du portefeuille. Pour connaître le coût d’une création, [consultez son prix dans l’éditeur](/fr/academy/check-price)."
+      ]
+    ],
+    "cta": "Ouvrir la facturation",
+    "href": "/billing",
+    "related": [
+      "44",
+      "43"
+    ],
+    "aliases": [
+      "recharger mon compte",
+      "top up",
+      "recharger son solde",
+      "ajouter des crédits",
+      "acheter des crédits",
+      "payer",
+      "recharge",
+      "portefeuille",
+      "wallet",
+      "Stripe",
+      "paiement à l’usage",
+      "ajouter de l’argent",
+      "mettre de l’argent sur mon compte"
+    ]
+  },
+  {
+    "id": "42",
+    "group": "account",
+    "slug": "wallet-activity",
+    "title": "Vérifier le solde et les débits",
+    "searchQuestion": "Comment retrouver le débit d’une génération et vérifier si le portefeuille a été recrédité ?",
+    "answer": "Cliquez sur le solde en haut de MaxVideoAI. Dans **Reçus et factures**, ouvrez **Activité du wallet** pour consulter les débits, les recharges et les remboursements du portefeuille.",
+    "steps": [
+      {
+        "title": "Ouvrir les mouvements",
+        "body": "Une fois connecté, cliquez sur **Actualiser le solde**. Pour savoir ce qui a modifié ce montant, ouvrez **Reçus et factures** puis sélectionnez **Activité du wallet**."
+      },
+      {
+        "title": "Retrouver la génération",
+        "body": "Si seules les deux dernières opérations apparaissent, dépliez la liste avec le chevron près du titre. Cliquez sur **Charger plus** si nécessaire. Repérez le **Débit** par date et montant. Relevez l’identifiant **Job** lorsqu’il figure sur la ligne."
+      },
+      {
+        "title": "Vérifier le recrédit",
+        "body": "Cherchez une ligne **Remboursement** liée à la même génération. Ouvrez-la et comparez **Mouvement du portefeuille** au débit. Le montant positif indique le crédit rendu au portefeuille. Un éventuel remboursement sur votre moyen de paiement se vérifie séparément."
+      }
+    ],
+    "helpTitle": "Si vous êtes bloqué",
+    "help": [
+      [
+        "export",
+        "Pourquoi mon export ne contient-il pas tout l’historique ?",
+        "Le fichier reprend uniquement les mouvements chargés. Dépliez la liste, cliquez sur **Charger plus** jusqu’à la période recherchée puis sur **Exporter en CSV**. Gardez ce fichier privé."
+      ]
+    ],
+    "cta": "Ouvrir la facturation",
+    "href": "/billing",
+    "related": [
+      "44",
+      "45",
+      "03"
+    ],
+    "aliases": [
+      "solde",
+      "mes crédits",
+      "portefeuille",
+      "activité du wallet",
+      "débit",
+      "remboursement",
+      "échec de génération",
+      "crédits remboursés",
+      "historique des dépenses",
+      "export CSV",
+      "montant débité ou remboursé"
+    ]
+  },
+  {
+    "id": "43",
+    "group": "account",
+    "slug": "milo-credits",
+    "title": "Distinguer crédits Milo et portefeuille",
+    "searchQuestion": "Puis-je payer la création d’une vidéo avec mes crédits Milo ?",
+    "answer": "Les vidéos, images et sons se paient avec le portefeuille. Les crédits Milo servent à l’assistance en **Standard** et **Max**. **Créer** et **Studio** partagent le même solde Milo.",
+    "steps": [
+      {
+        "title": "Ouvrir les crédits Milo",
+        "body": "Connectez-vous et cliquez sur **Consulter les crédits Milo** ci-dessous. Pour rouvrir le panneau, réutilisez ce lien ou cliquez sur **Voir le solde et les packs**. Dans une conversation **Studio**, utilisez le chevron ou le bouton d’information près de **Milo**."
+      },
+      {
+        "title": "Lire le solde d’assistance",
+        "body": "Dans **Vos crédits Milo**, repérez **Inclus ce mois-ci** et la date de remise à zéro. Milo utilise ces crédits en premier. Si vous avez des crédits achetés, vérifiez s’ils sont actifs ou en pause."
+      },
+      {
+        "title": "Vérifier le coût d’un pack",
+        "body": "Affichez **Standard** ou **Max** si vous êtes en **Lite**. Dépliez **Ajouter des crédits** si nécessaire. Choisissez un pack et ouvrez le récapitulatif avec le bouton de vérification. Comparez **Crédits du pack** au montant affiché. **Retour à l’assistance** permet de quitter sans achat. **Confirmer l’achat** débite le portefeuille et active le mode indiqué."
+      }
+    ],
+    "helpTitle": "Si vous êtes bloqué",
+    "help": [
+      [
+        "lite",
+        "Quel mode utiliser sans décompter de crédits Milo ?",
+        "Dans **Crédits Milo**, cliquez sur **Voir les modes de Milo**, puis **Lite**. Validez avec **Continuer avec Lite** si nécessaire. Les réponses en Lite ne consomment aucun crédit Milo."
+      ]
+    ],
+    "cta": "Consulter les crédits Milo",
+    "href": "/app/studio?panel=credits",
+    "related": [
+      "41",
+      "03"
+    ],
+    "aliases": [
+      "crédits Milo",
+      "crédits d’assistance",
+      "crédits de création",
+      "crédits mensuels",
+      "crédits inclus",
+      "solde acheté",
+      "packs",
+      "Lite",
+      "Standard",
+      "Max",
+      "générer un clip avec les crédits Milo"
+    ]
+  },
+  {
+    "id": "44",
+    "group": "account",
+    "slug": "receipts-invoices",
+    "title": "Retrouver un reçu ou une facture",
+    "searchQuestion": "Où récupérer le justificatif d’une recharge du portefeuille ?",
+    "answer": "Cliquez sur le solde en haut de MaxVideoAI puis ouvrez **Reçus et factures**. L’onglet **Documents** regroupe les justificatifs de vos recharges.",
+    "steps": [
+      {
+        "title": "Retrouver la recharge",
+        "body": "Dans **Documents**, repérez la recharge par date et par montant. Cliquez sur **Charger plus** si elle est plus ancienne."
+      },
+      {
+        "title": "Vérifier le paiement",
+        "body": "Cliquez sur la ligne de recharge pour la déplier. **Mouvement du portefeuille** indique les crédits ajoutés. Si **Montant payé (taxes comprises)** apparaît, comparez cette somme et sa devise à votre paiement."
+      },
+      {
+        "title": "Ouvrir le justificatif",
+        "body": "Sous **Document**, cliquez sur **Voir le reçu** ou **Voir la facture**, selon le lien disponible. Le justificatif s’ouvre dans un nouvel onglet. Pour en garder une copie, utilisez la commande d’impression du navigateur et choisissez la sortie PDF si elle est proposée."
+      }
+    ],
+    "helpTitle": "Si vous êtes bloqué",
+    "help": [
+      [
+        "absence",
+        "Que faire si la recharge n’a pas de lien de téléchargement ?",
+        "Ouvrez la ligne de recharge et cliquez sur **Contacter le support** si cette option est proposée. Si la recharge elle-même manque, [vérifiez d’abord son statut](/fr/academy/pending-top-up)."
+      ]
+    ],
+    "cta": "Ouvrir la facturation",
+    "href": "/billing",
+    "related": [
+      "42"
+    ],
+    "aliases": [
+      "reçu",
+      "facture",
+      "mes factures",
+      "justificatif de paiement",
+      "télécharger ma facture",
+      "facturation",
+      "Stripe",
+      "télécharger un reçu",
+      "Comment retrouver un reçu ou une facture MaxVideoAI"
+    ]
+  },
+  {
+    "id": "45",
+    "group": "account",
+    "slug": "pending-top-up",
+    "title": "Vérifier une recharge en attente",
+    "searchQuestion": "Que vérifier si mon solde ne change pas après le paiement ?",
+    "answer": "Retournez dans la facturation du compte utilisé pour payer. Si le montant ajouté au portefeuille n’est pas confirmé, vérifiez la recharge dans l’historique avant de recommencer.",
+    "steps": [
+      {
+        "title": "Lire le message de retour",
+        "body": "**Vérification du paiement…** indique que la page recherche la recharge. Si vous voyez seulement **Retour du paiement**, passez à l’historique de l’étape 3. **Checkout annulé** signale une interruption du paiement."
+      },
+      {
+        "title": "Vérifier la même recharge",
+        "body": "Cliquez sur **Vérifier à nouveau** si ce bouton apparaît. Il recherche la même recharge. **Actualiser le solde** met à jour le montant affiché. **Nouvelle recharge** rouvre le choix du montant pour une autre opération."
+      },
+      {
+        "title": "Retrouver l’opération",
+        "body": "Ouvrez **Reçus et factures**. Cherchez le justificatif dans **Documents**, puis la ligne **Recharge** dans **Activité du wallet**. Si le crédit figure dans la liste, [contrôlez les débits suivants](/fr/academy/wallet-activity)."
+      }
+    ],
+    "helpTitle": "Si vous êtes bloqué",
+    "help": [
+      [
+        "support",
+        "Le paiement apparaît sur mon relevé et la recharge reste introuvable. Qui contacter ?",
+        "Écrivez en privé à support@maxvideoai.com depuis l’adresse de votre compte. Précisez la date, le montant, la devise et la référence du paiement si disponible. Gardez vos données de carte et vos codes de connexion confidentiels."
+      ]
+    ],
+    "cta": "Vérifier le solde dans la facturation",
+    "href": "/billing",
+    "related": [
+      "44"
+    ],
+    "aliases": [
+      "paiement en attente",
+      "recharge en attente",
+      "solde non mis à jour",
+      "paiement sans crédits",
+      "crédits manquants",
+      "débité sans crédits",
+      "crédits non reçus",
+      "vérifier à nouveau",
+      "recharge non reçue",
+      "j’ai rechargé",
+      "solde toujours à zéro"
+    ]
+  },
+  {
+    "id": "46",
+    "group": "studio",
+    "slug": "product-page-to-video",
+    "title": "Préparer une publicité à partir d’une fiche produit",
+    "searchQuestion": "Comment donner un lien à Milo pour préparer une publicité vidéo dans Studio ?",
+    "answer": "Dans **Studio**, collez le lien public du produit et demandez à Milo un scénario pour votre public. Si la page est accessible, Milo peut lire son texte, même en mode **Lite**. Joignez vos photos dans un second message.",
+    "steps": [
+      {
+        "title": "Vérifier la fiche à partager",
+        "body": "Ouvrez la fiche en navigation privée. Elle doit afficher le bon produit sans connexion. Copiez son adresse HTTPS sans identifiant. Si vous retirez les paramètres après le point d’interrogation, vérifiez que le produit et sa variante restent les bons."
+      },
+      {
+        "title": "Demander un scénario court",
+        "body": "Dans **Studio**, collez un seul lien. Dans le même message, précisez le public, la durée et la demande. Par exemple, « Lis cette page et écris une publicité de dix secondes pour des commerçants. Reprends un avantage indiqué sur la fiche. » Cliquez sur la flèche d’envoi."
+      },
+      {
+        "title": "Vérifier la promesse",
+        "body": "Si Milo a pu lire la page, cliquez sur le nom du site sous sa réponse. Retrouvez dans le texte chaque avantage annoncé. Ici, l’outil permet de changer l’éclairage d’une photo. Demandez à Milo de retirer toute promesse absente de la fiche."
+      },
+      {
+        "title": "Joindre votre photo au plan",
+        "body": "Les photos de la page ne sont pas importées. Dans le message suivant, cliquez sur **+**, [choisissez votre photo](/fr/academy/studio-references) et cliquez sur **Ajouter à la conversation**. Indiquez à quel plan elle sert et demandez un devis. Vérifiez la référence et le montant avant de confirmer."
+      }
+    ],
+    "helpTitle": "Si vous êtes bloqué",
+    "help": [
+      [
+        "page-inaccessible",
+        "La fiche est inaccessible ou affiche une autre variante ?",
+        "Un paramètre de variante comme `?variant=blue` bloque la lecture directe. Copiez plutôt la description de la bonne version dans votre message et indiquez la couleur souhaitée."
+      ]
+    ],
+    "cta": "Ouvrir Studio",
+    "href": "/app/studio",
+    "related": [
+      "33",
+      "32"
+    ],
+    "aliases": [
+      "transformer un lien en vidéo",
+      "faire une pub avec une URL",
+      "site en vidéo",
+      "fiche produit en vidéo",
+      "publicité produit IA",
+      "Milo",
+      "Studio",
+      "Comment créer une pub vidéo avec Milo à partir d’une page produit",
+      "éclairage photo basket"
+    ]
+  },
+  {
+    "id": "47",
+    "group": "studio",
+    "slug": "music-video",
+    "title": "Caler un montage sur une chanson",
+    "searchQuestion": "Comment faire coïncider un changement de plan avec le refrain dans Studio ?",
+    "answer": "Dans **Studio**, lancez la lecture avec le son et notez à quel mot du refrain la coupe doit tomber. Donnez à Milo le numéro du plan, le mot et le temps affiché. Demandez de déplacer la coupe en laissant la chanson à sa place.",
+    "steps": [
+      {
+        "title": "Joindre la chanson",
+        "body": "Dans une conversation avec Milo **Standard** ou **Max**, cliquez sur le signe **+** sous le message. Dans la bibliothèque, choisissez **Audio**, sélectionnez votre morceau et cliquez sur **Ajouter à la conversation**."
+      },
+      {
+        "title": "Placer la chanson sous les images",
+        "body": "Si besoin, [préparez les plans dans Studio](/fr/academy/studio-brief). Demandez à Milo d’assembler les deux plans, de lancer la chanson dès la première image et de couper le son des deux vidéos. Une fois le montage prêt, ouvrez **Outils** → **Montage du projet** et repérez la piste du morceau."
+      },
+      {
+        "title": "Repérer le début du refrain",
+        "body": "Si la loupe apparaît au-dessus des pistes, cliquez dessus pour agrandir les vignettes. Lancez la lecture et mettez en pause au premier mot du refrain. Notez le temps affiché en secondes entières. Ici, on entend « Keep » à 0:03. Cliquez ensuite sur le plan 2 pour aller à son début. Le lecteur indique 0:04."
+      },
+      {
+        "title": "Déplacer la coupe et réécouter",
+        "body": "Retirez la sélection avec la croix près du message pour que Milo puisse ajuster les deux plans. Demandez « Fais commencer le plan large sur le mot Keep, juste après trois secondes. Laisse la chanson en place. » Relancez la lecture avant le refrain pour vérifier le raccord."
+      }
+    ],
+    "helpTitle": "Si vous êtes bloqué",
+    "help": [
+      [
+        "analyse",
+        "Milo peut-il repérer les temps forts ?",
+        "Demandez l’analyse de 30 secondes maximum et précisez le début. Si un devis apparaît, vérifiez l’intervalle et le plafond de crédits avant de confirmer. Les repères restent approximatifs."
+      ]
+    ],
+    "cta": "Ouvrir Studio",
+    "href": "/app/studio",
+    "related": [
+      "30",
+      "35"
+    ],
+    "aliases": [
+      "clip musical IA",
+      "transformer une chanson en vidéo",
+      "créer un clip avec ma musique",
+      "montage sur le rythme",
+      "paroles",
+      "refrain",
+      "Keep It Down",
+      "Milo",
+      "Studio"
+    ]
+  },
+  {
+    "id": "48",
+    "group": "studio",
+    "slug": "long-youtube-video",
+    "title": "Estimer le nombre de plans à créer",
+    "searchQuestion": "Combien de plans me manque-t-il pour terminer une vidéo de plusieurs minutes dans Studio ?",
+    "answer": "Soustrayez de la durée visée les secondes déjà couvertes par vos images. Divisez le reste par la durée moyenne que vous gardez par plan et arrondissez à l’entier supérieur. Pour couvrir 53 secondes avec des plans de quatre secondes, prévoyez 14 plans.",
+    "steps": [
+      {
+        "title": "Mesurer les images déjà montées",
+        "body": "Dans **Studio**, ouvrez **Outils** → **Montage du projet**. Si la musique dépasse la dernière image, regardez les deux temps de fin sous les pistes. Ici, les images s’arrêtent à 0:07 et la chanson à 1:00. Si cette ligne est masquée sur mobile, placez la tête de lecture à la fin du dernier plan et lisez le compteur. Comptez les sept secondes d’images. Excluez les trous et comptez une seule fois les chevauchements."
+      },
+      {
+        "title": "Calculer les plans manquants",
+        "body": "Dans le calculateur, entrez en secondes la **Durée visée** (60) et le temps **Déjà monté** (7, ou 0 si vous démarrez). Pour la **Durée utile par plan**, indiquez ce que vous gardez après les coupes, par exemple 4. Il reste 53 secondes. Treize plans n’en couvrent que 52. Il en faut donc 14."
+      },
+      {
+        "title": "Ajuster le découpage",
+        "body": "Si vous [raccourcissez les plans](/fr/academy/timeline) à 3,5 secondes en moyenne, entrez 3,5 dans le dernier champ. Prévoyez alors 16 plans pour les mêmes 53 secondes. Demandez à Milo **Standard** ou **Max** de répartir ces plans en chapitres. Refaites le calcul après le montage de chaque chapitre."
+      }
+    ],
+    "helpTitle": "Si vous êtes bloqué",
+    "help": [
+      [
+        "plusieurs-minutes",
+        "Combien de plans prévoir pour une vidéo de trois minutes ?",
+        "Visez 180 secondes. Avec une minute d’images déjà montée et six secondes utiles par plan, il reste 120 secondes à couvrir, soit 20 plans. Si vous avez déjà assez d’images, il ne reste aucun plan à prévoir."
+      ],
+      [
+        "nombre-essais",
+        "Un plan correspond-il à une seule génération ?",
+        "Un plan peut demander plusieurs essais. Milo peut estimer le coût du projet. Vérifiez le prix sur le devis de chaque création avant de la confirmer."
+      ]
+    ],
+    "cta": "Ouvrir Studio",
+    "href": "/app/studio",
+    "related": [
+      "32"
+    ],
+    "aliases": [
+      "faire une vidéo IA longue",
+      "plusieurs minutes",
+      "planning de tournage",
+      "combien de clips",
+      "chapitres",
+      "calculateur de plans",
+      "3 minutes",
+      "YouTube",
+      "Milo",
+      "Studio",
+      "53 secondes restantes"
+    ]
+  }
+]

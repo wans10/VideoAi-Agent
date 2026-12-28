@@ -1,4 +1,5 @@
 import { Plus, ArrowUpRight } from 'lucide-react';
+import { Link } from '@/i18n/navigation';
 import type { AppLocale } from '@/i18n/locales';
 import { getCompareDetailActions } from '../_lib/compare-editorial-copy';
 import type { ComparePageCopy } from '../_lib/compare-page-copy';
@@ -53,11 +54,10 @@ export function CompareFaqSection({
         {[['#examples', actions.examples], ['#scores', actions.scores], ['#pricing', actions.pricing], ['#specs', actions.specs]].map(([href, label]) => <a key={href} href={href}>{label}<ArrowUpRight size={16} aria-hidden="true" /></a>)}
       </nav>
       </div><div className="compare-faq-answers">
-      <p className="compare-faq-hint">{actions.faqHint}</p>
         {faqItems.map((item, index) => (
           <details key={item.question} name="compare-faq-answers" open={index === 0} className="compare-faq-item">
             <summary className="cursor-pointer text-sm font-semibold text-text-primary">
-              <span className="compare-faq-number" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span><span>{item.question}</span><Plus size={18} aria-hidden="true" />
+              <span>{item.question}</span><Plus size={18} aria-hidden="true" />
             </summary>
             {Array.isArray(item.answer) ? (
               <ul className="mt-2 list-disc space-y-1 pl-4 text-sm text-text-secondary">
@@ -67,6 +67,16 @@ export function CompareFaqSection({
               </ul>
             ) : (
               <p className="mt-2 text-sm text-text-secondary">{item.answer}</p>
+            )}
+            {item.referencePromptLabel && (
+              <Link
+                href={{ pathname: '/ai-video-engines/best-for/[usecase]', params: { usecase: 'reference-to-video' }, hash: 'try-a-prompt' }}
+                prefetch={false}
+                className="-mt-4 mb-3 flex min-h-11 w-fit max-w-full items-center gap-2 text-sm font-semibold text-brand underline underline-offset-4 hover:text-brandHover"
+              >
+                {item.referencePromptLabel}
+                <ArrowUpRight size={16} aria-hidden="true" className="shrink-0" />
+              </Link>
             )}
           </details>
         ))}

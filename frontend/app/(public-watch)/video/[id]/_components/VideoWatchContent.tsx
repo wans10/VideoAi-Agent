@@ -1,3 +1,5 @@
+import { PageUpdate } from '@/components/seo/PageUpdate';
+import { resolveVideoSitemapDates } from '@/server/sitemaps/video-dates';
 import Link from 'next/link';
 import { Suspense } from 'react';
 import { cookies } from 'next/headers';
@@ -13,6 +15,7 @@ import { localizeMarketingPathname } from '@/lib/i18n/marketing-locale-switch';
 import { videoWatchCopy } from '../_lib/video-watch-copy';
 import { FALLBACK_POSTER, FALLBACK_THUMB, SITE, serializeJsonLd, toAbsoluteUrl, toDurationIso, type WatchPageData } from '../_lib/video-watch-page-utils';
 import { DeferredVideoWatchRelatedExamples, VideoWatchRelatedExamples } from './VideoWatchRelatedExamples';
+import { VideoWatchGuides } from './VideoWatchGuides';
 import { VideoUnavailableState } from './VideoUnavailableState';
 
 type Props = { page: WatchPageData; quoteContext?: ExampleWatchDetailContext; deferRelated?: boolean; review?: never }
@@ -26,6 +29,7 @@ export async function VideoWatchContent({ page, quoteContext, deferRelated = fal
   const locale = resolveCookieLocale(cookieStore.get(LOCALE_COOKIE)?.value, cookieStore.get('NEXT_LOCALE')?.value);
   const copy = videoWatchCopy(locale);
   if (!detail) return <VideoUnavailableState backHref={localizeMarketingPathname(page?.signals.parentPath ?? '/examples', locale)}/>;
+  const eligiblePath = page?.isEligible ? new URL(page.signals.canonicalUrl).pathname : null;
   const playbackPoster = page
     ? buildOptimizedPosterUrl(page.video.thumbUrl ?? FALLBACK_POSTER, { width: 1200, quality: 72 }) ?? page.video.thumbUrl ?? FALLBACK_POSTER
     : detail.posterUrl;
@@ -33,7 +37,16 @@ export async function VideoWatchContent({ page, quoteContext, deferRelated = fal
     { label: 'Home', href: '/' }, { label: 'Examples', href: '/examples' },
     { label: 'HappyWan', href: '/examples/happywan' }, { label: detail.title },
   ];
-  const videoJsonLd = page?.isEligible
+  const dates = page?.isEligible ? resolveVideoSitemapDates(page.entry ?? {}, page.video) : null;
+  const webPageJsonLd = page?.isEligible && dates?.lastModified ? {
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    '@id': page.signals.canonicalUrl,
+    url: page.signals.canonicalUrl,
+    name: page.signals.title,
+    dateModified: dates.lastModified,
+  } : null;
+  const videoJsonLd = page?.isEligible && dates?.publicationDate
     ? {
         '@context': 'https://schema.org',
         '@type': 'VideoObject',
@@ -42,7 +55,7 @@ export async function VideoWatchContent({ page, quoteContext, deferRelated = fal
         name: page.signals.videoObjectName,
         description: page.signals.metaDescription,
         thumbnailUrl: [toAbsoluteUrl(page.video.thumbUrl) ?? FALLBACK_THUMB],
-        uploadDate: new Date(page.entry?.publishedAt ?? page.video.createdAt).toISOString(),
+        uploadDate: dates.publicationDate,
         duration: toDurationIso(page.signals.durationSec ?? page.video.durationSec),
         contentUrl: toAbsoluteUrl(page.video.videoUrl) ?? page.video.videoUrl ?? page.signals.canonicalUrl,
         publisher: {
@@ -82,8 +95,19 @@ export async function VideoWatchContent({ page, quoteContext, deferRelated = fal
     <article className={`${styles.dialog} ${styles.standalone}`}>
       <ExampleReaderContent detail={{...detail,posterUrl:playbackPoster}} copy={readerCopy(locale)} locale={locale} headingLevel="h1"/>
     </article>
+    {dates?.lastModified && (
+      <p className="mt-3 px-5 sm:px-0">
+        <PageUpdate
+          day={dates.lastModified}
+          locale={locale}
+          subject={dates.lastModified === dates.publicationDate?.slice(0, 10) ? 'published' : 'page'}
+        />
+      </p>
+    )}
+    {eligiblePath && <VideoWatchGuides locale={locale} path={eligiblePath} />}
     {page && (deferRelated ? <Suspense fallback={null}><DeferredVideoWatchRelatedExamples page={page} locale={locale}/></Suspense>
       : page.related.length > 0 && <div className="mt-8 px-5 sm:px-0"><VideoWatchRelatedExamples related={page.related} locale={locale}/></div>)}
+    {webPageJsonLd && <script type="application/ld+json" dangerouslySetInnerHTML={{__html:serializeJsonLd(webPageJsonLd)}}/>}
     {videoJsonLd && <script id={`video-jsonld-${detail.id}`} type="application/ld+json" dangerouslySetInnerHTML={{__html:serializeJsonLd(videoJsonLd)}}/>}
     {breadcrumbJsonLd && <script id={`video-breadcrumb-jsonld-${detail.id}`} type="application/ld+json" dangerouslySetInnerHTML={{__html:serializeJsonLd(breadcrumbJsonLd)}}/>}
   </div>;

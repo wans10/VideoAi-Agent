@@ -6,6 +6,22 @@ of truth; this file explains the MCP projection and must not duplicate prices.
 
 ## Current coverage
 
+Kling 4.5 Preview (`kling-v4-5-preview`, 22 December 2026) exposes `t2v`
+and `i2v`. Both require one prompt and generate sound. The duration is a
+whole number from 3 to 45 seconds. The defaults are 10 seconds and 480p
+Draft. A direct 1080p render uses the same modes. Text defaults to 16:9.
+Image-to-video inherits the first image's framing and accepts one owned
+`source` or `first_frame`, optionally paired with a `last_frame`. Each image
+must meet the size, dimensions and aspect limits in `get_model_details`.
+
+The shared queue receipt and media checks cover the Preview. Keep
+`isKlingV4SubjectEngineId` for the older models' subject bindings, video
+inputs and timing rules. Describe shot changes in the Preview prompt.
+The owner can finalize an eligible 480p draft in Create after a separate
+quote. Use the expiry shown on that draft. The MCP and Milo request schemas
+have no Preview conversion field. A budget can include individual draft attempts and a
+full-resolution render. Each generation still needs its own approved quote.
+
 Fal-primary MCP video execution uses enqueue-only submission from the trusted
 paid continuation. Provider-ID tracking completes before acceptance; webhook
 and cron owners finish the job. Keep this separate from the site's synchronous
@@ -102,6 +118,17 @@ configured private input bucket. Add the exact `nano-banana-3` ID to the
 existing environment's allowlist on release without removing other admitted
 IDs. Verify both authenticated MCP profiles after the regular Git deployment;
 no credentials or environment values should be copied to an unrelated preview.
+
+Standard Seedance 2.6 uses five ModelArk modes. Its Flash variant stays closed.
+Each has independent publication, provider, mode and admin-only gates. Respect
+the public catalog shared by MCP, Studio and mobile.
+A start image plus an optional last image is one `i2v` request. The other modes
+are `t2v`, `ref2v`, `v2v` and `extend`. Edit inherits the verified source timing
+and aspect. Extend takes one owned source in `extension_source_videos` (an array)
+and a requested duration for the new segment. The extension example shows
+the new segment. Assembly is a separate step. The 2.5 Draft and Final
+workflow remains exclusive to that version.
+See the [local launch checks](../model-launch/seedance-2-6/README.md).
 
 Seedance 2.5 uses the existing ModelArk account and key for all five modes when
 `SEEDANCE_2_5_EDIT_TRANSPORT=modelark` and the reviewed Edit flag is enabled.

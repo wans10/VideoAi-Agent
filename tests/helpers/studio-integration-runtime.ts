@@ -52,12 +52,16 @@ export async function startStudioIntegrationRuntime(options: {
   mcp?: { studioMontageCreation?: boolean };
   /** Local SDK signing only. The browser fixture must intercept the exact fake bucket. */
   privateStorage?: boolean;
+  /** Credential-presence checks for offline Audio quotes only. The browser test denies paid dispatch. */
+  audioQuotesOnly?: boolean;
   /** Native conversation/editing integration; no model or media provider credential. */
   conversation?: boolean;
   /** Chat quote UI only. This fixture has no worker or provider credentials. */
   conversationExports?: boolean;
   /** Task queue UI with injected offline worker in the test process, no provider key. */
   conversationTasks?:boolean;
+  /** New Studio UI with the same disposable member, database and transports. */
+  conversationTrial?:boolean;
   /** Explicit offline fixture profile; never inherits provider keys or a host tariff. */
   analysisPolicy?:import('../../frontend/src/server/studio/media-analysis/policy').StudioAnalysisPolicy;
 }) {
@@ -147,7 +151,12 @@ export async function startStudioIntegrationRuntime(options: {
       NEXT_PUBLIC_VISITOR_WORKSPACE_ACCESS: 'false',
       NEXT_PUBLIC_ENV_LABEL: 'Disposable Studio integration',
       DATABASE_URL: database.databaseUrl,
+      ...(options.audioQuotesOnly ? {
+        NEXT_PUBLIC_PROMPT_ASSISTANCE_PREVIEW: '1', FAL_DIRECT_KEY: 'offline-quote-fixture',
+        GOOGLE_VERTEX_PROJECT_ID: 'offline-only', GOOGLE_VERTEX_SERVICE_ACCOUNT_JSON: 'offline-only',
+      } : {}),
       ...(options.conversation ? {STUDIO_IMAGE_CONVERSATION_ENABLED: 'true',STUDIO_CONVERSATION_ACTIONS_ENABLED: 'true',STUDIO_CONVERSATION_MEDIA_ENABLED: 'true',STUDIO_CONVERSATION_EDITING_ENABLED: 'true'} : {}),
+      ...(options.conversation && options.conversationTrial ? {STUDIO_MILO_TRIAL:'true'} : {}),
       ...(options.conversationTasks?{STUDIO_ASSISTANCE_ENABLED:'true',STUDIO_CONVERSATION_TASKS_ENABLED:'true'}:{}),
       ...(options.conversationExports ? {STUDIO_CONVERSATION_EXPORTS_ENABLED: 'true'} : {}),
       ...(options.analysisPolicy?{STUDIO_ASSISTANCE_ENABLED:'true',STUDIO_MEDIA_ANALYSIS_ENABLED:'true',STUDIO_MEDIA_ANALYSIS_APPROVED_POLICY:options.analysisPolicy.version,STUDIO_MEDIA_ANALYSIS_POLICY_JSON:JSON.stringify(options.analysisPolicy)}:{}),

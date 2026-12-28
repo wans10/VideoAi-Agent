@@ -24,6 +24,21 @@
     "reviewedAt": "2026-12-14"
   },
   {
+    "engineId": "kling-v4-5-preview",
+    "strengths": [
+      "Direct a scene lasting 3 to 45 whole seconds, with dialogue, music and movement described in one prompt.",
+      "Start from text or animate a first frame, optionally specifying the last frame. Native sound is included."
+    ],
+    "bestFor": ["cinematic_story", "multi_shot", "native_audio", "character_scene"],
+    "considerations": [
+      "Describe cuts and their timing in the prompt. Keep within 52,000 ASCII characters or 22,000 other characters, weighted for mixed text.",
+      "Use t2v to choose framing. For i2v supply an owned first_frame and optionally a last_frame. The first image determines framing.",
+      "The default is 10 seconds at 480p. For a direct full-resolution take choose 1080p. Finalize an eligible draft in Create before its displayed expiry with a separate quote."
+    ],
+    "evidenceUrls": ["https://maxvideoai.com/models/kling-v4-5-preview"],
+    "reviewedAt": "2026-12-22"
+  },
+  {
     "engineId": "kling-v4",
     "strengths": ["Subject-led video direction, reference-guided motion and source edits."],
     "bestFor": ["character_scene","multi_shot","reference_guided","source_edit"],
@@ -107,6 +122,26 @@
       "classification": "documented_capability",
       "reviewedAt": "2026-10-02"
     }]
+  },
+  {
+    "engineId": "seedance-2-6",
+    "strengths": [
+      "Direct a 4–30 second sequence with multiple shots, dialogue and synchronized sound in one prompt.",
+      "Guide a character, a location and a vehicle independently, then edit or extend an existing clip."
+    ],
+    "bestFor": ["cinematic_story", "multi_shot", "reference_guided", "source_edit", "native_audio"],
+    "considerations": [
+      "Give each reference a role. Keep the camera free with image references. Choose a first frame when the exact opening matters and add a last frame for a fixed ending.",
+      "Time a cut to a gesture or sound. Assign each short line to a named speaker and carry one visible detail across the cut.",
+      "Edit follows the source duration and framing. For Extend, describe only the continuation and specify the extra time. Check the quote with the intended source.",
+      "Use 720p to rehearse the cut and 4K for a detailed master when needed. If 1080p is enough, compare live quotes with HappyWan and MAGI-2 for the same duration, audio and inputs when supported."
+    ],
+    "evidenceUrls": [
+      "https://maxvideoai.com/models/seedance-2-6",
+      "https://maxvideoai.com/examples/seedance",
+      "https://maxvideoai.com/benchmarks#review-seedance-2-6"
+    ],
+    "reviewedAt": "2026-12-19"
   },
   {
     "engineId": "seedance-2-5",

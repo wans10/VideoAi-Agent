@@ -1,3 +1,5 @@
+import { PageUpdate } from '@/components/seo/PageUpdate';
+import { publicPageDate } from '@/lib/seo/public-dates';
 import { cinematicVideoPromptLinks } from '../_lib/model-page-workflow-proofs';
 import { Link } from '@/i18n/navigation';
 import type { AppLocale } from '@/i18n/locales';
@@ -18,7 +20,7 @@ import { buildCinematicSpecRows, cinematicSpecCopy } from '../_lib/model-page-ci
 import { ModelCinematicSpecTable } from './ModelCinematicSpecTable';
 import { ModelCinematicSpecActions } from './ModelCinematicSpecActions.client';
 import { CinematicArrow, CinematicPlus } from './ModelCinematicMarks';
-import { buildCinematicFamilyLinks, cinematicDiscoveryCopy } from '../_lib/model-page-cinematic-discovery';
+import { buildCinematicDetailLinks, buildCinematicFamilyLinks, cinematicDiscoveryCopy } from '../_lib/model-page-cinematic-discovery';
 
 export type CinematicDetailsProps = {
   pricing: Promise<ModelPagePricing>; commercial: ModelCommercialData;
@@ -58,9 +60,10 @@ export async function ModelCinematicDetails({ pricing, commercial, schema, decis
   const tableTitle = `${schema.heroTitle} — ${l.specs}`;
   const source = `${schema.localizedCanonical}#specs`;
   const related = decision.decisionCards.filter(card => !card.cta.href.endsWith('#prompting'));
-  const familyLinks = workflows ? buildCinematicFamilyLinks(presentation.content.modelSlug, locale) : [];
+  const hasModeRecipes = presentation.capabilities?.items.some(item => item.demonstration?.creation || (item.videoRecipe && item.visual?.illustration));
+  const familyLinks = workflows || hasModeRecipes ? buildCinematicFamilyLinks(presentation.content.modelSlug, locale) : [];
   const discovery = cinematicDiscoveryCopy[locale];
-  const preservedLinks = presentation.content.specialty || presentation.content.capabilities ? decision.hero.quickLinks.filter(link => !link.href.startsWith('#') && !link.href.includes('/pricing') && !link.href.includes('/tarifs') && !link.href.includes('/precios')) : [];
+  const preservedLinks = buildCinematicDetailLinks(presentation.content, decision.hero.quickLinks, locale);
   const alternatives = presentation.content.alternatives;
   const providerCapabilities = presentation.content.providerCapabilities;
   const benchmarkLink = preservedLinks.find(link => link.href.includes('/benchmarks#review-'));
@@ -73,6 +76,7 @@ export async function ModelCinematicDetails({ pricing, commercial, schema, decis
       <header className="cinema-section-heading cinema-spec-heading">
         <div>
           <h2>{tableTitle}</h2><p>{specNote}</p>
+          <PageUpdate subject="model" day={publicPageDate(`/models/${schema.engine.modelSlug}`, locale)} locale={locale} />
           {launchReview ? (
             <p>
               <Link href={{ pathname: '/benchmarks', hash: `review-${launchReview.modelSlug}` }} prefetch={false}

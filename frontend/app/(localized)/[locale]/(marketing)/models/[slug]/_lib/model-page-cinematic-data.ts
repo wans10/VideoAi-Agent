@@ -1,11 +1,15 @@
 import type { ExampleGalleryVideo } from '@/components/examples/examples-gallery-types';
 import { z } from 'zod';
-import { buildVideoWatchPath } from '@/lib/video-seo-canonical';
+import { galleryWatchPath } from '@/lib/examples/gallery-watch-path';
 import { buildCinematicCapabilities, type CinematicCapabilities } from './model-page-capabilities';
 import workspacePreviews from '@/config/model-cinematic-workspace-previews.json';
 import draftIllustration from '@/config/model-draft-workflow-illustration.json';
 import magiIllustration from '@/config/model-cinematic-magi-illustration.json';
+import { isSeedance26EngineId } from '@/lib/seedance-model-variants';
+import { seedancePageFilms } from './model-page-seedance-films';
 import { getMagi2Films } from './model-page-magi-2-films';
+import { KLING_V45_ID } from '@/config/fal-engines/kling-v4-5-preview';
+import { klingPageFilms } from './model-page-kling-v45-films';
 import { getPartnerByBrandId } from '@/lib/brand-partners';
 import { locales, type AppLocale } from '@/i18n/locales';
 import type { ModelEditorialImage } from './model-page-editorial-images';
@@ -49,6 +53,7 @@ const creationUi = {
 export type CinematicAsset = Pick<ModelEditorialImage, 'id' | 'title' | 'prompt' | 'original' | 'display' | 'metadataLabel' | 'source' | 'references' | 'alphaVerified' | 'illustrative'> & {
   engineId?: string;
   promptLanguage?: AppLocale;
+  subjectPosition?: 'left';
   watchHref?: string;
   originalVideoHref?: string;
   chapters?: Array<{ seconds: number; imageUrl: string; timeLabel: string; caption?: string }>;
@@ -156,7 +161,7 @@ export function buildCinematicPresentation(content: ModelCinematicContent | null
       }
       params.set('lang', locale);
       const href = `/app?${params}`;
-      assets.push({ ...proof, title, engineId: content.modelSlug, metadataLabel: '', watchHref: proof.jobId ? buildVideoWatchPath(proof.jobId) : undefined,
+      assets.push({ ...proof, title, engineId: content.modelSlug, metadataLabel: '', watchHref: proof.jobId ? galleryWatchPath(proof.jobId) : undefined,
         originalVideoHref: proof.jobId ? undefined : proof.clip.src,
         promptLanguage: promptLanguageSchema.parse(proof.promptLanguage),
         videoCreation: { href, refineHref: `${href}&assistant=milo&refine=example` } });
@@ -198,7 +203,12 @@ export function buildCinematicPresentation(content: ModelCinematicContent | null
     illustrative: true, promptLanguage: 'en',
   } : undefined;
   const reviewedFilms = illustration ? getMagi2Films(locale, publicGallery) : undefined;
-  const hero = assets.find(asset => asset.id === content.heroAssetId) ?? reviewedFilms?.hero ?? illustration;
+  const seedanceFilms = hasTextHero && isSeedance26EngineId(content.modelSlug)
+    ? seedancePageFilms(content.modelSlug, locale, publicGallery) : undefined;
+  const klingFilms = hasTextHero && content.modelSlug === KLING_V45_ID
+    ? klingPageFilms(locale, publicGallery, examples.cinematic.assetTitles?.find(item => item.id === 'passenger')?.title)
+    : undefined;
+  const hero = assets.find(asset => asset.id === content.heroAssetId) ?? reviewedFilms?.hero ?? seedanceFilms?.hero ?? klingFilms?.hero ?? illustration;
   const { imageBriefs: briefCopy, imageGallery: imageGalleryCopy, panels: authoredPanels } = examples.cinematic;
   if (media && activeReview) {
     for (const asset of activeReview.assets) {
@@ -266,7 +276,7 @@ export function buildCinematicPresentation(content: ModelCinematicContent | null
   }
   const workflowBreakdown = content.workflows?.items.find(item => item.id === 'create')?.shotBreakdown;
   if (workflowBreakdown) assertShotBreakdown(workflowBreakdown, media?.createStills);
-  const highlightTargets = new Set(['proof-create', 'specs', 'prompting',
+  const highlightTargets = new Set(['proof-create', 'specs', 'prompting', 'decision-pricing',
     ...(content.specialty ? ['model-workflow'] : []), ...(content.capabilities ? ['capabilities'] : []),
     ...(workflowBreakdown ? ['shot-breakdown'] : []),
   ]);
@@ -334,6 +344,7 @@ export function buildCinematicPresentation(content: ModelCinematicContent | null
   const assistantEntry = new URL(miloEntryHref(locale), 'https://maxvideoai.com');
   assistantEntry.pathname = content.variant === 'image' ? '/app/image' : '/app';
   assistantEntry.searchParams.set('engine', content.modelSlug);
+  if (content.modelSlug === KLING_V45_ID) assistantEntry.searchParams.set('resolution', '480p');
   if (content.variant === 'video') assistantEntry.searchParams.set('mode', 't2v');
   const workspacePreview = content.specialty ? workspacePreviews.entries.find(entry => entry.modelSlug === content.modelSlug && entry.locale === locale) : undefined;
   const draftVisual = content.specialty?.kind === 'draft' && content.specialty.draftPreview && content.modelSlug === draftIllustration.modelSlug ? draftIllustration : undefined;
@@ -368,9 +379,10 @@ export function buildCinematicPresentation(content: ModelCinematicContent | null
   return {
     locale, content, capabilities: buildCinematicCapabilities(content.capabilities, content.modelSlug, locale, publicGallery), workspacePreview, draftVisual,
     examples: { ...examples.cinematic, panels, gallery, createBreakdown: createBreakdown?.copy }, assets, hero, previewFilm, createFilm,
-    heroDisplay: reviewedFilms?.heroDisplay, promptFilm: reviewedFilms?.promptFilm,
+    heroDisplay: reviewedFilms?.heroDisplay ?? klingFilms?.heroDisplay,
+    promptFilm: reviewedFilms?.promptFilm ?? seedanceFilms?.promptFilm ?? klingFilms?.promptFilm,
     heroBrandMark: illustration ? getPartnerByBrandId('magi')?.compactMark?.dark.src : undefined,
-    inlineFilmIds: reviewedFilms?.inlineFilmIds,
+    inlineFilmIds: reviewedFilms?.inlineFilmIds ?? seedanceFilms?.inlineFilmIds ?? klingFilms?.inlineFilmIds,
     galleryPair: reviewedFilms?.galleryPair,
     createBreakdown, imageBriefs, imageGallery, media: presentedMedia, ui: { ...ui[locale], ...creationUi[locale] },
     assistantHref: assistantEntry.pathname + assistantEntry.search,

@@ -1,8 +1,9 @@
-import { isSeedance25EngineId } from '@/lib/seedance-model-variants';
-import { isKlingV4FalQueueEngineId } from '@/lib/kling-v4-family';
+import { isSeedance25EngineId, seedance26RequiresOwnedMedia } from '@/lib/seedance-model-variants';
+import { isKlingV4SubjectEngineId } from '@/lib/kling-v4-family';
 import { HAPPYWAN_REFERENCE_LIMITS, isHappyWanEngineId } from '@/lib/happywan';
 import { getUserMembershipStatus, type UserMembershipStatus } from '@/server/membership/user-membership-status';
 
+import { projectAgentModelModeDetails } from './model-details';
 import { PROJECT_REFERENCE_ROLES, supportsImageOnlyReferenceBudget, type ProjectReferenceRole } from './project-budget-references';
 import { computeGenerationCatalogRevision } from './catalog-revision';
 import { AgentApiError } from './errors';
@@ -17,7 +18,7 @@ import type {
   CanonicalVideoGenerationMode,
 } from './generation-types';
 import { CANONICAL_VIDEO_GENERATION_MODES } from './generation-types';
-import { MAX_CANONICAL_REFERENCES } from './generation-normalization';
+import { klingV45GenerationDefaults, MAX_CANONICAL_REFERENCES } from './generation-normalization';
 import {
   type AgentModelCatalogDeps,
   type AgentModelAccessContext,
@@ -253,7 +254,7 @@ function mapCapabilityError(
     if (error.kind === 'reference_required') {
       editProjectLine(
         'REFERENCE_REQUIRED',
-        'The selected model needs the declared reference input.',
+        'Check get_model_details for this mode. Declare only the intended referenceRoles. Ask whether images are visual guides or exact first/last frames if unclear. Keep all other lines.',
         proposalIndex,
         lineIndex,
         field,
@@ -523,7 +524,7 @@ export async function calculateAgentProjectBudget(
         editProjectLine(
           'REFERENCE_REQUIRED',
           supportsImagesOnly
-            ? 'For an estimate with still images only, declare reference_image once per image. Other media require actual assets for a fixed quote.'
+            ? 'For an estimate with still images only, declare reference_image once per image (two photos: ["reference_image","reference_image"]). If the media type is unclear, ask. For audio or video use prepare_generation with actual assets. Keep the other lines.'
             : 'This price depends on verified input video duration. Use prepare_generation with actual asset references for a fixed quote.',
           proposalIndex,
           lineIndex,
@@ -539,8 +540,26 @@ export async function calculateAgentProjectBudget(
           'references',
         );
       }
-      const settings = normalizeSettings(rawLine.settings, proposalIndex, lineIndex);
-      if ((isSeedance25EngineId(engineId) && ['i2v', 'v2v', 'extend'].includes(mode))
+      const settings = {
+        ...klingV45GenerationDefaults(engineId, mode),
+        ...normalizeSettings(rawLine.settings, proposalIndex, lineIndex),
+      };
+      // A redundant fixed sound choice is equivalent to omission. A conflicting
+      // request must remain visible and cannot be priced as the opposite setting.
+      if (settings.audio !== undefined) {
+        const sound = projectAgentModelModeDetails(candidate, mode as ProjectVideoMode, false).audio;
+        if (sound !== 'optional') {
+          if (settings.audio !== (sound === 'always_generated')) {
+            editProjectLine('PARAMETER_INVALID', sound === 'always_generated'
+              ? 'This mode always generates audio. Ask before changing the requested silent output or the model.'
+              : 'This mode cannot generate audio. Ask before changing the requested soundtrack or the model.',
+              proposalIndex, lineIndex, 'audio');
+          }
+          delete settings.audio;
+        }
+      }
+      if (seedance26RequiresOwnedMedia(engineId, mode)
+        || (isSeedance25EngineId(engineId) && ['i2v', 'v2v', 'extend'].includes(mode))
         || (['seedance-2-0', 'seedance-2-0-fast', 'seedance-2-0-mini'].includes(engineId)
           && ['i2v', 'v2v', 'extend'].includes(mode) && ['auto', 'adaptive'].includes(settings.aspectRatio ?? ''))) {
         editProjectLine(
@@ -590,7 +609,7 @@ export async function calculateAgentProjectBudget(
       } catch (error) {
         mapCapabilityError(error, proposalIndex, lineIndex);
       }
-      if (isKlingV4FalQueueEngineId(engineId) && ['i2v', 'ref2v', 'v2v'].includes(mode) && referenceRoles.length > 0) {
+      if (isKlingV4SubjectEngineId(engineId) && ['i2v', 'ref2v', 'v2v'].includes(mode) && referenceRoles.length > 0) {
         editProjectLine(
           'REFERENCE_REQUIRED',
           'Kling reference pricing requires actual owned media to verify reference types and video timing. Use prepare_generation with asset references for a fixed customer quote.',

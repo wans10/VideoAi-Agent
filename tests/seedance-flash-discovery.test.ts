@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
+import { localizePathFromEnglish } from '../frontend/lib/i18n/paths';
 import { listRuntimeModels } from '../frontend/config/model-runtime';
 import { buildMarketingModelMenu, buildMarketingCompareMenu } from '../frontend/config/navigation';
 import { FOOTER_MODELS, FOOTER_COMPARISONS } from '../frontend/config/marketing-footer';
@@ -70,12 +71,22 @@ test('menus, footer and PAYG make Flash reachable while retaining standard Seeda
 });
 
 test('Best for adds a workflow option to eight uses without a 4K or measured-quality recommendation', () => {
-  assert.deepEqual(BEST_FOR_PAGES.filter(entry => entry.topPicks?.includes(flash)).map(entry => entry.slug).sort(), [...uses].sort());
+  const rankedUses = uses.filter(use => use !== 'reference-to-video');
+  assert.deepEqual(BEST_FOR_PAGES.filter(entry => entry.topPicks?.includes(flash)).map(entry => entry.slug).sort(), rankedUses.sort());
   for (const use of uses) {
     const entry = BEST_FOR_PAGES.find(entry => entry.slug === use)!;
-    assert.equal(entry.topPicks!.at(use === 'fast-drafts' ? 0 : -1), flash, 'Flash leads draft tests and stays an alternative elsewhere');
+    if (use === 'reference-to-video') {
+      assert.equal(entry.topPicks?.includes(flash), false, 'Flash appears in the draft advice outside the shortlist');
+    } else {
+      assert.equal(entry.topPicks!.at(use === 'fast-drafts' ? 0 : -1), flash, 'Flash leads draft tests and stays an alternative elsewhere');
+    }
     assert.ok(entry.relatedComparisons?.some(pair => pairs.includes(pair)));
     for (const locale of ['en', 'fr', 'es'] as const) {
+      if (use === 'reference-to-video') {
+        const source = readFileSync(`content/${locale}/best-for/${use}.mdx`, 'utf8');
+        assert.ok(source.includes(`[Seedance 2.5 Flash](${localizePathFromEnglish(locale, '/models/' + flash)})`));
+        assert.ok(source.includes(`](${localizePathFromEnglish(locale, '/ai-video-engines/' + pairs[0])})`));
+      }
       const guidance = getModelGuidance(flash, locale, use)!;
       assert.match(guidance.reason, /480p|720p/);
       assert.match(guidance.limit, /4K/);
@@ -124,4 +135,28 @@ test('benchmark exposes Flash estimates and factual specs, keeps missing metrics
   const removed = buildBenchmarkPageData(data, { ...latency, rows: [] }, models);
   assert.equal(removed.specs.some(spec => spec.modelSlug === flash), false);
   assert.equal(removed.scores.some(score => score.modelSlug === flash), false);
+});
+
+test('Flash scorecards reference verified gallery examples and keep estimates distinct from controlled results', () => {
+  const { films } = JSON.parse(readFileSync('docs/model-launch/seedance-2-5-flash-marketing-adoption-20261116.json', 'utf8'));
+  const presets = JSON.parse(readFileSync('frontend/config/model-cinematic-gallery-presets.json', 'utf8'));
+  const { scores } = JSON.parse(readFileSync('data/benchmarks/engine-scores.v1.json', 'utf8'));
+  const grade = scores.find((item: {modelSlug: string}) => item.modelSlug === flash);
+  assert.deepEqual([grade.fidelity, grade.motion, grade.consistency], [8.1, 8, 7.9]);
+  assert.equal(films.length, 4);
+  for (const pair of pairs) {
+    const file = 'content/comparisons/' + pair + '.json';
+    const document = parseComparePageContentDocument(readFileSync(file, 'utf8'), pair, file);
+    for (const locale of ['en', 'fr', 'es'] as const) {
+      const item = document[locale];
+      const film = films.find((f: {marketingVideoId: string}) => f.marketingVideoId === item.scoreExample?.videoId);
+      assert.ok(film);
+      const preset = presets.find((p: {id: string}) => p.id === film.id);
+      assert.deepEqual([preset.title, preset.engineId, preset.resolution, film.displayDurationSec], [item.scoreExample?.title, flash, '720p', 8]);
+      const answer = String(item.faq!.items.at(-1)?.answer);
+      assert.ok(answer.includes(preset.title));
+      assert.match(answer, /8[.,]1.*8[.,]0.*7[.,]9/);
+      assert.match(answer, /editorial|éditorial/i);
+    }
+  }
 });

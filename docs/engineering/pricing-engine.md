@@ -1,5 +1,41 @@
 # Pricing Engine
 
+## Kling 4.5 Preview launch tariffs (2026-12-22)
+
+The fal [text-to-video](https://fal.ai/models/kling/v4.5-preview/text-to-video)
+and [image-to-video](https://fal.ai/models/kling/v4.5-preview/image-to-video)
+pages list the same output-second rates. The supplier facts in
+`frontend/src/lib/kling-v4-5-preview-pricing.ts` preserve tenths of a cent and
+the source for each mode. They estimate LIST cost. An actual account charge
+requires separate settlement evidence.
+
+| Resolution | fal LIST per second | 5 s retail | 10 s retail | 45 s retail |
+| --- | ---: | ---: | ---: | ---: |
+| 480p | $0.066 | $0.50 | $0.99 | $4.46 |
+| 1080p | $0.246 | $1.85 | $3.69 | $16.61 |
+
+`frontend/config/kling-v4-5-preview-customer-tariffs.ts` freezes 172 fixed USD
+amounts across two modes, two resolutions and every whole duration from 3 to
+45 seconds. The approved 50% markup yields 99 or 369 tenths of a cent per
+second. Each cell rounds the full video up once. Native sound is included.
+Adding a closing frame uses the same image-to-video cell. Each 480p draft
+has its own quote. To finalize an owned draft, the server uses its original
+mode and duration to request a fresh 1080p quote before the expiry recorded
+on that specific draft. This uses the same cell
+as direct 1080p generation. At the launch rates three 10 s drafts and one
+10 s finalization cost $6.66 in total. The public pricing endpoint accepts
+direct settings only. It cannot select a draft for conversion.
+
+Billing, public quotes and Admin Pricing read the same active tariff revision
+and exact database overrides. An inactive state, missing cell or unsupported
+setting leaves the quote unavailable. New cells stay outside historical
+percentage-policy replay. The estimator starts at 10 s in 480p and uses
+the current quote API. Catalogue labels use the current 10 s text scenario
+so rounding a shorter clip cannot inflate the displayed per-second rate.
+The Pricing matrix shows the 480p entry route beside
+the 1080p presets. `tests/kling-v4-5-preview-tariffs.test.ts` checks all 172
+amounts, supplier evidence, estimator controls and localized matrix results.
+
 ## Kling 4.0 native 4K tariffs (2026-11-23)
 
 Kling 4.0 sends `resolution: "4k"` for native SDR output on its four existing fal
@@ -19,6 +55,14 @@ compiles output-only rows to fixed USD cents and source-video rows to a
 literal 49.35¢/billable-second term with upward final cent rounding.
 The launch adds the new resolution without updating existing database
 cells. Future edits follow the [native batch workflow](pricing-admin-batches.md#kling-40-native-4k).
+
+## Seedance 2.6 release tariffs (2026-12-18)
+
+The [release guide](../model-launch/seedance-2-6/README.md) records the dated LIST, account checks and required receipts. The 1,620 literal selectors in `frontend/config/seedance-26-customer-tariffs.ts` cover text, image, references without or with video, edit and extend. The standard cells use LIST ×2 and Flash uses LIST ×1.6. A two-frame shot uses the same i2v selector as an opening image. On standard 2.6, the verified first image selects the 16:9 or 9:16 tariff. The provider receives adaptive framing regardless of the requested orientation or the last image. There is no Draft, final or 480p tariff.
+
+Use verified owned media for the source duration and inherited frame. Editing prices the actual input duration and a whole-second output class rounded up from that input. Extension prices the requested new segment and the source. The short-input floor in `frontend/lib/seedance-26-input-estimate.ts` is provisional beyond the published five-second examples. The standard launch review reconciled the three video-input paths with existing 720p ModelArk tasks and their settled wallet quotes. A 16.064 s source and 10 s output used 562,500 completion tokens. A 14.08 s source used 605,700 for Edit and 475,200 for an 8 s extension. All three sources exceed the minimum. The retail quote stays fixed at admission. Use reported completion tokens for the supplier estimate, including any fractional frame difference. Reconcile shorter sources at other durations when ordinary traffic supplies those receipts. Keep each variant gated independently.
+
+Like HappyWan and MAGI-2, both 2.6 variants use new launch tariffs outside the historical cutover replay. The live catalogue audit still checks all published selectors. For selected quotes the versioned reader checks the engine, mode and resolution before comparing complete selector keys. Each request still reads database state, historical versions and overrides through the existing transaction.
 
 ## Seedance 2.5 / Flash commercial candidate (2026-11-13)
 
@@ -158,9 +202,14 @@ quote and transaction-locked confirmation. The exact database selector is
 flat/audio/upscale extras, and a supplier coefficient between ×1 and ×10
 (`marginPercent = coefficient - 1`). Missing or unavailable scoped policy closes
 quoting; neither a generic Wan tariff nor a global/versioned policy substitutes
-for it. Supplier routing stays with Wan 3 Prime. The cost facts remain the native
-Wan input-plus-output owner: exact trimmed video seconds plus generated seconds,
-with audio excluded from video duration. Standard cent rounding is unchanged.
+for it. New take uses Wan 3 Prime with the exact trimmed video input and
+generated seconds. Match the take, added 23 December, requires HappyWan V2V.
+Its measured source duration also determines the output duration, including
+fractions. Both durations contribute to the price. Audio never adds video
+seconds. The matched snapshot records the exact route in `meta.recastEngineId`.
+Legacy snapshots keep their historical Wan 3 Prime identity. The locked
+reservation checks engine, mode, native facts and the same scoped revision.
+Standard cent rounding is unchanged.
 
 Authored admin scenarios use the pure standard-definition projection in `buildPublicPricingFacts`, sharing the native Wan duration facts without importing live quote/policy readers; every scenario is checked against the public Recast reader for exact supplier cost, currency, unit and quantity parity.
 
@@ -241,6 +290,17 @@ Normally three options retain different verified prices, the lowest price and
 an exact requested baseline/editorial preference; price does not prove quality.
 Fewer matches return fewer options. No quote, wallet, provider job or reservation
 is created. Selection still requires live model details and a fresh exact quote.
+
+As of 2026-12-27 the candidate checks in `comparison-reference-checks.ts`
+share only measurements valid for the same originals within a single call.
+HappyWan and Prime use the same video and audio inspection. Kling tiers apply
+their own limits to the exact probe. H3 and Flux/LTX inspect the specified
+operation separately. An invalid original disqualifies the affected candidate.
+Ownership failure stops the comparison before pricing. For a requested-length
+OAuth edit with no specified duration, the comparison discloses a compatible
+output length based on the source. Kling 4 retains its optional source timing.
+The video comparison fingerprint advances to v4 so Studio can retry a
+previously rejected comparison under the new validation rules.
 
 A valid scenario with no matching model retains the existing fail-closed error,
 with `nextAction.type=generation_comparison` and `reason=no_matching_scenario`.
@@ -725,6 +785,13 @@ model and homepage callers. `video-seo-no-unused-price.test.ts` checks this owne
 boundary; the quote-context and detail tests retain actual reader price coverage.
 Removing an unused quote dependency alone does not establish a latency or CWV gain.
 
+Both paths use `frontend/server/reviewed-example-pricing.ts` for reviewed inputs.
+Kling 4.5 examples match the exact public copy and its submitted controls before
+quoting the requested seconds at the current tariff. The 480p setting survives
+portrait and widescreen encodes. The watch reader keeps image-to-video separate
+from text-only comparisons. This match grants no access to source images or draft
+receipts and does not change historical prices.
+
 ## Pricing route initial rendering
 
 The Pricing route starts `buildCurrentPricingHubData(locale)` once per render.
@@ -818,6 +885,8 @@ its 13-row original public evidence stays frozen. The remaining model-page row
 is historical offline evidence, not a current purchasable quote.
 
 Reviewed post-baseline price changes are recorded as exact scenario and field deltas in `frontend/src/lib/pricing-audit/approved-changes.ts`. The audit reports those rows separately as approved changes and still fails for any unlisted or altered delta. Gemini Omni 1.1's exact token price is the first such change: the historical 10-second 720p projection remains $1.30 while the reviewed canonical price is $1.32.
+
+The approved 10-second video background removal scenario keeps its original $0.09 fixture and now quotes $1.00. The fixed-product profile projects the sale price into both `vendorSubtotalCents` and `customerTotalCents`. Use `providerEstimateUsd` for the separate supplier estimate of $0.50. The dedicated image product is priced independently.
 
 Every current cross-surface difference is preserved and identified by a compatibility profile. Updating `frontend/config/pricing-policy.json` is a commercial change after this foundation batch and requires an intentional matrix review; it must never be bundled into an unrelated refactor.
 
@@ -974,6 +1043,55 @@ Keep the admin event ID with the operational change record. If any parity differ
 The approved versioned Audio rule now uses a 200% markup (provider cost ×3), zero flat fee, and the `audio-tripled-rounded` profile. `subtotalRoundingIncrementCents: 5` applies upward rounding once to the combined exact provider subtotal plus commercial components. The canonical kernel owns this generic increment; UI, billing and MCP consume its result. Fractional Seed costs are no longer rounded before live commercial math. Database overrides keep the existing precedence; this code change does not mutate production policy rows.
 
 The historical `audio-current` profile remains available. Historical audit reproduction explicitly retains the former 150% markup and whole-cent Seed estimate; active admin previews use the current policy. Immutable public/billing fixtures remain untouched. The 15 approved Audio public-price changes are recorded separately in `tests/fixtures/audio-pricing-change-2026-09-08.json`, including their previous totals; the read-only public baseline checks every other field and row unchanged. The current full public baseline contains 592 rows.
+
+## One Audio engine rule, 23 December 2026
+
+A database-wide rule overrides the versioned Audio rule. A separate
+`voice_only` entry covers narration alone. For example, with a 30% global
+markup and a 200% voice markup, six Audio packs still inherit 30%. The
+requested engine policy is `audio-generation` without mode or resolution,
+200% markup, no fixed fee, USD and profile `audio-tripled-rounded`. The
+canonical kernel applies one upward five-cent increment to the exact total
+for the whole request. At 3.76 cents for a sound effect the customer pays
+15 cents. A mix including sound design, music, voice and reference encoding
+uses a single combined subtotal. This decision covers all seven Audio packs,
+including both video soundtracks. It leaves video-model sound options,
+image models, transcription, lip sync, tools and historical receipts alone.
+
+For a new empty pricing table the initial default and scoped Audio rule
+are installed together. The schema check never adds this rule to a
+populated table or recreates it after rollback. For an existing installation
+use the authenticated pricing workflow above. There is no implicit
+production price activation from an application deployment.
+
+1. Open **Tarifs → Prix et marges → Audio → Prévisualiser Audio ×3**.
+   The draft uses the authored Audio rule and preserves the add-on fields of
+   the effective rule. The global selector is never the target. An existing
+   engine override keeps its ID. A differing pack-level override takes
+   precedence and is flagged for separate review.
+2. Check the supplier inputs and current versus proposed amounts. Existing
+   matching pack overrides need no change. The preview may include unchanged
+   totals when the source rule changes. Check for new exceptions immediately
+   before approval. A changed fingerprint requires a new preview.
+3. Only an authorized explicit confirmation applies the new rule. Record the
+   event ID and compare fresh web, Studio, MCP and localized public prices.
+   An expired or changed customer quote requires new approval. Keep accepted
+   jobs on their original settlement snapshot. For a reversal use the event
+   in **Historique** and the same preview and confirmation process.
+
+`tests/audio-engine-pricing-postgres.test.ts` checks installation, precedence,
+canonical preview, one confirmed change, localization invalidation, stale web
+quotes, all pack prices and rollback. `tests/mcp-audio-services-postgres.test.ts`
+checks that the earlier five-cent SFX approval cannot become a fifteen-cent
+charge and that replaying a fresh confirmation returns the existing job.
+
+For a new video soundtrack with a spoken line, both Seed versions use the
+estimated length of the entire line, even when the final mix cuts it short.
+The source length still controls the video and synchronized effects.
+Character-based voices count the full script. A duration-only illustration
+has no script, so its original duration still applies. Never feed an invented
+sentence to a duration-based audit. Frozen audits and accepted jobs keep
+their original amounts. Changing the line requires a fresh quote.
 
 ## GPT Image 2.5 edit-reference policy — 2026-09-16
 
@@ -1234,7 +1352,13 @@ unchanged.
 ### Upscale mode parity correction (2026-09-30)
 
 Provider and price estimation share supported target/factor normalization.
-Explicit `factor` is honored for SeedVR2 as well as FlashVSR; a target is ignored
+As of 23 December 2026, FlashVSR is retired from new quotes, submissions,
+catalogue choices and Studio certification. Keep its saved receipts, historical
+price lookups and callback identifiers resolvable. A new Topaz video target
+above 4× now fails before any reservation. Inspect the actual source for image
+resolution targets and PNG-only Recraft submissions before quoting.
+
+For historical reconciliation, explicit `factor` is honored for SeedVR2 as well as FlashVSR; a target is ignored
 for factor processing. The server context forwards the requested mode, and the
 pure/admin previews use the same calculator. Target-mode Topaz/SeedVR2 quotes
 retain their preceding totals. FlashVSR factor scenario IDs carry `2x`/`4x` and
@@ -1301,11 +1425,16 @@ edit-only engines or text-image modes requiring a source stay unavailable rather
 than inventing a reference-free quote. Current-policy admission and canonical
 billing defaults remain unchanged. The model route's `buildModelPagePriceProjection`
 resolves one image grid per response for both the minimum label and spec rows.
-Its points stay sequential; unavailable points are omitted consistently from both
-projections. A fresh render reads a fresh grid and can recover, without caching
-failures or successful amounts across requests. The standalone label and row
-helpers retain independent reads for other callers. Hiding spec prices does not
-add quotes. Video labels and rows start together, as do the layout's independent
+The model route supplies a scoped `imageGridSnapshot` for pure text-to-image
+price grids. It submits up to 30 points at once (the current six sizes by five
+qualities) to the same selected read-only tariff reader used by comparisons.
+Each point still uses the canonical current quote with its own inputs and selector.
+The returned list preserves the original resolution and quality order, including
+ties. An unavailable point is omitted consistently from both projections. A failed
+transaction leaves its group unavailable. Independent offers and a fresh render
+can recover. No amount or error is retained between requests. Single-reader
+callers stay sequential. Standalone labels and rows keep independent reads.
+Hiding spec prices does not add quotes. Video labels and rows start together, as do the layout's independent
 decision pricing and public offer; their formatting, fallbacks and quote errors
 retain their existing owners. `tests/model-page-price-projection.test.ts` locks
 the quote counts, admission, fresh-render recovery and deferred-start behavior.
@@ -1318,9 +1447,10 @@ complete result (both rules and routing rules, including empty rules) remains
 the policy observation for that render. Rejected or unavailable attempts remain
 retryable; another render reads its own policy. Functions stay between Server
 Components. The compatibility quoter used by Pricing delegates to this factory.
-This scope stores no amounts or tariff state: every quote retains independent
-canonical normalization and its own current tariff state/cell transaction.
-Contextual engine overrides and exact catalog inputs keep their existing owners.
+The scope stores no amounts or tariff states. Simultaneous image table cells
+share one selected tariff revision per batch. A later batch reads the current
+revision again. Video quotes and exact layout offers keep independent tariff
+transactions. Contextual overrides and exact catalog inputs keep their owners.
 `tests/model-page-policy-postgres.test.ts` measures actual SQL through the active
 route and real server layout, including full localized output and failure parity.
 
@@ -1438,9 +1568,10 @@ PAYG does not consume image, audio or tool prices and must not start those reads
 The narrow return type prevents unrefreshed base amounts from escaping as current
 prices. PAYG's pure projection accepts `Pick<PricingHubData, 'video'>`.
 
-With the current catalog, the full hub runs 143 distinct image/video quotes plus
-21 audio/tool quotes; the video-only owner runs the same 123 video quotes through
-at most eight workers. This is a count of canonical quote calls, not SQL commands.
+The full hub deduplicates model requests and starts 12 audio and 12 tool quotes,
+plus the four scoped Recast examples. PAYG only starts its video quotes, through
+at most eight workers. These counts describe quote calls, independently of SQL
+commands.
 `tests/payg-current-video-pricing.test.ts` compares the entire EN/FR/ES PAYG output
 against the full hub for exact and unavailable results. Existing hub queue tests
 retain full-surface limits, failure observation and next-request freshness. No
@@ -1678,3 +1809,64 @@ against both supplier rate components. Public pricing simulates settings only.
 Executable quotes measure owned inputs before selecting the continuous cell.
 See `tests/happywan-pricing-contract.test.ts` for the minimum and maximum
 scenarios, fractional Edit and the inactive-tariff path.
+
+## Audio variants, 22 December 2026
+
+[Audio route contracts](audio-variants.md) describe the local candidate.
+The customer total comes from the canonical server quote. The Audio policy
+revision invalidates stale web clients. Web submission requires the current
+quote and a stable submission UUID. MCP and Studio reprice the stored request
+before claiming it. Qwen reference synthesis combines measured sample minutes
+and script characters in a single quote and reservation. Seed speech uses a
+duration estimate. Music 3 uses the requested maximum, while playback uses
+measured output duration. These vendor estimates are separate from invoices.
+Never collect a second payment for a longer result or retry a failed stage
+on another model. Admin reference scenarios append variants to preserve
+the existing scenario identifiers.
+
+### Guided Audio comparison, 23 December 2026
+
+Quality and Economy select concrete variants in `audio-quality-options.ts`.
+No tier coefficient changes the customer total. The quote route can return
+a second currency and amount for display. It reuses the measured sample or
+video duration, cannot introduce another media input and gives only the
+selected request an approval key. Changing selection always requires a
+new quote. A failed comparison leaves the selected quote usable. Equal
+amounts get a single equal-price indication in the composer and public table.
+Compare the final rounded cents in the same currency. For equal, higher or
+cross-currency amounts, label the second rendering as an alternative. An
+active pack-specific rule can coexist with a different global rule. Never
+infer a component's price from the voice pack or from the versioned fallback.
+
+The standalone speech bitrate is part of request identity. It has no price
+multiplier. Music 3 duration is a cap, ACE-Step uses requested seconds and
+Lyria 4 uses one generated instrumental. The Stable Audio 3 routes bill per
+output. Keep reference pricing, provider availability and admin scenarios
+consistent with the executable variant. Measured playback duration does
+not trigger a further debit. See `tests/audio-quality-options.test.ts`
+and `tests/audio-lyria4.test.ts`.
+
+## Current Audio examples on Pricing (2026-12-23)
+
+The server-rendered pricing page uses `_lib/current-audio-pricing.ts` with
+`newAudioDraft` and `audioQualityOptions`. Each standalone example compares
+the same input in Quality and Economy. Voice uses the same 400-character,
+75-word script for both recipes, estimated at 30 s. Reference speech adds a
+10 s authorized sample as a billing fact only. Instrumental music, songs,
+sound effects and ambience take the current editor defaults. A song's
+maximum duration does not promise that exact output length. Both video
+rows always require a measured source. Existing section anchors are stable.
+
+`createCurrentOtherPricingDependencies` checks provider configuration before
+quoting and shares a render-local successful policy read between Audio and
+Recast. A missing provider shows the localized unavailable label. Unknown
+prices and source-backed video use the live-quote label. The popular 30 s card takes the exact same Quality row, including its
+unavailable state. Only the composer can issue the user-specific approval
+key. The public page never inspects media or launches a job. Three audio
+tasks per product slot retain the shared twelve-worker limit, including
+four simultaneous non-model reads while model work is outstanding.
+
+`buildPricingHubData` retains the historical 30/60/120 s projection for the
+frozen public pricing audit. The current hub replaces that matrix with the
+typed comparisons before rendering. Keep `tests/audio-pricing-examples.test.ts`
+and the PostgreSQL pricing and queue contracts in sync with recipe changes.
