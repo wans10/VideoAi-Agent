@@ -194,7 +194,7 @@ test('Audio prepare/confirm services preserve exact quote and reservation semant
     const long = await request(line);
     assert.match(long.narrationWarning ?? '', /60 s.*8 s.*full script/);
     assert.equal(long.summary.settings.script, line);
-    assert.equal(long.price.amountCents, 95);
+    assert.equal(long.price.amountCents, 75); // Keyvo voice-over price: 20 cents below upstream for this Seed take
     assert.equal(long.confirmationRequired, true);
     const short = await request('Stay.');
     assert.equal(short.narrationWarning, undefined);

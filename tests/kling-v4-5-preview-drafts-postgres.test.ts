@@ -1,3 +1,5 @@
+// Keyvo does not offer Kling 4.5 Preview yet; this pins the upstream Fal route. This import must stay first.
+import './helpers/keyvo-unfiltered-catalog';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFileSync } from 'node:fs';

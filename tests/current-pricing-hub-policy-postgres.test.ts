@@ -211,8 +211,8 @@ test('default Pricing shares one successful policy read while preserving every i
       // Five Max inputs add five independent transactions, even when audio shares a tariff selector.
       // The two Nano21 reads and the launch reads keep independent transactions. Five inputs (four Qwen, one LTX-2.5 Fast)
       // have no public tariff scenario: attempts = MODEL_QUOTES, transactions = TRANSACTIONS.
-      assert.equal(MODEL_QUOTES, 152);
-      assert.equal(TRANSACTIONS, 147);
+      assert.equal(MODEL_QUOTES, 164);
+      assert.equal(TRANSACTIONS, 159);
       assert.equal(attempts, MODEL_QUOTES);
       assert.deepEqual(observe.counts, { policy: TRANSACTIONS, begin: TRANSACTIONS, state: TRANSACTIONS, selected: TRANSACTIONS,
         commit: TRANSACTIONS, rollback: 0, other: 0 });

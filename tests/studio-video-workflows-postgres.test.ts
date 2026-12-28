@@ -219,7 +219,6 @@ test('all certified video tuples share MCP exact price, owned payload and one-at
       action.settings=action.settings.map(s=>s.name==='resolution'?{...s,value:'768P'}:s);
     }
     const request=await studioMediaRequest(workflowActor,action,workflowInput,factories,true,{happyWanMedia:workflowHappyWanMedia}) as CanonicalGenerationRequest;
-    const before=provider.captures.length;const quote=await service.prepare(request);const oauthQuote=await mcp.prepareGeneration!(request,principal(workflowActor.userId));
     const before=provider.captures.length;
     if(mode==='fl2v'){
       const duplicate={...request,references:request.references.map(ref=>

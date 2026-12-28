@@ -212,7 +212,7 @@ test('both levels use one durable worker and one credit hold per message without
             assert.equal(params.model, MILO_ASTRA);
             assert.equal(params.reasoning?.effort, level === 'standard' ? 'medium' : 'high');
             assert.equal(params.store, false);
-            assert.match(String(params.instructions), /MaxVideoAI Desktop/);
+            assert.match(String(params.instructions), /Keyvo Desktop/);
             assert.equal(params.tools, undefined);
             assert.match(JSON.stringify(params.input), /Two couriers/);
             if (level === 'max') assert.match(JSON.stringify(params.input), /moonlit station/);

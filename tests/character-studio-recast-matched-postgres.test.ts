@@ -6,6 +6,8 @@ import { recastSettings } from '../frontend/server/character-studio/recast-reque
 import { readRecastPublicPrice } from '../frontend/server/character-studio/recast-public-price';
 import { POST as estimate } from '../frontend/app/api/tools/character-studio/recast/estimate/route';
 
+process.env.KEYVO_RECAST_FULL_UI = '1'; // Pins the Recast service paths themselves: Keyvo hides Recast (KEYVO_RECAST_FULL_UI).
+
 test('Recast matched take binds exact measured media, product price and one authorized charge', async (t) => {
   const f = await recastHarness(t, { longTake: true });
   const input = {
@@ -47,7 +49,7 @@ test('Recast matched take binds exact measured media, product price and one auth
     const stored = snapshot.canonicalPricing;
     assert.equal(stored.meta.customerProduct, 'character-recast');
     assert.equal(stored.meta.recastEngineId, 'happywan');
-    assert.equal(stored.meta.providerCostMultiplier, 2);
+    assert.equal(stored.meta.providerCostMultiplier, 1.6); // Keyvo 2026-11-13: Recast coefficient is x1.6 (upstream x2)
     assert.equal(stored.meta.ruleId, 'recast-test-policy');
     assert.ok(stored.meta.providerCostExactCents > 0);
     assert.equal((await f.receipts(quote.quoteId)).length, 0);
