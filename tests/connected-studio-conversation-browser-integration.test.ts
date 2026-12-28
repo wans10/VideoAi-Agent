@@ -208,7 +208,7 @@ test('native chat timeline, persistent app themes and mobile chat access ('+brow
         assert.ok(Number.isSafeInteger(revision), 'Expected a numeric timeline revision.');
         const remaining = readBudgetMs - (Date.now() - startedAt);
         assert.ok(remaining > 0, 'Timeline reads exceeded the workspace reload budget.');
-        await expect(page.getByLabel('Film timeline', {exact: true}))
+        await expect(page.getByLabel(copy('Film timeline'), {exact: true}))
           .toHaveAttribute('data-revision', String(revision), {timeout: remaining});
         reloadEvidence.renderedAtMs = Date.now() - startedAt;
         return timeline;

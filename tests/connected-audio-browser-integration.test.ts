@@ -8,6 +8,8 @@ import { STUDIO_FIXTURE_OWNERS } from './helpers/studio-auth-fixture';
 import { STUDIO_PRIVATE_MEDIA_HOST } from './helpers/studio-private-storage-fixture';
 import { insertAudioEnginePrice } from './helpers/audio-price-fixture';
 import { audioTestSignal } from './helpers/audio-test-signal';
+import { isKeyvoAudioVoiceOnly } from '../frontend/config/keyvo-disabled-features';
+import { audioCreationCopy } from '../frontend/app/(core)/(workspace)/app/audio/_lib/audio-creation-copy';
 import type { DisposablePostgres } from './helpers/disposable-postgres';
 
 const owner = STUDIO_FIXTURE_OWNERS[0];
@@ -101,7 +103,7 @@ async function isolateShell(page: Page, origin: string) {
 
 test(
   'Audio in authenticated Next restores Media, auditions an original and reprices the same speaker without submitting',
-  { timeout: 420000 },
+  { timeout: 420000, skip: !isKeyvoAudioVoiceOnly() ? false : 'Keyvo sells voice over only: the fal audio workspace has no page here. The Keyvo page is covered by the next test.' },
   async (t) => {
     const runtime = await startStudioIntegrationRuntime({
       mcp: {},
@@ -393,6 +395,93 @@ test(
     assert.equal(denied.headers().location, undefined);
     assert.deepEqual(errors, []);
     assert.doesNotMatch(runtime.readLogs(), /pricing_rules_query_failed/);
+    assert.equal((await runtime.database.pool.query('SELECT count(*)::int AS n FROM app_jobs')).rows[0].n, 3);
+  },
+);
+
+test(
+  'Keyvo voice over in authenticated Next plays a saved take, quotes a mainland voice and keeps takes private',
+  { timeout: 420000 },
+  async (t) => {
+    const runtime = await startStudioIntegrationRuntime({
+      mcp: {},
+      privateStorage: true,
+      audioQuotesOnly: true,
+      initializeDatabase,
+    });
+    let browser: Awaited<ReturnType<typeof startStudioConnectedBrowserFixture>> | undefined;
+    t.after(async () => {
+      try {
+        await browser?.close();
+      } finally {
+        await runtime.close();
+      }
+    });
+    browser = await startStudioConnectedBrowserFixture({ runtime });
+    const copy = audioCreationCopy('zh');
+    const { page } = await browser.newContext(runtime.auth.createSession(owner, { clientId: 'keyvo-audio-browser' }), {
+      viewport: { width: 390, height: 844 },
+      reducedMotion: 'reduce',
+    });
+    page.setDefaultTimeout(45000);
+    page.setDefaultNavigationTimeout(180000);
+    const takePath = '/api/audio/media/recorded?kind=audio';
+    const errors: string[] = [];
+    let plays = 0;
+    await isolateShell(page, runtime.browserOrigin);
+    page.on('pageerror', (err) => errors.push(err.name));
+    // Quotes reach the real route. Uploads, provider calls and paid submissions are refused.
+    await page.route('**/api/audio/**', async (route) => {
+      const request = route.request();
+      const path = new URL(request.url()).pathname;
+      if (path === '/api/audio/quote') return route.fallback();
+      if (request.method() === 'GET' && request.url() === runtime.browserOrigin + takePath) {
+        const response = await route.fetch({ maxRedirects: 0 });
+        const location = new URL(response.headers().location ?? '/', runtime.browserOrigin);
+        if (response.status() === 307 && location.searchParams.has('X-Amz-Signature')) {
+          plays++;
+          return route.fulfill({ body: audioTestSignal(), contentType: 'audio/wav' });
+        }
+      }
+      errors.push(path);
+      return route.abort();
+    });
+    const [detail] = await Promise.all([
+      page.waitForResponse((r) => new URL(r.url()).pathname === '/api/jobs/recorded', { timeout: 180000 }),
+      page.goto('/app/audio?job=recorded', { waitUntil: 'domcontentloaded' }),
+    ]);
+    assert.equal(detail.status(), 200);
+    const take = page.locator(`aside[aria-label="${copy.listen}"]`);
+    await take.waitFor();
+    assert.equal(plays, 0, 'a saved take loads only when the customer plays it');
+    await take.getByRole('button', { name: copy.listen, exact: true }).click();
+    await page.waitForFunction(() => Array.from(document.querySelectorAll('audio')).some((el) => el.currentTime > 0));
+    assert.ok(plays > 0);
+
+    const prompt = page.locator('#audio-creation-text');
+    const line = '最后一班列车还在站台，跑起来我们就能赶上。';
+    const [response] = await Promise.all([
+      page.waitForResponse((r) => new URL(r.url()).pathname === '/api/audio/quote', { timeout: 60000 }),
+      prompt.fill(line),
+    ]);
+    const quote = await response.json();
+    assert.equal(response.status(), 200, JSON.stringify(quote));
+    const body = response.request().postDataJSON();
+    assert.equal(body.pack, 'voice_only');
+    assert.equal(body.voiceModel, 'minimax', 'a voice take made with a fal model continues with a mainland voice');
+    assert.equal(body.script, line);
+    assert.equal(body.voiceSampleUrl, undefined);
+    assert.ok(quote.pricing.totalCents > 0);
+    const generate = page.locator('button.app-generation-action');
+    await expect(generate).toBeEnabled({ timeout: 15000 });
+    await expect(generate).toContainText((quote.pricing.totalCents / 100).toFixed(2));
+
+    const other = await browser.newContext(
+      runtime.auth.createSession(STUDIO_FIXTURE_OWNERS[1], { clientId: 'keyvo-audio-browser-other' }));
+    const denied = await other.page.request.get(takePath, { maxRedirects: 0 });
+    assert.equal(denied.status(), 404);
+    assert.equal(denied.headers().location, undefined);
+    assert.deepEqual(errors, []);
     assert.equal((await runtime.database.pool.query('SELECT count(*)::int AS n FROM app_jobs')).rows[0].n, 3);
   },
 );

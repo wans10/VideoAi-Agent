@@ -156,6 +156,8 @@ export async function startStudioIntegrationRuntime(options: {
       ...(options.audioQuotesOnly ? {
         NEXT_PUBLIC_PROMPT_ASSISTANCE_PREVIEW: '1', FAL_DIRECT_KEY: 'offline-quote-fixture',
         GOOGLE_VERTEX_PROJECT_ID: 'offline-only', GOOGLE_VERTEX_SERVICE_ACCOUNT_JSON: 'offline-only',
+        // Keyvo opens the audio workspace only when its mainland voice-over provider is configured.
+        MINIMAX_SPEECH_ENABLED: '1', MINIMAX_API_KEY: 'offline-only',
       } : {}),
       ...(options.conversation ? {STUDIO_IMAGE_CONVERSATION_ENABLED: 'true',STUDIO_CONVERSATION_ACTIONS_ENABLED: 'true',STUDIO_CONVERSATION_MEDIA_ENABLED: 'true',STUDIO_CONVERSATION_EDITING_ENABLED: 'true'} : {}),
       ...(options.conversation && options.conversationTrial ? {STUDIO_MILO_TRIAL:'true'} : {}),

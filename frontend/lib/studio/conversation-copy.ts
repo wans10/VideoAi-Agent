@@ -531,7 +531,7 @@ export const conversationZhCopy: Record<string, string> = {
   "For Standard and Max creative direction and planning.": "用于 Standard 和 Max 模式的创意指导与规划。",
   " from your Keyvo balance and enables purchased Milo usage after your free credits. No subscription or automatic refill.": " Keyvo 余额，并在赠送积分用完后启用购买的 Milo 积分。无订阅或自动充值。",
   "Your Milo credits": "你的 Milo 积分",
-  "Monthly included Milo credits remaining": "剩余月度赠送 Milo 积分",
+  "Monthly included Milo credits remaining": "剩余本月赠送 Milo 积分",
   "Purchased Milo credits remaining": "剩余购买 Milo 积分",
   "Milo pack ": "Milo 积分包 ",
   "Milo pack price": "Milo 积分包价格",
