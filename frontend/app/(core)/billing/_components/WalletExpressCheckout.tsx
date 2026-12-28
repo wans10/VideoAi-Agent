@@ -41,6 +41,7 @@ const EXPRESS_CHECKOUT_READY_TIMEOUT_MS = 10_000;
 
 type WalletExpressCheckoutProps = {
   enabled: boolean;
+  explicitlyRequested?: boolean;
   amountCents: number;
   chargeCurrency: string;
   locale: string;
@@ -69,6 +70,7 @@ type WalletExpressCheckoutProps = {
 
 export function WalletExpressCheckout({
   enabled,
+  explicitlyRequested = false,
   amountCents,
   chargeCurrency,
   locale,
@@ -308,7 +310,7 @@ export function WalletExpressCheckout({
           const hasAnyMethod = Boolean(methods && Object.values(methods).some(Boolean));
           setStatus(hasAnyMethod ? 'ready' : 'unavailable');
           setCanRetry(false);
-          setMessage(null);
+          setMessage(!hasAnyMethod && explicitlyRequested ? labelsRef.current.expressUnavailable : null);
           recordCheckoutInteractionEvent({
             amountCents,
             checkoutAttemptId: checkoutSessionResult.checkoutAttemptId,
@@ -557,6 +559,7 @@ export function WalletExpressCheckout({
     };
   }, [
     enabled,
+    explicitlyRequested,
     amountCents,
     analyticsConsentGranted,
     locale,

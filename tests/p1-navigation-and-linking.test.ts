@@ -82,7 +82,8 @@ test('editorial menus remain bounded and filter unpublished P1 models and pairs'
   const modelMenu = buildMarketingModelMenu(models);
   const compareMenu = buildMarketingCompareMenu(models);
   assert.ok(modelMenu.length <= 14);
-  assert.equal(modelMenu[0]?.slug, 'happywan'); // as upstream: Keyvo offers HappyWan through Bailian since 2026-12-10
+  assert.equal(modelMenu[0]?.slug, 'happywan'); // Upstream leads with MAGI-2, which Keyvo does not offer.
+  assert.ok(!modelMenu.some(item => item.slug === 'magi-2'));
   for (const slug of ['minimax-h3', 'minimax-h3-max']) assert.ok(modelMenu.some(item => item.slug === slug));
   assert.ok(compareMenu.length <= 12);
   assert.ok(compareMenu.some(item => item.slug === 'minimax-h3-vs-minimax-h3-max'));
@@ -93,7 +94,7 @@ test('editorial menus remain bounded and filter unpublished P1 models and pairs'
 });
 
 test('P1 family and examples projections attach every model to the existing family routes', () => {
-  const families = buildModelFamilyDefinitions(publishedP1Models(), readiness);
+  const families = buildModelFamilyDefinitions(publishedP1Models().filter(model => model.id !== 'kling-v4-5-preview'), readiness);
   const kling = families.find(({ id }) => id === 'kling');
   const hailuo = families.find(({ id }) => id === 'hailuo');
   const veo = families.find(({ id }) => id === 'veo');

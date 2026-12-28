@@ -161,9 +161,11 @@ test('the real published state exposes every P0 across current and machine disco
     [
       // Keyvo offers HappyWan through Bailian since 2026-12-10, so upstream's HappyWan vs Wan 3 pair returns.
       'happywan-vs-wan-3',
+      'kling-v4-vs-wan-3',
       'kling-v4-vs-wan-3-prime',
       'seedance-2-5-vs-wan-3',
       // Keyvo 2026-11-13: 'wan-2-6-vs-wan-3' left with Wan 2.6 (offline, no mainland route).
+      // Upstream's 'kling-v4-5-preview-vs-wan-3' and 'seedance-2-6-vs-wan-3' involve models Keyvo does not offer.
       'wan-3-vs-wan-3-prime',
     ].sort(),
   );
@@ -352,7 +354,10 @@ test('symmetric comparison publication requires both endpoint flags and a comple
 });
 
 test('LLMS accepts a registry-derived projection and publishes the complete P0 set', () => {
+  // The deployed file: comparison links are reopened for the rest of this suite only.
+  delete process.env.KEYVO_COMPARE_FULL_UI;
   const realProjection = llms.buildLlmsModelDiscoveryProjection();
+  process.env.KEYVO_COMPARE_FULL_UI = '1';
   const realText = llms.buildLlmsText(mcpPublication, realProjection);
   for (const id of VISIBLE_P0_IDS) assert.match(realText, new RegExp(`/models/${id}(?:\\)|$)`));
   for (const id of HIDDEN_P0_IDS) assert.doesNotMatch(realText, new RegExp(`/models/${id}(?:\\)|$)`));

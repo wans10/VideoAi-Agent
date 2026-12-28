@@ -1,4 +1,6 @@
+import { AssistantGuides } from '@/components/marketing/AssistantGuides';
 import { CopyPromptButton } from '@/components/CopyPromptButton';
+import type { McpPublicationState } from '@/lib/mcp-publication';
 import type { AppLocale } from '@/i18n/locales';
 import { MCP_PRODUCTION_RESOURCE_URL } from '@/server/mcp/config';
 import { getMcpManualSections } from '../_lib/mcp-manual-sections';
@@ -11,7 +13,7 @@ const labels = {
   zh: { nav: '本页内容', copy: '复制服务器地址', copied: '已复制' },
 };
 
-export function McpDocsManual({ html, locale }: { html: string; locale: AppLocale }) {
+export function McpDocsManual({ html, locale, publication }: { html: string; locale: AppLocale; publication: McpPublicationState }) {
   const sections = getMcpManualSections(html, locale);
   const copy = labels[locale];
   return (
@@ -26,6 +28,7 @@ export function McpDocsManual({ html, locale }: { html: string; locale: AppLocal
         {sections.map((section, order) => (
           <section id={section.id} key={section.id ?? order} className="mcp-manual-chapter">
             <div className="public-prose prose" dangerouslySetInnerHTML={{ __html: section.html }} />
+            <AssistantGuides source="manual" chapter={section.id} locale={locale} publication={publication} />
             {section.id === 'endpoint' && (
               <CopyPromptButton prompt={MCP_PRODUCTION_RESOURCE_URL} copyLabel={copy.copy} copiedLabel={copy.copied} />
             )}

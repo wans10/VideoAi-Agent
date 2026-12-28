@@ -1,4 +1,6 @@
-import { resolveLocale } from '@/lib/i18n/server';
+import type { AppLocale } from '@/i18n/locales';
+import { ToolDecision } from '@/components/tools/landing/ToolDecision';
+import { CutoutGuideDemo } from './CutoutGuideDemo.client';
 import { ProductionReviewNotes } from '../../production/ProductionReviewNotes';
 import { ToolWorkspacePreview } from '@/components/tools/landing/ToolWorkspacePreview';
 import {
@@ -8,7 +10,6 @@ import {
   FileVideo,
   Film,
   Layers3,
-  Library,
   Palette,
   Scissors,
   UploadCloud,
@@ -18,7 +19,6 @@ import { MarketingHeroImage } from '@/components/marketing/MarketingHeroImage';
 import { ButtonLink } from '@/components/ui/Button';
 import {
   BACKGROUND_REMOVAL_GREEN_SCREEN_EXPORT,
-  BACKGROUND_REMOVAL_HERO_BEFORE_AFTER,
   BACKGROUND_REMOVAL_WORKFLOW_STAGES,
   type BackgroundRemovalLandingContent,
 } from './background-removal-landing-assets';
@@ -35,72 +35,19 @@ function SectionIntro({ eyebrow, title, body, inverted = false }: { eyebrow: str
   );
 }
 
-function HeroVisual({ compact = false, content }: { compact?: boolean; content: BackgroundRemovalLandingContent }) {
-  return (
-    <div className="relative mx-auto w-full max-w-[760px]">
-      <div className="relative overflow-hidden rounded-[8px] border border-white/12 bg-slate-900 shadow-[0_34px_90px_rgba(0,0,0,0.36)]">
-        <div className="relative aspect-[16/10]">
-          <MarketingHeroImage
-            alt={content.meta.imageAlt}
-            imageClassName="object-cover object-center"
-            sizes="(max-width: 1024px) 100vw, 760px"
-            src={BACKGROUND_REMOVAL_HERO_BEFORE_AFTER}
-          />
-          <div className="absolute left-3 top-3 rounded-[8px] border border-white/18 bg-slate-950/70 px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-white backdrop-blur">
-            {content.visualLabels.source}
-          </div>
-          <div className="absolute right-3 top-3 rounded-[8px] border border-brand/35 bg-brand px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-white shadow-card">
-            {content.visualLabels.alpha}
-          </div>
-        </div>
-      </div>
-      {compact ? null : (
-        <div className="-mt-6 ml-auto mr-4 grid max-w-[620px] gap-2 rounded-[8px] border border-slate-950/10 bg-white p-2 shadow-[0_24px_70px_rgba(15,23,42,0.2)] dark:border-white/10 dark:bg-slate-950 sm:grid-cols-3">
-          {content.hero.stats.map((stat, index) => {
-            const icons = [Film, FileVideo, Library];
-            const Icon = icons[index] ?? CheckCircle2;
-            return (
-              <div key={stat.label} className="flex items-center gap-3 rounded-[8px] bg-slate-50 px-3 py-3 dark:bg-white/[0.055]">
-                <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[8px] bg-brand/16 text-brand dark:text-[#ffb4a2]">
-                  <Icon className="h-4 w-4" />
-                </span>
-                <span>
-                  <span className="block text-base font-semibold leading-5 text-text-primary">{stat.value}</span>
-                  <span className="mt-0.5 block text-xs leading-5 text-text-secondary">{stat.label}</span>
-                </span>
-              </div>
-            );
-          })}
-        </div>
-      )}
-    </div>
-  );
-}
-
-function HeroSection({ content }: { content: BackgroundRemovalLandingContent }) {
+function HeroSection({ content, locale = 'en' }: { content: BackgroundRemovalLandingContent; locale?: string }) {
   const assuranceIcons = [FileVideo, CheckCircle2, Layers3];
 
   return (
-    <section className="border-b border-white/10 bg-slate-950 text-white">
-      <div className="container-page grid min-h-[690px] max-w-[1240px] gap-10 py-14 lg:grid-cols-[minmax(0,0.78fr)_minmax(0,1.08fr)] lg:items-center lg:py-16">
-        <div>
-          <h1 className="max-w-2xl text-[42px] font-semibold leading-[0.98] tracking-normal text-white sm:text-6xl lg:text-[70px] lg:leading-[0.96]">
+    <section className="tool-cutout-intro border-b border-white/10 bg-slate-950 text-white">
+      <div className="container-page grid max-w-[1240px] gap-6 py-8 lg:grid-cols-[minmax(0,0.78fr)_minmax(0,1.08fr)] lg:items-center lg:gap-10 lg:py-14">
+        <CutoutGuideDemo locale={locale} primary={content.hero.primaryCta} secondary={content.hero.secondaryCta}>
+          <h1 className="max-w-2xl text-[40px] font-semibold leading-[1.03] tracking-tight text-white sm:text-5xl lg:text-[clamp(44px,4vw,62px)]">
             {content.hero.title}
           </h1>
-          <p className="mt-6 max-w-xl text-base leading-8 text-slate-300 sm:text-lg">{content.hero.body}</p>
-          <div className="mt-7 flex flex-wrap gap-3">
-            <ButtonLink href="/app/tools/background-removal" linkComponent={Link} size="lg" className="!bg-brand !bg-none !text-white hover:!bg-brandHover">
-              {content.hero.primaryCta}
-              <ArrowRight className="h-4 w-4" />
-            </ButtonLink>
-            <ButtonLink href="/tools" linkComponent={Link} size="lg" variant="outline" className="!border-white/18 !bg-white !text-slate-950 hover:!bg-slate-100">
-              {content.hero.secondaryCta}
-            </ButtonLink>
-          </div>
-          <div className="mt-7 lg:hidden">
-            <HeroVisual compact content={content} />
-          </div>
-          <div className="mt-9 grid max-w-xl gap-2 sm:grid-cols-3">
+          <p className="mt-4 max-w-xl text-base leading-7 text-slate-300 sm:text-lg">{content.hero.body}</p>
+        </CutoutGuideDemo>
+        <div className="tool-cutout-trust grid gap-2 sm:grid-cols-3 lg:col-span-2">
             {content.hero.assurances.map((item, index) => {
               const Icon = assuranceIcons[index] ?? CheckCircle2;
               return (
@@ -113,10 +60,6 @@ function HeroSection({ content }: { content: BackgroundRemovalLandingContent }) 
                 </div>
               );
             })}
-          </div>
-        </div>
-        <div className="hidden lg:block">
-          <HeroVisual content={content} />
         </div>
       </div>
     </section>
@@ -127,13 +70,13 @@ function ModelGuideSection({ content }: { content: BackgroundRemovalLandingConte
   const rowIcons = [Scissors, FileVideo, Download];
 
   return (
-    <section className="border-y border-hairline bg-slate-950 py-14 text-white sm:py-16">
+    <section className="tool-cutout-guide border-y border-hairline bg-slate-950 py-14 text-white sm:py-16">
       <div className="container-page grid max-w-[1240px] gap-10">
         <SectionIntro eyebrow={content.modelGuide.eyebrow} title={content.modelGuide.title} body={content.modelGuide.body} inverted />
         <div className="grid gap-3">
           {content.modelGuide.rows.map((row) => (
             <div key={row.model} className="rounded-[8px] border border-white/12 bg-white/[0.045] p-5 shadow-[0_22px_70px_rgba(0,0,0,0.22)]">
-              <div className="grid gap-5 sm:grid-cols-[160px_repeat(3,minmax(0,1fr))]">
+              <div className="tool-output-row grid gap-5 sm:grid-cols-[160px_repeat(3,minmax(0,1fr))]">
                 <div className="min-w-0">
                   <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#ffb4a2]">{content.modelGuide.columns.model}</p>
                   <h3 className="mt-2 text-lg font-semibold text-white">{row.model}</h3>
@@ -281,7 +224,7 @@ function FaqSection({ content }: { content: BackgroundRemovalLandingContent }) {
   );
 }
 
-function FinalCtaSection({ content }: { content: BackgroundRemovalLandingContent }) {
+function FinalCtaSection({ content, locale = 'en' }: { content: BackgroundRemovalLandingContent; locale?: string }) {
   return (
     <section className="border-t border-hairline bg-bg py-14 sm:py-16">
       <div className="container-page max-w-[1240px]">
@@ -292,7 +235,7 @@ function FinalCtaSection({ content }: { content: BackgroundRemovalLandingContent
             <p className="mt-3 max-w-3xl text-sm leading-7 text-slate-200 sm:text-base">{content.finalCta.body}</p>
           </div>
           <div className="flex flex-wrap gap-3 lg:justify-end">
-            <ButtonLink href="/app/tools/background-removal" linkComponent={Link} size="lg" variant="outline" className="!border-brand !bg-brand !text-slate-950 hover:!bg-brandHover">
+            <ButtonLink href={`/app/tools/background-removal?lang=${locale}`} linkComponent={Link} size="lg" variant="outline" className="!border-brand !bg-brand !text-slate-950 hover:!bg-brandHover">
               {content.finalCta.primaryCta}
               <ArrowRight className="h-4 w-4" />
             </ButtonLink>
@@ -306,18 +249,18 @@ function FinalCtaSection({ content }: { content: BackgroundRemovalLandingContent
   );
 }
 
-export async function BackgroundRemovalLandingSections({ content }: { content: BackgroundRemovalLandingContent }) {
-  const locale = await resolveLocale();
+export function BackgroundRemovalLandingSections({ content, locale = 'en' }: { content: BackgroundRemovalLandingContent; locale?: AppLocale }) {
   return (
     <>
-      <HeroSection content={content} />
+      <HeroSection content={content} locale={locale} />
+      <div className="container-page"><ToolDecision locale={locale} id="background-removal" /></div>
       <ProductionReviewNotes locale={locale} kind="separation" />
       <ProductionSection content={content} />
       <WorkflowSection content={content} />
-      <ToolWorkspacePreview tool="background-removal" title={content.hero.badge} body={content.workflow.body} />
+      <ToolWorkspacePreview tool="background-removal" title={content.hero.badge} body={content.workspace} />
       <details className="tool-model-details"><summary>{content.modelGuide.title}<span aria-hidden="true">+</span></summary><ModelGuideSection content={content} /></details>
       <FaqSection content={content} />
-      <FinalCtaSection content={content} />
+      <FinalCtaSection content={content} locale={locale} />
     </>
   );
 }

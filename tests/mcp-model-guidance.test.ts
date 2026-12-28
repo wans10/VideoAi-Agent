@@ -31,11 +31,15 @@ function validEntry() {
 test('guidance exposes exactly the reviewed engine records without pricing data', () => {
   const reviewed = listAgentModelGuidance();
 
-  // Owner allowlist (2026-11-14): MCP/agent guidance is public-tier only. Hidden models (FLUX, GPT Image 2, Grok, LTX,
+  // Owner allowlist (2026-11-14): MCP/agent guidance is public-tier only. Hidden models (FLUX, MAGI-2, Kling 4.5 Preview, Seedance 2.6, GPT Image 2, Grok, LTX,
   // Seedance 2.0 Mini) and admin-tier models (Gemini Omni Flash, GPT Image 2.5/2.6, Nano Banana, Veo) are withheld.
   assert.deepEqual(reviewed.map((entry) => entry.engineId).sort(), [
     'happy-horse-1-1',
+    'happywan',
+    'happywan-prime',
+    'kling-image-v4',
     'kling-o3-pro',
+    'kling-v4',
     'kling-v4-flash',
     'minimax-h3',
     'minimax-h3-max',

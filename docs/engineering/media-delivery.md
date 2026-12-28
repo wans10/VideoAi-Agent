@@ -7,6 +7,8 @@ For authenticated organization, collection, Trash and identity ownership, read
 
 For sharing generated videos or public examples, also read `docs/engineering/video-sharing.md`.
 
+For Academy lesson posters, screenshots, captions and manual playback, see [academy.md](academy.md).
+
 ## Public link previews
 
 Open Graph and Twitter use the same image selected by the route metadata.
@@ -31,6 +33,15 @@ Give changed images a new URL. The legacy screenshot redirects in
 `frontend/next.config.js` keep previously shared image links working. Run
 `tests/social-visual-assets.test.ts` and verify the rendered tags and actual image
 responses in Preview.
+
+The 12 December cinema home edition lives in `frontend/public/og/2026-12-12`.
+The English, French and Spanish JPEGs are signed-out captures of the protected
+cinema build at `8dda389630387fe9746cd795d3c716dd448a8d70`. Use a 960 × 504
+CSS viewport at 1.25 device scale with reduced motion. The first shot of The
+Leap should be visible with both calls to action and without the price strip.
+The cinema hero switch selects this edition with a localized alternative text
+for Open Graph. Turning off that hero restores the November asset and title.
+Keep the November files and their historical redirects intact.
 
 ## Browser video uploads
 
@@ -133,9 +144,21 @@ covers the server-rendered URL selection contract.
 
 ## Comparison detail galleries
 
-Comparison detail pages load optional public `examples-<modelSlug>` playlists through the route-local `compare-gallery-loader.ts`. Legacy playlists use the same completed and playable source filter as the public example detail endpoint before applying the limit. `compare-gallery-data.ts` rechecks exact normalized model identity, public watch access, usable poster and original URLs, deduplication and the three-item limit. Prelaunch models skip media lookup. Missing media leaves the rest of the comparison usable. The historical same-prompt showdown keeps its own configuration.
+The comparison hub prefers reviewed model artwork. For uncovered variants, `compare-hub-examples.ts` selects curated public watch IDs in one `getSeoVideosByIds` batch. Check the original version before adding an ID, especially when a slug spans releases. Only exact normalized engines with eligible public playback and unsigned CDN posters reach the picker and use-case cards. Without a verified match or a working reader the model icon remains available. These illustrations are independent examples, separate from same-prompt evidence.
 
-`CompareGalleryCard.client.tsx` owns card intent and visibility and delegates incidental previews to `useExampleCardPlayback`. Preserve the responsive lazy covers, image quality and fixed geometry. Each card renders a native watch link. Ordinary activation loads the shared `ExampleReader` on demand and suspends the gallery's previews. `CompareGalleryReader.client.tsx` passes the two displayed strips to `useGalleryReader` as a single bounded list, in document order. Previous and Next replace the reader's history entry at the comparison URL. Close, Escape and Back restore the comparison and the shared modal restores focus. Modified clicks follow the standalone watch link.
+The hub’s version and use-case artwork uses lazy responsive images inside fixed-size
+layers. Only the decorative layers defer rendering. Keep the questions, directory
+links and native disclosure in the initial HTML. Keep the opening picker independent
+of these layers. Verify the initial image requests and scroll the rails before
+checking the loaded artwork on narrow and wide screens.
+
+Comparison detail pages load optional public `examples-<modelSlug>` playlists through the route-local `compare-gallery-loader.ts`. Legacy playlists use the same completed and playable source filter as the public example detail endpoint before applying the limit. `compare-gallery-data.ts` rechecks exact normalized model identity, public watch access, usable poster and original URLs, deduplication and a default three-item limit. The comparison loader can select a fourth eligible poster per model from that same result set, preferring the first remaining 9:16 example for the tall crop. Only the first three enter the opening strip and modal. The score section links the fourth poster directly to its watch page, falling back to the second or first eligible example. The lazy framing simulator uses an independent illustration and does not represent a model output or format availability. Prelaunch models skip media lookup. Missing media leaves the rest of the comparison usable. The historical same-prompt showdown keeps its own configuration.
+
+`CompareGalleryCard.client.tsx` owns card intent and visibility and delegates incidental previews to `useExampleCardPlayback`. Preserve the responsive lazy covers, image quality and fixed geometry. Each card renders a native watch link. When both galleries have media, `CompareModelGalleries` renders the two first covers on the server. Only the first left poster gets priority. The two sets of thumbnails keep their original watch anchors. Selecting another thumbnail replaces just its side’s cover. Activating that cover or the selected thumbnail opens the shared `ExampleReader` on demand and suspends the gallery's previews. If either gallery is empty, the text heading, selectors and available clips remain, with single-click reader activation. Signed and protected posters bypass public optimization.
+
+Keep a single comparison H1 in either layout. Model links use localized model routes. The optional same-prompt jump requires an actual case. Keep editorial summaries, decision links, benchmark disclosures and related comparisons in the server HTML.
+
+`CompareGalleryReader.client.tsx` passes the two displayed strips to `useGalleryReader` as a single bounded list, in document order. Previous and Next replace the reader's history entry at the comparison URL. Close, Escape and Back restore the comparison and the shared modal restores focus. Modified clicks follow the standalone watch link.
 
 The comparison reader starts at Original quality with `preload="none"` and reports the comparison play event for the selected model. The comparison URL keeps that event attributable to its original page. It uses the public example detail endpoint for the prompt, settings, sharing and current quotes. Watch routes own canonical resolution and SEO eligibility. Label these clips as independent examples with their original models.
 
@@ -382,9 +405,20 @@ Automatic hero transitions retain the previous decoded frame on a local canvas (
 `ended` event and wraps after the last playable item. Do not add native `loop` or a
 timer: the selected model, price and links must follow the playing source. Automatic
 transitions preserve the sound preference, respect user pause and visibility, and
-load only the next selected source through the shared playback policy. Initial
-mobile/reduced-motion/data-saving playback remains manual; desktop initial playback
-retains visible idle scheduling. Late end events from replaced videos are ignored.
+load only the next selected source through the shared playback policy. Late end
+events from replaced videos are ignored. Desktop starts at visible idle. The
+classic `HeroVideoShowcase` still requires a tap on mobile.
+
+The cinema homepage `HeroPlayer` opts into muted, inline mobile autoplay for its
+single film. Request the mobile MP4 only after window load (or an already complete
+document), a settled critical poster, and a visible player and tab. A tap may start
+earlier. Stream the film and keep the poster until the first `playing` event.
+Reduced motion and Save-Data keep the manual start. A denied
+play request leaves the poster and Play button available until a tap. Reuse the
+same video in the tap handler. Keep the hero text and both action links above the
+film through playback, chapter changes and pause. The remaining image area is
+part of the existing play/pause button. Cover these paths in
+`tests/home-cinema-chapters.test.ts` and `tests/home-cinema-interactions.test.ts`.
 
 The critical homepage poster's authored identity and geometry stay in
 `home-lcp-image.ts`. `pnpm --prefix frontend media:home-posters:prepare` copies those
@@ -436,19 +470,33 @@ Playback hooks stay client-side; encoding, storage and database work stay server
 
 ### Assistant-directed film examples
 
-`McpCreationStories` composes the shared manual `PublicVideoPlayer` for three
-full-duration authored web films on the MCP hub and Codex guide. It preserves
-`preload="none"`, native controls and retry; there is no autoplay or download CTA.
-These below-fold readers opt into `deferPoster`: the same native video stays mounted,
-while its poster is assigned only within 200px of the viewport. Source/poster identity
-and observer cancellation fence stale callbacks. Browsers without IntersectionObserver
-show the poster immediately after hydration; without JavaScript, a native original/poster
-reader replaces the deferred element through `noscript`. Other readers retain their
-existing eager poster. Verify initial poster transfers, first Play and the no-script
-fallback in a real browser; `preload="none"` alone does not defer native posters.
-The [production provenance record](../marketing/mcp-creation-stories.md) separates
-these edited films from raw model outputs and host UI evidence. Their local web
-copies do not alter the automated public rendition catalogue.
+The MCP hub, the Codex guide and the fallback `McpCreationStories` share
+the two cuts of *Follow the Red*. The
+`McpCutPlayer` component keeps a single shared `PublicVideoPlayer` on screen.
+The initial 10-second edit has native controls, manual retry, deferred poster
+and `preload="none"`. Its 8-second alternative loads only on request. Cut
+changes preserve the audio preferences and happen in the user's play gesture.
+An inactive cut never starts or preloads. Without JavaScript, the primary
+edit and its prompt remain available through the native no-script fallback.
+
+Check deferred poster behavior on scroll, native playback, switching edits,
+copying the selected prompt, and the no-script fallback in a real browser.
+The [edit record](../marketing/follow-the-red.md) distinguishes local editing
+in Codex from the original generation and from other clients' capabilities.
+
+The ChatGPT and MCP guides serve the reviewed MP4s from immutable,
+content-addressed public URLs in
+`frontend/components/marketing/mcp/showcase/film-sources.json`. Both versions
+of the Blender comparison use the same timeline. The music video reuses its
+existing Studio source. Keep posters and subtitle tracks on the site.
+The player does not require CORS for the MP4. Loading a track must never
+depend on the headers of a cross-origin range response.
+
+Before changing an edit, verify the SHA-256 digest of the complete public
+file, the leading and trailing byte ranges, playback after seeking, and the
+localized tracks. Check the no-script fallback, both aspect ratios, Back
+and Escape, the shared credit notice and the original FIZZ guide link. No
+private job links, session parameters or unpublished references are used.
 
 ### Demonstration media inside the app
 
@@ -524,6 +572,13 @@ production cold/warm measurements and Safari/iOS playback remain rollout checks.
 
 ## Original, thumbnail and preview are different contracts
 
+For transparent WebM VP9 cutouts, opt into `decodeVp9Alpha` on
+`createUploadVideoThumbnail`. Decode the separate alpha plane with
+libvpx and store a WebP poster through the usual thumbnail destination.
+Keep the original video for the download. Ordinary uploads and solid
+background exports keep the existing JPEG path. See
+`tests/background-removal-poster.test.ts`.
+
 - Keep the durable original URL available for downloads, editing and precise inspection. A presentation optimization must not silently substitute a low-resolution derivative in these actions.
 - Use a thumbnail sized for a grid or reference slot. A missing thumbnail is a repair condition; do not eagerly fetch a large original for every small tile.
 - Angle and Character Builder image pickers request `kind=image` from `/api/media-library/assets` through the shared media-library client. They load 30 items initially and expose a localized load-more control while the response has another cursor page. Upscale uses the same 30-item saved-asset pages and keeps its complementary generated-video jobs request on the initial load; loading another saved-asset page does not refetch those jobs. `LibraryImageThumbnail.client.tsx` displays stored `thumbUrl` directly and lazily, with exact-original fallback for absent or failed thumbnails. It must not proxy private/signed thumbnails through the public image optimizer or replace the original asset passed to selection/generation. `isLibraryImageAsset` supports legacy responses while rejecting explicit video/audio kinds. Both page and modal layouts of `AssetLibraryBrowser` use this reader for stored images and video posters; a poster fallback remains an image and must never load the original video as an image.
@@ -534,7 +589,7 @@ production cold/warm measurements and Safari/iOS playback remain rollout checks.
 - Preserve private/signed URL behavior. Public image optimization does not forward a user's authorization headers; do not strip signatures or publish a private source to make optimization work.
 - `server/owned-media-read-access.ts` grants 300-second server GET access only to exact owner-prefixed objects in configured storage. The storage ownership helper also recognizes existing content-addressed uploads under approved `prefix/by-content/SHA256(userId)[0:32]/` namespaces, including configured staging prefixes. Library copies and image/video thumbnail creation use this reader and persist only durable originals/derivatives and original provenance. Foreign-owner or unowned internal objects fail closed; external provider sources retain their existing URLs. The operator thumbnail backfill may explicitly opt ownerless rows into an unsigned HTTPS GET for the exact `renders/images/anonymous/` legacy prefix, without query strings, credentials or fragments. This never signs anonymous media or opens private storage; account-facing callers do not receive the exception. `tests/owned-media-read-access.test.ts` covers ownership denial, signing failure, actual content-addressed uploads, library promotion and the legacy backfill/Sharp/upload path using network doubles.
 - Private operator imports can use `editorial/drafts/owned-media/by-content/<owner hash>/` for originals and posters. The reader recognizes only this exact subtree and the first 32 lowercase hex characters of SHA-256 for the authenticated owner. Before staging, qualify anonymous denial on the regional storage endpoint and CDN with a disposable probe, then verify the signed read. Store canonical object URLs and issue temporary read grants through the existing library reader.
-- Private native HappyWan and HappyWan Prime jobs use that same owner directory for the original, poster, preview loop and keyframes. Both the Fal completion webhook and its polling recovery require a durable owner-scoped original before completion. `private, no-store` complements the bucket and CDN restrictions on that directory. The job and output records keep canonical URLs. The authenticated workspace, library and other generation readers obtain temporary grants for their exact output roles. An approved public example is a separately published Marketing Media copy. Historical files in an older directory require a bounded repair of their stored references and a separate verification of access to the old URLs.
+- Private native HappyWan, HappyWan Prime and Kling 4.5 Preview jobs use that same owner directory for the original, poster, preview loop and keyframes. Both the Fal completion webhook and its polling recovery require a durable owner-scoped original before completion. `private, no-store` complements the bucket and CDN restrictions on that directory. The job and output records keep canonical URLs. The authenticated workspace, library and other generation readers obtain temporary grants for their exact output roles. An approved public example is a separately published Marketing Media copy. Historical files in an older directory require a bounded repair of their stored references and a separate verification of access to the old URLs.
 - For an active private HappyWan job, a successful Fal callback or result read records a delivery checkpoint in `settings_snapshot.providerVideoCopy`. The accepted request ID is the recovery identity. The checkpoint stores no source URL. The regular poll and interactive readers leave scheduled delivery to `/api/cron/fal-private-video`. Each invocation selects one due job and takes the shared six-minute poll lease before re-reading the exact Fal request. This keeps one slow transfer from delaying ordinary Fal status checks. Missing output and copy failures use the existing retry budget from the first delivery failure. A later valid output can still recover a refunded job without another charge.
 - Private delivery bounds the Fal lookup to 20 seconds, CDN headers to 45 seconds, the body to 120 seconds and an individual storage write to 60 seconds. The logs distinguish headers, body, local validation/remux and storage. Larger or unannounced files stream to disk up to 450 MiB. A failed fast-start remux can use the downloaded original after local MP4 validation. The owner-scoped original is recorded before optional poster, preview and keyframes are prepared. The final update checks that the current Fal request, owner and prior video still match. `tests/happywan-private-fal-delivery-postgres.test.ts` covers the handoff, retry, races and output ordering. `tests/video-faststart.test.ts` covers transport budgets and the real MP4 remux fallback.
 - `server/fal-provider-media-access.ts` extends that reader at the server-only Fal submission boundary with grants bounded to one hour for asynchronous input retrieval. Sign only typed media fields in a transport copy and pass the authenticated owner through all fallback adapters. The exact-owner check includes the existing authenticated `inline` upload namespace, including its content-addressed form; anonymous and foreign inline objects are not granted access. Persist canonical inputs and enqueue summaries, never access grants. The provider diagnostic sanitizer covers synchronous submission and asynchronous webhook/poll logs, including up to three URL encoding layers, because validation bodies may echo input URLs. Local ownership/signing denial must occur before a paid provider call; a failed input download must not be reported as a completed render whose output could not be stored. `tests/fal-provider-media-access.test.ts` exercises the real submission/request-body owner with local signing and provider doubles.
@@ -590,8 +645,20 @@ controls. Focused coverage lives in `video-continuation`,
 
 ### Seedance output artifacts — 14 October 2026
 
-BytePlus completion preserves requested MOV and Seedance 2.5 1080p MP4 originals
-byte-for-byte in durable storage. The MOV path includes Seedance 2.5 Flash, even
+BytePlus completion preserves requested MOV, Seedance 2.5 1080p MP4 and high-resolution
+Seedance 2.6 MP4 originals (1080p and standard 4K) byte-for-byte in durable storage.
+The 2.6 output path also checkpoints source-locked Edit results before completion.
+Only the 2.6 standard 4K browser playback copy is limited to a 1920-pixel long
+edge without upscaling. Its 22 Mbit/s cap leaves headroom for audio and the
+container within the 100 MiB budget for 30 seconds. Original facts, download
+and reference selection preserve the full raster.
+BytePlus records the probed width and height with the facts bound to the stored
+original. Completion and retries project those same dimensions into the library
+so that source reuse and marketing copies do not require a separate probe.
+Edit pricing retains its whole-second tariff class. The private card can show
+approximate source timing. A public copy substitutes the measured duration only
+when the original, owner, audio, dimensions, tariff and probe agree within 100 ms.
+The recreation snapshot and the original charge remain intact. The MOV path includes Seedance 2.5 Flash, even
 without a last-frame request or an Edit workflow. The recorded engine and output
 format select original copying, compatible playback and durable recovery;
 `byteplus-output-recovery-postgres.test.ts` exercises both variants through a
@@ -631,6 +698,8 @@ Coverage: `toolbox-finishing-output`, `toolbox-video-metadata`, `upscale-preflig
 
 ## Playback and Core Web Vitals
 
+The public FIZZ tutorial opts into a leading YouTube player in `PublicEditorialArticleView` by canonical slug and video block ID. The server renders a single fixed-ratio, eager, privacy-enhanced embed with manual playback. The original cover moves to the former video position and loads lazily. Other editorial videos, prompts, and private previews keep their disclosure controls. The published localized artifacts and their digests stay unchanged. See `tests/editorial-fizz-video.test.ts`.
+
 The homepage poster must remain discoverable in server-rendered HTML with its existing responsive source, dimensions and critical priority. Do not make it depend on hydration, a video download or an idle callback. Initial media scheduling and an explicit Play action have different priorities.
 
 The examples routes prioritize only the first visible gallery poster. Other surfaces that use `ExamplesHeroVideo` keep its existing responsive poster priority, without competing gallery hints. Validate scheduling changes with comparable browser measurements; the HTML contract alone does not establish a performance gain.
@@ -663,6 +732,8 @@ Homepage mobile loading remains lazy, and the critical poster and fixed geometry
 Watch pages use Auto by default; prepared sources expose Auto/Original. Comparisons default to Original, including under Save-Data, so judging model fidelity does not silently use a smaller rendition. Auto is offered only for a source present in the active projection. Unknown and signed videos keep their exact URL and have no misleading quality selector. Profile omissions can make Auto and Original resolve to the same URL; changing the label then must not reload or restart playback.
 
 The same-prompt section uses the audited ID pairs in `frontend/config/compare-same-prompt.json`. One public watch-source read retrieves the clips, then the comparison verifies their model IDs and exact prompt fingerprints. A withdrawn clip removes its pair. One verified pair is sufficient. The section follows the scorecard and uses the same manual player with deferred posters. Prompts, recorded settings, source links and direct example anchors are part of the server-rendered page.
+
+`ComparePairPlayer.client.tsx` groups only the two native players for one example. A visitor can start them muted together, pause them or restart from zero. The group aligns the earlier position on startup, without promising frame-accurate sync. The individual controls remain independent. Keep the shared player in charge of each source, poster, playback attempt, visibility pause and quality selection. Verify both requests on first play, no idle transfers and separate controls on mobile and desktop.
 
 `usePublicVideoControls` owns manual play intent, visibility pauses, native/custom events, quality changes and original fallback. It changes only the live video source, synchronously before a requested play, while the original remains in SSR/React props and in separate schema/download/edit data. Quality changes and fallback retain the same native video element, time, mute and volume; a different original remounts it. Guard stale events/promises, seek after metadata, and never resume a manually paused or hidden reader automatically. All manual readers use `preload="none"`.
 
@@ -909,6 +980,16 @@ identity, narrow layouts and modal focus with the real components. Its standalon
 route context and image optimizer redirect are fixtures, not evidence of complete
 production-page performance.
 
+### Watch SEO and AI discovery
+
+Use this checklist for each public example, new model and version update.
+
+1. Watch the public cut. Confirm model and version, duration, sound, aspect ratio and original generation mode against the record. Distinguish the role of the prompt from the reference frames, video and subsequent editing. Never reconstruct a missing prompt or publish an unapproved reference.
+2. In Video SEO, replace working titles. Lead with the model and a concrete visual question, such as a camera move or how two characters exchange lines. Name the scene in a distinct H1. Use the actual film name for VideoObject. Keep the existing canonical slug and approval gates. The title preview uses the same helper as search, Open Graph and Twitter. Eligible pages with a nonempty prompt get a single mention even when the editor omits it.
+3. In the description say what the reader can watch and reuse. In the prompt explanation connect one instruction to a visible moment, state which input controls it and suggest one change to try. Keep it distinct from the introduction. The shared reader shows approved explanations under the original prompt, independently of reference display permissions. Check the original text, copy action, price basis, mobile player, Studio and reference requirements.
+4. Verify the watch URL returns the correct public film, canonical and robots in server HTML. Check the page and video sitemaps, VideoObject, poster, playback URL and gallery links. Include a relevant example in the model gallery and, where useful, a comparison or Milo lesson. Verify the EN, FR and ES link text and localized gallery paths. Use the same unprefixed watch URL across languages. Keep any reviewed ID-to-slug shortcuts in frontend/lib/examples/gallery-watch-path.ts aligned with the live canonical, especially after renames. Review frontend/lib/examples/prompt-films.ts when rotating selections. Remove stale examples from comparisons, Milo and llms.txt if withdrawn. Keep older editions searchable under their actual versions.
+5. Record the release time and URL inventory. Check live rendering immediately, then recent discovery and crawling. Keep Web impressions and clicks, AI citations by source URL, referrals, successful prompt copies and Studio clicks separate. A click does not establish a generation. Revisit as data arrives without delaying the next launch.
+
 ## Adding a public model example or replacing a media file
 
 1. Resolve the canonical model identity through the registry/runtime. Do not edit generated runtime/catalog/roster projections directly.
@@ -945,7 +1026,18 @@ pnpm --prefix frontend run media:public-renditions activate --asset-id=elevator-
 pnpm --prefix frontend run media:public-renditions:check
 ```
 
-Run the lifecycle in order: `prepare`, content review, `publish`, `check --http`, then `activate`. Preparation and publishing process at most five authored assets by default and twenty when explicitly raised. The implementation accepts one square-pixel, unrotated SDR H.264/yuv420p video stream up to 16,384×16,384 and 60 seconds, at constant 24, 25 or 30 fps, with zero or one AAC audio stream. Frame evidence is bounded to 2–3,600 frames. Desktop output is bounded to 1920×1080 at CRF 20; mobile to 1280×720 at CRF 22. Outputs must avoid upscale, preserve aspect ratio, complete frame timeline and cadence, video timing, and AAC packet payload/timing, decode successfully, use faststart, and save at least 15% of original bytes.
+Run the lifecycle in order: `prepare`, content review, `publish`, `check --http`, then `activate`. Preparation and publishing process at most five authored assets by default and twenty when explicitly raised. The implementation accepts one square-pixel, unrotated SDR video stream (H.264/yuv420p or, for originals only, HEVC/yuv420p10le with explicit BT.709 primaries, transfer and matrix). Delivery remains H.264/yuv420p. The original can be up to 16,384×16,384 and 60 seconds, at constant 24, 25 or 30 fps, with zero or one AAC audio stream. Frame evidence is bounded to 2–3,600 frames. Desktop output is bounded to 1920×1080 at CRF 20; mobile to 1280×720 at CRF 22. Outputs must avoid upscale, preserve aspect ratio, complete frame timeline and cadence, video timing, and AAC packet payload/timing, decode successfully, use faststart, and save at least 15% of original bytes.
+
+A source can opt into `public-reel-v1` on mobile via `mobileReelFrames` in
+`public-video-sources.json`. List the zero-based chapter starts, including zero.
+The profile inherits the mobile H.264, CRF, GOP, faststart and AAC settings with a
+960 × 540 ceiling, 1,100 kb/s video cap and 1,100 kbit buffer. FFmpeg forces an
+additional keyframe at each cut. Preparation and publication measure the sync
+frames again, and the offline check compares them with the authored cuts.
+The manifest and projection retain their base `public-demo-v1` format. Each
+derivative's own version determines its immutable path. The current mobile
+file stays active during preparation and HTTP checks. Desktop, other films,
+watch pages, structured data and sitemaps keep their existing sources.
 
 The command checks FFmpeg scale-filter support before using an encoder. Some platform binaries from `@ffmpeg-installer/ffmpeg` are too old for `force_divisible_by`; if the bundled binary is incompatible, the command tries `ffmpeg` on PATH. Install a current FFmpeg with libx264, or explicitly select it with `PUBLIC_VIDEO_FFMPEG_PATH`. An incompatible explicit choice fails instead of silently selecting another binary. Quality CI installs and selects the system FFmpeg for the real encoding fixture. This selection belongs in `frontend/scripts/_lib/public-video-ffmpeg.ts`; it does not change the authored profile settings or already published media, and does not alter server-side generation/thumbnail binaries.
 
@@ -1022,6 +1114,32 @@ Seedream cinematic proofs extend `seedream-editorial-images.json` to exact i2i r
 `src/components/tools/toolbox-art.ts` owns the shared curated illustrations used by `ToolboxScene`, the marketing hub and tool cards. Empty app states keep their Illustration label. Character Builder’s generated fictional portrait and eight-view sheet are illustrations, not recorded app outputs; real workflow demos retain their existing sources and manual playback.
 
 `src/components/tools/landing/tool-workspace-assets.ts` owns versioned WebP captures of the current local tool UI. Capture the actual interface, preserve visible settings, state the locale and visitor/authenticated context, and do not fabricate outputs. Replace captures with new versioned files after UI changes. `ToolWorkspacePreview` preserves intrinsic geometry and lazy loading with a full-size link. Angle keeps its route-local frame; its interactive orbit assets and responsive preparation policy remain separate. New direct WebP captures are bounded below 150 KB; validate loading and production-build performance before rollout, without inferring CWV improvements from byte size alone.
+
+The version 3 captures (23 December 2026) show the actual signed-out English
+workspaces in dark mode on a local production build at 1316 × 820. Reproduce
+from the main element at a 1488 × 888 viewport, after fonts and above-fold
+images finish loading. Preserve controls, guest sign-in actions and example
+labels. The four images are approximately 90 to 104 KB each.
+
+The input thumbnail and orbit texture in Angle share a display URL from
+Next Image for the single bundled guest source. Keep the full source for
+selection. Library and upload paths keep their existing display leases.
+Upscale's public illustration and lens share responsive assets sized for
+twofold magnification. Moving the lens or changing scale requires no new
+image transfer. The linked full-size interface capture remains the exact
+original even when its lazy inline preview is smaller.
+
+### Storyboard and tool illustrations
+
+`public/assets/tools/atelier-v1` holds original illustrations and isolated
+editorial assets for the tool picker, empty states and public guides. They
+are distinct from submitted media, provider examples and job results. The
+public storyboard uses one responsive poster for all six cells. Viewer
+interaction loads the original sheet for the enlarged frames. Its playback
+follows the same cut boundaries as the prompt without mounting a video player.
+The editor shares shot coordinates with the image templates and the selective
+PNG patcher. Verify both the panel boundaries and unchanged pixels using the
+[Storyboard checks](storyboard-workspace.md#verification).
 
 ### Private image references and library previews
 
@@ -1141,6 +1259,16 @@ explicit public DTO and never exposes ownership, raw snapshots or private refere
 Source images use the existing approved-editorial/public-stable-media gate. The
 editorial single-video lookup is bounded to one row. No schema bootstrap belongs
 on this read path.
+
+On a standalone portrait watch page the existing reader container breakpoint
+separates the two presentations. Above 960px of inner width, the film and its
+transport stay together at left while the heading, settings and compact creation
+actions share the right column. Navigation, breadcrumbs and controls reserve
+224px of viewport height. The stage inherits its aspect ratio from the player
+and fullscreen uses a centered control strip. At 960px or less, retain the
+existing stacked layout and its 64dvh sizing rule (52dvh and a 280px width cap
+on phones). These wide-screen adjustments do not apply to the gallery dialog.
+`tests/example-reader-layout-browser.test.ts` covers both sides of the breakpoint.
 
 The reader uses a landscape media/tools layout and a portrait media column with
 tools and comparison offers alongside it. Container queries collapse these into
@@ -1354,6 +1482,16 @@ Unreadable media returns `METADATA_UNVERIFIED` rather than a successful import
 whose Modify quote cannot resolve. `tests/video-upload-completion-metadata.test.ts`
 exercises both routes with real media, including portrait MOV and large payloads.
 
+The completion routes also pass those same measured bytes to
+`video-upload-poster.ts` before recording the library entries. They keep a
+single private poster on the legacy upload and the canonical asset and return
+the selected durable thumbnail with separate read grants. An encoder failure
+keeps the validated video usable. Avoid a second download of a large upload
+just to produce a frame. The immediate picker needs the original, canonical
+ID, thumbnail, measured facts and response-only access fields together.
+`library-picker-upload-dom` covers both image and video selections and retires
+delayed results when the initiating account changes.
+
 Both video inputs use `uploadVideoFile`, including Kling element videos. Files
 above 4 MiB use its existing multipart protocol instead of one oversized function
 request. Each part and finalization recheck the initiating owner. Server limits,
@@ -1441,7 +1579,10 @@ media originals are unchanged.
 Modify, Extend and Reframe sources, plus supported video/audio reference slots in
 Create. `VideoExcerptControl.client.tsx` owns its
 presentation session; both workspace and default composer reference surfaces use
-it. Opening, moving a control and cancelling create no media. Exact numeric ends
+it. Opening, moving a control and cancelling create no media. The dialog keeps
+the latest requested position while the media element is seeking. Flush that
+position on `seeked` so rapid range changes and Play cannot issue overlapping
+seeks during first-frame decoding. Exact numeric ends
 retain measured fractional duration; an unchanged full range is a no-op.
 Returning an excerpt to the legal full original restores its retained canonical
 identity, URL, filename, MIME, size and measured facts without another preparation.
@@ -1649,6 +1790,46 @@ authenticated read/prepare flow and private Range responses on the Git preview;
 local encoder/adapter tests alone are not deployment qualification.
 
 
+### Saved library thumbnails
+
+The library treats empty frame artwork as an absent thumbnail. The shared
+`isPlaceholderThumbnail` and `hasStoredLibraryThumbnail` guards keep browser
+and server decisions aligned. Saved outputs first use a real thumbnail, then
+the exact ready output matching owner, source, kind and supplied IDs. When
+neither provides a poster, `copyRemoteMedia` uses the bytes already being
+saved. A short video may produce no frame at 750 ms, so the extractor also
+tries its first frame. Uploads and prepared excerpts retain their existing
+storage policies. New saved-copy derivatives and thumbnails of owned Angle
+and imported images use the protected owner-hashed storage namespace.
+`prepareOwnedImageThumbnail` accepts only a managed key for that owner and
+bounds reads to 32 MiB and ten seconds. These derivatives use renewable,
+account-scoped display grants. For older ready video outputs with a Fal
+original, a stored, owner-verified poster and an exact job-output reference
+allow renewable reads of owned variants. The provider URL stays unchanged.
+Selection and download use the original.
+
+For older rows, the authenticated library explicitly supplies the media role to
+the owned read helper. Flat keys under `user-assetsthumbs` and `rendersthumbs`
+qualify only as thumbnails. Flat keys under `rendersimages` and `library`
+qualify as image originals. Only an owned, saved video can use
+`library/<owner>/<filename>.mp4` as its original. These historical spellings
+are intentional. Each key must match the configured storage host, exact account
+segment and a single filename of the appropriate type. Query strings, additional path segments, foreign owners and
+role substitutions do not qualify. This limited compatibility keeps a valid
+older thumbnail from failing an entire results page. It does not change general
+storage ownership, upload paths or the behavior of an unauthorized original.
+
+When the completed poster arrives later, `adoptFinalOutputPoster` can replace
+a blank saved poster and the matching legacy mirror in one SQL statement.
+Replayed provisional video callbacks preserve a stored poster only for the
+same original. The browse path performs no storage writes or media extraction.
+For historical repair, first inventory read-only, scope changes to a bounded
+set of owned, active rows, and verify any persisted derivative with an
+authorized read and decode before linking it. Check exact stored snapshots
+and matching originals inside the transaction. Skip changed, foreign,
+deleted, external or ambiguous sources. Never modify job or payment status.
+The image-job projection workflow above remains separate.
+
 ### Prepared private/library image displays
 
 `server/image-renditions.ts`, re-exported by `image-thumbnails.ts`, prepares the
@@ -1776,3 +1957,27 @@ source metadata. Retired effects/manual edits cannot restore a late source.
 private signing, exact public fallback, legacy source ownership, authentication,
 uncached renewal and rejected arbitrary targets. The real workspace DOM test
 checks that completed history and results use this authenticated display route.
+
+### Academy opening screenshots and workspace posters
+
+In the Academy reader, the three-column layout starts at 1041 CSS pixels.
+`LessonText` can preload the first capture from the first two steps in that layout.
+The viewport must be at least 900 px high for step one or 1100 px for step two.
+Leave sources wider than 1920 px lazy. Prioritizing the 3840 px capture on the
+French text-to-video guide delayed its visible video poster in paired testing.
+Keep the link URL identical to the initially selected view and keep the rendered
+images lazy. Narrow layouts put the player before
+the written steps and receive no active preload. Preserve zoom, alternative
+views and the on-demand film. The SSR contract lives in `academy-render.test.ts`.
+At desktop widths the introduction has a content-sized grid row. While the
+steps stream in, spanning rails can otherwise stretch that row and move the
+text. Keep theater mode independent. `academy-reader-browser.test.ts` checks
+the intermediate and complete layouts in Chromium and WebKit.
+
+For the constrained workspace dock, `WorkspacePreviewColumn` owns the responsive
+image sizes alongside the CSS width. The server boot reader and hydrated reader
+share both. At 640 px and wider, the 56.888889 svh calculation and 583.111 px
+cap determine the upper bound. Narrow screens retain 100vw. A tile in a group
+can be smaller. The unconstrained reader keeps its independent size hint and
+signed thumbnails still bypass optimization. Check the actual request at both
+1x and 2x, including the preload, before changing these constraints.

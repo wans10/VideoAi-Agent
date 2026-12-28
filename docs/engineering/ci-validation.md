@@ -29,6 +29,12 @@ observed prolonged dependency downloads on the new image. The shared PostgreSQL
 17/FFmpeg setup and the complete tariff suite remain required; the runner pin does
 not change coverage or the aggregate Quality CI gate.
 
+The integration lane runs `seedance-multimodal-workflow-tariffs-postgres.test.ts`
+on its own before starting the other PostgreSQL and FFmpeg files. This avoids
+CPU contention during the 1,620-cell reconciliation. The original 180-second
+deadline, assertions and suite membership still apply. Either batch failing
+blocks the integration job.
+
 The browser lane runs two independent standard Ubuntu 24.04 jobs, each installing
 Chromium and WebKit so the mobile prompt and Modify navigation regressions run
 against both engines. Each job has a 50-minute total budget. The matrix uses
@@ -225,6 +231,17 @@ and CSS/route output parity checks because custom plugins can be incompatible
 with the worker. See [Next's memory guide](https://nextjs.org/docs/app/guides/memory-usage#webpack-build-worker)
 and the [Next 15.5.25 build source](https://github.com/vercel/next.js/blob/v15.5.25/packages/next/src/build/index.ts).
 
+The production Node compiler uses an in-memory Webpack cache for its single
+worker invocation. This avoids restoring and writing the server module graph.
+Development, client and Edge caches and the next-intl alias stay unchanged.
+On the admin redesign candidate, local cold builds with the same four-core
+settings and 4 GiB Node heap produced the same route manifests and ordered CSS
+hashes, with 1,101 static pages generated. Sampled process-tree RSS peaked at
+5,687 MiB with filesystem caching and 4,326 MiB with the Node-only adjustment.
+These local measurements are not Vercel usage figures. Run
+`tests/production-webpack-cache.test.ts` and compare the full builds before
+changing this boundary.
+
 ## Public SEO
 
 `Public SEO` runs daily at 06:17 UTC and on manual dispatch. After a production
@@ -240,6 +257,26 @@ alternates. Live robots.txt must match the authored public policy after removing
 comments/blank lines. This catches wrong-host policy and deployment drift without
 introducing a second robots policy. A policy update needs its existing robots
 contract tests and a deployed version before the live check can pass.
+
+[Public page dates](../seo/public-dates.md) must pass the offline inventory and
+localized revision checks. The production audit also verifies sitemap coverage,
+chronology, consistency between both video files, original upload dates, visible
+revision labels and page metadata. It compares exact [training permissions](../seo/ai-training-policy.md)
+against live approved watch URLs, checks default gallery pagination and flags
+technical watch aliases across all audited HTML, including links with return
+parameters. Only a live watch page’s VideoObject can establish the mapping from
+a technical identifier to its canonical URL. Error details use the source and
+the published destination instead of the alias. Gallery coverage is counted
+separately and still requires direct links in the gallery HTML.
+
+After the document checks pass, the same responses are traversed from each
+language's homepage. Only same-origin followable anchors to audited pages
+in that locale and the shared watch pages count. An unlinked group cannot
+qualify itself by pointing to itself. For each locale the audit also requires
+a direct link in the main content of a reachable gallery for each published
+watch page. Links in a menu, alternate tags and redirects cannot satisfy this
+requirement. This pass makes no additional requests. Investigate missing
+paths at the owning page before changing any publication or indexing policy.
 
 Limits: three concurrent public GETs, 2,500 pages, 20 sitemaps, an 18-minute audit
 deadline (partial report fails explicitly before the 25-minute job limit), 30-second request

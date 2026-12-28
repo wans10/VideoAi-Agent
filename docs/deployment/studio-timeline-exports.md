@@ -56,6 +56,47 @@ entry point and production database access without claiming any queued export.
 Its expected result is “target export … is not queued” and exit 0. This health
 probe does not prove a completed video; qualify an actual confirmed export too.
 
+## Sound at cuts
+
+The renderer keeps a clip's embedded voice on its own picture. Remotion 4.0.522
+delivers one mixed AAC stream to its MP4 stitcher. Its raw ADTS transport has two
+1,024-sample encoder priming packets at 48 kHz. The worker restores the negative
+timestamps once on that input and caps its final packet at the composition end.
+The video stream, source timecodes, gain, mute and billing stay unchanged.
+When the client excludes audio, the worker renders video only. The composition
+and all its tracks use the same frame for each millisecond cut. The difference
+between consecutive frame numbers determines the visible and audible length.
+For instance two 1.011 s clips at 30 fps fill 30 and 31 frames respectively.
+A subframe sliver with no frame on the output grid creates no sequence.
+
+When upgrading Remotion, check the intermediate format and encoder delay.
+Run the native cut and multitrack render integration tests with the worker's
+binaries. Verify the first 25 ms after each cut, the end of the last word,
+the frame count and audio duration. Do not apply a second offset if the
+renderer starts preserving priming metadata itself.
+
+### Cutover qualified on 2026-12-19
+
+Use `maxvideoai-timeline-export-worker:10` for the sound fix from
+[`c99cf20da`](https://github.com/camgraphe/MaxVideoAi/commit/c99cf20daf599f2a2836c621d337aa5de7599b17)
+with image digest
+`sha256:127a16ad0246c7a05d24b6f4db1c1d024a6f8539884665d146c5414df3ac4d5e`.
+Only the image and source revision differ from revision 9. Both revisions use
+the same task roles, secret references, CPU, memory and networking.
+
+On Fargate, six synthetic shots at 30 fps rendered 182 frames. All twelve
+25 ms audio checks around the five cuts and both ends passed. The silent
+render contained no audio track. The candidate read two private test inputs,
+wrote and removed its own thumbnail, then exited on an unqueued target ID.
+The temporary build permissions and all test objects were removed.
+
+Change only the production `TIMELINE_EXPORT_ECS_TASK_DEFINITION` revision
+through the release procedure below. To roll back, restore revision 9 on the
+same ARN and deploy through the same Git checks. Leave existing exports alone.
+Check the site and API deployment, both MCP endpoints and the Studio export
+status before retrying any request. Never reconfirm a prior export to test a
+rollback.
+
 ## Vercel configuration and activation
 
 Production needs `TIMELINE_EXPORT_ECS_CLUSTER`,

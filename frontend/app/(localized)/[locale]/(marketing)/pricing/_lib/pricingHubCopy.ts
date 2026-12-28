@@ -78,6 +78,7 @@ type PricingHubCopy = {
       legacyDescription: string;
     };
     highlights: {
+      checkInApp: string;
       draftIntent: string;
       detailIntent: string;
       soundIntent: string;
@@ -129,11 +130,12 @@ type PricingHubCopy = {
     };
     audioColumns: {
       mode: string;
-      thirtySeconds: string;
-      sixtySeconds: string;
-      oneTwentySeconds: string;
-      voiceClone: string;
-      links: string;
+      quality: string;
+      eco: string;
+      samePrice: string;
+      unavailable: string;
+      other: string;
+      note: string;
     };
     toolColumns: {
       tool: string;
@@ -167,6 +169,7 @@ type PricingHubCopy = {
     finalExport: string;
   };
   creditsRefunds: {
+    modeLink: string;
     projectBudgetLink: string;
     creditNotes: { title: string; items: Array<{ title: string; body: string }>; links: { termsHref: string; terms: string; refunds: string; support: string; studio: string } };
     title: string;
@@ -261,6 +264,7 @@ const en: PricingHubCopy = {
       legacyDescription: 'Older or budget routes that may still be useful for low-cost tests.',
     },
     highlights: {
+      checkInApp: 'In-app quote',
       draftIntent: 'Try a short idea',
       detailIntent: 'Give the scene more room',
       soundIntent: 'Create a scene with sound',
@@ -312,12 +316,13 @@ const en: PricingHubCopy = {
       links: 'Links',
     },
     audioColumns: {
-      mode: 'Audio mode / provider',
-      thirtySeconds: '30s',
-      sixtySeconds: '60s',
-      oneTwentySeconds: '120s',
-      voiceClone: 'Voice clone / sample support',
-      links: 'Links',
+      mode: 'Example',
+      quality: 'Quality',
+      eco: 'Economy',
+      samePrice: 'Same price',
+      unavailable: 'Unavailable',
+      other: 'Alternative',
+      note: 'Prices for one take. Check the exact price in Audio before generating.',
     },
     toolColumns: {
       tool: 'Tool',
@@ -352,7 +357,7 @@ const en: PricingHubCopy = {
   },
   creditsRefunds: {
     creditNotes: {
-      "title": "Credit validity before you top up",
+      "title": "How long do my credits last?",
       "items": [
         {
           "title": "Purchased media credits",
@@ -364,7 +369,7 @@ const en: PricingHubCopy = {
         },
         {
           "title": "Milo assistance credits",
-          "body": "Milo Standard and Max share 500 included assistance credits per UTC calendar month. Unused included credits do not carry over. Purchased Milo packs accumulate without expiry or automatic refill. Each pack purchase is confirmed and funded from your Keyvo wallet. Media generation has its own separate quote. Milo Lite has no extra assistance fee, subject to request limits and service availability."
+          "body": "Standard and Max share a balance in Create and Studio. Unused included credits expire at the end of each UTC month. Purchased packs carry over. Lite replies use no Milo credits, subject to request limits and availability."
         }
       ],
       "links": {
@@ -375,29 +380,30 @@ const en: PricingHubCopy = {
         "studio": "Studio assistance"
       }
     },
+    modeLink: 'Compare Milo modes and credits →',
     projectBudgetLink: 'Plan your AI video budget',
-    title: 'Credits, live quotes and refunds',
-    intro: 'Pricing tables are preset references. The app remains the source for job-level live quotes before launch.',
+    title: "Credits, live quotes and refunds",
+    intro: "Your wallet pays for videos, images and audio. Milo credits cover help with prompts, planning and edits in Create and Studio.",
     cards: [
       {
         title: 'Pay-as-you-go credits',
-        body: `Use credits without a required subscription. Starter credits begin at ${CUSTOMER_CURRENCY === 'CNY' ? '¥80' : '$10'}, and you can top up when you need more generations.`,
+        body: `Add funds from ${CUSTOMER_CURRENCY === 'CNY' ? '¥80' : '$10'}. Use your balance for individual generations without a subscription.`,
         link: {
           href: '/pay-as-you-go-ai-video-generator',
           label: 'How pay-as-you-go credits work',
         },
       },
       {
-        title: 'Exact price before launch',
-        body: "The app shows the live price for your selected engine, duration, resolution and options before generation, even as a guest. Using Milo in a generator or Studio? Standard and Max share included and purchased assistance credits. Media generation has its own quote. Review both when planning your budget.",
+        title: "Exact price before launch",
+        body: "Choose a model, duration and settings. Check the price as a guest and confirm before you generate.",
       },
       {
-        title: 'Failed generations refunded',
-        body: 'Technically failed generations are recredited to your wallet. This is not an automatic card or bank refund. Completed results consume credits even if they disappoint; a new attempt has a new quote. Payment-refund requests are reviewed under the refund policy.',
+        title: "Wallet credit for technical failures",
+        body: "Technical failures return the amount to your wallet. Completed generations are charged, even if you want another take. Each new take has its own quote.",
       },
       {
-        title: 'Secure checkout',
-        body: 'Payments run through Stripe. Cards, Apple Pay and Google Pay appear when available on your device and browser.',
+        title: "Payment methods",
+        body: "Pay through Stripe by card, Apple Pay or Google Pay where available. We review requests for refunds to your payment method separately.",
       },
     ],
   },
@@ -482,6 +488,7 @@ const fr: PricingHubCopy = {
       legacyDescription: 'Routes plus anciennes ou budget, encore utiles pour des tests à faible coût.',
     },
     highlights: {
+      checkInApp: 'Devis dans l’app',
       draftIntent: 'Tester une idée courte',
       detailIntent: 'Développer une scène',
       soundIntent: 'Créer une scène avec du son',
@@ -533,12 +540,13 @@ const fr: PricingHubCopy = {
       links: 'Liens',
     },
     audioColumns: {
-      mode: 'Mode audio / provider',
-      thirtySeconds: '30 s',
-      sixtySeconds: '60 s',
-      oneTwentySeconds: '120 s',
-      voiceClone: 'Clone voix / échantillon',
-      links: 'Liens',
+      mode: 'Exemple',
+      quality: 'Qualité',
+      eco: 'Éco',
+      samePrice: 'Même prix',
+      unavailable: 'Indisponible',
+      other: 'Alternative',
+      note: 'Prix pour une prise. Vérifiez le montant exact dans Audio avant de générer.',
     },
     toolColumns: {
       tool: 'Outil',
@@ -573,7 +581,7 @@ const fr: PricingHubCopy = {
   },
   creditsRefunds: {
     creditNotes: {
-      "title": "Validité des crédits avant de recharger",
+      "title": "Combien de temps mes crédits restent-ils valables ?",
       "items": [
         {
           "title": "Crédits média achetés",
@@ -585,7 +593,7 @@ const fr: PricingHubCopy = {
         },
         {
           "title": "Crédits d’assistance Milo",
-          "body": "Milo Standard et Max partagent 500 crédits d’assistance inclus par mois civil UTC. Les crédits inclus non utilisés ne sont pas reportés. Les packs Milo achetés se cumulent sans expiration ni recharge automatique. Chaque achat de pack est confirmé et financé depuis votre portefeuille Keyvo. La génération média a son propre devis distinct. Milo Lite n’entraîne pas de frais d’assistance supplémentaires, sous réserve des limites de requête et de la disponibilité du service."
+          "body": "Standard et Max partagent un solde dans Create et Studio. Les crédits inclus non utilisés expirent à la fin de chaque mois UTC. Les packs achetés se cumulent. Lite ne consomme aucun crédit Milo, dans les limites d’usage et de disponibilité."
         }
       ],
       "links": {
@@ -596,29 +604,30 @@ const fr: PricingHubCopy = {
         "studio": "Assistance Studio"
       }
     },
+    modeLink: 'Comparer les modes et les crédits Milo →',
     projectBudgetLink: 'Prévoir le budget d’un projet vidéo IA',
-    title: 'Crédits, devis live et remboursements',
-    intro: 'Les tableaux sont des références par scénario. L’app reste la source du devis exact par job avant lancement.',
+    title: "Crédits, devis et remboursements",
+    intro: "Votre portefeuille règle les vidéos, les images et le son. Les crédits Milo couvrent l’aide au prompt, au scénario et au montage dans Create et Studio.",
     cards: [
       {
         title: 'Crédits à l’usage',
-        body: `Utilisez des crédits sans abonnement obligatoire. Les crédits de démarrage commencent à ${CUSTOMER_CURRENCY === 'CNY' ? '80 CNY' : '10 $'}, et vous rechargez quand vous avez besoin de générer.`,
+        body: `Alimentez votre portefeuille à partir de ${CUSTOMER_CURRENCY === 'CNY' ? '80 CNY' : '10 $'}. Vous payez chaque génération à l’usage, sans abonnement.`,
         link: {
           href: '/pay-as-you-go-ai-video-generator',
           label: 'Comprendre les crédits à l’usage',
         },
       },
       {
-        title: 'Prix exact avant lancement',
-        body: "L’app affiche le prix live selon le moteur, la durée, la résolution et les options sélectionnés avant génération, même en invité. Vous utilisez Milo dans un générateur ou dans Studio ? Standard et Max partagent les crédits d’assistance inclus et achetés. La génération média dispose de son propre devis. Tenez compte des deux dans votre budget.",
+        title: "Prix exact avant lancement",
+        body: "Choisissez le modèle, la durée et les options. Consultez le devis même sans compte, puis confirmez avant de générer.",
       },
       {
-        title: 'Échecs remboursés',
-        body: 'Les générations en échec technique sont recréditées au portefeuille. Ce n’est pas un remboursement automatique sur carte ou compte bancaire. Un résultat terminé consomme des crédits même s’il déçoit ; un nouvel essai a un nouveau devis. Les demandes de remboursement du paiement sont examinées selon la politique de remboursement.',
+        title: "Portefeuille recrédité en cas d’échec technique",
+        body: "En cas d’échec technique, la somme revient dans votre portefeuille. Une génération terminée reste facturée. Chaque nouvel essai a son propre devis.",
       },
       {
-        title: 'Paiement sécurisé',
-        body: 'Les paiements passent par Stripe. Carte bancaire, Apple Pay et Google Pay s’affichent lorsqu’ils sont disponibles sur votre appareil et votre navigateur.',
+        title: "Moyens de paiement",
+        body: "Payez par carte, Apple Pay ou Google Pay via Stripe, selon les moyens disponibles. Les demandes de remboursement sur le moyen de paiement sont examinées séparément.",
       },
     ],
   },
@@ -700,9 +709,10 @@ const es: PricingHubCopy = {
       recommendedTitle: 'Motores de video recomendados',
       recommendedDescription: 'Rutas de generación actual recomendadas para nuevas generaciones.',
       legacyTitle: 'Rutas de generación anterior y budget',
-      legacyDescription: 'Rutas antiguas o budget que aún pueden servir para pruebas de bajo coste.',
+      legacyDescription: 'Rutas antiguas o budget que aún pueden servir para pruebas de bajo costo.',
     },
     highlights: {
+      checkInApp: 'Precio en la app',
       draftIntent: 'Probar una idea corta',
       detailIntent: 'Dar más espacio a la escena',
       soundIntent: 'Crear una escena con sonido',
@@ -743,8 +753,8 @@ const es: PricingHubCopy = {
     audioTitle: 'Precios de audio',
     toolTitle: 'Precios de herramientas de prep y upscale',
     characterImageNote: 'Los precios de Character Studio son por imagen generada: personaje, nuevo look o ficha. Una ficha cuenta como una imagen, independientemente del número de vistas. Elige una salida 1K, 2K o 4K.',
-    recastPricingNote: 'El precio depende de la resolución, los segundos del fragmento de vídeo de origen y los segundos generados. Sin vídeo de origen, solo cuentan los segundos generados. Revisa el presupuesto exacto antes de generar.',
-    recastExample: (output, source) => source ? `${output} s generados + ${source} s de origen` : `${output} s generados · sin vídeo de origen`,
+    recastPricingNote: 'El precio depende de la resolución, los segundos del fragmento de video de origen y los segundos generados. Sin video de origen, solo cuentan los segundos generados. Revisa el presupuesto exacto antes de generar.',
+    recastExample: (output, source) => source ? `${output} s generados + ${source} s de origen` : `${output} s generados · sin video de origen`,
     imageColumns: {
       engine: 'Motor de imagen',
       standard: '1 imagen estándar',
@@ -754,12 +764,13 @@ const es: PricingHubCopy = {
       links: 'Enlaces',
     },
     audioColumns: {
-      mode: 'Modo audio / proveedor',
-      thirtySeconds: '30 s',
-      sixtySeconds: '60 s',
-      oneTwentySeconds: '120 s',
-      voiceClone: 'Clon voz / muestra',
-      links: 'Enlaces',
+      mode: 'Ejemplo',
+      quality: 'Calidad',
+      eco: 'Ahorro',
+      samePrice: 'Mismo precio',
+      unavailable: 'No disponible',
+      other: 'Alternativa',
+      note: 'Precio por toma. Comprueba el importe exacto en Audio antes de generar.',
     },
     toolColumns: {
       tool: 'Herramienta',
@@ -794,11 +805,11 @@ const es: PricingHubCopy = {
   },
   creditsRefunds: {
     creditNotes: {
-      "title": "Validez de los créditos antes de recargar",
+      "title": "¿Cuándo caducan mis créditos?",
       "items": [
         {
           "title": "Créditos de medios comprados",
-          "body": "Los créditos de medios comprados y no usados permanecen en tu monedero entre proyectos, sin suscripción obligatoria. Nuestras condiciones actuales no especifican un plazo de caducidad ni de inactividad para este saldo. Contacta con soporte antes de comprar si necesitas confirmar un periodo de validez."
+          "body": "Los créditos de medios comprados y no usados permanecen en tu billetera entre proyectos, sin suscripción obligatoria. Nuestras condiciones actuales no especifican un plazo de caducidad ni de inactividad para este saldo. Contacta con soporte antes de comprar si necesitas confirmar un periodo de validez."
         },
         {
           "title": "Créditos promocionales, de bonificación y gratuitos",
@@ -806,40 +817,41 @@ const es: PricingHubCopy = {
         },
         {
           "title": "Créditos de asistencia de Milo",
-          "body": "Milo Standard y Max comparten 500 créditos de asistencia incluidos por mes natural UTC. Los créditos incluidos no usados no se acumulan. Los paquetes Milo comprados se acumulan sin caducidad ni recarga automática. Cada compra de paquete se confirma y se financia desde tu monedero Keyvo. La generación de medios tiene su propia cotización. Milo Lite no tiene coste adicional de asistencia, sujeto a límites de solicitudes y disponibilidad del servicio."
+          "body": "Standard y Max comparten un saldo en Create y Studio. Los créditos incluidos sin usar caducan al final de cada mes UTC. Los paquetes comprados se acumulan. Lite no consume créditos de Milo, sujeto a límites de uso y disponibilidad."
         }
       ],
       "links": {
         "termsHref": "/es/legal/terms#wallet-credits",
-        "terms": "Condiciones del monedero",
+        "terms": "Condiciones de la billetera",
         "refunds": "Política y solicitud de reembolso (inglés)",
         "support": "Consultar la validez con soporte",
         "studio": "Asistencia de Studio"
       }
     },
-    projectBudgetLink: 'Planificar el presupuesto de un vídeo con IA',
-    title: 'Créditos, precios vivos y reembolsos',
-    intro: 'Las tablas son referencias por escenario. La app sigue siendo la fuente del precio exacto por job antes de lanzar.',
+    modeLink: 'Comparar modos y créditos de Milo →',
+    projectBudgetLink: 'Planificar el presupuesto de un video con IA',
+    title: "Créditos, presupuestos y reembolsos",
+    intro: "Tu billetera cubre los videos, las imágenes y el audio. Los créditos de Milo cubren la ayuda con prompts, guiones y montaje en Create y Studio.",
     cards: [
       {
-        title: 'Créditos de pago por uso',
-        body: `Usa créditos sin suscripción obligatoria. Los créditos iniciales empiezan en ${CUSTOMER_CURRENCY === 'CNY' ? '80 CNY' : '$10'} y puedes recargar cuando necesites más generaciones.`,
+        title: 'Billetera',
+        body: `Añade saldo desde ${CUSTOMER_CURRENCY === 'CNY' ? '80 CNY' : '10 $'}. Paga por cada generación sin suscripción.`,
         link: {
           href: '/pay-as-you-go-ai-video-generator',
           label: 'Cómo funcionan los créditos por uso',
         },
       },
       {
-        title: 'Precio exacto antes de lanzar',
-        body: "La app muestra el precio vivo según el motor, la duración, la resolución y las opciones antes de generar, incluso como invitado. ¿Usas Milo en un generador o en Studio? Standard y Max comparten los créditos de asistencia incluidos y comprados. La generación de medios tiene su propia cotización. Ten en cuenta ambos al planificar tu presupuesto.",
+        title: "Presupuesto exacto",
+        body: "Elige el modelo, la duración y los ajustes. Consulta el precio incluso sin una cuenta y confirma antes de generar.",
       },
       {
-        title: 'Fallos reembolsados',
-        body: 'Las generaciones con un fallo técnico se abonan de nuevo al monedero. No es un reembolso automático a la tarjeta o cuenta bancaria. Un resultado completado consume créditos aunque decepcione; un nuevo intento tiene una nueva cotización. Las solicitudes de reembolso del pago se revisan según la política de reembolsos.',
+        title: "Saldo devuelto por fallos técnicos",
+        body: "Si hay un fallo técnico, recuperas el monto en tu billetera. Se cobran las generaciones completadas. Cada nuevo intento tiene su propio presupuesto.",
       },
       {
-        title: 'Pago seguro',
-        body: 'Los pagos se procesan con Stripe. Tarjeta, Apple Pay y Google Pay aparecen cuando están disponibles en tu dispositivo y navegador.',
+        title: "Métodos de pago",
+        body: "Paga con tarjeta, Apple Pay o Google Pay a través de Stripe según disponibilidad. Las solicitudes de reembolso al método de pago se revisan por separado.",
       },
     ],
   },
@@ -930,6 +942,7 @@ const zh: PricingHubCopy = {
       legacyDescription: '适合低成本测试的较早版本或经济型方案。',
     },
     highlights: {
+      checkInApp: '应用内报价',
       draftIntent: '试做一个短创意',
       detailIntent: '为场景加入更多细节',
       soundIntent: '创建带声音的场景',
@@ -981,12 +994,13 @@ const zh: PricingHubCopy = {
       links: '链接',
     },
     audioColumns: {
-      mode: '音频模式 / 供应商',
-      thirtySeconds: '30 秒',
-      sixtySeconds: '60 秒',
-      oneTwentySeconds: '120 秒',
-      voiceClone: '音色克隆 / 样本',
-      links: '链接',
+      mode: '示例',
+      quality: '高质量',
+      eco: '经济',
+      samePrice: '价格相同',
+      unavailable: '暂不可用',
+      other: '备选方案',
+      note: '以上为单次生成价格。生成前请在音频工作台核对准确价格。',
     },
     toolColumns: {
       tool: '工具',
@@ -1020,6 +1034,7 @@ const zh: PricingHubCopy = {
     finalExport: '最终导出',
   },
   creditsRefunds: {
+    modeLink: '对比 Milo 模式与积分 →',
     projectBudgetLink: '规划 AI 视频项目预算',
     creditNotes: {
       title: '充值前的积分有效期',

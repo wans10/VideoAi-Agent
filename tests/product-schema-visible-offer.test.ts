@@ -41,7 +41,9 @@ test('visible offer and Product consume the same price and selected scenario for
     assert.equal(offer.amountCents, currentTotalCents * (CNY_BUILD ? 8 : 1), row.id);
     assert.equal(resolveModelOfferAmountCents(engine, engine.engine), currentTotalCents * (CNY_BUILD ? 8 : 1), row.id);
     assert.equal(offer.scenario.mode, row.mode, row.id);
-    assert.equal(offer.scenario.resolution, row.resolution, row.id);
+    // The historical 720p engine default is not selectable on Kling 2.5's locked text-to-video route.
+    const expectedResolution = engine.id === 'kling-2-5-turbo' ? '1080p' : row.resolution;
+    assert.equal(offer.scenario.resolution, expectedResolution, row.id);
     if (row.mode === 't2v') {
       assert.equal(offer.scenario.durationSeconds, row.durationSec, row.id);
       assert.equal(offer.scenario.audio, row.audio, row.id);
@@ -76,7 +78,7 @@ test('examples name their real options without pretending to be the lowest price
   for (const [locale, expected] of [
     ['en', 'Generation example: 10 s · 2K · Text to video · Audio included'],
     ['fr', 'Exemple de génération: 10 s · 2K · Texte vers vidéo · Audio inclus'],
-    ['es', 'Ejemplo de generación: 10 s · 2K · Texto a vídeo · Audio incluido'],
+    ['es', 'Ejemplo de generación: 10 s · 2K · Texto a video · Audio incluido'],
   ] as const) assert.equal(formatModelPublicOffer(offer, locale).name, expected);
   const luma = engines.find((entry) => entry.id === 'luma-ray-3-2')!;
   const lumaOffer = resolveModelPublicOffer(luma, luma.engine)!;

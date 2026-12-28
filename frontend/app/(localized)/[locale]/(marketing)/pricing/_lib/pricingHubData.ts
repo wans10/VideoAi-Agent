@@ -195,6 +195,8 @@ export type VideoPricingHighlight = {
   value: string;
   href?: string;
   featured?: { engineName: string; price: string; intent: string };
+  /** Static description only. No engine, amount or row can be inferred from it. */
+  unquotedScenario?: { intent: string; settings: string; status: string };
 };
 
 export type VideoPricingMatrixData = {
@@ -244,17 +246,17 @@ export type ToolPricingRow = {
   links: PricingHubLink[];
 };
 
-export type OtherSurfacePricingData = {
+export type OtherSurfacePricingData<AudioRow = AudioPricingRow> = {
   imageRows: ImagePricingRow[];
-  audioRows: AudioPricingRow[];
+  audioRows: AudioRow[];
   toolRows: ToolPricingRow[];
   recastExamples?: Array<{ outputSeconds: number; sourceSeconds: number; price720: string; price1080: string }>;
 };
 
-export type PricingHubData = {
+export type PricingHubData<AudioRow = AudioPricingRow> = {
   video: VideoPricingMatrixData;
   popularChecks: PopularPriceCheckRow[];
-  otherSurfaces: OtherSurfacePricingData;
+  otherSurfaces: OtherSurfacePricingData<AudioRow>;
 };
 
 type AudioRateMode = 'default' | 'audio_off';
@@ -396,6 +398,8 @@ function chooseEntryDuration(entry: FalEngineEntry, mode?: Mode) {
 
 function chooseEntryResolution(engine: EngineCaps) {
   const resolutions = engine.resolutions.map(String);
+  // Show the lower-priced Preview alongside the existing 1080p presets.
+  if (engine.id === 'kling-v4-5-preview' && resolutions.includes('480p')) return '480p';
   const preferred = ['720p', '768p', '1080p', '480p', '540p', '512p', '4k'];
   const normalized = new Map(resolutions.map((resolution) => [resolution.toLowerCase(), resolution]));
   const exactPreferred = preferred.map((resolution) => normalized.get(resolution)).find(Boolean);
@@ -800,9 +804,19 @@ export function buildVideoHighlights(rows: VideoPricingRow[], locale: AppLocale)
     '4k-route'
   );
   const currentGenCount = eligibleRows.length;
+  const unquoted = (id: VideoPricePresetId, intent: string) => {
+    const preset = VIDEO_PRICE_PRESETS.find(item => item.id === id);
+    if (!preset?.durationSec) return undefined;
+    return {
+      intent,
+      settings: `${preset.durationSec} s · ${preset.resolution}${preset.audio ? ' + audio' : ''}`,
+      status: copy.video.highlights.checkInApp,
+    };
+  };
   return [
     {
       label: copy.video.highlights.bestDraft,
+      unquotedScenario: bestDraft ? undefined : unquoted('5s-720p', copy.video.highlights.draftIntent),
       featured: bestDraft?.quote.display ? { engineName: bestDraft.row.engineName, price: bestDraft.quote.display, intent: copy.video.highlights.draftIntent } : undefined,
       value: bestDraft ? `${bestDraft.row.engineName} · ${bestDraft.quote.display}` : copy.liveQuote,
       href: bestDraft ? `#${bestDraft.row.anchorId}` : undefined,
@@ -814,12 +828,14 @@ export function buildVideoHighlights(rows: VideoPricingRow[], locale: AppLocale)
     },
     {
       label: copy.video.highlights.cheapest10s,
+      unquotedScenario: cheapest10s ? undefined : unquoted('10s-1080p', copy.video.highlights.detailIntent),
       featured: cheapest10s?.quote.display ? { engineName: cheapest10s.row.engineName, price: cheapest10s.quote.display, intent: copy.video.highlights.detailIntent } : undefined,
       value: cheapest10s ? `${cheapest10s.row.engineName} · ${cheapest10s.quote.display}` : copy.liveQuote,
       href: cheapest10s ? `#${cheapest10s.row.anchorId}` : undefined,
     },
     {
       label: copy.video.highlights.cheapestAudio,
+      unquotedScenario: cheapestAudio ? undefined : unquoted('10s-1080p-audio', copy.video.highlights.soundIntent),
       featured: cheapestAudio?.quote.display ? { engineName: cheapestAudio.row.engineName, price: cheapestAudio.quote.display, intent: copy.video.highlights.soundIntent } : undefined,
       value: cheapestAudio ? `${cheapestAudio.row.engineName} · ${cheapestAudio.quote.display}` : copy.liveQuote,
       href: cheapestAudio ? `#${cheapestAudio.row.anchorId}` : undefined,
@@ -1253,7 +1269,7 @@ export function buildPopularChecks(
   locale: AppLocale,
   videoRows: VideoPricingRow[],
   imageRows: ImagePricingRow[],
-  audioRows: AudioPricingRow[],
+  voiceExample: { mode: string; price: string } | undefined,
   toolRows: ToolPricingRow[]
 ): PopularPriceCheckRow[] {
   const copy = getPricingHubCopy(locale);
@@ -1264,7 +1280,6 @@ export function buildPopularChecks(
   const video1080 = rowFor('10s-1080p');
   const audio1080 = rowFor('10s-1080p-audio');
   const imageRow = imageRows[0];
-  const voiceRow = audioRows.find((row) => row.id === 'audio-voice-only');
   const upscaleRow = toolRows.find((row) => row.id === 'video-upscale');
   const rows: PopularPriceCheckRow[] = [
     {
@@ -1308,8 +1323,8 @@ export function buildPopularChecks(
     {
       id: '30s-voice-over',
       priceCheck: copy.popularChecks.rows.voiceOver,
-      engine: voiceRow?.mode ?? copy.audioModes.voiceOnly,
-      price: voiceRow?.thirtySeconds ?? audioPrice(locale, 'voice_only', 30),
+      engine: voiceExample?.mode ?? copy.audioModes.voiceOnly,
+      price: voiceExample?.price ?? copy.liveQuote,
       link: { label: copy.links.audioPricing, href: buildPricingAnchorHref(locale, 'audio-pricing') },
     },
     {
@@ -1328,6 +1343,7 @@ export function buildPricingHubData(locale: AppLocale): PricingHubData {
   const videoRows = buildVideoPricingRows(locale);
   const imageRows = buildImagePricingRows(locale);
   const audioRows = buildAudioPricingRows(locale);
+  const voice = audioRows.find(row => row.id === 'audio-voice-only');
   const toolRows = buildToolPricingRows(locale);
 
   return {
@@ -1336,7 +1352,7 @@ export function buildPricingHubData(locale: AppLocale): PricingHubData {
       rows: videoRows,
       highlights: buildVideoHighlights(videoRows, locale),
     },
-    popularChecks: buildPopularChecks(locale, videoRows, imageRows, audioRows, toolRows),
+    popularChecks: buildPopularChecks(locale, videoRows, imageRows, voice && { mode: voice.mode, price: voice.thirtySeconds }, toolRows),
     otherSurfaces: {
       imageRows,
       audioRows,

@@ -1,4 +1,5 @@
-import { isKlingV4FalQueueEngineId } from '@/lib/kling-v4-family';
+import { isKlingV4SubjectEngineId } from '@/lib/kling-v4-family';
+import { videoPreviewTiers } from '@/lib/video-resolution-height';
 import { isHappyWanEngineId } from '@/lib/happywan';
 import { verifyHappyWanReferenceFacts, type HappyWanMediaInspection } from '@/server/agent-api/happywan-reference-facts';
 import { isFluxLtxSourceOperation } from '@/lib/flux-ltx-operations';
@@ -236,7 +237,7 @@ export async function validateStudioMediaRequest(actor: StudioGenerationActor, a
       throw new StudioPreparationInputError('PARAMETER_INVALID','Preserve the exact model, mode, duration and ordered shots from the client revision.');
     if (mode==='ref2v' && !selections.length)
       throw new AgentApiError('REFERENCE_REQUIRED','Reference-to-video requires attached or ready project reference media.');
-    if (selections.length > (isKlingV4FalQueueEngineId(action.modelId)?50:STUDIO_CONVERSATION_MAX_ATTACHMENTS))
+    if (selections.length > (isKlingV4SubjectEngineId(action.modelId)?50:STUDIO_CONVERSATION_MAX_ATTACHMENTS))
       throw new StudioPreparationInputError('REFERENCE_INVALID','Too many selected references for this Studio model.');
     const catalog = await factories.video(actor, {enabled}).catalog();
     let candidate = catalog.find(entry => entry.surface === 'video' && entry.engine.id === (action.modelId ?? 'wan-3'));
@@ -248,6 +249,9 @@ export async function validateStudioMediaRequest(actor: StudioGenerationActor, a
     }
     if (!candidate.publicModes.includes(mode) || !candidate.modeCaps[mode])
       throw new AgentApiError('MODE_UNSUPPORTED', 'The selected video model does not support this Studio mode.');
+    if (candidate.engine.id === 'kling-v4-5-preview' && mode === 'i2v' && action.aspectRatio != null) {
+      throw new StudioPreparationInputError('PARAMETER_INVALID', 'The first image sets the framing. Leave aspectRatio empty.');
+    }
     if(operation==='flux-draft-enhance') {
       if(selections.length!==1||selections[0].role!=='source')throw new AgentApiError('REFERENCE_REQUIRED','Select one attached or ready native Draft output.');
       const selected=selections[0].ref;await requireStudioMediaSource(actor,selected,input,dependencies);
@@ -279,18 +283,33 @@ export async function validateStudioMediaRequest(actor: StudioGenerationActor, a
       } };
     }
     const legacy = !action.modelId && action.settings == null;
+    const defaults = videoDefaults(candidate, mode, action.aspectRatio, legacy);
+    // A named model can be quoted directly without a comparison. Only choose a starting
+    // tier for a new clip. Keep explicit choices, renewed quotes and source-based work intact.
+    const previewTiers = action.modelId && !operation && !revision && !shotPlan && !input.renewedFromRequestId
+      && settings.resolution === undefined && !settings.draft && !settings.finalResolution
+      ? videoPreviewTiers(mode, projectAgentModelModeDetails(candidate,mode,false).resolutions, defaults.resolution) : [];
     const orderedRole=orderedGenerationReferenceRole(mode,candidate.engine.id,candidate.engine.id==='minimax-h3-max'&&typeof settings.referenceOrder==='string');
     // Validate model/parameters/roles before resolving images or promoting job outputs.
     let derivedSettings:Record<string,number>={};
     const build = (assetIds: string[],correctable=false,resolvedReferences?:ResolvedReference[]) => {try {return canonicalPreparation(() => {
-      const request = normalizeGenerationRequest({schemaVersion: 1, surface: 'video', engineId: candidate.engine.id, mode, prompt: action.prompt, ...(operation ? { operation: operation } : {}), ...(action.elements ? {elements:action.elements}:{}),
-        settings: {...videoDefaults(candidate, mode, action.aspectRatio, legacy),...derivedSettings,
-          ...(shotPlan ? {multiPrompt:shotPlan,durationSec:shotPlan.reduce((total,shot)=>total+shot.durationSec,0)} : {}), ...settings},
-        ...(action.subjects == null ? {} : {subjects:action.subjects}),
-        references: selections.map((selection, index) => ({kind: 'asset', assetId: assetIds[index], role: selection.role,
-          ...(selection.role!==orderedRole || selection.slot == null ? {} : {slot: selection.slot})})), outputCount: 1});
-      validateCanonicalGenerationCapabilities(request, candidate,{resolvedReferences});
-      return request as CanonicalGenerationRequest & {surface: 'video'};
+      const prepare = (resolution: typeof defaults.resolution) => {
+        const request = normalizeGenerationRequest({schemaVersion: 1, surface: 'video', engineId: candidate.engine.id, mode, prompt: action.prompt, ...(operation ? { operation: operation } : {}), ...(action.elements ? {elements:action.elements}:{}),
+          settings: {...defaults,resolution,...derivedSettings,
+            ...(shotPlan ? {multiPrompt:shotPlan,durationSec:shotPlan.reduce((total,shot)=>total+shot.durationSec,0)} : {}), ...settings},
+          ...(action.subjects == null ? {} : {subjects:action.subjects}),
+          references: selections.map((selection, index) => ({kind: 'asset', assetId: assetIds[index], role: selection.role,
+            ...(selection.role!==orderedRole || selection.slot == null ? {} : {slot: selection.slot})})), outputCount: 1});
+        validateCanonicalGenerationCapabilities(request, candidate,{resolvedReferences});
+        return request as CanonicalGenerationRequest & {surface: 'video'};
+      };
+      for (const tier of previewTiers) {
+        try { return prepare(tier); }
+        catch (error) {
+          if (!(error instanceof GenerationCapabilityError || error instanceof GenerationNormalizationError)) throw error;
+        }
+      }
+      return prepare(defaults.resolution);
     },correctable);}catch(error){
       if(error instanceof StudioPreparationInputError)throw new StudioPreparationInputError(error.code as 'PARAMETER_INVALID'|'ENGINE_UNAVAILABLE'|'REFERENCE_INVALID',error.message,projectAgentModelModeDetails(candidate,mode));
       throw error;

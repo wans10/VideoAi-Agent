@@ -36,6 +36,10 @@ test('an explicit language parameter uses the same fallback and preserves tracki
 test('the prepared page metadata announces only its actual English URL and binds the approved public media identities', async () => {
   const owner = await import('../frontend/app/tools/video-background-changer/_lib/page-data.ts').catch(() => null);
   assert.ok(owner, 'the route data owner must exist');
+  assert.equal(owner.getVideoBackgroundGuide('en')?.href, owner.VIDEO_BACKGROUND_PATH);
+  assert.match(owner.getVideoBackgroundGuide('en')!.label, /video background/);
+  assert.equal(owner.getVideoBackgroundGuide('fr'), null);
+  assert.equal(owner.getVideoBackgroundGuide('es'), null);
   const metadata = owner.buildVideoBackgroundMetadata();
   assert.equal(metadata.alternates?.canonical, `${SITE_ORIGIN}/tools/video-background-changer`);
   // Keyvo's alternates helper lists only the published language as x-default (there is no en/fr/es alternate).

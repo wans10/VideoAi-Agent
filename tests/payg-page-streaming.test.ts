@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict';
+import { seedance26PresetInputs } from './helpers/seedance-26-launch-presets';
+import { klingV45PresetInputs } from './helpers/kling-v4-5-preview-launch-presets';
 import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
@@ -133,6 +135,9 @@ test('PAYG emits its hero before held current prices, then preserves the settled
         assert.ok(h.calls.every((input: { mode: string }) => input.mode !== 't2i'));
         assert.ok(h.calls.every((input: { modelId: string }) => input.modelId !== 'pika-text-to-video'), 'Archived Pika has no current PAYG quote');
         assert.equal(h.calls.filter((input: { modelId: string }) => input.modelId === 'kling-v4-flash').length, 2, 'Only two new Flash video scenarios are added');
+        // Kling 4.5 Preview is not on the Keyvo allowlist, so none of its authored presets is quoted.
+        assert.ok(klingV45PresetInputs.length > 0);
+        assert.deepEqual(h.calls.filter((input: { modelId: string }) => input.modelId === 'kling-v4-5-preview'), []);
         assert.equal(h.calls.filter((input: { modelId: string; resolution?: string }) =>
           input.modelId === 'kling-v4' && input.resolution?.toLowerCase() === '4k').length, 0,
         'Keyvo offers Kling 4.0 only at 720p/1080p, so no native 4K scenario joins the video projection');

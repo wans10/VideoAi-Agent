@@ -50,12 +50,20 @@ test('every conversation t() phrase has a Chinese rendering', () => {
   for (const file of [...sourceFiles(STUDIO_ROOT), ...sourceFiles('frontend/lib/studio')]) {
     const text = fs.readFileSync(path.join(root, file), 'utf8');
     const sf = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true, file.endsWith('x') ? ts.ScriptKind.TSX : ts.ScriptKind.TS);
+    // Large components keep their own `const NAME_ZH` dictionary, which their local t() reads.
+    const local = new Set<string>();
+    for (const statement of sf.statements) if (ts.isVariableStatement(statement)) for (const declaration of statement.declarationList.declarations) {
+      if (!/_ZH$/.test(declaration.name.getText(sf)) || !declaration.initializer || !ts.isObjectLiteralExpression(declaration.initializer)) continue;
+      for (const property of declaration.initializer.properties) {
+        if (ts.isPropertyAssignment(property) && CJK.test(property.initializer.getText(sf))) local.add((property.name as ts.StringLiteral).text);
+      }
+    }
     const literal = (node: ts.Node) => ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node) || ts.isTemplateExpression(node) ? node : null;
     const visit = (node: ts.Node) => {
       if (ts.isCallExpression(node) && ts.isIdentifier(node.expression) && node.expression.text === 't' && node.arguments.length >= 2 && literal(node.arguments[0]) && literal(node.arguments[1])) {
         const english = ts.isTemplateExpression(node.arguments[0]) ? node.arguments[0].getText(sf) : (node.arguments[0] as ts.StringLiteral).text;
         const explicit = node.arguments.some(argument => CJK.test(argument.getText(sf)));
-        if (!explicit && !(english in conversationZhCopy) && /[A-Za-z]{2,}/.test(english)) missing.push(`${file}: ${english.slice(0, 80)}`);
+        if (!explicit && !(english in conversationZhCopy) && !local.has(english) && /[A-Za-z]{2,}/.test(english)) missing.push(`${file}: ${english.slice(0, 80)}`);
       }
       ts.forEachChild(node, visit);
     };

@@ -16,6 +16,7 @@ function formatDate(value: string, locale: AppLocale): string {
     day: 'numeric',
     month: 'long',
     year: 'numeric',
+    timeZone: 'UTC',
   }).format(new Date(value));
 }
 
@@ -41,6 +42,7 @@ export function BenchmarkMethodologySection({ copy, locale, methodology }: Bench
         <p className="mt-3 text-lg font-semibold leading-8 tracking-[-0.02em] text-text-primary sm:text-2xl">
           ({fidelity} + {motion} + {consistency}) ÷ 3
         </p>
+        <p className="mt-2 text-sm leading-6 text-text-secondary">{copy.methodology.formulaNote}</p>
       </div>
 
       <div className="mt-6">

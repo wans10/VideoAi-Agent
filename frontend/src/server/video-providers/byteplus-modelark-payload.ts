@@ -1,3 +1,4 @@
+import { seedanceModelArkReferenceLimits } from '@/lib/seedance-model-variants';
 import type { AspectRatio, Mode, Resolution } from '@/types/engines';
 import {
   evaluateReferenceBudget,
@@ -13,6 +14,7 @@ import {
   BYTEPLUS_SEEDANCE_MODES,
 } from './byteplus-modelark-constants';
 import { BytePlusModelArkError } from './byteplus-modelark-error';
+import { getSeedance26ProfileForModel } from './byteplus-modelark-profiles';
 
 type BytePlusContentItem =
   | { type: 'text'; text: string }
@@ -116,6 +118,7 @@ export function buildBytePlusSeedancePayload(params: {
   // One Seedance 2.5 identity: the explicit flag or a 2.5 model id (account endpoints pass the flag).
   const seedance25 = params.seedance25 === true || params.modelId.trim().toLowerCase().includes('seedance-2-5');
   const isSeedance25Flash = params.modelId.trim().toLowerCase().includes('seedance-2-5-flash');
+  const seedance26 = getSeedance26ProfileForModel(params.modelId);
   if ((params.outputFormat !== undefined && !['mp4', 'mov'].includes(params.outputFormat))
     || (params.returnLastFrame !== undefined && typeof params.returnLastFrame !== 'boolean')
     || (params.watermark !== undefined && typeof params.watermark !== 'boolean')) {
@@ -187,7 +190,8 @@ export function buildBytePlusSeedancePayload(params: {
   const referenceAudioUrls = uniqueNonEmptyUrls(
     resolveTypedPayloadUrls('audio', params.referenceAudioUrls)
   );
-  const mediaLimits = isSeedance25Flash ? [10, 5, 5] : seedance25 ? [30, 10, 10] : [9, 3, 3];
+  const launch = seedance26 && seedanceModelArkReferenceLimits(seedance26.engineId);
+  const mediaLimits = launch ? [launch.image, launch.video, launch.audio] : isSeedance25Flash ? [10, 5, 5] : seedance25 ? [30, 10, 10] : [9, 3, 3];
   for (const [index, urls] of [referenceImageUrls, referenceVideoUrls, referenceAudioUrls].entries()) {
     if (urls.length > mediaLimits[index]) {
       throw new BytePlusModelArkError('The model reference limit for this media type was exceeded.', {
@@ -267,13 +271,13 @@ export function buildBytePlusSeedancePayload(params: {
       );
     }
   }
-  const allowedModes = params.allowedModes ?? BYTEPLUS_SEEDANCE_MODES;
+  const allowedModes = params.allowedModes ?? seedance26?.supportedModes ?? BYTEPLUS_SEEDANCE_MODES;
   const allowedAspectRatios =
-    params.allowedAspectRatios ?? BYTEPLUS_SEEDANCE_ASPECT_RATIOS;
+    params.allowedAspectRatios ?? seedance26?.aspectRatios ?? BYTEPLUS_SEEDANCE_ASPECT_RATIOS;
   const allowedResolutions =
-    params.allowedResolutions ?? BYTEPLUS_SEEDANCE_FAST_RESOLUTIONS;
+    params.allowedResolutions ?? seedance26?.resolutions ?? BYTEPLUS_SEEDANCE_FAST_RESOLUTIONS;
   const allowedDurationOptions =
-    params.allowedDurationOptions ??
+    params.allowedDurationOptions ?? seedance26?.durationOptions ??
     (params.modelId.trim() === BYTEPLUS_SEEDANCE_MINI_DEFAULT_MODEL_ID
       ? BYTEPLUS_SEEDANCE_MINI_DURATION_OPTIONS
       : BYTEPLUS_SEEDANCE_DURATION_OPTIONS);
@@ -284,9 +288,31 @@ export function buildBytePlusSeedancePayload(params: {
     throw new BytePlusModelArkError('Seedance 2.5 Flash requires ModelArk and 480p or 720p output.', { code: 'BYTEPLUS_FLASH_OPTIONS_UNSUPPORTED' });
   }
   const requestedRatio = (typeof params.ratio === 'string' && params.ratio.trim() ? params.ratio.trim() : '16:9') as AspectRatio;
+  // A caller may restrict the launch profile, never expand it with 2.5 defaults.
+  if (seedance26 && (
+    params.transport === 'las' || !seedance26.supportedModes.includes(mode)
+    || !seedance26.resolutions.includes(requestedResolution) || !seedance26.aspectRatios.includes(requestedRatio)
+    || !seedance26.durationOptions.includes(params.durationSec) || params.durationOption === 'auto'
+    || params.inheritSourceAspectRatio || params.cameraFixed !== undefined || params.seed !== undefined
+    || (mode !== 'i2v' && (imageUrl || endImageUrl))
+    || ((mode === 't2v' || mode === 'i2v') && (referenceImageUrls.length || referenceVideoUrls.length || referenceAudioUrls.length))
+    || ((mode === 'v2v' || mode === 'extend') && nonEmptyUrls(params.referenceVideoUrls).length !== 1)
+    || (mode === 'extend' && (referenceImageUrls.length || referenceAudioUrls.length))
+    || (mode === 'ref2v' && referenceVideoUrls.length !== nonEmptyUrls(params.referenceVideoUrls).length)
+  )) {
+    throw new BytePlusModelArkError('Unsupported Seedance 2.6 ModelArk options.', {
+      code: 'BYTEPLUS_SEEDANCE_26_OPTIONS_UNSUPPORTED',
+    });
+  }
   // ModelArk rejects fixed ratios for Seedance 2.5 extensions after task creation.
   const isSeedance25Extension = mode === 'extend' && seedance25;
   const isSeedance25ModelArkEdit = mode === 'v2v' && params.transport === 'modelark' && seedance25;
+  // ModelArk documents explicit task validation on standard 2.6. Keep
+  // Flash on its own contract until its submission options are confirmed.
+  const standard26 = seedance26?.engineId === 'seedance-2-6';
+  const taskHint = mode === 'ref2v' ? 'reference' : mode === 'v2v' ? 'edit' : mode === 'extend' ? 'extend' : undefined;
+  const sourceEdit = seedance26 && mode === 'v2v';
+  const sourceExtension = seedance26 && mode === 'extend';
   const inheritsSourceAspectRatio =
     mode === 'i2v' && (params.inheritSourceAspectRatio === true || seedance25);
   if (!prompt) {
@@ -307,7 +333,7 @@ export function buildBytePlusSeedancePayload(params: {
       code: 'REFERENCE_URL_REQUIRED',
     });
   }
-  if (mode === 'ref2v' && !seedance25 && referenceImageUrls.length + referenceVideoUrls.length === 0) {
+  if (mode === 'ref2v' && !seedance25 && !seedance26 && referenceImageUrls.length + referenceVideoUrls.length === 0) {
     throw new BytePlusModelArkError('At least one reference image or video URL is required for BytePlus Seedance reference-to-video.', {
       code: 'REFERENCE_MEDIA_REQUIRED',
     });
@@ -390,14 +416,17 @@ export function buildBytePlusSeedancePayload(params: {
     model: params.modelId.trim(),
     content,
     resolution: requestedResolution as BytePlusSeedancePayload['resolution'],
-    ...(isSeedance25ModelArkEdit
+    ...(standard26 && taskHint ? { omni_reference_task_type: taskHint } : {}),
+    ...(sourceEdit || sourceExtension || (standard26 && mode === 'i2v')
+      ? { ratio: 'adaptive' as const }
+      : isSeedance25ModelArkEdit
       ? { ratio: 'adaptive' as const, omni_reference_task_type: 'edit' as const }
       : isSeedance25Extension
       ? { ratio: 'adaptive' as const, omni_reference_task_type: 'extend' as const }
       : inheritsSourceAspectRatio
         ? {}
         : { ratio: requestedRatio === 'auto' ? 'adaptive' : requestedRatio as BytePlusSeedancePayload['ratio'] }),
-    duration: isSeedance25ModelArkEdit || params.durationOption === 'auto' ? -1 : duration,
+    duration: sourceEdit || isSeedance25ModelArkEdit || params.durationOption === 'auto' ? -1 : duration,
     ...(seedance25 && mode === 'ref2v' ? { omni_reference_task_type: 'reference' as const } : {}),
     generate_audio: params.generateAudio === true,
     ...(typeof params.cameraFixed === 'boolean' ? { camera_fixed: params.cameraFixed } : {}),

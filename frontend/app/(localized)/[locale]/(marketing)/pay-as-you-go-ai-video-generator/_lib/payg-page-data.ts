@@ -4,18 +4,10 @@ import type { AppLocale } from '@/i18n/locales';
 import type { LocalizedLinkHref } from '@/i18n/navigation';
 import { isComparisonLinkable } from '@/lib/compare-hub/data';
 import { getMcpInternalLink } from '@/lib/mcp-internal-links';
-import type {
-  PayAsYouGoContent,
-  PaygExampleCostId,
-  PaygPriceLookupId,
-  PaygSupportedModelId,
-} from '../_content/types';
+import type { PayAsYouGoContent, PaygExampleCostId, PaygPriceLookupId, PaygSupportedModelId } from '../_content/types';
 import {
   buildPricingHubData,
-  type PresetQuote,
-  type PricingHubData,
-  type VideoPricePresetId,
-  type VideoPricingRow,
+  type PresetQuote, type PricingHubData, type VideoPricePresetId, type VideoPricingRow,
 } from '../../pricing/_lib/pricingHubData';
 import { DEFAULT_PAYG_DISCOVERY_CONFIGS, type PaygDiscoveryConfigs } from './payg-discovery-config';
 
@@ -27,7 +19,7 @@ const MODEL_FAMILY_PREFERRED_IDS: Record<(typeof MODEL_FAMILIES)[number], readon
   seedance: ['seedance-2-5', 'seedance-2-0', 'seedance-2-0-fast', 'seedance-2-0-mini'],
   'happy-horse': ['happy-horse-1-1', 'happy-horse-1-0'],
   'seedance-mini': ['seedance-2-0-mini'],
-  kling: ['kling-v4', 'kling-3-turbo-pro', 'kling-3-turbo-standard', 'kling-3-pro', 'kling-3-standard', 'kling-2-5-turbo'],
+  kling: ['kling-v4', 'kling-v4-5-preview', 'kling-3-turbo-pro', 'kling-3-turbo-standard', 'kling-3-pro', 'kling-3-standard', 'kling-2-5-turbo'],
   veo: ['veo-3-1', 'veo-3-1-fast', 'veo-3-1-lite'],
   gemini: ['gemini-omni-flash'],
   hailuo: ['minimax-h3', 'minimax-h3-max', 'minimax-hailuo-02-text'],
@@ -129,7 +121,11 @@ export type PayAsYouGoPageData = {
     fullMatrixHref: LocalizedLinkHref;
   };
   priceLookups: Omit<PayAsYouGoContent['priceLookups'], 'items'> & { items: PayAsYouGoPriceLookup[] };
-  exampleCosts: Omit<PayAsYouGoContent['exampleCosts'], 'labels' | 'settingsLabel' | 'budgetTemplate'> & { items: PayAsYouGoExampleCost[]; budget?: string };
+  exampleCosts: Omit<PayAsYouGoContent['exampleCosts'], 'labels' | 'settingsLabel' | 'budgetTemplate'> & {
+    items: PayAsYouGoExampleCost[];
+    budget?: string;
+    creditNotes: PayAsYouGoContent['exampleCosts']['creditNotes'] & { locale: AppLocale };
+  };
   refundPolicy: PayAsYouGoContent['refundPolicy'];
   faq: PayAsYouGoContent['faq'];
 };
@@ -392,7 +388,10 @@ export function buildPayAsYouGoPageData({
         content.common.audioOff,
       ),
     },
-    exampleCosts: { ...exampleCostsCopy, items: exampleCosts, budget },
+    exampleCosts: {
+      ...exampleCostsCopy, items: exampleCosts, budget,
+      creditNotes: { ...exampleCostsCopy.creditNotes, locale },
+    },
     refundPolicy: content.refundPolicy,
     faq: content.faq,
   };

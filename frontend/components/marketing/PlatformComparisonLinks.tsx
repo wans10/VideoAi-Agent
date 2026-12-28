@@ -8,7 +8,7 @@ const paths = ['/higgsfield-alternative', '/openart-alternative', '/blog/compare
 const copy = {
   en: { title: 'Keep comparing what matters to your project.', labels: ['Keyvo & Higgsfield', 'Keyvo & OpenArt', 'Choose a video platform', 'Budget for your attempts'] },
   fr: { title: 'Comparez ce qui compte pour votre projet.', labels: ['Keyvo et Higgsfield', 'Keyvo et OpenArt', 'Choisir une plateforme vidéo', 'Prévoir le budget des essais'] },
-  es: { title: 'Compara lo que importa para tu proyecto.', labels: ['Keyvo e Higgsfield', 'Keyvo y OpenArt', 'Elegir una plataforma de vídeo', 'Prever el coste de los intentos'] },
+  es: { title: 'Compara lo que importa para tu proyecto.', labels: ['Keyvo e Higgsfield', 'Keyvo y OpenArt', 'Elegir una plataforma de video', 'Prever el costo de los intentos'] },
   zh: { title: '继续比较对你的项目真正重要的内容。', labels: ['Keyvo 与 Higgsfield', 'Keyvo 与 OpenArt', '选择视频平台', '规划尝试的预算'] },
 };
 

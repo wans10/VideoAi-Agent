@@ -42,6 +42,15 @@ const SEEDANCE_25_BEST_FOR_SLUGS = [
   'product-videos',
   'ugc-ads',
 ] as const;
+const BEST_FOR_LEADERS: Record<(typeof SEEDANCE_25_BEST_FOR_SLUGS)[number], string> = {
+  ads: 'magi-2',
+  'cinematic-realism': 'seedance-2-5',
+  'image-to-video': 'wan-3',
+  'reference-to-video': 'seedance-2-6',
+  'multi-shot-video': 'kling-v4',
+  'product-videos': 'magi-2',
+  'ugc-ads': 'minimax-h3',
+};
 const P0_MODEL_CASES = [
   ['wan-3', 'wan'],
   ['wan-3-prime', 'wan'],
@@ -84,7 +93,7 @@ test('reviewed best-for leaders stay localized while Seedance 2.0 stays 4K-speci
       const sourcePath = `content/${locale}/best-for/${slug}.mdx`;
       const source = readRepositoryFile(sourcePath);
       const firstPickHref = source.match(/^1\. \*\*\[[^\]]+\]\(([^)]+)\)/m)?.[1];
-      const leader = slug === 'ugc-ads' ? 'minimax-h3' : 'seedance-2-5';
+      const leader = BEST_FOR_LEADERS[slug];
       assert.equal(firstPickHref, buildLocalizedModelPath(locale, leader), `${sourcePath} should start with its reviewed localized leader`);
       assert.ok(source.includes(target), `${sourcePath} should retain Seedance 2.5 in the shortlist`);
       assert.doesNotMatch(
@@ -104,7 +113,7 @@ test('reviewed best-for leaders stay localized while Seedance 2.0 stays 4K-speci
 
   for (const slug of SEEDANCE_25_BEST_FOR_SLUGS) {
     const entry = compareConfig.bestForPages.find((candidate) => candidate.slug === slug);
-    assert.equal(entry?.topPicks?.[0], slug === 'ugc-ads' ? 'minimax-h3' : 'seedance-2-5', `${slug} ranked cards should match the reviewed leader`);
+    assert.equal(entry?.topPicks?.[0], BEST_FOR_LEADERS[slug], `${slug} ranked cards should match the reviewed leader`);
     assert.equal(
       entry?.topPicks?.includes('seedance-2-0'),
       false,

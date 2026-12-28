@@ -2,14 +2,16 @@
 
 import { BrandLockup } from '@/components/brand/BrandLockup';
 import { IcpFiling } from '@/components/marketing/IcpFiling';
+import { isKeyvoAcademyHidden } from '@/config/keyvo-disabled-features';
+import { isKeyvoCompareHidden, isKeyvoStoryboardGuideHidden } from '@/config/keyvo-model-visibility';
 import { PRODUCT_BRAND_NAME } from '@/lib/product-brand';
 import { Suspense } from 'react';
+import { CinemaFooter } from './CinemaFooter';
 import { usePathname } from 'next/navigation';
 import { getPathname, Link, type LocalizedLinkHref } from '@/i18n/navigation';
 import type { AppLocale } from '@/i18n/locales';
 import { useI18n } from '@/lib/i18n/I18nProvider';
 import { StudioFooterDepartments } from './StudioFooterDepartments';
-import { localizeMarketingHref } from '@/lib/i18n/marketing-locale-switch';
 import { MarketingFooterAssistants } from '@/components/marketing/MarketingFooterAssistants';
 import { LanguageToggle } from '@/components/marketing/LanguageToggle';
 import type { MarketingFooterNavigation } from '@/config/public-marketing-navigation';
@@ -83,6 +85,7 @@ function FooterContent({ navigation }: { navigation: MarketingFooterNavigation }
   ];
 
   const productLinks: FooterLink[] = [
+    ...(isKeyvoStoryboardGuideHidden() ? [] : [{ key: 'storyboard', label: 'Storyboard', href: { pathname: '/tools/storyboard' as const } }]),
     {
       key: 'characterBuilder',
       label: labelFor('footer.sections.product.items.characterBuilder', 'Character Studio'),
@@ -95,6 +98,10 @@ function FooterContent({ navigation }: { navigation: MarketingFooterNavigation }
       label: labelFor('footer.sections.product.items.paygVideo', 'Pay-as-you-go AI video'),
       href: { pathname: '/pay-as-you-go-ai-video-generator' },
     },
+    // Keyvo hides the Academy, which also has no Chinese pages.
+    ...(locale === 'zh' || isKeyvoAcademyHidden() ? [] : [
+      { key: 'academy', label: labelFor('nav.dropdown.tools.sections.resources.items.academy', 'User guide'), href: '/academy' as const },
+    ]),
     { key: 'all-tools', label: labelFor('nav.dropdown.allTools', 'All tools'), href: '/tools' },
   ];
 
@@ -118,6 +125,30 @@ function FooterContent({ navigation }: { navigation: MarketingFooterNavigation }
   const sectionTitleClass = 'text-xs font-semibold uppercase tracking-micro text-text-primary';
   const linkClass =
     'text-sm text-text-secondary transition hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-bg';
+
+  if (navigation.guides) {
+    // Upstream's cinematic footer (flagged off by default). Comparison and best-for routes answer 404 on Keyvo.
+    const compareHidden = isKeyvoCompareHidden();
+    const comparisonLinks: FooterLink[] = compareHidden ? [] : [
+      ...navigation.comparisons.map(item => ({ ...item, label: labelFor(`nav.dropdown.compare.items.${item.key}`, item.label) })),
+      { key: 'all-comparisons', label: labelFor('nav.dropdown.allComparisons', 'All comparisons'), href: '/ai-video-engines' },
+    ];
+    const useCaseLinks: FooterLink[] = compareHidden ? [] : [
+      {
+        key: navigation.bestFor.key,
+        label: labelFor('footer.sections.useCases.items.bestFor', navigation.bestFor.label),
+        href: navigation.bestFor.href,
+      },
+      ...navigation.guides.map(item => ({
+        ...item, label: labelFor(`nav.dropdown.models.sections.useCaseGuides.items.${item.key}`, item.label),
+      })),
+    ];
+    return <CinemaFooter
+      models={engineLinks} comparisons={comparisonLinks} examples={exampleLinks}
+      uses={useCaseLinks} product={productLinks} company={companyLinks} assistants={assistants}
+      legal={localizedPolicyLinks} preferences={manageCookiesLabel} onPreferences={openCookiePreferences}
+    />;
+  }
 
   return (
     <footer className="marketing-editorial-footer studio-directory-footer border-t border-hairline bg-surface">

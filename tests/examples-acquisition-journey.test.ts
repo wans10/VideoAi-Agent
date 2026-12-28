@@ -62,7 +62,9 @@ for (const locale of ['en', 'fr', 'es'] as const) {
         assert.doesNotMatch(link.href, /ai-video-engines|comparatif|comparativa|\/compare/, link.href);
         if (link.modelSlug) assert.ok(isKeyvoVisibleFamily(getRuntimeModelByCanonicalSlug(link.modelSlug)?.family), link.href);
       }
-      if (family === 'seedance') assert.match(links[0].href, /seedance-2-5/);
+      // Upstream leads Kling and Seedance with Kling 4.5 Preview and Seedance 2.6 comparisons; Keyvo offers neither model.
+      assert.deepEqual(links.map(link => link.modelSlug), ['seedance-2-5', 'minimax-h3', 'wan-3', undefined]);
+      assert.ok(links.every(link => !/kling-v4-5-preview|seedance-2-6/.test(link.href)), family);
     }
   });
 }

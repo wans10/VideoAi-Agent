@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { beginContactAttempt, verifyContactToken } from '@/server/contact-protection';
 import { z } from 'zod';
 import { postSlackMessage } from '@/server/slack';
 import { getDefaultFromAddress, getMailer } from '@/server/mailer';
@@ -67,13 +68,13 @@ function escapeHtml(value: string): string {
 }
 
 function safeRedirectUrl(req: NextRequest, locale?: string | null, success = true, errorCode?: string): string {
-  const defaultPath = locale === 'fr' || locale === 'es' ? `/${locale}/contact` : '/contact';
+  const defaultPath = locale === 'fr' || locale === 'es' || locale === 'zh' ? `/${locale}/contact` : '/contact';
   // Prefer referer if it is same-origin and points to contact.
   const referer = req.headers.get('referer');
   if (referer) {
     try {
       const url = new URL(referer);
-      const pathMatches = /^\/(?:(?:fr|es)\/)?contact\/?$/.test(url.pathname);
+      const pathMatches = /^\/(?:(?:fr|es|zh)\/)?contact\/?$/.test(url.pathname);
       if (url.origin === req.nextUrl.origin && pathMatches) {
         url.searchParams.delete('submitted');
         url.searchParams.delete('error');
@@ -97,6 +98,17 @@ function safeRedirectUrl(req: NextRequest, locale?: string | null, success = tru
 }
 
 export async function POST(req: NextRequest) {
+  const failure = (reason: { error: string; status: number; retryAfter?: number }, locale?: string) => {
+    const response = wantsJson(req)
+      ? NextResponse.json({ ok: false, error: reason.error }, { status: reason.status })
+      : NextResponse.redirect(safeRedirectUrl(req, locale, false, reason.error), 303);
+    response.headers.set('Cache-Control', 'no-store');
+    if (reason.retryAfter) response.headers.set('Retry-After', String(reason.retryAfter));
+    return response;
+  };
+  const attempt = await beginContactAttempt(req.headers);
+  if ('error' in attempt) return failure(attempt);
+
   let parsed: Record<string, unknown>;
   try {
     parsed = await parseBody(req);
@@ -116,6 +128,9 @@ export async function POST(req: NextRequest) {
   }
 
   const { name, email, topic, message, locale } = result.data;
+
+  const verification = await verifyContactToken(parsed['cf-turnstile-response'], req.nextUrl.hostname, attempt);
+  if (verification) return failure(verification, locale);
 
   const contactRecipient = (process.env.CONTACT_RECIPIENT_EMAIL ?? '').trim();
   const mailer = getMailer();

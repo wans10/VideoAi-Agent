@@ -24,9 +24,13 @@ export function ModelCinematicExamples({ presentation, viewModel, hasRenderedVid
   const familyGallery = familyExamples.length > 0 ? examples.gallery : undefined;
   const preview = gallery && !familyGallery ? assets.find(asset => asset.id === gallery.previewAssetId) : undefined;
   const emptyGallery = gallery && !familyGallery && (preview || !gallery.previewLabel) ? gallery : undefined;
+  const filmPair = !familyGallery && galleryItems.length === 2
+    && galleryItems[0].aspectRatio === '9:16' && galleryItems[1].aspectRatio === '16:9'
+    && galleryItems.every((item, index) => item.id === presentation.galleryPair?.[index] && item.videoUrl)
+    ? examples.gallery : undefined;
   const showGallery = Boolean(familyGallery) || (hasRenderedVideos && (galleryItems.length > 0 || !emptyGallery));
   const proofPanels = galleryOnly ? [] : examples.panels.filter(panel => !panel.placement || panel.placement === 'examples');
-  return <section id={sectionId ?? (galleryOnly ? 'rendered-examples' : 'examples')} className="cinema-examples" aria-label={examples.title ?? viewModel.section.title}>
+  return <section id={sectionId ?? (galleryOnly ? 'rendered-examples' : 'examples')} className="cinema-examples" aria-label={showGallery ? undefined : examples.title ?? viewModel.section.title}>
     {viewModel.anchorId !== 'examples' && viewModel.anchorId !== 'rendered-examples' ? <span id={viewModel.anchorId} /> : null}
     {emptyGallery ? <div className={`cinema-gallery-bridge${preview ? '' : ' cinema-gallery-bridge--text'}`}><div className="cinema-wrap cinema-gallery-bridge-inner">
       {preview ? <figure><Image src={preview.display.url} width={preview.display.width} height={preview.display.height} alt={preview.title}
@@ -37,7 +41,8 @@ export function ModelCinematicExamples({ presentation, viewModel, hasRenderedVid
     </div></div> : null}
     {showGallery ? <ModelCinematicGallery title={familyGallery?.title ?? viewModel.section.title}
       items={familyGallery ? familyExamples : buildCinematicGalleryItems(galleryItems, presentation.content.modelSlug, presentation.locale)} ui={ui}
-      examplesHref={viewModel.decision.examplesLinkHref} examplesLabel={familyGallery?.linkLabel ?? viewModel.decision.viewAllLabel} /> : null}
+      pairIntro={filmPair ? viewModel.section.intro || filmPair.intro : undefined} examplesHref={viewModel.decision.examplesLinkHref}
+      examplesLabel={filmPair?.linkLabel ?? familyGallery?.linkLabel ?? viewModel.decision.viewAllLabel} /> : null}
     {examples.source ? <div className="cinema-wrap cinema-examples-source">
       <p>{examples.provenance}</p>
       <a href={examples.source.href} className="cinema-source-link" target="_blank" rel="noopener noreferrer">{examples.source.label}<CinematicArrow direction="external" /></a>

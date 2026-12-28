@@ -4,6 +4,7 @@ import path from 'node:path';
 import test from 'node:test';
 import { parseMarkdownFile } from '../frontend/lib/content/markdown';
 import { normalizeLegacyBrandDeep } from '../frontend/lib/seo/brand-text';
+import { isKeyvoUnavailablePublicHref } from '../frontend/config/keyvo-public-links';
 import { isKeyvoHiddenModel } from '../frontend/config/keyvo-model-visibility';
 import { KEYVO_ZH_LESS_UPSTREAM_COMPARISON_SLUGS } from './helpers/keyvo-hidden-comparisons';
 import { getComparePageOverride } from '../frontend/app/(localized)/[locale]/(marketing)/ai-video-engines/[slug]/_lib/compare-page-overrides';
@@ -27,7 +28,10 @@ test('every comparison has a readable Chinese projection with localized editoria
 });
 
 test('Chinese articles parse through the production loader and preserve media, prompts and publication provenance', async () => {
-  for (const file of readdirSync('content/en/blog').filter(file => file.endsWith('.article.json'))) {
+  // Upstream publishes these from its editorial store and ships only the English source. The blog is closed on Keyvo.
+  const untranslated = new Set(['ai-product-ads-chatgpt-blender.article.json', 'storyboard-to-video-ai.article.json']);
+  assert.equal(isKeyvoUnavailablePublicHref('/blog'), true, 'translate the two articles before opening the blog');
+  for (const file of readdirSync('content/en/blog').filter(file => file.endsWith('.article.json') && !untranslated.has(file))) {
     // Keyvo deviation: the production loader shows the Keyvo name where authored copy carries an upstream brand name.
     const en = normalizeLegacyBrandDeep(read(`content/en/blog/${file}`));
     const entry = await parseMarkdownFile(path.resolve('content/zh/blog', file.replace('.article.json', '.mdx')));

@@ -11,6 +11,7 @@ export {
 export {
   getExamplesSlug,
   resolveExamplePreviewPicks,
+  resolveGuideScenes,
 } from './best-for-detail-previews';
 export {
   buildBestForHeroDescription,
@@ -34,6 +35,7 @@ export {
   resolveRelatedBestForGuides,
 } from './best-for-detail-related';
 export {
+  buildBestForDetailSchemas,
   buildBestForItemListJsonLd,
   buildBestForWebPageJsonLd,
   buildBreadcrumbJsonLd,

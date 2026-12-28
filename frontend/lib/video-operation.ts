@@ -23,7 +23,7 @@ const KLING_EDIT_MAX_SOURCE_SIDE = 3840;
 export const KLING_EDIT_SOURCE_DIMENSIONS_MESSAGE = {
   en: `Kling Edit requires verified source dimensions between ${KLING_EDIT_MIN_SOURCE_SIDE} and ${KLING_EDIT_MAX_SOURCE_SIDE} pixels on each side.`,
   fr: `Pour utiliser Kling Edit, choisissez une vidéo source dont la largeur et la hauteur sont comprises entre ${KLING_EDIT_MIN_SOURCE_SIDE} et ${KLING_EDIT_MAX_SOURCE_SIDE} pixels.`,
-  es: `Para usar Kling Edit, elige un vídeo de origen cuyo ancho y alto estén entre ${KLING_EDIT_MIN_SOURCE_SIDE} y ${KLING_EDIT_MAX_SOURCE_SIDE} píxeles.`,
+  es: `Para usar Kling Edit, elige un video de origen cuyo ancho y alto estén entre ${KLING_EDIT_MIN_SOURCE_SIDE} y ${KLING_EDIT_MAX_SOURCE_SIDE} píxeles.`,
   zh: `使用 Kling Edit 需要经过验证的源视频尺寸，且每条边须在 ${KLING_EDIT_MIN_SOURCE_SIDE} 到 ${KLING_EDIT_MAX_SOURCE_SIDE} 像素之间。`,
 } as const;
 

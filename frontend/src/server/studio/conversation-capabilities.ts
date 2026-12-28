@@ -1,4 +1,8 @@
-import { isKlingV4FalQueueEngineId } from '@/lib/kling-v4-family';
+import { audioDiscoveryChoices } from '@/server/agent-api/audio-discovery-choices';
+import { isKlingV4SubjectEngineId } from '@/lib/kling-v4-family';
+import { STUDIO_DEFAULT_IMAGE_MODEL_ID } from '@/lib/studio/image-defaults';
+import { getPickerRecommendations } from '@/lib/model-picker-policy';
+import { currentVideoWorkflowPreferenceRank } from '@/lib/video-workflow-review';
 import {STUDIO_CONVERSATION_MAX_ATTACHMENTS} from '@/lib/studio/conversation-creation-contract';
 import {getRuntimeModelById} from '@/config/model-runtime';
 import type {StudioCapabilityDetails,StudioImageCapability} from '@/lib/studio/conversation-action-contract';
@@ -22,7 +26,7 @@ export function studioVisualCapabilityDetails(candidate: AgentPublicGenerationEn
         references: canonical.references.filter(reference => candidate.surface==='video'||reference.type === 'image').map(reference=>({...reference,
           max: candidate.surface==='video' && (mode==='v2v'||mode==='extend') ? reference.max : Math.min(reference.max ?? maxReferences,maxReferences)}))};
     }),
-    ...(isKlingV4FalQueueEngineId(candidate.engine.id)?{subjectReferenceAllowance:{attachedPoolLimit:STUDIO_CONVERSATION_MAX_ATTACHMENTS,maxSelectedReferences:candidate.engine.id === 'kling-v4-flash' ? 15 as const : 43 as const,additionalSource:'ready_project_outputs' as const}}:{}),
+    ...(isKlingV4SubjectEngineId(candidate.engine.id)?{subjectReferenceAllowance:{attachedPoolLimit:STUDIO_CONVERSATION_MAX_ATTACHMENTS,maxSelectedReferences:candidate.engine.id === 'kling-v4-flash' ? 15 as const : 43 as const,additionalSource:'ready_project_outputs' as const}}:{}),
     referenceIdentity: candidate.surface === 'image' ? 'attached_image_asset' : 'attached_owned_media_or_ready_project_output',
     outputCount: 1,maxReferences: Math.max(...candidate.publicModes.map(mode=>studioGenerationReferenceLimit(candidate.engine.id,candidate.surface,mode))),guidance: getAgentModelGuidance(candidate.engine.id),
     editorialGuidance: getAgentModelEditorialGuidance(candidate.engine.id),
@@ -41,22 +45,49 @@ export function studioVisualCapabilitySummary(candidate: AgentPublicGenerationEn
     ...(customImageSize===undefined ? {} : {customImageSize}),
     bestFor: getAgentModelGuidance(candidate.engine.id)?.bestFor ?? [],editorialGuidance: getAgentModelEditorialSummary(candidate.engine.id)};
 }
+/** Rank only certified modes returned by this session. Keep legacy IDs usable for explicit requests. */
+export function studioVisualCatalog(candidates: AgentPublicGenerationEngine[]): StudioImageCapability[] {
+  const rows = candidates.map(studioVisualCapabilitySummary);
+  const byId = new Map(rows.map(row => [row.modelId, row]));
+  for (const mode of ['t2i', 'i2i', 't2v', 'i2v', 'fl2v', 'ref2v', 'v2v'] as const) {
+    const active = candidates.filter(candidate => {
+      const row = byId.get(candidate.engine.id);
+      return row?.lifecycle === 'current' && row.modes.includes(mode) && row.editorialGuidance?.level !== 'on_request';
+    });
+    if (!active.length) continue;
+    const picks = getPickerRecommendations(active.map(c => c.engine), mode, 'assistant').flatMap(group => group.ids);
+    const edits = mode === 'v2v' ? active.map(c => c.engine.id)
+      .filter(id => Number.isFinite(currentVideoWorkflowPreferenceRank(id, mode)))
+      .sort((a, b) => currentVideoWorkflowPreferenceRank(a, mode) - currentVideoWorkflowPreferenceRank(b, mode)) : [];
+    const imageDefault = active.some(c => c.surface === 'image' && c.engine.id === STUDIO_DEFAULT_IMAGE_MODEL_ID)
+      ? [STUDIO_DEFAULT_IMAGE_MODEL_ID] : [];
+    const ordered = [...new Set([...imageDefault, ...edits, ...picks])];
+    ordered.forEach((id, index) => {
+      const row = byId.get(id);
+      if (row) row.priorityByMode = { ...row.priorityByMode, [mode]: index + 1 };
+    });
+  }
+  const first = (row: StudioImageCapability) => row.priorityByMode?.t2v ?? row.priorityByMode?.t2i ?? Infinity;
+  return rows.sort((a,b) => Number(b.lifecycle === 'current') - Number(a.lifecycle === 'current') || first(a) - first(b));
+}
+
 export function studioAudioCapabilityDetails(capabilities: ReturnType<typeof listAudioCapabilities>,modelId: string): StudioCapabilityDetails | null {
   const modes=capabilities.modes.filter(mode => mode.engineId === modelId && mode.variants.some(variant=>variant.available));
   if (!modes.length) return null;
   const variants=modes.flatMap(mode=>mode.variants.filter(variant=>variant.available));
   const seed=variants.some(variant=>variant.settings.voiceModel==='seed');
-  const eleven=variants.some(variant=>variant.settings.voiceModel==='eleven-v4');
-  const minimax=variants.some(variant=>variant.settings.voiceModel==='minimax');
+  const eleven=variants.some(variant=>variant.settings.voiceModel?.startsWith('eleven-'));
+  const minimax=variants.some(variant=>variant.settings.voiceModel?.startsWith('minimax'));
   const music=modes.some(mode=>mode.mode==='music_only'||mode.mode==='cinematic'||mode.mode==='cinematic_voice');
   const parameters=modes.flatMap(mode=>mode.variants.filter(variant=>variant.available).flatMap(variant=>projectAudioVariantSettings(mode.mode,variant)));
   const permits=(key: 'seedAudioOutputFormat' | 'seedAudioSampleRate',value: string | number)=>parameters.some(parameter=>parameter.key===key && parameter.values?.includes(value));
   const options={...capabilities.options,
+    qwenVoices: variants.some(v=>v.settings.voiceModel==='qwen3-1.7b') ? capabilities.options.qwenVoices : [],
     elevenVoices: eleven ? capabilities.options.elevenVoices : [],
     seedVoices: seed ? capabilities.options.seedVoices : [],minimaxVoices: minimax ? capabilities.options.minimaxVoices : [],
     seedFormats: capabilities.options.seedFormats.filter(format=>permits('seedAudioOutputFormat',format)),
     seedSampleRates: capabilities.options.seedSampleRates.filter(rate=>permits('seedAudioSampleRate',rate)),
-    languages: seed || minimax || eleven ? capabilities.options.languages : [],moods: music ? capabilities.options.moods : [],musicBpm: music ? capabilities.options.musicBpm : [],
+    languages: variants.some(v=>v.settings.voiceModel) ? capabilities.options.languages : [],moods: music ? capabilities.options.moods : [],musicBpm: music ? capabilities.options.musicBpm : [],
   };
   const references:('source_video'|'voice_sample')[]=[];
   if(modes.some(mode=>mode.references.sourceVideo!=='unsupported'))references.push('source_video');
@@ -64,8 +95,9 @@ export function studioAudioCapabilityDetails(capabilities: ReturnType<typeof lis
   return {modelId,label: modes[0].label,surface: 'audio',defaults: capabilities.defaults,options,references,outputCount: 1,
     modes: modes.map(mode=>{
       const audioWorkflow=studioAudioWorkflowFacts(mode);
-      return {...mode,audioWorkflow,references:{...mode.references,voiceSample:audioWorkflow.references.voiceSample},
-        variants:mode.variants.filter(variant=>variant.available).map(variant=>({...variant,voiceSample:studioAudioVariantVoiceSample(mode,variant),
+      const choices = audioDiscoveryChoices(mode);
+      return {...mode,audioWorkflow,suggestions:choices.suggestions,references:{...mode.references,voiceSample:audioWorkflow.references.voiceSample},
+        variants:choices.variants.filter(variant=>variant.available).map(variant=>({...variant,voiceSample:studioAudioVariantVoiceSample(mode,variant),
           parameters:projectAudioVariantSettings(mode.mode,variant),fixedOutput:projectAudioVariantFixedOutput(mode.mode,variant)}))};
     }),
   };

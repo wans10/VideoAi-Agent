@@ -1,6 +1,7 @@
 // MiniMax-H3-Max runs on MiniMax's own API on Keyvo (480P/768P, no Fal-only Recast/Relight); these upstream
 // Recast/Relight contracts run on the unfiltered catalog. This import must stay first.
 import './helpers/keyvo-unfiltered-catalog';
+import launchRecipes from '../frontend/config/seedance-26-public-recipes.json';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { JSDOM } from 'jsdom';
@@ -77,6 +78,11 @@ async function mount(initialEngine = 'wan-3') {
     async navigate(next: string) { search = next; await act(async () => render()); },
     async ready(value: boolean) { ready = value; await act(async () => render()); },
     async clearSources() { assets = {}; await act(async () => render()); },
+    async firstFrame() {
+      assets = { image_url: [{ id: 'first', fieldId: 'image_url', kind: 'image', name: 'first.png', size: 1024,
+        type: 'image/png', status: 'ready', assetId: 'first', url: 'https://example.test/first.png', previewUrl: 'https://example.test/first.png' }] };
+      await act(async () => render());
+    },
     async source(status: 'uploading' | 'ready', fieldId = 'video_url') {
       assets = { [fieldId]: [{ id: 'source', fieldId, kind: 'video', name: 'Source.mp4', size: 1000,
         type: 'video/mp4', status, assetId: 'owned-source', durationSec: status === 'ready' ? 8 : null,
@@ -91,6 +97,35 @@ async function mount(initialEngine = 'wan-3') {
     },
   };
 }
+
+test('Kling 4.5 links select the requested resolution once and infer image mode until the first frame is removed', async () => {
+  const view = await mount();
+  const url = 'engine=kling-v4-5-preview&resolution=';
+  try {
+    await view.navigate(url + '480p');
+    assert.equal(view.route.form?.engineId, 'kling-v4-5-preview');
+    assert.equal(view.route.form?.resolution, '480p');
+    assert.equal(view.workflow.submissionMode, 't2v');
+    await view.navigate(url + '1080p');
+    assert.equal(view.route.form?.resolution, '1080p');
+    await act(async () => view.route.setForm(current => current ? { ...current, resolution: '480p' } : current));
+    await view.refreshCatalog();
+    assert.equal(view.route.form?.resolution, '480p', 'an ordinary rerender must not reapply the direct-1080p link');
+    await view.navigate(url + '1080p&mode=i2v');
+    assert.equal(view.workflow.submissionMode, 'i2v');
+    assert.equal(view.route.form?.resolution, '1080p');
+    await view.firstFrame();
+    assert.equal(view.workflow.submissionMode, 'i2v');
+    await view.clearSources();
+    assert.equal(view.workflow.submissionMode, 't2v');
+    assert.equal(view.route.form?.resolution, '1080p');
+    await view.navigate(url + '480p&mode=t2v');
+    await view.firstFrame();
+    assert.equal(view.workflow.submissionMode, 'i2v');
+    assert.equal(view.route.form?.resolution, '480p');
+    assert.equal(view.route.prompt, 'Keep this authored prompt');
+  } finally { await view.close(); }
+});
 
 test('recalling a generation with default advanced controls clears earlier CFG and shot choices', async () => {
   const view = await mount();
@@ -322,3 +357,30 @@ for(const [id,mode,operation]of [['minimax-h3-max','v2v','h3-recast'],['flux-3',
  try{await view.navigate(`engine=${id}&mode=${mode}`);assert.equal(view.route.form?.engineId,id);assert.equal(view.route.form?.operation,operation);assert.equal(view.workflow.submissionMode,mode);}
  finally{await view.close();}
 });
+for (const scene of launchRecipes) {
+  test(`Seedance handoff keeps the exact preset and requested mode until the owner adds media · ${scene.model} ${scene.kind}`, async () => {
+    const view = await mount('wan-3');
+    try {
+      await view.navigate(new URLSearchParams({ engine:scene.model, mode:scene.mode, videoPrompt:scene.id }).toString());
+      // Let the lazy preset import settle before exercising a catalog revalidation.
+      for (let attempt = 0; attempt < 30 && view.route.prompt !== scene.prompt; attempt++) {
+        await act(async () => { await new Promise(resolve => setTimeout(resolve, 10)); });
+      }
+      assert.equal(view.route.form?.engineId, scene.model);
+      assert.equal(view.workflow.submissionMode, scene.mode);
+      assert.equal(view.route.prompt?.length, scene.prompt.length);
+      assert.equal(view.route.prompt, scene.prompt);
+      assert.equal(view.route.form?.durationSec, scene.settings.durationSec);
+      assert.equal(view.route.form?.resolution, scene.settings.resolution);
+      await view.refreshCatalog();
+      assert.equal(view.workflow.submissionMode, scene.mode);
+      if (scene.mode === 'ref2v') {
+        await view.source('ready', 'video_urls');
+        assert.equal(view.workflow.submissionMode, 'ref2v');
+      }
+      await view.clearSources();
+      await view.navigate('engine=' + scene.model + '&mode=t2v');
+      assert.equal(view.workflow.submissionMode, 't2v');
+    } finally { await view.close(); }
+  });
+}

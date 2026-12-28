@@ -54,3 +54,8 @@ export function getPublicTurnstileConfiguration() {
     ? { configured: true, activeSiteKey: config.activeSiteKey, widgets: config.widgets.map(({ generation, siteKey }) => ({ generation, siteKey })) }
     : { configured: false, activeSiteKey: '', widgets: [] };
 }
+
+/** The contact form shows a challenge unless this deployment has no Turnstile key at all. */
+export function contactCaptchaRequired(env: NodeJS.ProcessEnv = process.env): boolean {
+  return getTurnstileConfiguration(env).kind !== 'unconfigured';
+}

@@ -35,7 +35,7 @@ export default function ExamplesGalleryGridClient({initialExamples,priceSlots,de
     onVisibility={preview.onVisibility} onIntent={preview.setIntent} onOpen={reader.open} />;
   const pauseLabel=locale==='fr'?'Pause des aperçus':locale==='es'?'Pausar vistas previas':locale==='zh'?'暂停样片预览':'Pause previews';
   const resumeLabel=locale==='fr'?'Animer les aperçus':locale==='es'?'Animar vistas previas':locale==='zh'?'播放样片预览':'Animate previews';
-  const guideLabel=locale==='fr'?'Ouvrez une vidéo pour voir comment elle a été créée.':locale==='es'?'Abre un vídeo para ver cómo se creó.':locale==='zh'?'打开任意视频，查看它的制作方式。':'Open any video to see how it was made.';
+  const guideLabel=locale==='fr'?'Ouvrez une vidéo pour voir comment elle a été créée.':locale==='es'?'Abre un video para ver cómo se creó.':locale==='zh'?'打开任意视频，查看它的制作方式。':'Open any video to see how it was made.';
   const guidePills=locale==='fr'?['Prompt','Réglages','Prix actuel']:locale==='es'?['Prompt','Ajustes','Precio actual']:locale==='zh'?['提示词','生成设置','当前价格']:['Prompt','Settings','Current price'];
   const createLabel=locale==='fr'?'Créer dans l’app':locale==='es'?'Crear en la app':locale==='zh'?'在创作台生成':'Create in the app';
   return <div>

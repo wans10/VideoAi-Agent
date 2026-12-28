@@ -1,6 +1,8 @@
 {
   "slug": "kling-v4-vs-kling-v4-flash",
   "en": {
+    "decisionSummary": "For a 30-second scene, choose Kling 4.0. Flash supports 3 to 20 seconds at 720p. Use the standard version if you need to specify the last frame.",
+    "showReferencePrice": true,
     "meta": {
       "title": "Kling 4.0 vs Kling 4.0 Flash: Controls & Pricing",
       "description": "Compare Kling 4.0 and Flash: duration, resolution, references, multi-shot prompts, video editing and current MaxVideoAI prices.",
@@ -23,6 +25,8 @@
     ]
   },
   "fr": {
+    "decisionSummary": "Pour une scène de 30 secondes, choisissez Kling 4.0. Flash génère de 3 à 20 secondes en 720p. La version standard permet aussi d’imposer la dernière image.",
+    "showReferencePrice": true,
     "meta": {
       "title": "Kling 4.0 vs Kling 4.0 Flash : contrôles et prix",
       "description": "Comparez Kling 4.0 et Flash : durée, résolution, références, prompts multi-plans, édition vidéo et tarifs MaxVideoAI.",
@@ -45,14 +49,16 @@
     ]
   },
   "es": {
+    "decisionSummary": "Para una escena de 30 segundos, elige Kling 4.0. Flash genera entre 3 y 20 segundos en 720p. La versión estándar también permite fijar el último fotograma.",
+    "showReferencePrice": true,
     "meta": {
       "title": "Kling 4.0 vs Kling 4.0 Flash: controles y precios",
-      "description": "Compara Kling 4.0 y Flash: duración, resolución, referencias, prompts con varios planos, edición de vídeo y precios de MaxVideoAI.",
+      "description": "Compara Kling 4.0 y Flash: duración, resolución, referencias, prompts con varios planos, edición de video y precios de MaxVideoAI.",
       "titleBranding": "none"
     },
     "quickVerdict": {
       "title": "¿Qué Kling 4.0 elegir?",
-      "body": "Elige Flash para escenas de 3 a 20 segundos a 720p, creadas desde texto, una imagen inicial o referencias visuales. Dirige cortes, acción y diálogos nativos en un único prompt. Elige Kling 4.0 para 1080p, hasta 30 segundos, una imagen final opcional, prompts estructurados con duración por plano o su modo independiente de edición de vídeo. En MaxVideoAI, Flash no ofrece actualmente Modify ni Extend, imagen final ni campos de planificación por plano. Ambos modelos generan audio nativo sin interruptor de audio. Las tarjetas de precios comparan la creación desde texto con la misma duración. Para referencias de imagen o vídeo, consulta la cotización del espacio de trabajo con tus entradas exactas; las referencias de vídeo cambian el cálculo de Flash. Flash tiene una nota editorial global de 8,3/10 y una tabla completa, basadas en clips originales, una muestra de texto, registros de solicitudes y reseñas Flash atribuidas. La explicación de la estimación detalla las pruebas y sus límites; no es un benchmark controlado en condiciones idénticas."
+      "body": "Elige Flash para escenas de 3 a 20 segundos a 720p, creadas desde texto, una imagen inicial o referencias visuales. Dirige cortes, acción y diálogos nativos en un único prompt. Elige Kling 4.0 para 1080p, hasta 30 segundos, una imagen final opcional, prompts estructurados con duración por plano o su modo independiente de edición de video. En MaxVideoAI, Flash no ofrece actualmente Modify ni Extend, imagen final ni campos de planificación por plano. Ambos modelos generan audio nativo sin interruptor de audio. Las tarjetas de precios comparan la creación desde texto con la misma duración. Para referencias de imagen o video, consulta la cotización del espacio de trabajo con tus entradas exactas; las referencias de video cambian el cálculo de Flash. Flash tiene una nota editorial global de 8,3/10 y una tabla completa, basadas en clips originales, una muestra de texto, registros de solicitudes y reseñas Flash atribuidas. La explicación de la estimación detalla las pruebas y sus límites; no es un benchmark controlado en condiciones idénticas."
     },
     "primaryLinksTitle": "Explorar los modelos",
     "primaryLinks": [
@@ -67,6 +73,8 @@
     ]
   },
   "zh": {
+    "decisionSummary": "30 秒的场景请选择 Kling 4.0。Flash 支持 720p 的 3 至 20 秒视频。需要指定尾帧时，请使用标准版。",
+    "showReferencePrice": true,
     "meta": {
       "title": "Kling 4.0 对比 Kling 4.0 Flash：控制与价格",
       "description": "对比 Kling 4.0 与 Flash：时长、分辨率、参考素材、多镜头提示词、视频编辑以及 VideoAI 上的当前价格。",

@@ -1,4 +1,6 @@
 import { getAnalyticsRouteContext, getSafeAnalyticsPath } from '../analytics-route';
+import { academyEntry } from './academy';
+import { queuedYoutubeValidationUrl } from './youtube-film';
 import { projectAnalyticsLandingSurface, resolveAnalyticsTouch } from './journey';
 
 type AnalyticsCampaignContext = {
@@ -79,12 +81,14 @@ export function buildAnalyticsPageContext(href: unknown, referrer: unknown = '')
       const publicPath = url.pathname.replace(/\/$/, '') || '/';
       const publicRoute = publicPath.replace(/^\/(?:fr|es)(?=\/|$)/, '');
       const segments = publicRoute.split('/').filter(Boolean);
-      const allowed = ['/higgsfield-alternative', '/openart-alternative'].includes(publicRoute) || segments.length === 0 || (
-        PUBLIC_ROOTS.has(segments[0])
-        && segments.length <= 4
-        && segments.every(segment => /^[a-z0-9][a-z0-9-]{0,139}$/.test(segment))
-        && !/[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}/i.test(publicPath)
-      );
+      const allowed = Boolean(academyEntry(url.pathname))
+        || ['/higgsfield-alternative', '/openart-alternative'].includes(publicRoute)
+        || segments.length === 0 || (
+          PUBLIC_ROOTS.has(segments[0])
+          && segments.length <= 4
+          && segments.every(segment => /^[a-z0-9][a-z0-9-]{0,139}$/.test(segment))
+          && !/[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}/i.test(publicPath)
+        );
       path = allowed ? publicPath : '/other';
     }
     return {
@@ -126,5 +130,5 @@ export function withSafeAnalyticsPageContext(payload: Record<string, unknown>): 
     const value = payload[field];
     if (typeof value === 'string') campaignUrl.searchParams.set(parameter, value);
   }
-  return { ...rest, ...context, ...approvedCampaign(campaignUrl) };
+  return { ...rest, ...context, ...approvedCampaign(queuedYoutubeValidationUrl(campaignUrl, payload)) };
 }

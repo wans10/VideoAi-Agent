@@ -1,4 +1,5 @@
 import type { EngineCaps } from '@/types/engines';
+import { isKlingV45EngineId } from '@/lib/kling-v4-5-preview-controls';
 import type { PickerControl } from '@/components/ui/engine-select/model-picker-types';
 import { videoDurationPolicy, videoInheritsSourceFraming, videoSourceDurationLabel } from '@/lib/video-workflow-capabilities';
 import { resolveVideoOperationEngine } from '@/lib/video-operation';
@@ -54,13 +55,16 @@ export function preparePickerScenario({ current, engine, currentEngine, locale, 
     requestedDurationSec: typeof timing.durationOption === 'number' ? timing.durationOption : undefined });
   // A manual Create switch enables audio unless the user changed it for the chosen model here.
   if (overrides.audio !== undefined && prepared.supportsAudioToggle) prepared.setup.form.audio = overrides.audio;
+  const selectedResolution = isKlingV45EngineId(engine.id)
+    ? engine.resolutions.find(value => value === overrides.resolution) : undefined;
+  if (selectedResolution) prepared.setup.form.resolution = selectedResolution;
   return prepareWorkspaceModelCandidate({ current, engine, currentEngine, locale, returnToCreate: true, restoreSetup: prepared.setup });
 }
 
 export function pickerScenarioControls(current: WorkspaceModelSetup, engine: EngineCaps, overrides: PickerScenario, locale: string): PickerControl[] {
   const fr = locale.startsWith('fr'), es = locale.startsWith('es'), zh = locale.startsWith('zh');
   const copy = fr ? { duration: 'Durée', resolution: 'Résolution', aspect: 'Format', audio: 'Son', on: 'Avec audio', off: 'Sans audio', outputs: 'Vidéos', scenes: 'Durée des scènes', sourceAudio: 'Durée de l’audio' }
-    : es ? { duration: 'Duración', resolution: 'Resolución', aspect: 'Formato', audio: 'Audio', on: 'Con audio', off: 'Sin audio', outputs: 'Vídeos', scenes: 'Duración de escenas', sourceAudio: 'Duración del audio' }
+    : es ? { duration: 'Duración', resolution: 'Resolución', aspect: 'Formato', audio: 'Audio', on: 'Con audio', off: 'Sin audio', outputs: 'Videos', scenes: 'Duración de escenas', sourceAudio: 'Duración del audio' }
     : zh ? { duration: '时长', resolution: '分辨率', aspect: '画幅', audio: '音频', on: '开启音频', off: '关闭音频', outputs: '视频', scenes: '场景时长', sourceAudio: '源音频时长' }
     : { duration: 'Duration', resolution: 'Resolution', aspect: 'Format', audio: 'Audio', on: 'Audio on', off: 'Audio off', outputs: 'Videos', scenes: 'Scene timing', sourceAudio: 'Source audio duration' };
   const activeEngine = projected(engine, current);

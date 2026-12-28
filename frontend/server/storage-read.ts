@@ -11,6 +11,11 @@ const S3_ACCESS_KEY_ID = (process.env.S3_ACCESS_KEY_ID || '').trim();
 const S3_SECRET_ACCESS_KEY = (process.env.S3_SECRET_ACCESS_KEY || '').trim();
 const S3_ENDPOINT = (process.env.S3_ENDPOINT || '').trim();
 const S3_PUBLIC_BASE_URL = (process.env.S3_PUBLIC_BASE_URL || '').trim();
+
+export function isStorageConfigured(): boolean {
+  return Boolean(S3_BUCKET && S3_REGION && S3_ACCESS_KEY_ID && S3_SECRET_ACCESS_KEY);
+}
+
 let s3Client: S3Client | null = null;
 function getS3Client(): S3Client {
   if (!s3Client) {
@@ -81,13 +86,15 @@ export function regionalMediaStorageOrigin(): string | null {
   return `https://${S3_BUCKET}.s3.${S3_REGION}.amazonaws.com`;
 }
 
-/** Read-only recognition of URLs after a canonical asset has been presigned. */
+/** Recognize both S3 endpoints of the configured bucket for owned reads across environments. */
 export function extractMediaReadKey(url: string): string | null {
   const canonical = extractStorageKeyFromUrl(url);
   if (canonical) return canonical;
   try {
     const parsed = new URL(url);
-    if (parsed.origin !== regionalMediaStorageOrigin() || parsed.username || parsed.password || parsed.hash) return null;
+    const globalOrigin = S3_BUCKET ? `https://${S3_BUCKET}.s3.amazonaws.com` : null;
+    if (parsed.origin !== regionalMediaStorageOrigin() && parsed.origin !== globalOrigin) return null;
+    if (parsed.username || parsed.password || parsed.hash) return null;
     return parsed.pathname.slice(1) || null;
   } catch {
     return null;
@@ -159,4 +166,25 @@ export function isOwnedMediaStorageKey(params: { key: string; userId: string }):
 export function ownedMediaStorageKeyForUrl(params: { url: string; userId: string }): string | null {
   const key = extractMediaReadKey(params.url);
   return key && isOwnedMediaStorageKey({ key, userId: params.userId }) ? key : null;
+}
+
+export type LibraryMediaRole = 'image-original' | 'video-original' | 'thumbnail';
+
+/** Historical flat library keys are valid only at the authenticated library read boundary. */
+export function legacyLibraryMediaKeyForUrl(input: { url: string; userId: string; role: LibraryMediaRole }): string | null {
+  if (!input.url.startsWith('https://') || /[?#%\\]|\/\.{1,2}\//.test(input.url)) return null;
+  const key = extractMediaReadKey(input.url);
+  if (!key || !/^[a-zA-Z0-9_-]+$/.test(input.userId)) return null;
+  const [prefix, owner, leaf, extra] = key.split('/');
+  if (owner !== input.userId || extra !== undefined || !leaf) return null;
+  const parsed = new URL(input.url);
+  if (parsed.username || parsed.password || parsed.port) return null;
+  if (input.role === 'video-original') {
+    return prefix === 'library' && /^[a-zA-Z0-9_-][a-zA-Z0-9._-]*\.mp4$/i.test(leaf) ? key : null;
+  }
+  if (!/^[a-zA-Z0-9_-][a-zA-Z0-9._-]*\.(?:webp|png|jpe?g)$/i.test(leaf)) return null;
+  const allowed = input.role === 'thumbnail'
+    ? prefix === 'rendersthumbs' || prefix === 'user-assetsthumbs'
+    : input.role === 'image-original' && (prefix === 'rendersimages' || prefix === 'library');
+  return allowed ? key : null;
 }

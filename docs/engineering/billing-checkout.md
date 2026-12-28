@@ -51,6 +51,19 @@ rate limits, CAPTCHA decisions, customer identity, invoice creation, and tax.
 Fulfillment remains in the [Stripe webhook owners](stripe-webhook.md). A browser
 return or successful UI callback never credits the wallet itself.
 
+On a successful return, show the balance and reconcile the receipt before
+offering another payment flow. The receipt is the source of the credited
+message. Checking again must never request quotes or prepare a Checkout
+Session. Only an explicit new top-up reopens the picker on this screen.
+A cancellation keeps the usual picker and selected amount. Return state is
+scoped to the current signed-in account, including switches back to it.
+
+Validate USD cents against the INTEGER storage range in the picker and at
+the wallet API boundary. Preserve interaction events containing an oversized
+amount with a null amount and an amountOutOfRange flag. This technical limit
+does not determine Stripe payment eligibility. Regression tests live in
+`tests/billing-post-checkout-browser.test.ts` and `tests/checkout-amount-range.test.ts`.
+
 ## Session lifecycle
 
 The native element waits for currency and quote loading to finish, then waits
@@ -161,9 +174,19 @@ fixtures are useful for layout checks but do not prove actual payment success.
 Only an applied amount feeds `useBillingTopupQuotes`. Draft input and same-account Auth
 refreshes do not reload quotes, currency detection or the native Stripe element. A new
 amount/currency still retires the previous payable element until its quote is ready.
-`WalletExpressCheckout` retries a CAPTCHA challenge when a fresh token arrives; token
-rotation/expiry alone never replaces a successfully prepared session. Successful session
-cache identity excludes the CAPTCHA credential; failed/challenged requests are never cached.
+When the server requires a CAPTCHA, `WalletTopupPanel` pauses automatic wallet
+preparation and reserves the proof for hosted checkout by default. Customers
+can opt into express checkout before or after verification. Only that choice
+lets the native element claim the proof. If Stripe finds no eligible method
+after an explicit request, show the hosted fallback message. Passive checks
+still hide an empty element.
+
+Claiming a proof rotates the challenge generation. Keep the chosen wallet
+mounted through this rotation and show a fresh check only on a deliberate
+switch to hosted checkout or a new server challenge. The switch itself makes
+no payment request. A fresh verification never confirms a payment. Successful
+session cache identity excludes the CAPTCHA credential. Failed and challenged
+requests are never cached. See `tests/wallet-captcha-handoff-browser.test.ts`.
 
 Express sessions can be reused by first-time and returning customers. The server lookup
 checks owner, amount, currency, journey attribution, UI mode, Stripe open/unpaid status

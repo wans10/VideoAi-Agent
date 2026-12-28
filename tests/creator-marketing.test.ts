@@ -7,6 +7,7 @@ import { buildCreatorToolMetadata } from '../frontend/src/components/tools/creat
 import { localizePathFromEnglish, englishPathFromLocale } from '../frontend/lib/i18n/paths';
 import { routing } from '../frontend/i18n/routing';
 import { isKeyvoToolDisabled } from '../frontend/config/keyvo-disabled-features';
+import { isKeyvoStoryboardGuideHidden } from '../frontend/config/keyvo-model-visibility';
 
 // Keyvo 2026-11-14/16: all six creator tools are hidden (Subtitles: no mainland speech-to-text route; the others: USD quotes vs CNY wallet, execution gate off).
 // RELEASED_CREATORS is therefore empty; the released-path assertions below stay for the day the flags are flipped back.
@@ -61,6 +62,10 @@ test('released creator routes appear in the actual discovered sitemap', async ()
     assert.equal(entries.some(entry => entry.englishPath === '/tools/upscale'), !isKeyvoToolDisabled('upscale'));
     for (const id of RELEASED_CREATORS) assert.ok(entries.some(entry => entry.englishPath === `/tools/${id}`));
     for (const id of KEYVO_HIDDEN_CREATORS) assert.equal(entries.some(entry => entry.englishPath === `/tools/${id}`), false);
+    // The Storyboard guide leads to an administrator-only engine; Recast and video restoration have no mainland provider.
+    assert.equal(isKeyvoStoryboardGuideHidden(), true);
+    assert.ok(entries.some(entry => entry.englishPath === '/tools/character-builder'));
+    for (const id of ['storyboard', 'recast', 'video-restoration']) assert.equal(entries.some(entry => entry.englishPath === `/tools/${id}`), false);
   } finally {
     if (old === undefined) delete process.env.NODE_ENV; else process.env.NODE_ENV = old;
   }
@@ -92,7 +97,18 @@ test('unreleased route rendering and metadata stop at the same not-found gate', 
 });
 
 test('released creators appear in the public hub and marketing navigation', async () => {
-  const { CreatorToolsCollection } = await import('../frontend/src/components/tools/creator-marketing/CreatorToolsCollection');
+  const require = createRequire(import.meta.url);
+  const css = require.extensions['.css'];
+  require.extensions['.css'] = module => { module.exports = {}; };
+  let CreatorToolsCollection: typeof import('../frontend/src/components/tools/creator-marketing/CreatorToolsCollection').CreatorToolsCollection;
+  try {
+    ({ CreatorToolsCollection } = await import('../frontend/src/components/tools/creator-marketing/CreatorToolsCollection'));
+  } finally {
+    if (css) require.extensions['.css'] = css; else delete require.extensions['.css'];
+  }
+  const gate = CREATOR_TOOL_AVAILABILITY['lip-sync'];
+  gate.publicReleased = true;
+  try { assert.ok(CreatorToolsCollection({ locale: 'en' })); } finally { gate.publicReleased = false; }
   const { MARKETING_NAV_TOOLS } = await import('../frontend/config/navigation');
   // Keyvo 2026-11-16: with every creator hidden the public hub collection renders nothing (no empty heading); released ones render it.
   assert.equal(RELEASED_CREATORS.length ? Boolean(CreatorToolsCollection({ locale: 'en' })) : CreatorToolsCollection({ locale: 'en' }) === null, true);

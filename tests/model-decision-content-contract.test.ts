@@ -61,13 +61,13 @@ function signature(value: unknown): unknown {
   return typeof value;
 }
 
-test('all 67 normal-template model documents expose strict decision content in every locale', () => {
+test('all 71 normal-template model documents expose strict decision content in every locale', () => {
   const expectedFiles = listModelPageTemplateSlugs().map((slug) => `${slug}.json`).sort();
   const completeInventory = [
     ...expectedFiles,
     ...listPrelaunchModelPageTemplateSlugs().map((slug) => `${slug}.json`),
   ].sort();
-  assert.equal(expectedFiles.length, 67);
+  assert.equal(expectedFiles.length, 71);
   for (const slug of ['happywan', 'happywan-prime']) assert.ok(expectedFiles.includes(`${slug}.json`));
   for (const locale of LOCALES) {
     assert.deepEqual(files(locale), completeInventory, `${locale} model inventory`);
@@ -160,18 +160,18 @@ test('strict parser rejects missing, mismatched, unknown, and blank decision con
 
 test('strict parser accepts only shared or current-locale href families', () => {
   const accepted: Record<AppLocale, readonly string[]> = {
-    en: ['/models/x', '/examples/x', '/ai-video-engines/x?order=x', '/pricing#x', '/mcp#the-hat-stays'],
-    fr: ['/fr/modeles/x', '/fr/galerie/x', '/fr/comparatif/x-vs-y?order=x', '/fr/tarifs#x', '/fr/mcp#the-hat-stays'],
-    es: ['/es/modelos/x', '/es/galeria/x', '/es/comparativa/x-vs-y?order=x', '/es/precios#x', '/es/mcp#the-hat-stays'],
+    en: ['/models/x', '/examples/x', '/ai-video-engines/x?order=x', '/pricing#x', '/mcp#creative-examples'],
+    fr: ['/fr/modeles/x', '/fr/galerie/x', '/fr/comparatif/x-vs-y?order=x', '/fr/tarifs#x', '/fr/mcp#creative-examples'],
+    es: ['/es/modelos/x', '/es/galeria/x', '/es/comparativa/x-vs-y?order=x', '/es/precios#x', '/es/mcp#creative-examples'],
   };
   const rejected: Record<AppLocale, readonly string[]> = {
-    en: ['/fr/modeles/x', '/es/modelos/x', '/fr/mcp#the-hat-stays', '/mcp#unknown', 'https://example.com/mcp#the-hat-stays'],
-    fr: ['/models/x', '/es/modelos/x', '/mcp#the-hat-stays', '/fr/mcp#unknown'],
-    es: ['/models/x', '/fr/modeles/x', '/mcp#the-hat-stays', '/es/mcp#unknown'],
+    en: ['/fr/modeles/x', '/es/modelos/x', '/fr/mcp#creative-examples', '/mcp#unknown', '/mcp#the-hat-stays', '/mcp#main-character', '/mcp#daylight-afterparty', 'https://example.com/mcp#creative-examples'],
+    fr: ['/models/x', '/es/modelos/x', '/mcp#creative-examples', '/fr/mcp#unknown', '/fr/mcp#the-hat-stays', '/fr/mcp#main-character', '/fr/mcp#daylight-afterparty'],
+    es: ['/models/x', '/fr/modeles/x', '/mcp#creative-examples', '/es/mcp#unknown', '/es/mcp#the-hat-stays', '/es/mcp#main-character', '/es/mcp#daylight-afterparty'],
   };
 
   for (const locale of LOCALES) {
-    for (const href of ['/app/image?engine=fixture-model', '#prompting', '#specs', ...accepted[locale]]) {
+    for (const href of ['/app/image?engine=fixture-model', '#prompting', '#specs', '#capabilities', '#capability-modify', ...accepted[locale]]) {
       const fixture = validFixture();
       fixture.hero.primaryCta.href = href;
       assert.doesNotThrow(() => parseModelDecisionContent(fixture, 'fixture-model', locale, `${locale}-accepted.json`));

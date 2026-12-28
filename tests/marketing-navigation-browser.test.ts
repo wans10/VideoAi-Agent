@@ -80,6 +80,7 @@ test('native mobile navigation keeps a small SSR DOM and stable decoration slots
       elements:node.querySelectorAll('*').length,
       rows:node.querySelectorAll('.marketing-menu-row').length,
       svgCount:node.querySelectorAll('svg').length,
+      destinations:Array.from(node.querySelectorAll('.marketing-menu-create a')).map(link=>link.getAttribute('href')),
       slots:Array.from(node.querySelectorAll('.marketing-menu-icon')).map(slot=>{const rect=slot.getBoundingClientRect();return [rect.width,rect.height].map(value=>Math.round(value*1000)/1000)}),
     }));
     assert.equal(before.svgCount,0,'decorative SVGs must wait for an observed opening after JS');
@@ -254,7 +255,7 @@ test('SSR navigation and native disclosures work without JavaScript in all publi
     fixture.releaseHydration();
     // Keyvo publishes only zh (config/site-experience.json). Its SSR panels are production, craft, screening and pricing.
     for(const [path,openLabel,closeLabel,productionHref,pricingHref] of [
-      ['/zh','打开菜单','关闭菜单','/zh/app','/zh/pricing'],
+      ['/zh','打开菜单','关闭菜单','/app','/zh/pricing'],
     ]) {
       const context=await browser.newContext({javaScriptEnabled:false,viewport:{width:390,height:844},isMobile:true,hasTouch:true});
       const page=await context.newPage();
@@ -385,6 +386,31 @@ test('Keyvo keeps the Compare menus and platform comparison pages out of desktop
     await page.setViewportSize({ width: 390, height: 844 });
     await page.locator('header button[popovertarget]').click();
     assert.equal(await page.locator('details[data-menu-section="compare"]').count(), 0, 'mobile has no Compare section');
+  } finally {
+    await browser.close();
+    await fixture.close();
+  }
+});
+
+test('the Spanish Academy header keeps the creation link in view at the desktop breakpoint', async () => {
+  const fixture = await createMarketingNavigationBrowserFixture();
+  const browser = await chromium.launch();
+  try {
+    const page = await browser.newPage({ viewport: { width: 1024, height: 768 } });
+    fixture.releaseHydration();
+    await page.goto(new URL('/es/academy', fixture.url).href);
+    const header = page.locator('.marketing-site > header');
+    const pricing = header.locator('.marketing-desktop-nav .marketing-nav-trigger').last();
+    const create = header.getByRole('link', { name: 'Empezar a crear', exact: true });
+    for (const width of [1024, 1040, 1080, 1081, 1120, 1199, 1200, 1279, 1280]) {
+      await page.setViewportSize({ width, height: 768 });
+      const action = await create.boundingBox();
+      const lastLink = await pricing.boundingBox();
+      assert.ok(action && lastLink, 'Desktop navigation and its primary action must stay visible');
+      assert.ok(action.x + action.width <= width - 8, `The creation link needs a right margin at ${width}px`);
+      assert.ok(action.y >= 0 && action.y + action.height <= 65, 'The creation link fits on the first line');
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
+    }
   } finally {
     await browser.close();
     await fixture.close();

@@ -95,6 +95,12 @@
     "es": "changelog",
     "zh": "changelog"
   },
+  "academy": {
+    "en": "academy",
+    "fr": "academy",
+    "es": "academy",
+    "zh": "academy"
+  },
   "docs": {
     "en": "docs",
     "fr": "docs",

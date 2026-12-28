@@ -1,3 +1,6 @@
+import { PageUpdate } from '@/components/seo/PageUpdate';
+import { AcademyGuides } from '@/components/marketing/AcademyGuides';
+import { galleryPromptLinks } from '@/lib/examples/prompt-films';
 import { ExamplesPromptStarters } from './examples-prompt-starters';
 import { Suspense, type ReactNode } from 'react';
 import { CharacterStudioPublicFilms } from '@/components/tools/character-builder/landing/CharacterStudioPublicFilms';
@@ -34,6 +37,7 @@ type ExamplesPaginationHref = string | { pathname: '/examples'; query?: Record<s
 type ExamplesPageViewProps = {
   browseByModelLabel: string;
   breadcrumbJsonLd: unknown;
+  collectionJsonLd?: { dateModified: string } | null;
   currentModelPagesLabel: string;
   currentPage: number;
   displayTotalPages: number;
@@ -124,6 +128,7 @@ type ExamplesPageViewProps = {
 export function ExamplesPageView({
   browseByModelLabel,
   breadcrumbJsonLd,
+  collectionJsonLd,
   currentModelPagesLabel,
   currentPage,
   displayTotalPages,
@@ -176,6 +181,7 @@ export function ExamplesPageView({
   usesCurrentAndSupportedBlocks,
 }: ExamplesPageViewProps) {
   const room = getScreeningRoomCopy(locale);
+  const illustrated = process.env.MAXVIDEOAI_PUBLIC_PAGES === 'v3';
 
   return (
     <>
@@ -185,10 +191,11 @@ export function ExamplesPageView({
           engineFilterOptions.length ? 'pb-[var(--section-padding-y)] pt-4 sm:pt-6' : 'section'
         )}
       >
-        <div className="space-y-6 sm:space-y-8">
+        <div className={clsx("space-y-6 sm:space-y-8", illustrated && styles.collection)}>
           <ExamplesIntroHero
+            update={collectionJsonLd && <PageUpdate day={collectionJsonLd.dateModified} locale={locale} subject={isModelLanding ? 'guide' : 'page'} />}
             heroLead={isModelLanding ? heroLead : room.lead}
-            heroSubtitle={isModelLanding ? heroSubtitle : room.subtitle}
+            heroSubtitle={isModelLanding || illustrated ? heroSubtitle : room.subtitle}
             heroTitle={isModelLanding ? heroTitle : room.title}
             heroLink={isModelLanding ? heroLink : undefined}
           />
@@ -250,40 +257,58 @@ export function ExamplesPageView({
               </div>
             ) : null}
 
-            {isModelLanding && heroBody && modelLandingLabel ? (
-              <ExamplesFamilyIntro body={heroBody} label={modelLandingLabel} locale={locale} title={modelLandingGuideTitle} />
+            {isModelLanding ? (
+              <div className={styles.guide}>
+                <div className={styles.guideText}>
+                  {heroBody && modelLandingLabel ? (
+                    <ExamplesFamilyIntro body={heroBody} label={modelLandingLabel} locale={locale} title={modelLandingGuideTitle} />
+                  ) : null}
+
+                  {currentPage === 1 && sort === 'playlist' ? (
+                    <ExamplesPromptStarters locale={locale} starters={promptStarters} />
+                  ) : null}
+                  {modelLandingSummary ? (
+                    <ExamplesSummarySection longDescription={longDescription} modelLandingSummary={modelLandingSummary} />
+                  ) : null}
+                </div>
+                <ExamplesModelLinksSection
+                  currentModelPagesLabel={currentModelPagesLabel}
+                  galleryExamples={initialExamples}
+                  isModelLanding={isModelLanding}
+                  locale={locale}
+                  modelLinks={modelLinks}
+                  modelPagesLabel={modelPagesLabel}
+                  pricingLinkLabel={pricingLinkLabel}
+                  pricingPath={pricingPath}
+                  primaryModelLinks={primaryModelLinks}
+                  selectedEngine={selectedEngine}
+                  supportedOlderModelLinks={supportedOlderModelLinks}
+                  supportedOlderVersionLabel={supportedOlderVersionLabel}
+                  usesCurrentAndSupportedBlocks={usesCurrentAndSupportedBlocks}
+                />
+              </div>
             ) : null}
 
             <details className={screening.index} open={isModelLanding}><summary>{room.reference}</summary>
-            {isModelLanding && currentPage === 1 && sort === 'playlist' ? (
-              <ExamplesPromptStarters locale={locale} starters={promptStarters} />
+            {!isModelLanding && !illustrated ? (
+              <ExamplesSummarySection longDescription={longDescription} />
             ) : null}
 
-            <ExamplesModelLinksSection
-              currentModelPagesLabel={currentModelPagesLabel}
-              galleryExamples={initialExamples}
-              isModelLanding={isModelLanding}
+            <ExamplesModelLandingCardsSection
+              sections={modelLandingSections}
+              family={selectedEngine}
               locale={locale}
-              modelLinks={modelLinks}
-              modelPagesLabel={modelPagesLabel}
-              pricingLinkLabel={pricingLinkLabel}
-              pricingPath={pricingPath}
-              primaryModelLinks={primaryModelLinks}
-              selectedEngine={selectedEngine}
-              supportedOlderModelLinks={supportedOlderModelLinks}
-              supportedOlderVersionLabel={supportedOlderVersionLabel}
-              usesCurrentAndSupportedBlocks={usesCurrentAndSupportedBlocks}
+              promptLinks={sort === 'playlist' ? galleryPromptLinks(selectedEngine, locale, initialExamples) : []} />
+
+            {locale !== 'zh' && currentPage === 1 && sort === 'playlist' && <AcademyGuides source="gallery" family={selectedEngine} locale={locale} />}
+
+            <ExamplesNextStepsSection
+              locale={locale}
+              nextStepLinks={nextStepLinks}
+              intro={isModelLanding ? undefined : longDescription}
             />
 
-            {!isModelLanding || modelLandingSummary ? (
-              <ExamplesSummarySection longDescription={longDescription} modelLandingSummary={modelLandingSummary} />
-            ) : null}
-
-            <ExamplesModelLandingCardsSection sections={modelLandingSections} />
-
             </details>
-
-            <ExamplesNextStepsSection locale={locale} nextStepLinks={nextStepLinks} />
 
             <ExamplesFaqSection faqBlock={faqBlock} />
           </div>
@@ -292,7 +317,7 @@ export function ExamplesPageView({
         <ExamplesJsonLdScripts
           breadcrumbJsonLd={breadcrumbJsonLd}
           faqJsonLd={faqJsonLd}
-          itemListJson={itemListJson}
+          itemListJson={collectionJsonLd ? [collectionJsonLd, itemListJson].filter(Boolean) : itemListJson}
         />
       </div>
     </>

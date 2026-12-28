@@ -45,6 +45,53 @@ test('a generated image keeps its exact native identity in the action and saved 
   }
 });
 
+test('Studio defaults to Seedream 5.0 Pro for creation and retouch, without overriding an explicit choice', () => {
+  // Keyvo: GPT Image 2.5/2.6 are administrator-only, so they are never an automatic default, even when listed.
+  const flare = candidate('gpt-image-2-6-flare');
+  const pro = candidate('seedream-5-0-pro');
+  const flash = candidate('seedream-5-0-flash');
+  const catalog = [candidate('gpt-image-2'), flare, flash, pro];
+  const draft = {reply: 'Review.', image: {prompt: selection.prompt, aspectRatio: '16:9'}};
+  const text = imageRequestFromDraft(draft, input, catalog);
+  assert.equal(text.engineId, pro.engine.id);
+  assert.equal(text.settings.aspectRatio, '16:9');
+  const editInput = {...input, references: ['ma_' + 'a'.repeat(32)]};
+  const edit = imageRequestFromDraft({...draft, image: {...draft.image, modelId: null, aspectRatio: '9:16'}}, editInput, catalog);
+  assert.equal(edit.engineId, pro.engine.id);
+  assert.equal(edit.mode, 'i2i');
+  assert.equal(edit.settings.aspectRatio, '9:16');
+  assert.equal(edit.references.length, 1);
+  const explicit = {...draft, image: {...draft.image, modelId: flare.engine.id}};
+  const named = imageRequestFromDraft(explicit, input, catalog);
+  assert.equal(named.engineId, flare.engine.id);
+  assert.equal(named.settings.resolution, '1536x864');
+  assert.equal(named.settings.aspectRatio, undefined);
+  const textOnly = {...pro, publicModes: ['t2i' as const]};
+  assert.equal(imageRequestFromDraft(draft, editInput, [flash, textOnly]).engineId, flash.engine.id);
+  assert.throws(() => imageRequestFromDraft(draft, input, [flare]), {code: 'ENGINE_UNAVAILABLE'});
+  assert.throws(() => imageRequestFromDraft(explicit, input, [pro]), {code: 'ENGINE_UNAVAILABLE'});
+});
+
+test('an unnamed retouch keeps the ten-reference limit of Seedream 5.0 Pro, and a named Flare 2.6 its sixteen', () => {
+  const references = Array.from({length: 17}, (_, i) => ({
+    ref: {type: 'asset' as const, kind: 'image' as const, assetId: 'ma_' + i.toString(16).padStart(32, '0')},
+    role: 'reference' as const,
+  }));
+  const attached = {...input, references: references.map(({ref}) => ref.assetId)};
+  const pro = candidate('seedream-5-0-pro');
+  const unnamed = (count: number) => ({reply: 'Review.', image: {prompt: selection.prompt, aspectRatio: 'auto', references: references.slice(0, count)}});
+  assert.equal(imageRequestFromDraft(unnamed(10), attached, [pro]).references.length, 10);
+  assert.throws(() => imageRequestFromDraft(unnamed(11), attached, [pro]), /at most 10/);
+  const flare = candidate('gpt-image-2-6-flare');
+  const image = {prompt: selection.prompt, aspectRatio: 'auto', modelId: flare.engine.id, references: references.slice(0, 16)};
+  const draft = {reply: 'Review.', image};
+  const request = imageRequestFromDraft(draft, attached, [flare]);
+  assert.equal(request.engineId, flare.engine.id);
+  assert.deepEqual(request.references.map(ref => ref.kind === 'asset' && ref.assetId), attached.references.slice(0, 16));
+  assert.throws(() => imageRequestFromDraft({...draft, image: {...image, references}}, attached, [flare]), /at most 16/);
+  assert.throws(() => imageRequestFromDraft({...draft, image: {...image, modelId: 'gpt-image-2'}}, attached, [candidate('gpt-image-2')]), /at most 8/);
+});
+
 test('image preparation preserves selected model and valid settings as a canonical MCP-equivalent request', () => {
   const catalog = [candidate('gpt-image-2-5-flare'), candidate('gpt-image-2')];
   const request = imageRequestFromDraft({reply: 'Review the quote.', image: selection} as never, input, catalog);

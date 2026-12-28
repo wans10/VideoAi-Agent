@@ -2,6 +2,7 @@ import './helpers/keyvo-unfiltered-catalog';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { isRuntimeModelPagePublished } from '../frontend/config/model-runtime';
 import { listFalEngines } from '../frontend/src/config/falEngines';
 import { parsePreflightRequestPayload } from '../frontend/app/api/preflight/_lib/preflight-request';
 import { isWorkspaceModelCertifiedForBlock } from '../frontend/app/(core)/(workspace)/app/studio/_shared/_lib/models/workspace-model-certification';
@@ -54,7 +55,8 @@ test('both latest Seedream versions are certified for Studio image creation and 
   }
 });
 
-test('MCP and Studio discover exact latest Seedream facts without inheriting a family review', async () => {
+test('MCP and Studio discover exact latest Seedream facts without inheriting a family review', async (context) => {
+  context.mock.timers.enable({ apis: ['Date'], now: new Date('2026-12-14T12:00:00Z') });
   const entries = listFalEngines();
   const deps = { listEngines: async () => entries.map(entry => entry.engine),
     surfaceByEngineId: (id: string) => entries.find(entry => entry.id === id)?.category === 'image' ? 'image' as const : 'video' as const,
@@ -62,7 +64,20 @@ test('MCP and Studio discover exact latest Seedream facts without inheriting a f
   for (const modelId of modelIds) {
     const mcp = await getAgentModelDetails(modelId, deps);
     assert.equal(mcp.generationEnabled, true);
-    assert.equal(mcp.editorialGuidance.reviewStatus, 'unreviewed');
+    if (modelId === 'seedream-5-5') {
+      assert.equal(mcp.editorialGuidance.reviewStatus, 'current');
+      assert.equal(mcp.editorialGuidance.reviewedAt, '2026-12-14');
+      assert.equal(mcp.editorialGuidance.level, 'alternative');
+      // Keyvo offers Seedream 5.5 but keeps its model page unpublished, so the guidance that cites that page is withheld.
+      assert.equal(isRuntimeModelPagePublished(modelId), false);
+      assert.equal(mcp.guidance, null);
+      const { default: authored } = await import('../frontend/config/agent-model-guidance.json');
+      assert.deepEqual(authored.find(entry => entry.engineId === modelId)?.evidenceUrls, ['https://maxvideoai.com/models/seedream-5-5']);
+    } else {
+      assert.equal(mcp.editorialGuidance.reviewStatus, 'unreviewed');
+      assert.equal(mcp.editorialGuidance.reviewedAt, null);
+      assert.equal(mcp.guidance, null);
+    }
     assert.ok(mcp.promptingSources.length > 0, modelId);
     const studio = studioVisualCapabilityDetails(candidate(modelId));
     assert.equal(studio.surface, 'image');

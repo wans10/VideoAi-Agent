@@ -125,6 +125,311 @@
       "assetId": "kling-v4-meter-running-home",
       "desktop": "https://media.maxvideoai.com/marketing/video-renditions/14376d1dc25458e30331e102079434120cd794aa02c1f50ddb4cdf2a10371037/public-demo-v1/desktop/75004a220d811900035849f72502f371b9f42340562ac0f6ba82e3019bb8c880.mp4",
       "mobile": "https://media.maxvideoai.com/marketing/video-renditions/14376d1dc25458e30331e102079434120cd794aa02c1f50ddb4cdf2a10371037/public-demo-v1/mobile/4181e02bc8c056bc48b493cccf25a59da9e1e5c6ac2ce52d0671ac6bf6a3bf63.mp4"
+    },
+    "https://media.maxvideoai.com/marketing-media/00233182-80e7-404e-bdc9-e6db3702f999/529a4a8ee5e03fd6234fa499c0f3796a70963a978698321620565bcb6f8b4ebe.mp4": {
+      "assetId": "magi-2-the-leap",
+      "desktop": "https://media.maxvideoai.com/marketing/video-renditions/529a4a8ee5e03fd6234fa499c0f3796a70963a978698321620565bcb6f8b4ebe/public-demo-v1/desktop/4127830beb4df0a834df0eb9f21a90c5c6db7da78a4bbbcfe6cc4fb96c5e3227.mp4",
+      "mobile": "https://media.maxvideoai.com/marketing/video-renditions/529a4a8ee5e03fd6234fa499c0f3796a70963a978698321620565bcb6f8b4ebe/public-demo-v1/mobile/256988d432affb67ec72e1d8b819db1c447f0c878ac6ab61d153c443e9d36659.mp4"
+    },
+    "https://media.maxvideoai.com/editorial/public/home-cinema/de722adecfd2ff153b08c4b50d0d6e5cb877e6261192aad80cd11084e7724286.mp4": {
+      "assetId": "sunny-side-up-home",
+      "desktop": "https://media.maxvideoai.com/marketing/video-renditions/de722adecfd2ff153b08c4b50d0d6e5cb877e6261192aad80cd11084e7724286/public-demo-v1/desktop/0db7974600f668aba1adc67a6941f607e667e9e63158ce18a40463fba9370aba.mp4",
+      "mobile": "https://media.maxvideoai.com/marketing/video-renditions/de722adecfd2ff153b08c4b50d0d6e5cb877e6261192aad80cd11084e7724286/public-reel-v1/mobile/3ceb68cf86fa79fb9352fa362ba89eb64dee3a2f22466a6aa12f8bbe4a8b41e3.mp4"
+    },
+    "https://media.maxvideoai.com/marketing-media/d5e2f36d-a100-4c8c-a41c-7b338a094d0d/c835b52ef117eaa97e5c25a0cab65650fc40989f471603fc0291c303a886cac4.mp4": {
+      "assetId": "seedance-2-6-tous-les-etages",
+      "desktop": "https://media.maxvideoai.com/marketing/video-renditions/c835b52ef117eaa97e5c25a0cab65650fc40989f471603fc0291c303a886cac4/public-demo-v1/desktop/81dc20fac8fe56cc5874aec7f735013d0bb28bd4a85250ebc799e97e22426f3f.mp4",
+      "mobile": "https://media.maxvideoai.com/marketing/video-renditions/c835b52ef117eaa97e5c25a0cab65650fc40989f471603fc0291c303a886cac4/public-demo-v1/mobile/425da65670e27f5dc6b417706a66e4311a222ca8582d5a8c54916bd150cc4546.mp4"
+    },
+    "https://media.maxvideoai.com/marketing-media/e7c4a829-c9f5-48f8-b9a7-3073928b27db/0c60793914d436d1c13814e7fdfa8d7e45b2dc9aa23589dcbb581ee18d91024a.mp4": {
+      "assetId": "seedance-2-6-la-noyee",
+      "desktop": "https://media.maxvideoai.com/marketing/video-renditions/0c60793914d436d1c13814e7fdfa8d7e45b2dc9aa23589dcbb581ee18d91024a/public-demo-v1/desktop/752b95d5de352035fe515d1c596421685a4e35dd3e6e328932dbc9c23cebf3ca.mp4",
+      "mobile": "https://media.maxvideoai.com/marketing/video-renditions/0c60793914d436d1c13814e7fdfa8d7e45b2dc9aa23589dcbb581ee18d91024a/public-demo-v1/mobile/e29793208d627bdc854f046878dbe9acfca9bf766f133454b102bcb0c79fc5cd.mp4"
+    },
+    "https://media.maxvideoai.com/marketing-media/e3bcda19-8243-41d5-b58c-7164474a1329/d8e8042d87e602a1ebf9f2a8f211d824751f9537a96888a94f37bae17f036fb5.mp4": {
+      "assetId": "seedance-2-6-photo-de-mariage",
+      "desktop": "https://media.maxvideoai.com/marketing/video-renditions/d8e8042d87e602a1ebf9f2a8f211d824751f9537a96888a94f37bae17f036fb5/public-demo-v1/desktop/c62b7318c9a44c1351d5ce5838e40708e755170e7d716131d8f935f206f84005.mp4",
+      "mobile": "https://media.maxvideoai.com/marketing/video-renditions/d8e8042d87e602a1ebf9f2a8f211d824751f9537a96888a94f37bae17f036fb5/public-demo-v1/mobile/45e3a1b7d85699891e5d4a8fbc45e19ac3303aed9bb561c79b0fefb43ac442b0.mp4"
+    },
+    "https://media.maxvideoai.com/marketing-media/cf372b70-9590-457b-a85c-ae74f4d59fef/6e880b77b503c26ad5c3553a2e15044b541b30bd4d08957b2b7d4146907b561c.mp4": {
+      "assetId": "seedance-2-6-a-trois",
+      "desktop": "https://media.maxvideoai.com/marketing/video-renditions/6e880b77b503c26ad5c3553a2e15044b541b30bd4d08957b2b7d4146907b561c/public-demo-v1/desktop/2f60deb927c0f05812ec806935f006ba6a81cddd7b0d247f07fc0971ccd91d1a.mp4",
+      "mobile": "https://media.maxvideoai.com/marketing/video-renditions/6e880b77b503c26ad5c3553a2e15044b541b30bd4d08957b2b7d4146907b561c/public-demo-v1/mobile/671f566b2dcaffc8589cbd3191e07d883f3317ccbd7f496cf9280474626d4fb6.mp4"
+    },
+    "https://media.maxvideoai.com/marketing-media/aaec81ea-ae68-498f-8eaf-9adfc6ebce5b/7dea5e277cd5dec90c7c30baa507c39a3f04a3e64e61169d14bafe070f0be3af.mp4": {
+      "assetId": "seedance-2-6-peloton",
+      "desktop": "https://media.maxvideoai.com/marketing/video-renditions/7dea5e277cd5dec90c7c30baa507c39a3f04a3e64e61169d14bafe070f0be3af/public-demo-v1/desktop/6939d37829849f1e29f78592e15b29c4b64eed0a32b124ef8919bc97c8bd7f86.mp4",
+      "mobile": "https://media.maxvideoai.com/marketing/video-renditions/7dea5e277cd5dec90c7c30baa507c39a3f04a3e64e61169d14bafe070f0be3af/public-demo-v1/mobile/6ad5bdfafd5864e448f8577d4f2df1ba57adab75e5b8cee36490880992829825.mp4"
+    },
+    "https://media.maxvideoai.com/marketing-media/dc1d5752-5664-4e61-a541-383e300a4c5d/72d5047e10f8a3f56b158341cc3a4f28c6c9aa1f1c8334f62122de590af14c67.mp4": {
+      "assetId": "seedance-2-6-hors-delai",
+      "desktop": "https://media.maxvideoai.com/marketing/video-renditions/72d5047e10f8a3f56b158341cc3a4f28c6c9aa1f1c8334f62122de590af14c67/public-demo-v1/desktop/78649f95e1509f3e4be8e863d4acdefaeec975492a336524fd2bbcc2a7bedad2.mp4",
+      "mobile": "https://media.maxvideoai.com/marketing/video-renditions/72d5047e10f8a3f56b158341cc3a4f28c6c9aa1f1c8334f62122de590af14c67/public-demo-v1/mobile/bad6c5889c33122719810885b82ad113cbd89b3d52215778fded5440e3e00631.mp4"
+    },
+    "https://media.maxvideoai.com/marketing-media/423f6048-9fed-42e6-91f0-643c3322ab05/8de4c890e48d45a5d3f632ed71a9a350c2ca1e9c546b20629f3771abac88ec83.mp4": {
+      "assetId": "seedance-2-6-safran",
+      "desktop": "https://media.maxvideoai.com/marketing/video-renditions/8de4c890e48d45a5d3f632ed71a9a350c2ca1e9c546b20629f3771abac88ec83/public-demo-v1/desktop/1212abfaae8cdb31ab086a8ca1a06c99adc09ca5b331c657a482ef2f1adffad0.mp4",
+      "mobile": "https://media.maxvideoai.com/marketing/video-renditions/8de4c890e48d45a5d3f632ed71a9a350c2ca1e9c546b20629f3771abac88ec83/public-demo-v1/mobile/3621747516c4081295da23c89980ccb599a9cb582e1e0c5950c41a59317a6c5b.mp4"
+    },
+    "https://media.maxvideoai.com/marketing-media/5e7512cd-7d88-46ac-8ee1-24582d73cfff/ef39e114b80849152550614d9a8d9b28daf232ca6c55dde77d8a8411af6507f2.mp4": {
+      "assetId": "seedance-2-6-premier-ete",
+      "desktop": "https://media.maxvideoai.com/marketing/video-renditions/ef39e114b80849152550614d9a8d9b28daf232ca6c55dde77d8a8411af6507f2/public-demo-v1/desktop/58f468a2115f14112fa71ecf8c0083e88f37669ca40eec68a5d830a6aadb21d0.mp4",
+      "mobile": "https://media.maxvideoai.com/marketing/video-renditions/ef39e114b80849152550614d9a8d9b28daf232ca6c55dde77d8a8411af6507f2/public-demo-v1/mobile/d51ba6660ebfa3dd6d1931726cd8722e3f5cb7e2d9c1bbb10fc2436e561cc44c.mp4"
+    },
+    "https://media.maxvideoai.com/marketing-media/1ccd468d-1e0a-43df-b9c6-8d4277aac167/97c6a280ed1886ea7d5ff4290fa9f49d63b4ee3a702520ddacc6f64d170c33ae.mp4": {
+      "assetId": "seedance-2-6-contrechamp",
+      "desktop": "https://media.maxvideoai.com/marketing/video-renditions/97c6a280ed1886ea7d5ff4290fa9f49d63b4ee3a702520ddacc6f64d170c33ae/public-demo-v1/desktop/6cf4845eae57496e3c0cca6d7a06cf010ad460259fa8112d22a3907aace9dca0.mp4",
+      "mobile": "https://media.maxvideoai.com/marketing/video-renditions/97c6a280ed1886ea7d5ff4290fa9f49d63b4ee3a702520ddacc6f64d170c33ae/public-demo-v1/mobile/cfba84da8cff56ef920158525efc1a6c7e00aba7a0abe6c506bc1f751900f47d.mp4"
+    },
+    "https://media.maxvideoai.com/marketing-media/cc57e916-e168-49bd-b79b-86ac588a23c3/b4c4b63b4b177678c787c4d61c656b6d08df8e3e3fe6642bd89d86386b29235f.mp4": {
+      "assetId": "seedance-2-6-medaille",
+      "desktop": "https://media.maxvideoai.com/marketing/video-renditions/b4c4b63b4b177678c787c4d61c656b6d08df8e3e3fe6642bd89d86386b29235f/public-demo-v1/desktop/6e9436e0c5dca71ec3b9715006557d39dd6cfe4a8c312e5434ca64c8e75eba72.mp4",
+      "mobile": "https://media.maxvideoai.com/marketing/video-renditions/b4c4b63b4b177678c787c4d61c656b6d08df8e3e3fe6642bd89d86386b29235f/public-demo-v1/mobile/05a4659e9b009117e40fbc9da75594086507856a1c50b9668134a84890440c66.mp4"
+    },
+    "https://media.maxvideoai.com/marketing-media/17b05901-cbdd-48bf-b418-18248645e05d/9ade9a2030b5bc824bd77210dc7bccb4f9b55ffb2fa438ab336e1e5a48978569.mp4": {
+      "assetId": "seedance-2-6-encore",
+      "desktop": "https://media.maxvideoai.com/marketing/video-renditions/9ade9a2030b5bc824bd77210dc7bccb4f9b55ffb2fa438ab336e1e5a48978569/public-demo-v1/desktop/a03574c80afbdcb0f70af75f777a3782fac0edd43b9042fe9cba7491c0b36ddb.mp4",
+      "mobile": "https://media.maxvideoai.com/marketing/video-renditions/9ade9a2030b5bc824bd77210dc7bccb4f9b55ffb2fa438ab336e1e5a48978569/public-demo-v1/mobile/df0ca65fedfdc5c7bfdb5a65077e3a7ee0b908481e46d2fd15c4c3279c5ba6f1.mp4"
+    },
+    "https://media.maxvideoai.com/academy-media/guides-20261220/01/film.mp4": {
+      "assetId": "academy-01",
+      "desktop": "https://media.maxvideoai.com/academy-media/guides-20261220/01/renditions/919b3306dcc3602665c6e44d8ddfb7f316667ce2cfa4b9a1bca822564d28c258/public-demo-v1/desktop/1c062cce8e16aca36d2d10b3d893fbe087162d96556463ef0c82b22fc8e67ddf.mp4",
+      "mobile": "https://media.maxvideoai.com/academy-media/guides-20261220/01/renditions/919b3306dcc3602665c6e44d8ddfb7f316667ce2cfa4b9a1bca822564d28c258/public-demo-v1/mobile/6a23ad60ca9c4e9994d55a7bf68f1286f383e17828ea59fb58266a011178e21f.mp4"
+    },
+    "https://media.maxvideoai.com/academy-media/guides-20261220/02/film.mp4": {
+      "assetId": "academy-02",
+      "desktop": "https://media.maxvideoai.com/academy-media/guides-20261220/02/renditions/835438c6c267b3a6c3e60cf2079655e3d4c28a5b81b89c6e48b7bdbde6a44359/public-demo-v1/desktop/69bb76b7274a17ec4728fc26ddd6ba76f4037f432648c2c5b15aaa50eb64329d.mp4",
+      "mobile": "https://media.maxvideoai.com/academy-media/guides-20261220/02/renditions/835438c6c267b3a6c3e60cf2079655e3d4c28a5b81b89c6e48b7bdbde6a44359/public-demo-v1/mobile/7051e6fa9961c48489ceb90c3617229b34f048be1b4a147726f2fef706079dd5.mp4"
+    },
+    "https://media.maxvideoai.com/academy-media/guides-20261220/03/film.mp4": {
+      "assetId": "academy-03",
+      "desktop": "https://media.maxvideoai.com/academy-media/guides-20261220/03/renditions/486e718f4aac3c18293f02d9727529cd6be45c0574822999d90d32a17827699a/public-demo-v1/desktop/e49bdb9f0170bedb80dc386c5c97eed134e9c057d9005393a74bed2173e44676.mp4",
+      "mobile": "https://media.maxvideoai.com/academy-media/guides-20261220/03/renditions/486e718f4aac3c18293f02d9727529cd6be45c0574822999d90d32a17827699a/public-demo-v1/mobile/3eeaf11371fa5119b8b9ab13b10d85c311b20a72590703316ea4d29db0f67545.mp4"
+    },
+    "https://media.maxvideoai.com/academy-media/guides-20261220/04/film.mp4": {
+      "assetId": "academy-04",
+      "desktop": "https://media.maxvideoai.com/academy-media/guides-20261220/04/renditions/756e6818eb099dad9c088b7c7d12483bdec0cd87396fb658bc5734d24b450be2/public-demo-v1/desktop/250379987b0e8ef03d73f1cbcf2a88ade2a2ca5634a5156df65d2bcfd0e75c6e.mp4",
+      "mobile": "https://media.maxvideoai.com/academy-media/guides-20261220/04/renditions/756e6818eb099dad9c088b7c7d12483bdec0cd87396fb658bc5734d24b450be2/public-demo-v1/mobile/8c1853beff7e9127ce38ff3114db6fce4022d0bf1d7ef451809cfaca27595922.mp4"
+    },
+    "https://media.maxvideoai.com/academy-media/guides-20261220/05/film.mp4": {
+      "assetId": "academy-05",
+      "desktop": "https://media.maxvideoai.com/academy-media/guides-20261220/05/renditions/b81cfb596e142b3847ff06db370fa743cf363ab9de124961c0feff05c5cd23f2/public-demo-v1/desktop/a1dee3e04a99899859e44331e3a5fbaf534b827c91f2f70066452cc0f9e73e5a.mp4",
+      "mobile": "https://media.maxvideoai.com/academy-media/guides-20261220/05/renditions/b81cfb596e142b3847ff06db370fa743cf363ab9de124961c0feff05c5cd23f2/public-demo-v1/mobile/9ef954bb33f758e5164f9cf41052fc8431020b9df47cda9c7c4c08f9ed984461.mp4"
+    },
+    "https://media.maxvideoai.com/academy-media/guides-20261220/06/film.mp4": {
+      "assetId": "academy-06",
+      "desktop": "https://media.maxvideoai.com/academy-media/guides-20261220/06/renditions/8cb535c6daf0b51214785ecf3edfa33495a18ea29fe0a9feeba76dd0c821c67a/public-demo-v1/desktop/868df786da8e3f886924bf1ce51507d9cacae31767cba076bded86f764081f45.mp4",
+      "mobile": "https://media.maxvideoai.com/academy-media/guides-20261220/06/renditions/8cb535c6daf0b51214785ecf3edfa33495a18ea29fe0a9feeba76dd0c821c67a/public-demo-v1/mobile/be7a5ecb1e12ae910c53e070b24ba61397234fbaac580912f83401c9675e854d.mp4"
+    },
+    "https://media.maxvideoai.com/academy-media/guides-20261225/07/film.mp4": {
+      "assetId": "academy-07",
+      "desktop": "https://media.maxvideoai.com/academy-media/guides-20261225/07/renditions/003e645435e573ab4829cec08b27c4bd847570ac696fd648cc08e50346da46e4/public-demo-v1/desktop/b3184d520d26ea41cf3e569b4ac93635e48b917e8ff881014e6a57f566e330eb.mp4",
+      "mobile": "https://media.maxvideoai.com/academy-media/guides-20261225/07/renditions/003e645435e573ab4829cec08b27c4bd847570ac696fd648cc08e50346da46e4/public-demo-v1/mobile/40231e16bcbf6d9a69fef2a243b062b08a0eea83df314ca3aab30af9210d2a74.mp4"
+    },
+    "https://media.maxvideoai.com/academy-media/guides-20261225/08/film.mp4": {
+      "assetId": "academy-08",
+      "desktop": "https://media.maxvideoai.com/academy-media/guides-20261225/08/renditions/5e1283ac4c8f27aa53dfa778885e3c8f2c24c422a37ec7eafc7cf43e15d81031/public-demo-v1/desktop/302165556e1905a5ac2d7981ed29c2c786e4486371a41f2c87f6bf7a5ff0d0a1.mp4",
+      "mobile": "https://media.maxvideoai.com/academy-media/guides-20261225/08/renditions/5e1283ac4c8f27aa53dfa778885e3c8f2c24c422a37ec7eafc7cf43e15d81031/public-demo-v1/mobile/d2cf8e1e250054ce5e68f06c941a3531d2151366fc393084f2b877c305de850d.mp4"
+    },
+    "https://media.maxvideoai.com/academy-media/guides-20261225/09/film.mp4": {
+      "assetId": "academy-09",
+      "desktop": "https://media.maxvideoai.com/academy-media/guides-20261225/09/renditions/d2f39a8c603545c1f15b7a35040075a4bf0b0cc14719e14c1b133d986512dfc2/public-demo-v1/desktop/668287b691bd179e1d84d4a5fbf9b304845b7210b791a6a5484e9178f79ebd1a.mp4",
+      "mobile": "https://media.maxvideoai.com/academy-media/guides-20261225/09/renditions/d2f39a8c603545c1f15b7a35040075a4bf0b0cc14719e14c1b133d986512dfc2/public-demo-v1/mobile/31a68bdba39acff1ef5009649efbc42d3f2a460b290f575d3f9ecf1b3a957d32.mp4"
+    },
+    "https://media.maxvideoai.com/academy-media/guides-20261220/10/film.mp4": {
+      "assetId": "academy-10",
+      "desktop": "https://media.maxvideoai.com/academy-media/guides-20261220/10/renditions/11f9a8d454e0176b4bcd219f9442aa06f798d9502fa8f5788480aacb3dd81b9a/public-demo-v1/desktop/76dd7371ec3eccdf2ee080914f8c61e3ee9e67fc0f2ac020b8ff75ff4a45b03a.mp4",
+      "mobile": "https://media.maxvideoai.com/academy-media/guides-20261220/10/renditions/11f9a8d454e0176b4bcd219f9442aa06f798d9502fa8f5788480aacb3dd81b9a/public-demo-v1/mobile/b9b4ab96314ba121c9056d997c7ff667749a3f0c9d28c97c218621d281cefc4f.mp4"
+    },
+    "https://media.maxvideoai.com/academy-media/guides-20261220/11/film.mp4": {
+      "assetId": "academy-11",
+      "desktop": "https://media.maxvideoai.com/academy-media/guides-20261220/11/renditions/253cc7e636ddedcb528fca79a7644177aab0a4566958feed60ad90dfa7badbf9/public-demo-v1/desktop/ba615e3d63d78ef56643b21293193f3976ce7e0f706bf5e23d0b7cf6ee2808fc.mp4",
+      "mobile": "https://media.maxvideoai.com/academy-media/guides-20261220/11/renditions/253cc7e636ddedcb528fca79a7644177aab0a4566958feed60ad90dfa7badbf9/public-demo-v1/mobile/e500f1bb5599426c6587279d2f5a9002b7f484daf7f03220ba9a46a214a3092a.mp4"
+    },
+    "https://media.maxvideoai.com/academy-media/guides-20261220/12/film.mp4": {
+      "assetId": "academy-12",
+      "desktop": "https://media.maxvideoai.com/academy-media/guides-20261220/12/renditions/c50b1865ff9e5b6cf7b0d00e7018226bbc093b6f44f59b6698b5dc8384054fd1/public-demo-v1/desktop/f453baaf71b2536a6b404049272a123fcd651a786a25e867e9d5ddfcd82e1e3e.mp4",
+      "mobile": "https://media.maxvideoai.com/academy-media/guides-20261220/12/renditions/c50b1865ff9e5b6cf7b0d00e7018226bbc093b6f44f59b6698b5dc8384054fd1/public-demo-v1/mobile/1f6679741486992f42fdd87ece820490aebf3eed714f604d578773abb52166d0.mp4"
+    },
+    "https://media.maxvideoai.com/academy-media/guides-20261220/13/film.mp4": {
+      "assetId": "academy-13",
+      "desktop": "https://media.maxvideoai.com/academy-media/guides-20261220/13/renditions/9b5f3474486eda078ec03e4f6a1eed3c363d30449a7599a685ca095524a94d2f/public-demo-v1/desktop/306f40a618c24dd987d4efd744be5797ac18bd2530b33f561bb56ed0c82a581d.mp4",
+      "mobile": "https://media.maxvideoai.com/academy-media/guides-20261220/13/renditions/9b5f3474486eda078ec03e4f6a1eed3c363d30449a7599a685ca095524a94d2f/public-demo-v1/mobile/493c4815e75300a5e54dccdc2840eaafaaa7c3c3c63a535a91037672ef722075.mp4"
+    },
+    "https://media.maxvideoai.com/academy-media/guides-20261220/14/film.mp4": {
+      "assetId": "academy-14",
+      "desktop": "https://media.maxvideoai.com/academy-media/guides-20261220/14/renditions/53a04b04361b675c03e967b41047f8f73fe064fad6a7154a115128b95a56e003/public-demo-v1/desktop/ed6f762b1cc74dbacb88623337ebe35f3f99183b495abcde0e19b3fba137cfdf.mp4",
+      "mobile": "https://media.maxvideoai.com/academy-media/guides-20261220/14/renditions/53a04b04361b675c03e967b41047f8f73fe064fad6a7154a115128b95a56e003/public-demo-v1/mobile/3b04568fdcdec9e38d0cb3aeb6eea3fc95fd3d9f555f91e911eae0ecc875aa71.mp4"
+    },
+    "https://media.maxvideoai.com/academy-media/guides-20261220/15/film.mp4": {
+      "assetId": "academy-15",
+      "desktop": "https://media.maxvideoai.com/academy-media/guides-20261220/15/renditions/c069b080c5fa6e8f9af2f285f9e61a1c1e87c655c32f11e07554695084071f09/public-demo-v1/desktop/c50c2eccac64bbcdfd5334814914b32454c6cea7158dc4ae15f6702c22191093.mp4",
+      "mobile": "https://media.maxvideoai.com/academy-media/guides-20261220/15/renditions/c069b080c5fa6e8f9af2f285f9e61a1c1e87c655c32f11e07554695084071f09/public-demo-v1/mobile/9ac43eb10e171ac4fc6efdb11a4ad7a30e0f97110e23ae958f655f1fd9ad5ca0.mp4"
+    },
+    "https://media.maxvideoai.com/academy-media/guides-20261220/16/film.mp4": {
+      "assetId": "academy-16",
+      "desktop": "https://media.maxvideoai.com/academy-media/guides-20261220/16/renditions/d8959916952ad56cd10e2886a9921e546efeb9abb49136328e9b9b7e86e7afb1/public-demo-v1/desktop/31804e1a374c4feb5499245bc81000265d74438eeae6858c25ccd5a861d3ae2b.mp4",
+      "mobile": "https://media.maxvideoai.com/academy-media/guides-20261220/16/renditions/d8959916952ad56cd10e2886a9921e546efeb9abb49136328e9b9b7e86e7afb1/public-demo-v1/mobile/03be1e18ea0c6a2bae6e024217ab9be67f568fb586a83437445e7c93c2f3dc2c.mp4"
+    },
+    "https://media.maxvideoai.com/academy-media/guides-20261220/17/film.mp4": {
+      "assetId": "academy-17",
+      "desktop": "https://media.maxvideoai.com/academy-media/guides-20261220/17/renditions/f4949e26adb4f0fd428ebe29820570b1766d49ec44033a147fe35384075454c1/public-demo-v1/desktop/3a2ae396b5502f4c905485d10197c9a1a1053705137809554eb5cad2518e911f.mp4",
+      "mobile": "https://media.maxvideoai.com/academy-media/guides-20261220/17/renditions/f4949e26adb4f0fd428ebe29820570b1766d49ec44033a147fe35384075454c1/public-demo-v1/mobile/a0b922fe028fb86b9de62a0a54e11617bf133085f1a01700140bd12450597446.mp4"
+    },
+    "https://media.maxvideoai.com/academy-media/guides-20261220/18/film.mp4": {
+      "assetId": "academy-18",
+      "desktop": "https://media.maxvideoai.com/academy-media/guides-20261220/18/renditions/eb422544ff6a588fe04658d7164af4aa5eeeb66dd87c5bacd69207aee6c7cc32/public-demo-v1/desktop/6107963f6d85a58ef3962e0f078f9e3744480d61792e43a4aa9627c8553578b3.mp4",
+      "mobile": "https://media.maxvideoai.com/academy-media/guides-20261220/18/renditions/eb422544ff6a588fe04658d7164af4aa5eeeb66dd87c5bacd69207aee6c7cc32/public-demo-v1/mobile/32558695e4e7ef2e161712bb459b1607dec5c0753a5ac199f7bd7fa1a66b6869.mp4"
+    },
+    "https://media.maxvideoai.com/academy-media/guides-20261225/19/film.mp4": {
+      "assetId": "academy-19",
+      "desktop": "https://media.maxvideoai.com/academy-media/guides-20261225/19/renditions/a461c29c3f8591fabe08dcbc0fde055d050aff4fe282b4dddfe9f99ceef06793/public-demo-v1/desktop/9415ce42a09e5d91b0cc25a7a0b076a9874514984a178b12ce520ce076b3c600.mp4",
+      "mobile": "https://media.maxvideoai.com/academy-media/guides-20261225/19/renditions/a461c29c3f8591fabe08dcbc0fde055d050aff4fe282b4dddfe9f99ceef06793/public-demo-v1/mobile/5c43897bcef4129baeb5973f8f27bd2bf9ea08a8a3856b61c6e7795501d01bb9.mp4"
+    },
+    "https://media.maxvideoai.com/academy-media/guides-20261225/20/film.mp4": {
+      "assetId": "academy-20",
+      "desktop": "https://media.maxvideoai.com/academy-media/guides-20261225/20/renditions/d493093b10f453678c2bb8b42e521b97da251a433f23e802e7e03cf3d97bc1eb/public-demo-v1/desktop/42c6e08d2d6be7f3611ff10a28597d564ee7445347a4459d027ce75248d1845b.mp4",
+      "mobile": "https://media.maxvideoai.com/academy-media/guides-20261225/20/renditions/d493093b10f453678c2bb8b42e521b97da251a433f23e802e7e03cf3d97bc1eb/public-demo-v1/mobile/25a0342894cd61e4c305e305fd15f33018f7fcb8165f46c6cb3d9b2beb2030e4.mp4"
+    },
+    "https://media.maxvideoai.com/academy-media/guides-20261225/21/film.mp4": {
+      "assetId": "academy-21",
+      "desktop": "https://media.maxvideoai.com/academy-media/guides-20261225/21/renditions/45128e0ebc45c1149151ab3e11594cb792f35e41e576cc9c40d1a36980fdbdb4/public-demo-v1/desktop/955b3688b3d0d09060613069c35aa29d2c568f7d7b16b2542c24eef699fdc18e.mp4",
+      "mobile": "https://media.maxvideoai.com/academy-media/guides-20261225/21/renditions/45128e0ebc45c1149151ab3e11594cb792f35e41e576cc9c40d1a36980fdbdb4/public-demo-v1/mobile/c9a9f6c1f09dbbc094b9f002d66a4490029276521127d31fef1e8c17a05414b4.mp4"
+    },
+    "https://media.maxvideoai.com/academy-media/guides-20261225/22/film.mp4": {
+      "assetId": "academy-22",
+      "desktop": "https://media.maxvideoai.com/academy-media/guides-20261225/22/renditions/b15f6371eaecda2301307c8f8a08eaf8300c01456d4872decd537769192b8da2/public-demo-v1/desktop/58e60660d9ad5b011131fd89662b43a6931ff00041ea027b1f27c813e0c603f1.mp4",
+      "mobile": "https://media.maxvideoai.com/academy-media/guides-20261225/22/renditions/b15f6371eaecda2301307c8f8a08eaf8300c01456d4872decd537769192b8da2/public-demo-v1/mobile/96d7ce90816fc1f12308634ddb4ff2e43d9641b621eb97123060a5a87ec10dab.mp4"
+    },
+    "https://media.maxvideoai.com/academy-media/guides-20261225/23/film.mp4": {
+      "assetId": "academy-23",
+      "desktop": "https://media.maxvideoai.com/academy-media/guides-20261225/23/renditions/f9768649b2f5e4dd6e48e2d5af3f4413f11cdd68cb70de25c28283bb84c98447/public-demo-v1/desktop/ddf3c82109a9f91f081b40ad893dc7bc2fd146339de6da80b29d7d4dab358723.mp4",
+      "mobile": "https://media.maxvideoai.com/academy-media/guides-20261225/23/renditions/f9768649b2f5e4dd6e48e2d5af3f4413f11cdd68cb70de25c28283bb84c98447/public-demo-v1/mobile/d327dbe12244d4d5756cea69f03277db56229b704d4b9e3ade13e8f18e8d610f.mp4"
+    },
+    "https://media.maxvideoai.com/academy-media/guides-20261220/24/film.mp4": {
+      "assetId": "academy-24",
+      "desktop": "https://media.maxvideoai.com/academy-media/guides-20261220/24/renditions/4b0a12b52af420dd6d2ea4facab7803d31726e050e7127b3118bfedff0779a1a/public-demo-v1/desktop/c1ef59a1ddab59b01f52439a02ae38dda130c1e1919d35c9fbfb1b58dbd1a667.mp4",
+      "mobile": "https://media.maxvideoai.com/academy-media/guides-20261220/24/renditions/4b0a12b52af420dd6d2ea4facab7803d31726e050e7127b3118bfedff0779a1a/public-demo-v1/mobile/d8d2f2aac322e2e90fc2fbc2d79f880d0e5c0dac63f64ab469978d613ee7349f.mp4"
+    },
+    "https://media.maxvideoai.com/academy-media/guides-20261225/25/film.mp4": {
+      "assetId": "academy-25",
+      "desktop": "https://media.maxvideoai.com/academy-media/guides-20261225/25/renditions/353ce7f68d609699dce7701ec5fc02df3a214bd11c2b473445cd7420b58192fb/public-demo-v1/desktop/004bd8c7aa1eeae37b124eb9114d7fb3063f148273716c02b06a5a3778fdc77e.mp4",
+      "mobile": "https://media.maxvideoai.com/academy-media/guides-20261225/25/renditions/353ce7f68d609699dce7701ec5fc02df3a214bd11c2b473445cd7420b58192fb/public-demo-v1/mobile/2df7b4ae5cb3922b705c8b60843d28c1d205a29b6d59de1dbc3e1759662cb04c.mp4"
+    },
+    "https://media.maxvideoai.com/academy-media/guides-20261225/26/film.mp4": {
+      "assetId": "academy-26",
+      "desktop": "https://media.maxvideoai.com/academy-media/guides-20261225/26/renditions/0106ac8ec6fd83808f3bfa95b0d13111251c58b2ae4e737d05596bad2fb8596d/public-demo-v1/desktop/5487cf1ff27eff1c9794b522b2ee7781523baa150fa46011d3b0341f679976ab.mp4",
+      "mobile": "https://media.maxvideoai.com/academy-media/guides-20261225/26/renditions/0106ac8ec6fd83808f3bfa95b0d13111251c58b2ae4e737d05596bad2fb8596d/public-demo-v1/mobile/323c9cdac97a451c81e69313886c6aa8be3c216eb3e00b8a4ab5878f37dbf54f.mp4"
+    },
+    "https://media.maxvideoai.com/academy-media/guides-20261220/27/film.mp4": {
+      "assetId": "academy-27",
+      "desktop": "https://media.maxvideoai.com/academy-media/guides-20261220/27/renditions/61fae80d221311b092fb9606b48af187765bb66f8d031b1b2b34ce93c942453e/public-demo-v1/desktop/1874574b1c89a477198bf9443b37f7f095fa3b0c0dc6869771242dc05ef7aacd.mp4",
+      "mobile": "https://media.maxvideoai.com/academy-media/guides-20261220/27/renditions/61fae80d221311b092fb9606b48af187765bb66f8d031b1b2b34ce93c942453e/public-demo-v1/mobile/bc3b27b3413c544823d12209fe925e50ba9cfa27018c2a33f2d6df2a253e4b30.mp4"
+    },
+    "https://media.maxvideoai.com/academy-media/guides-20261220/28/film.mp4": {
+      "assetId": "academy-28",
+      "desktop": "https://media.maxvideoai.com/academy-media/guides-20261220/28/renditions/07647b4fcad8a57f12fb8e4f16406f27d674c24c8b487df5bac7d0dfbbde383a/public-demo-v1/desktop/54264ec8554dd5e6bcf46d9d5441973ddc802f646e20e068c1a34ef6b485c967.mp4",
+      "mobile": "https://media.maxvideoai.com/academy-media/guides-20261220/28/renditions/07647b4fcad8a57f12fb8e4f16406f27d674c24c8b487df5bac7d0dfbbde383a/public-demo-v1/mobile/2d775526c2887ebc6b5305b92e936b6eb7c2f12862b300c4759394b74acd5657.mp4"
+    },
+    "https://media.maxvideoai.com/academy-media/guides-20261220/29/film.mp4": {
+      "assetId": "academy-29",
+      "desktop": "https://media.maxvideoai.com/academy-media/guides-20261220/29/renditions/727d5c048519f975e5c2a761a50ef240933a4f32b2d64f9c31ba029091ffbdeb/public-demo-v1/desktop/06fa93f442f7447526e8b7e48b81a9a7ad72f7c2a4fc9bfeea18f479855ca697.mp4",
+      "mobile": "https://media.maxvideoai.com/academy-media/guides-20261220/29/renditions/727d5c048519f975e5c2a761a50ef240933a4f32b2d64f9c31ba029091ffbdeb/public-demo-v1/mobile/68ab3512d451021d478fd4220430796c560e2bfd56b201a6c168e9cf23eab2d6.mp4"
+    },
+    "https://media.maxvideoai.com/academy-media/guides-20261220/30/film.mp4": {
+      "assetId": "academy-30",
+      "desktop": "https://media.maxvideoai.com/academy-media/guides-20261220/30/renditions/1afc8b2c1644bad1479319dd36f6ca8d3083e01fa6014f4213ccc59a5efe24c8/public-demo-v1/desktop/5b012dd98100fcfced647aa5681b533a1624cc3d19a58bd4d4fcf7819e651c94.mp4",
+      "mobile": "https://media.maxvideoai.com/academy-media/guides-20261220/30/renditions/1afc8b2c1644bad1479319dd36f6ca8d3083e01fa6014f4213ccc59a5efe24c8/public-demo-v1/mobile/1b23f0faf1f0b52aa72b98212a3705f7b69911b2ae998cc717a6f9a908d87777.mp4"
+    },
+    "https://media.maxvideoai.com/academy-media/guides-20261220/31/film.mp4": {
+      "assetId": "academy-31",
+      "desktop": "https://media.maxvideoai.com/academy-media/guides-20261220/31/renditions/2cf30ce8992a7b0c899ec11e24dd7366585c5e113820f7fcd7455ae417f9f75e/public-demo-v1/desktop/7a5b72d229b16d58988e405e4acc942ae1f64691b552422a2342feaee98b776a.mp4",
+      "mobile": "https://media.maxvideoai.com/academy-media/guides-20261220/31/renditions/2cf30ce8992a7b0c899ec11e24dd7366585c5e113820f7fcd7455ae417f9f75e/public-demo-v1/mobile/a13094135a7ef887176101bd623cde68b2e5370c594d8464f0f38ef3608112d9.mp4"
+    },
+    "https://media.maxvideoai.com/academy-media/guides-20261220/32/film.mp4": {
+      "assetId": "academy-32",
+      "desktop": "https://media.maxvideoai.com/academy-media/guides-20261220/32/renditions/74e3f0aee7012d58f970073c207fb24d638df652e86debe5585ddb1c220ffa15/public-demo-v1/desktop/e6c4a8104b1372c071710665a3ab291fc7400b49036054293fba64ba5d0d2775.mp4",
+      "mobile": "https://media.maxvideoai.com/academy-media/guides-20261220/32/renditions/74e3f0aee7012d58f970073c207fb24d638df652e86debe5585ddb1c220ffa15/public-demo-v1/mobile/a9dc8e5ac86bea10ca1f7333d5ebcff7b3a4c3add655235a1dc6a3827e2f5fd5.mp4"
+    },
+    "https://media.maxvideoai.com/academy-media/guides-20261225/33/film.mp4": {
+      "assetId": "academy-33",
+      "desktop": "https://media.maxvideoai.com/academy-media/guides-20261225/33/renditions/489c7455249699d10943f74b68d05853974584541022053ab3622e428bda80c3/public-demo-v1/desktop/d6098dac9da93ff389af92a91710fcd7f1541a1693d4e65bebc0610039e5ab00.mp4",
+      "mobile": "https://media.maxvideoai.com/academy-media/guides-20261225/33/renditions/489c7455249699d10943f74b68d05853974584541022053ab3622e428bda80c3/public-demo-v1/mobile/900762cb2843618534baa1e2733f14ad5b46b81f8e39bf1a5557a68edcfecc99.mp4"
+    },
+    "https://media.maxvideoai.com/academy-media/guides-20261220/34/film.mp4": {
+      "assetId": "academy-34",
+      "desktop": "https://media.maxvideoai.com/academy-media/guides-20261220/34/renditions/548d5625f88dfcc488830662792822b6f5b000d31817a70c0e9dfe5a8d16f664/public-demo-v1/desktop/2fb4be8ce88c8b4ca760c90a42f449e6160a8229008d87932695d2e7d3e6bd7e.mp4",
+      "mobile": "https://media.maxvideoai.com/academy-media/guides-20261220/34/renditions/548d5625f88dfcc488830662792822b6f5b000d31817a70c0e9dfe5a8d16f664/public-demo-v1/mobile/88034b1da57c319d422323e3075874fe7422b3028044e29d4476d7bf8a03eef8.mp4"
+    },
+    "https://media.maxvideoai.com/academy-media/guides-20261220/35/film.mp4": {
+      "assetId": "academy-35",
+      "desktop": "https://media.maxvideoai.com/academy-media/guides-20261220/35/renditions/a5ad85cefdc13a32b6c367230e0b50c7e92c837c3002c8c5932e7941f0ad0151/public-demo-v1/desktop/2d885032f53c2dee96eed2d69ceb5accdb8762a74133451344e6477fbeea5a2e.mp4",
+      "mobile": "https://media.maxvideoai.com/academy-media/guides-20261220/35/renditions/a5ad85cefdc13a32b6c367230e0b50c7e92c837c3002c8c5932e7941f0ad0151/public-demo-v1/mobile/dff27b1788feb15164319c305eafe5e7cbeb86e228d5bbf719b3a89772a1e068.mp4"
+    },
+    "https://media.maxvideoai.com/academy-media/guides-20261220/36/film.mp4": {
+      "assetId": "academy-36",
+      "desktop": "https://media.maxvideoai.com/academy-media/guides-20261220/36/renditions/4ef9c316b8532514f8f482a2c92f05565d0f39bb1fcbed378608cc2f2f124a96/public-demo-v1/desktop/a9208e7a59c7179109fcac1ebe3ca663270e492b0146ef578feb255e0bb0a1ed.mp4",
+      "mobile": "https://media.maxvideoai.com/academy-media/guides-20261220/36/renditions/4ef9c316b8532514f8f482a2c92f05565d0f39bb1fcbed378608cc2f2f124a96/public-demo-v1/mobile/ca76b69b414bc7a60ff796e481603a0171d57d309d87106d196bf93d1d09c2f5.mp4"
+    },
+    "https://media.maxvideoai.com/academy-media/guides-20261220/37/film.mp4": {
+      "assetId": "academy-37",
+      "desktop": "https://media.maxvideoai.com/academy-media/guides-20261220/37/renditions/ecac6b8ec6039da05f31366b06f48a95684faac4dd13ab0cbc769b3504cea207/public-demo-v1/desktop/ec8a2ad6ba8bcd34bbc7b0d359a08e8f9c08fc460043ba560a97cbcdd531f067.mp4",
+      "mobile": "https://media.maxvideoai.com/academy-media/guides-20261220/37/renditions/ecac6b8ec6039da05f31366b06f48a95684faac4dd13ab0cbc769b3504cea207/public-demo-v1/mobile/62102cfbb622448c5e27d296417d7f185c544212aeab285f05ae56501137d96b.mp4"
+    },
+    "https://media.maxvideoai.com/academy-media/guides-20261220/38/film.mp4": {
+      "assetId": "academy-38",
+      "desktop": "https://media.maxvideoai.com/academy-media/guides-20261220/38/renditions/f9bf718274ddc7c24c39b673999d36f45ed4bb428bfabea4e5b4f1397d1861df/public-demo-v1/desktop/daabb4e0bc6bb17b948a996f6b0a357194467d5aec04743163e553c1f7488f5c.mp4",
+      "mobile": "https://media.maxvideoai.com/academy-media/guides-20261220/38/renditions/f9bf718274ddc7c24c39b673999d36f45ed4bb428bfabea4e5b4f1397d1861df/public-demo-v1/mobile/ed2a77508117f981a4da517e1c58229b27c7118a09b4f84b236e681b659b97be.mp4"
+    },
+    "https://media.maxvideoai.com/academy-media/guides-20261220/39/film.mp4": {
+      "assetId": "academy-39",
+      "desktop": "https://media.maxvideoai.com/academy-media/guides-20261220/39/renditions/4f0ee56ff54385716c707554ba25059d99152e669551235e1f1025b7fe378547/public-demo-v1/desktop/7e43e4e0883327130c682ad850c2e28eded02421133496596107b27cfa2c07f6.mp4",
+      "mobile": "https://media.maxvideoai.com/academy-media/guides-20261220/39/renditions/4f0ee56ff54385716c707554ba25059d99152e669551235e1f1025b7fe378547/public-demo-v1/mobile/7173f2e0ac7ea0174f26ca524d23d9b034558559614bc0b51d2bfaa726b15c04.mp4"
+    },
+    "https://media.maxvideoai.com/academy-media/guides-20261220/40/film.mp4": {
+      "assetId": "academy-40",
+      "desktop": "https://media.maxvideoai.com/academy-media/guides-20261220/40/renditions/aa5489283f5db5c790e80e82a15efec6bce1dd52219f8cf305c88eb856510e51/public-demo-v1/desktop/40d3b9376da7b1748a1f6257d862d231ad6691355a284449be740d124cc41586.mp4",
+      "mobile": "https://media.maxvideoai.com/academy-media/guides-20261220/40/renditions/aa5489283f5db5c790e80e82a15efec6bce1dd52219f8cf305c88eb856510e51/public-demo-v1/mobile/41c0b65ef49ed3d6fa0c67d1da1d0952e3f9aad19ac15d39d16bfec8a639690a.mp4"
+    },
+    "https://media.maxvideoai.com/academy-media/guides-20261220/41/film.mp4": {
+      "assetId": "academy-41",
+      "desktop": "https://media.maxvideoai.com/academy-media/guides-20261220/41/renditions/d732fd73f6e51b2d5ed13df2f4bfbb891db0a74ef8c70e685e75ce7961e16b8a/public-demo-v1/desktop/f7b5180aea6de0ea942e33c29043c5ba9c872489767a938e869cee0586fd74a5.mp4",
+      "mobile": "https://media.maxvideoai.com/academy-media/guides-20261220/41/renditions/d732fd73f6e51b2d5ed13df2f4bfbb891db0a74ef8c70e685e75ce7961e16b8a/public-demo-v1/mobile/f1722f37eff69af2dfaf5568f3e565da31f8c9bd6664126a9df8a456d1326607.mp4"
+    },
+    "https://media.maxvideoai.com/academy-media/guides-20261220/42/film.mp4": {
+      "assetId": "academy-42",
+      "desktop": "https://media.maxvideoai.com/academy-media/guides-20261220/42/renditions/ff8d7b663079a35aa823b614d33c60b77471424e91b57357b7270711f418a94f/public-demo-v1/desktop/16c0be0d697a1620e8d8d6bf532603eb4d936bbee2c352de0d3ed0e1c387a4a1.mp4",
+      "mobile": "https://media.maxvideoai.com/academy-media/guides-20261220/42/renditions/ff8d7b663079a35aa823b614d33c60b77471424e91b57357b7270711f418a94f/public-demo-v1/mobile/c44aca4e2c4b4ee4b953b2d5c079c6b938b67fb88c644e55d43011b45a17b577.mp4"
+    },
+    "https://media.maxvideoai.com/academy-media/guides-20261220/43/film.mp4": {
+      "assetId": "academy-43",
+      "desktop": "https://media.maxvideoai.com/academy-media/guides-20261220/43/renditions/49d08c856e64e40c2525e78ad00f193ff0caee0d93f89c739718777c613af5d6/public-demo-v1/desktop/60a0da3d9020e37a2fe251ee509908dc6c5f13880178b329bc4adcc499817c45.mp4",
+      "mobile": "https://media.maxvideoai.com/academy-media/guides-20261220/43/renditions/49d08c856e64e40c2525e78ad00f193ff0caee0d93f89c739718777c613af5d6/public-demo-v1/mobile/4e04c3541d1d67ffd1d151245d1615f2e4c2ff1923150034632a7fdc85498891.mp4"
+    },
+    "https://media.maxvideoai.com/academy-media/guides-20261220/44/film.mp4": {
+      "assetId": "academy-44",
+      "desktop": "https://media.maxvideoai.com/academy-media/guides-20261220/44/renditions/30fb560749d8c99defe68b6c15831f633413d8e92cf55690307bc2188d5ea190/public-demo-v1/desktop/749c76a577536f7dbada132f468241b3e6bbbe0c6e80d4af7dbf65072d736e5a.mp4",
+      "mobile": "https://media.maxvideoai.com/academy-media/guides-20261220/44/renditions/30fb560749d8c99defe68b6c15831f633413d8e92cf55690307bc2188d5ea190/public-demo-v1/mobile/f6c098aa71eb733df8cafd874268ce24309b62c14616af8da3ab3875fdd55b6c.mp4"
+    },
+    "https://media.maxvideoai.com/academy-media/guides-20261220/45/film.mp4": {
+      "assetId": "academy-45",
+      "desktop": "https://media.maxvideoai.com/academy-media/guides-20261220/45/renditions/1a5bdd2541df1e66c35e72a0d470ee58ce3ded86c3f44a665eae0cd788e0cb43/public-demo-v1/desktop/953724151ad1cb8fd249f16befaed240e56e53890d7d2e5ec91531f278fd5a6e.mp4",
+      "mobile": "https://media.maxvideoai.com/academy-media/guides-20261220/45/renditions/1a5bdd2541df1e66c35e72a0d470ee58ce3ded86c3f44a665eae0cd788e0cb43/public-demo-v1/mobile/b4fe66836867875dfdfc9da320c31fa908186e5948050ccd6c84d67ecd1d2d91.mp4"
+    },
+    "https://media.maxvideoai.com/academy-media/guides-20261220/46/film.mp4": {
+      "assetId": "academy-46",
+      "desktop": "https://media.maxvideoai.com/academy-media/guides-20261220/46/renditions/c6b2b3e0a1d989e27991fbbe00731dc80a26e613f4068431995175fd9d830996/public-demo-v1/desktop/ce9300f5c7385908bc124941d80d244947d55bcbdae36998099a8498756b2350.mp4",
+      "mobile": "https://media.maxvideoai.com/academy-media/guides-20261220/46/renditions/c6b2b3e0a1d989e27991fbbe00731dc80a26e613f4068431995175fd9d830996/public-demo-v1/mobile/fc9c36a1f923bb6eedfb4d68c8bbb474fb93a5e32ec5717f2dd37c052f71f206.mp4"
+    },
+    "https://media.maxvideoai.com/academy-media/guides-20261220/47/film.mp4": {
+      "assetId": "academy-47",
+      "desktop": "https://media.maxvideoai.com/academy-media/guides-20261220/47/renditions/33b8bbf479c50f42d97c71065ba80a523016617de6ea2ada6ca2a3db36986d01/public-demo-v1/desktop/7fb39b3d04694ec7f112980c240b76453c566f0d3c05985447ff46c61d1f64f5.mp4",
+      "mobile": "https://media.maxvideoai.com/academy-media/guides-20261220/47/renditions/33b8bbf479c50f42d97c71065ba80a523016617de6ea2ada6ca2a3db36986d01/public-demo-v1/mobile/d110a811b3126bd6de8d41d412b3db4d1e1e4400ca7aaeb2ce831a6d32bc1914.mp4"
+    },
+    "https://media.maxvideoai.com/academy-media/guides-20261220/48/film.mp4": {
+      "assetId": "academy-48",
+      "desktop": "https://media.maxvideoai.com/academy-media/guides-20261220/48/renditions/6675da22f6ba646a5947a32f9d94f3705fcd306a870b16d4fb8bcda282a9cb77/public-demo-v1/desktop/127c6e2cf2ec83f519be756326f596012ba84cb22aee424c8447be488c5cdd44.mp4",
+      "mobile": "https://media.maxvideoai.com/academy-media/guides-20261220/48/renditions/6675da22f6ba646a5947a32f9d94f3705fcd306a870b16d4fb8bcda282a9cb77/public-demo-v1/mobile/ad69f064cbc3ef1347d947c8208ad1de7a6e284fbc01d8688b43e79b8a510655.mp4"
     }
   }
 }

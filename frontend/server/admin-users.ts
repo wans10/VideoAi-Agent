@@ -2,13 +2,15 @@ import { applicationJobSql } from '@/server/app-job-origin';
 import { maskAccountPhone, normalizeAccountEmail } from '@/lib/account-identity';
 import { CREDIT_REVERSAL_SQL } from '@/server/wallet-receipt-classification';
 import { query } from '@/lib/db';
-import { getWalletSummary } from '@/server/wallet-summary';
 import { CUSTOMER_CURRENCY } from '@/lib/customer-currency';
+import { WALLET_FUNDED_RECEIPT_SQL } from '@/lib/wallet-funding';
 import { getSupabaseAdmin } from '@/server/supabase-admin';
 import { isUserAdmin } from '@/server/admin';
 
 type WalletAggregateRow = {
   type: string;
+  funded: boolean;
+  in_wallet_currency: boolean;
   total: number | string | null;
 };
 
@@ -25,7 +27,6 @@ type RecentJobRow = {
   status: string | null;
   created_at: string;
   final_price_cents: number | string | null;
-  video_url: string | null;
 };
 
 type TopupRow = {
@@ -75,19 +76,20 @@ export type AdminUserUsage = {
     engineLabel: string;
     status: string | null;
     createdAt: string;
-    amountUsd: number;
-    videoUrl: string | null;
+    amountUsd: number | null;
   }>;
 };
 
 export type AdminUserWallet = {
-  balanceCents: number;
+  balanceCents: number | null;
+  otherCurrencies: boolean;
+  cardStats: Record<string,number>;
   stats: Record<string, number>;
 };
 
 export type AdminUserTopup = {
   id: number;
-  amountUsd: number;
+  amountCents: number;
   currency: string;
   createdAt: string;
   description: string | null;
@@ -99,7 +101,7 @@ export type AdminUserOverview = {
   profile: AdminUserProfile | null;
   wallet: AdminUserWallet | null;
   usage: AdminUserUsage | null;
-  topups: AdminUserTopup[];
+  topups: AdminUserTopup[] | null;
   serviceRoleConfigured: boolean;
 };
 
@@ -149,23 +151,32 @@ async function fetchProfile(userId: string): Promise<AdminUserProfile | null> {
 async function fetchWallet(userId: string): Promise<AdminUserWallet | null> {
   if (!hasDatabase) return null;
   try {
-    const { balanceCents } = await getWalletSummary(userId);
     const aggregates = await query<WalletAggregateRow>(
       `
         SELECT CASE WHEN type = 'charge' AND ${CREDIT_REVERSAL_SQL}
           THEN 'credit_reversal' ELSE type END AS type,
+          ${WALLET_FUNDED_RECEIPT_SQL} AS funded,
+          COALESCE(UPPER(currency) = $2, $2 = 'USD') AS in_wallet_currency,
           COALESCE(SUM(amount_cents), 0)::bigint AS total
         FROM app_receipts
-        WHERE user_id = $1 AND (UPPER(currency) = $2 OR (currency IS NULL AND $2 = 'USD'))
-        GROUP BY 1
+        WHERE user_id = $1
+        GROUP BY 1, 2, 3
       `,
       [userId, CUSTOMER_CURRENCY]
     );
-    const stats = aggregates.reduce<Record<string, number>>((acc, row) => {
-      acc[row.type] = coerceNumber(row.total);
-      return acc;
-    }, {});
-    return { balanceCents, stats };
+    const stats:Record<string,number> = {};
+    const cardStats:Record<string,number> = {};
+    for (const row of aggregates) {
+      if (!row.in_wallet_currency || !['topup','charge','credit_reversal','refund'].includes(row.type)) continue;
+      const target = row.funded ? stats : cardStats;
+      target[row.type] = (target[row.type]??0)+coerceNumber(row.total);
+    }
+    // Same debits as getWalletBalanceCents, without loading every receipt or showing a mock fallback.
+    // Avoid presenting a combined credit balance as USD if the ledger contains another currency.
+    // A CNY wallet only ever counts CNY receipts (getWalletSummary), so its balance stays exact next to legacy ones.
+    const mixed=CUSTOMER_CURRENCY==='USD' && aggregates.some(row=>row.funded && !row.in_wallet_currency);
+    const balanceCents=mixed ? null : Math.max(0,(stats.topup??0)+(stats.refund??0)-(stats.charge??0)-(stats.credit_reversal??0));
+    return {balanceCents,stats,cardStats,otherCurrencies:aggregates.some(row=>!row.in_wallet_currency)};
   } catch (error) {
     console.warn('[admin-users] failed to load wallet', error);
     return null;
@@ -203,12 +214,11 @@ async function fetchUsage(userId: string): Promise<AdminUserUsage | null> {
             COALESCE(NULLIF(engine_label, ''), COALESCE(NULLIF(engine_id, ''), 'unknown')) AS engine_label,
             status,
             created_at,
-            final_price_cents,
-            video_url
+            final_price_cents
           FROM app_jobs
           WHERE ${applicationJobSql('app_jobs')} AND user_id = $1
-          ORDER BY created_at DESC
-          LIMIT 10
+          ORDER BY created_at DESC, job_id DESC
+          LIMIT 50
         `,
         [userId]
       ),
@@ -225,8 +235,7 @@ async function fetchUsage(userId: string): Promise<AdminUserUsage | null> {
       engineLabel: row.engine_label ?? 'Unknown',
       status: row.status,
       createdAt: row.created_at,
-      amountUsd: coerceNumber(row.final_price_cents) / 100,
-      videoUrl: row.video_url,
+      amountUsd: row.final_price_cents == null ? null : coerceNumber(row.final_price_cents) / 100,
     }));
 
     return {
@@ -241,8 +250,8 @@ async function fetchUsage(userId: string): Promise<AdminUserUsage | null> {
   }
 }
 
-async function fetchTopups(userId: string): Promise<AdminUserTopup[]> {
-  if (!hasDatabase) return [];
+async function fetchTopups(userId: string): Promise<AdminUserTopup[] | null> {
+  if (!hasDatabase) return null;
   try {
     const rows = await query<TopupRow>(
       `
@@ -257,14 +266,14 @@ async function fetchTopups(userId: string): Promise<AdminUserTopup[]> {
         FROM app_receipts
         WHERE user_id = $1
           AND type = 'topup'
-        ORDER BY created_at DESC
-        LIMIT 20
+        ORDER BY created_at DESC, id DESC
+        LIMIT 50
       `,
       [userId]
     );
     return rows.map((row) => ({
       id: row.id,
-      amountUsd: coerceNumber(row.amount_cents) / 100,
+      amountCents: coerceNumber(row.amount_cents),
       currency: (row.currency ?? 'USD').toUpperCase(),
       createdAt: row.created_at,
       description: row.description,
@@ -273,6 +282,6 @@ async function fetchTopups(userId: string): Promise<AdminUserTopup[]> {
     }));
   } catch (error) {
     console.warn('[admin-users] failed to load topups', error);
-    return [];
+    return null;
   }
 }

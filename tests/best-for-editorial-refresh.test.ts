@@ -1,3 +1,4 @@
+import './helpers/keyvo-unfiltered-catalog';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
@@ -73,5 +74,58 @@ test('4K scene selection requires the exact original resolution, not just a mode
   assert.equal(selectBestForScenes([pick(scene.model)], new Map([[scene.id, source]]), 'en', '4k-video').length, 1);
   for (const size of [{outputWidth:1920,outputHeight:1080},{outputWidth:null,outputHeight:null}]) {
     assert.equal(selectBestForScenes([pick(scene.model)], new Map([[scene.id,{...source,...size}]]), 'en', '4k-video').length, 0);
+  }
+});
+
+test('a scene must match the specific guide even if the same model ranks for a different use', () => {
+  const clips = new Map(BEST_FOR_SCENES.map(item => [item.id, {
+    ...valid, id: item.id, engineId: item.model, outputWidth: 3840, outputHeight: 2160,
+  }]));
+  for (const entry of BEST_FOR_PAGES) {
+    const choices = resolveTopPicks(entry).map((slug, index) => pick(slug, index + 1));
+    const selected = selectBestForScenes(choices, clips, 'en', entry.slug);
+    assert.ok(selected.length && selected.length <= 3, entry.slug);
+    for (const film of selected) {
+      const match = BEST_FOR_SCENES.find(item => item.id === film.example?.id);
+      assert.ok(match?.usecases.includes(entry.slug), entry.slug);
+      assert.equal(match.model, film.slug);
+    }
+  }
+  assert.ok(getModelGuidance('kling-v4', 'en')?.limit.includes('4K SDR'));
+  assert.ok(getModelGuidance('magi-2', 'en')?.limit.includes('1080p'));
+  assert.ok(getModelGuidance('happywan', 'en')?.reason.includes('45'));
+});
+
+test('each localized guide includes one original test prompt with viewing instructions', () => {
+  const prompts = new Set<string>();
+  for (const { slug } of BEST_FOR_PAGES) {
+    for (const locale of ['en', 'fr', 'es']) {
+      const file = `content/${locale}/best-for/${slug}.mdx`;
+      const body = readFileSync(file, 'utf8');
+      const quotes = [...body.matchAll(/^> (.+)$/gm)];
+      assert.equal(quotes.length, 1, file);
+      const prompt = quotes[0][1];
+      assert.ok(!prompts.has(prompt), file);
+      assert.match(body, /^## .+\n[^\n]+\n\n> .+\n\n[^\n]+/m, file);
+      prompts.add(prompt);
+    }
+  }
+});
+
+test('reference-to-video compares distinct model examples even when only one model is available', () => {
+  const page = BEST_FOR_PAGES.find(entry => entry.slug === 'reference-to-video')!;
+  const picks = resolveTopPicks(page).map((slug, index) => pick(slug, index + 1));
+  const films = BEST_FOR_SCENES.filter(f => f.usecases.includes(page.slug));
+  const clips = new Map(films.map(film => [film.id, { ...valid, id: film.id, engineId: film.model }]));
+  for (const locale of ['en', 'fr', 'es'] as const) {
+    const featured = selectBestForScenes(picks, clips, locale, page.slug);
+    assert.deepEqual(featured.map(item => item.slug), ['seedance-2-6','happywan','kling-v4']);
+    assert.equal(new Set(featured.map(item => item.example!.watchPath)).size, 3);
+    const reduced = new Map([...clips].filter(([, film]) => ['magi-2', 'kling-v4'].includes(film.engineId)));
+    assert.ok([...reduced.values()].filter(f => f.engineId === 'magi-2').length >= 2);
+    assert.deepEqual(selectBestForScenes(picks, reduced, locale, page.slug).map(item => item.slug), ['kling-v4','magi-2']);
+    for (const film of reduced.values()) if (film.engineId === 'kling-v4') film.indexable = false;
+    assert.deepEqual(selectBestForScenes(picks, reduced, locale, page.slug).map(item => item.slug), ['magi-2']);
+    for (const film of reduced.values()) film.indexable = true;
   }
 });

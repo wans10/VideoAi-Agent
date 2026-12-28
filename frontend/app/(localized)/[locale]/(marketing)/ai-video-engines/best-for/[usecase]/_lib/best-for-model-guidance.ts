@@ -3,34 +3,48 @@ import type { AppLocale } from '@/i18n/locales';
 import { text, type LocalizedText } from './best-for-editorial-copy';
 
 type ModelGuidance = { tag: LocalizedText; reason: LocalizedText; limit: LocalizedText };
-// Editorial interpretation of live model contracts, checked 2026-10-19.
+// Editorial interpretation of live model contracts, updated for the featured models on 2026-12-12.
 // These are workflow differences, not measured quality or speed rankings.
 export const MODEL_GUIDANCE: Record<string, ModelGuidance> = {
-  'seedance-2-5-flash': {
-    tag: text('Explore a longer variation', 'Explorer une variante plus longue', 'Explorar una variante más larga', '探索更长的变体'),
-    reason: text('Create 4–30 second scenes at 480p or 720p, with optional generated audio and image, video or audio references. Edit and extension use separate source workflows.', 'Créez des scènes de 4 à 30 secondes en 480p ou 720p, avec son généré facultatif et références image, vidéo ou audio. Modification et extension utilisent des parcours sur source distincts.', 'Crea escenas de 4 a 30 segundos a 480p o 720p, con audio generado opcional y referencias de imagen, vídeo o audio. La edición y extensión utilizan flujos de origen separados.', '可生成 4–30 秒、480p 或 720p 的场景，可选生成音频，并支持图片、视频或音频参考。编辑与延长使用各自独立的源素材流程。'),
-    limit: text('No 1080p, 4K or native Draft-to-final. Audio references require visual input. Flash has no measured speed or quality ranking here; compare the complete clip and a current quote.', 'Ni 1080p, ni 4K, ni Draft natif vers rendu final. Les références audio demandent une entrée visuelle. Flash n’a pas ici de classement mesuré de vitesse ou de qualité ; comparez le clip entier et un devis actuel.', 'Sin 1080p, 4K ni Draft nativo a resultado final. Las referencias de audio requieren una entrada visual. Flash no tiene aquí una clasificación medida de velocidad o calidad; compara el clip completo y un presupuesto actual.', '不支持 1080p、4K，也没有原生的 Draft 转正式渲染。音频参考需要视觉输入。此处的 Flash 没有经过测量的速度或质量排名；请对比完整片段和当前报价。'),
+  'seedance-2-6': {
+    tag: text('Direct a new scene from several files', 'Diriger une scène à partir de plusieurs fichiers', 'Dirigir una escena con varios archivos', '用多个文件指导一个新场景'),
+    reason: text('Pair a portrait with a voice sample and use a clip to guide the camera. Describe where the camera starts and ends.', 'Associez un portrait à une voix et un extrait vidéo au mouvement de caméra. Précisez où commence et où finit le plan.', 'Combina un retrato con una voz y usa un clip para guiar la cámara. Indica dónde empieza y termina la toma.', '用肖像配合声音样本，再用一段视频引导镜头，并描述运镜的起点与终点。'),
+    limit: text('Each render is a new take. Use Seedance 2.5 for a native Draft you can finalize.', 'Chaque rendu donne une nouvelle prise. Seedance 2.5 permet de finaliser un brouillon natif.', 'Cada generación es una toma nueva. Seedance 2.5 permite finalizar un borrador nativo.', '每次渲染都是一条新镜头。如需可定稿的原生 Draft，请使用 Seedance 2.5。'),
   },
-  // fal V4 contract reviewed 2026-10-22; entry does not select or publish the model.
+  'magi-2': {
+    tag: text("Direct picture and sound together", "Diriger l’image et le son", "Dirige la imagen y el sonido", "同时掌控画面与声音"),
+    reason: text("Build a 4–30 second scene at 1080p with native sound. Assign roles to reference images or change a subject in an existing clip.", "Créez une scène de 4 à 30 secondes en 1080p avec son natif. Précisez le rôle de chaque image ou remplacez un sujet dans un plan existant.", "Crea una escena de 4 a 30 segundos en 1080p con sonido nativo. Define la función de cada imagen o cambia un sujeto en un clip existente.", "生成 4–30 秒、1080p 且带原生声音的场景。为参考图分配角色，或替换已有片段中的主体。"),
+    limit: text("Output is 1080p. For an edit, check how the subject looks before and after each cut.", "La sortie est en 1080p. Après une modification, vérifiez l’apparence du sujet de part et d’autre de chaque coupe.", "La salida es de 1080p. Si editas un video, revisa al sujeto antes y después de cada corte.", "输出为 1080p。进行编辑时，请检查主体在每个剪辑点前后的表现。"),
+  },
+  'happywan': {
+    tag: text("Let the scene play out", "Laisser vivre la scène", "Dale tiempo a la escena", "让场景完整展开"),
+    reason: text("Create a 2–45 second video with optional sound. Set the first or last frame, combine references or pick up where an existing clip ends.", "Créez une vidéo de 2 à 45 secondes avec ou sans son. Fixez la première ou la dernière image, combinez des références ou prolongez un plan existant.", "Crea un video de 2 a 45 segundos con o sin sonido. Define la primera o la última imagen, combina referencias o continúa un clip.", "生成 2–45 秒视频，声音可选。可设置首帧或尾帧、组合参考素材，或从已有片段结尾处续接。"),
+    limit: text("Choose 480p, 720p or 1080p. An extension creates a new segment to join to the original.", "Choisissez entre 480p, 720p et 1080p. Une extension fournit un nouveau plan à raccorder à l’original.", "Elige entre 480p, 720p y 1080p. La extensión genera un segmento que puedes unir al original.", "可选 480p、720p 或 1080p。延长功能会生成一个新片段，需与原片拼接。"),
+  },
+  'seedance-2-5-flash': {
+    tag: text("Test a variation", "Tester une variante", "Prueba una variante", "测试一个变体"),
+    reason: text("Try 4–30 seconds at 480p or 720p with optional sound and image, video or audio references. Change one detail between takes.", "Testez 4 à 30 secondes en 480p ou 720p avec son facultatif et références image, vidéo ou audio. Modifiez un seul détail entre deux prises.", "Prueba de 4 a 30 segundos a 480p o 720p con sonido opcional y referencias de imagen, video o audio. Cambia un detalle entre tomas.", "以 480p 或 720p 尝试 4–30 秒，声音可选，支持图片、视频或音频参考。每次只改动一个细节。"),
+    limit: text("Flash accepts audio-only references and generates up to 720p. To finish a 480p Draft in 1080p or 4K, start with Seedance 2.5.", "Flash accepte une référence audio seule et génère des vidéos jusqu’en 720p. Pour passer d’un brouillon en 480p à une version finale en 1080p ou en 4K, choisissez Seedance 2.5 dès le départ.", "Flash admite referencias de solo audio y genera videos de hasta 720p. Para finalizar un borrador de 480p en 1080p o 4K, empieza con Seedance 2.5.", "Flash 支持仅用音频作参考，最高生成 720p。如需将 480p Draft 定稿为 1080p 或 4K，请从 Seedance 2.5 开始。"),
+  },
   'kling-v4': {
-    tag: text('Give each shot its own direction', 'Diriger chaque plan', 'Dirigir cada plano', "为每个镜头单独设计"),
-    reason: text('Generate a 3–30 second scene from text, an image or references, with a prompt and duration for each shot. Reference mode accepts image or video subjects; editing uses a separate source-video workflow.', 'Générez une scène de 3 à 30 secondes depuis un texte, une image ou des références, avec un prompt et une durée par plan. Le mode références accepte des sujets image ou vidéo ; l’édition utilise une vidéo source distincte.', 'Genera una escena de 3 a 30 segundos desde texto, una imagen o referencias, con un prompt y duración por plano. El modo de referencias acepta sujetos de imagen o video; la edición utiliza un flujo aparte con video fuente.', "根据文字、图片或参考素材生成 3–30 秒的场景，可为每个镜头分别设置提示词和时长。参考模式支持图片或视频主体；编辑则使用独立的源视频流程。"),
-    limit: text('Output is 720p or 1080p. Editing has no shot plan, and owned voice selection is not available. Native audio is directed through the prompt, without an audio on/off control.', 'La sortie est en 720p ou 1080p. L’édition n’a pas de découpage par plans et la sélection de voix personnelle n’est pas disponible. L’audio natif se dirige dans le prompt, sans interrupteur audio.', 'La salida es 720p o 1080p. La edición no incluye un plan de planos y no hay selección de voces propias. El audio nativo se dirige mediante el prompt, sin control para activarlo o desactivarlo.', "输出为 720p 或 1080p。编辑流程不支持分镜规划，也无法选择自有音色。原生音频通过提示词控制，没有音频开关。"),
+    tag: text("Set the length of each shot", "Régler la durée de chaque plan", "Define la duración de cada toma", "设定每个镜头的时长"),
+    reason: text("Plan a 3–30 second sequence with a separate prompt and duration for each shot. Direct dialogue and ambience in the prompt.", "Découpez une séquence de 3 à 30 secondes en donnant à chaque plan une durée et un prompt. Indiquez les dialogues et l’ambiance sonore.", "Arma una secuencia de 3 a 30 segundos con una instrucción y una duración por toma. Especifica los diálogos y el sonido ambiente.", "规划 3–30 秒的镜头序列，每个镜头单独设置提示词和时长。对白与环境音在提示词中指定。"),
+    limit: text("You can plan individual shots when generating a new video up to 4K SDR. When editing an existing clip, describe the changes in one prompt.", "Vous pouvez régler la durée de chaque plan à la création, jusqu’en 4K SDR. Pour retoucher une vidéo existante, décrivez les modifications dans un seul prompt.", "Puedes definir la duración de cada toma al crear un video de hasta 4K SDR. Para editar un clip existente, describe los cambios en un solo prompt.", "生成新视频时可逐镜头规划。编辑已有片段时，请在一条提示词中描述改动。"),
   },
   'gemini-omni-flash': {
     tag: text("Revise a short scene", "Reprendre une scène courte", "Revisar una escena corta", "修改一段短场景"),
     reason: text("Create 3–10 second scenes, guide them with images, or edit and extend a supplied clip, with output options up to 4K.", "Créez des scènes de 3 à 10 secondes, guidez-les avec des images ou retravaillez un clip source, avec des options jusqu’en 4K.", "Crea escenas de 3 a 10 segundos, guíalas con imágenes o edita y extiende un clip, con opciones hasta 4K.", "生成 3–10 秒的场景，可用图片引导，或编辑、延长已有片段，输出最高可达 4K。"),
-    limit: text("Availability is limited. MCP editing needs a supplied source; conversation-based retakes stay in the website workspace.", "La disponibilité est limitée. Une modification via MCP demande une vidéo source ; les reprises liées à la conversation restent dans l’espace de travail du site.", "La disponibilidad es limitada. La edición por MCP requiere un vídeo de origen; las revisiones ligadas a la conversación quedan en el espacio web.", "可用范围有限。通过 MCP 编辑需要提供源视频；基于对话的重拍仍在网站工作区中进行。"),
+    limit: text("Availability is limited. MCP editing needs a supplied source; conversation-based retakes stay in the website workspace.", "La disponibilité est limitée. Une modification via MCP demande une vidéo source ; les reprises liées à la conversation restent dans l’espace de travail du site.", "La disponibilidad es limitada. La edición por MCP requiere un video de origen; las revisiones ligadas a la conversación quedan en el espacio web.", "可用范围有限。通过 MCP 编辑需要提供源视频；基于对话的重拍仍在网站工作区中进行。"),
   },
   'luma-ray-3-2': {
     tag: text("Rework the image, then the frame", "Retravailler l’image et le cadrage", "Revisar la imagen y el encuadre", "先调整画面，再调整构图"),
-    reason: text("Animate an image or transform existing footage, then explore reframing for another composition. Text and image clips run 5 or 10 seconds.", "Animez une image ou transformez une vidéo existante, puis explorez le recadrage. Les clips créés depuis un texte ou une image durent 5 ou 10 secondes.", "Anima una imagen o transforma un vídeo y explora otro encuadre. Los clips desde texto o imagen duran 5 o 10 segundos.", "让图片动起来或改造已有素材，再尝试重新构图。文字与图片生成的片段时长为 5 或 10 秒。"),
+    reason: text("Animate an image or transform existing footage, then explore reframing for another composition. Text and image clips run 5 or 10 seconds.", "Animez une image ou transformez une vidéo existante, puis explorez le recadrage. Les clips créés depuis un texte ou une image durent 5 ou 10 secondes.", "Anima una imagen o transforma un video y explora otro encuadre. Los clips desde texto o imagen duran 5 o 10 segundos.", "让图片动起来或改造已有素材，再尝试重新构图。文字与图片生成的片段时长为 5 或 10 秒。"),
     limit: text("Ray 3.2 does not generate audio in these workflows. Plan sound separately; output goes up to 1080p.", "Ray 3.2 ne génère pas de son dans ces parcours. Prévoyez-le séparément ; la sortie va jusqu’au 1080p.", "Ray 3.2 no genera audio en estos flujos. Planifica el sonido por separado; la salida llega a 1080p.", "这些流程中 Ray 3.2 不生成音频，请单独规划声音；输出最高 1080p。"),
   },
   'flux-3': {
     tag: text("Plan where the scene lands", "Choisir où la scène arrive", "Elegir dónde termina la escena", "规划场景的落点"),
     reason: text("Use a first and last frame to shape a transition, or extend an existing clip. Generate 5–20 seconds at 720p or 1080p with optional audio.", "Utilisez une première et une dernière image pour diriger une transition, ou prolongez un clip. Générez de 5 à 20 secondes en 720p ou 1080p, avec son optionnel.", "Usa un primer y último fotograma para dirigir una transición o extiende un clip. Genera de 5 a 20 segundos en 720p o 1080p con audio opcional.", "用首帧和尾帧塑造转场，或延长已有片段。可生成 5–20 秒、720p 或 1080p 的视频，音频可选。"),
-    limit: text("Frame control is different from a mixed-reference workflow. This model does not offer a separate reference-to-video mode.", "Le contrôle des images de début et de fin diffère des références mixtes. Ce modèle ne propose pas de mode distinct de références vers vidéo.", "El control de fotogramas no es un flujo de referencias mixtas. Este modelo no ofrece un modo independiente de referencias a vídeo.", "首尾帧控制不同于混合参考流程，该模型没有单独的参考生成视频模式。"),
+    limit: text("Frame control is different from a mixed-reference workflow. This model does not offer a separate reference-to-video mode.", "Le contrôle des images de début et de fin diffère des références mixtes. Ce modèle ne propose pas de mode distinct de références vers vidéo.", "El control de fotogramas no es un flujo de referencias mixtas. Este modelo no ofrece un modo independiente de referencias a video.", "首尾帧控制不同于混合参考流程，该模型没有单独的参考生成视频模式。"),
   },
   'flux-3-draft': {
     tag: text("Sketch a transition at 720p", "Esquisser une transition en 720p", "Esbozar una transición en 720p", "以 720p 勾勒转场"),
@@ -45,7 +59,7 @@ export const MODEL_GUIDANCE: Record<string, ModelGuidance> = {
   'veo-3-1-lite': {
     tag: text("Try a short, bounded scene", "Tester une scène courte", "Probar una escena corta", "尝试一段简短而明确的场景"),
     reason: text("Choose 4, 6 or 8 seconds from text or an image, with 720p or 1080p output and optional audio. First-and-last-frame control is also available.", "Choisissez 4, 6 ou 8 secondes depuis un texte ou une image, en 720p ou 1080p avec son optionnel. Le contrôle des images de début et de fin est aussi disponible.", "Elige 4, 6 u 8 segundos desde texto o imagen, en 720p o 1080p con audio opcional. También puedes controlar el primer y último fotograma.", "可选 4、6 或 8 秒，根据文字或图片生成，输出 720p 或 1080p，音频可选，同时支持首尾帧控制。"),
-    limit: text("Lite has no reference-to-video mode and no 4K option. Compare current quotes at the same settings before choosing on price.", "Lite ne propose ni mode références vers vidéo ni 4K. Comparez les devis avec les mêmes réglages avant de choisir sur le prix.", "Lite no ofrece referencias a vídeo ni 4K. Compara presupuestos con los mismos ajustes antes de elegir por precio.", "Lite 没有参考生成视频模式，也没有 4K 选项。按价格选择前，请在相同设置下对比当前报价。"),
+    limit: text("Lite has no reference-to-video mode and no 4K option. Compare current quotes at the same settings before choosing on price.", "Lite ne propose ni mode références vers vidéo ni 4K. Comparez les devis avec les mêmes réglages avant de choisir sur le prix.", "Lite no ofrece referencias a video ni 4K. Compara presupuestos con los mismos ajustes antes de elegir por precio.", "Lite 没有参考生成视频模式，也没有 4K 选项。按价格选择前，请在相同设置下对比当前报价。"),
   },
   'kling-3-turbo-standard': {
     tag: text("A compact scene with sound", "Une scène compacte avec son", "Una escena compacta con sonido", "带声音的紧凑场景"),
@@ -53,13 +67,13 @@ export const MODEL_GUIDANCE: Record<string, ModelGuidance> = {
     limit: text("Availability is limited and audio is generated automatically. Turbo is a variant name, not a measured turnaround guarantee.", "La disponibilité est limitée et le son est généré automatiquement. Turbo désigne une variante, sans garantir un délai mesuré.", "La disponibilidad es limitada y el audio se genera automáticamente. Turbo es el nombre de la variante, no una garantía de tiempo medido.", "可用范围有限，音频自动生成。Turbo 只是版本名称，并不代表经过实测的出片速度保证。"),
   },
   'seedance-2-5': {
-    tag: text('Room for a longer scene', 'De la place pour raconter', 'Espacio para una escena más larga', "为更长的场景留出空间"),
-    reason: text('Build a scene up to 30 seconds, starting with text, an image or a mix of visual and audio references.', 'Construisez une scène jusqu’à 30 secondes à partir de texte, d’une image ou de références visuelles et sonores.', 'Construye una escena de hasta 30 segundos desde texto, una imagen o referencias visuales y sonoras.', "从文字、图片，或视觉与音频参考素材出发，构建最长 30 秒的场景。"),
-    limit: text('Create supports up to 4K. Standard Modify runs at 480p or 720p. References guide the result; they do not guarantee an identical face or object.', 'Create permet une sortie jusqu’en 4K. Modify standard propose le 480p ou le 720p. Les références guident le résultat sans garantir un visage ou un objet identique.', 'Create admite hasta 4K. Modify estándar ofrece 480p o 720p. Las referencias guían el resultado sin garantizar caras u objetos idénticos.', "Create 支持最高 4K。标准 Modify 运行于 480p 或 720p。参考素材只起引导作用，不保证人脸或物体完全一致。"),
+    tag: text("Take a draft to 4K", "Passer du brouillon à la 4K", "Lleva un borrador a 4K", "将 Draft 定稿到 4K"),
+    reason: text("Combine images, video and audio to direct a 4–30 second scene. Review a native 480p Draft and finish the selected take in 1080p or 4K.", "Combinez images, vidéo et son pour guider une scène de 4 à 30 secondes. Validez un brouillon natif en 480p, puis finalisez la prise en 1080p ou en 4K.", "Combina imágenes, video y audio en una escena de 4 a 30 segundos. Revisa un borrador nativo a 480p y finaliza la toma elegida a 1080p o 4K.", "组合图片、视频和音频来指导 4–30 秒的场景。先审看原生 480p Draft，再将选中的镜头定稿为 1080p 或 4K。"),
+    limit: text("Standard Modify runs at 480p or 720p. Select the native Draft workflow if you need a higher resolution finish.", "La modification standard se fait en 480p ou 720p. Pour une finition en haute résolution, choisissez le mode brouillon natif.", "La edición estándar funciona a 480p o 720p. Elige el modo de borrador nativo si necesitas finalizar en mayor resolución.", "标准 Modify 以 480p 或 720p 运行。如需更高分辨率成片，请选择原生 Draft 流程。"),
   },
   'minimax-h3': {
     tag: text('Create for a larger screen', 'Créer pour le grand écran', 'Crear para una pantalla grande', "为更大的屏幕创作"),
-    reason: text('Generate 5–15 second clips with audio, with output options up to 4K and support for image, video and audio references.', 'Générez des clips de 5 à 15 secondes avec son, jusqu’en 4K, avec des références image, vidéo et audio.', 'Genera clips de 5 a 15 segundos con audio, hasta 4K, con referencias de imagen, vídeo y audio.', "生成 5–15 秒带音频的片段，输出最高 4K，支持图片、视频和音频参考。"),
+    reason: text('Generate 5–15 second clips with audio, with output options up to 4K and support for image, video and audio references.', 'Générez des clips de 5 à 15 secondes avec son, jusqu’en 4K, avec des références image, vidéo et audio.', 'Genera clips de 5 a 15 segundos con audio, hasta 4K, con referencias de imagen, video y audio.', "生成 5–15 秒带音频的片段，输出最高 4K，支持图片、视频和音频参考。"),
     limit: text('Audio is generated with the clip. 4K describes output size, not a guarantee of better motion.', 'Le son est généré avec le clip. La 4K décrit la taille de sortie, pas une garantie de meilleurs mouvements.', 'El audio se genera con el clip. 4K describe el tamaño de salida, no garantiza un movimiento mejor.', "音频随片段一同生成。4K 描述的是输出尺寸，并不保证动作更出色。"),
   },
   'minimax-h3-max': {
@@ -70,21 +84,21 @@ export const MODEL_GUIDANCE: Record<string, ModelGuidance> = {
   'grok-imagine-video-1-5': {
     tag: text('Start from a single image', 'Partir d’une image', 'Partir de una imagen', "从一张图片出发"),
     reason: text('Animate an opening image with generated audio, or explore a scene from text. Both routes offer output up to 1080p.', 'Animez une image de départ avec du son, ou explorez une scène à partir de texte. Les deux parcours vont jusqu’au 1080p.', 'Anima una imagen inicial con audio o explora una escena desde texto. Ambas opciones llegan a 1080p.', "为起始图片生成带音频的动画，或根据文字探索场景。两种方式均可输出最高 1080p。"),
-    limit: text('The separate reference-to-video mode is limited to 720p. Check the mode, not just the model name.', 'Le mode distinct de références vers vidéo est limité au 720p. Vérifiez le mode, pas seulement le nom du modèle.', 'El modo de referencias a vídeo tiene un límite de 720p. Comprueba el modo además del modelo.', "单独的参考生成视频模式限于 720p。请确认所选模式，而不只是模型名称。"),
+    limit: text('The separate reference-to-video mode is limited to 720p. Check the mode, not just the model name.', 'Le mode distinct de références vers vidéo est limité au 720p. Vérifiez le mode, pas seulement le nom du modèle.', 'El modo de referencias a video tiene un límite de 720p. Comprueba el modo además del modelo.', "单独的参考生成视频模式限于 720p。请确认所选模式，而不只是模型名称。"),
   },
   'wan-3-prime': {
     tag: text('Direct the beginning and end', 'Diriger le début et la fin', 'Dirigir el inicio y el final', "掌控开头与结尾"),
     reason: text('Use opening and ending frames, mix references or extend a clip, with generation lengths up to 30 seconds.', 'Utilisez des images de début et de fin, combinez les références ou prolongez un clip, jusqu’à 30 secondes de génération.', 'Usa fotogramas iniciales y finales, combina referencias o extiende un clip, con generaciones de hasta 30 segundos.', "使用首帧和尾帧、组合多种参考或延长片段，单次生成最长 30 秒。"),
-    limit: text('For video input and extension, source plus generated duration must fit within the 30-second limit.', 'Avec une vidéo source ou une extension, la durée source et la durée générée doivent tenir dans la limite de 30 secondes.', 'Con vídeo de entrada o extensión, la duración de origen más la generada debe caber en el límite de 30 segundos.', "使用视频输入与延长时，源视频加上生成时长须在 30 秒限制内。"),
+    limit: text('For video input and extension, source plus generated duration must fit within the 30-second limit.', 'Avec une vidéo source ou une extension, la durée source et la durée générée doivent tenir dans la limite de 30 secondes.', 'Con video de entrada o extensión, la duración de origen más la generada debe caber en el límite de 30 segundos.', "使用视频输入与延长时，源视频加上生成时长须在 30 秒限制内。"),
   },
   'wan-3': {
-    tag: text('Build on an existing scene', 'Construire à partir d’une scène', 'Continuar una escena existente', "在已有场景上继续创作"),
-    reason: text('Start with text or an image, guide the scene with references, or continue an existing clip. Audio is optional.', 'Partez d’un texte ou d’une image, guidez la scène par des références ou prolongez un clip. Le son est optionnel.', 'Parte de texto o una imagen, guía la escena con referencias o continúa un clip. El audio es opcional.', "从文字或图片开始，用参考素材引导场景，或接续已有片段。音频可选。"),
-    limit: text('The 30-second limit includes the source when transforming or extending video. Output goes up to 1080p.', 'La limite de 30 secondes inclut la source pour transformer ou prolonger une vidéo. La sortie va jusqu’au 1080p.', 'El límite de 30 segundos incluye el original al transformar o extender vídeo. La salida llega a 1080p.', "改造或延长视频时，30 秒限制包含源视频。输出最高 1080p。"),
+    tag: text("Set the start and end frames", "Choisir les images de début et de fin", "Elige la imagen inicial y la final", "设定首帧与尾帧"),
+    reason: text("Animate a photo for 2–30 seconds. Add an end frame to guide the reveal or use a mix of references to guide the scene.", "Animez une photo pendant 2 à 30 secondes. Ajoutez une image de fin pour guider le mouvement ou utilisez plusieurs références pour composer la scène.", "Anima una foto de 2 a 30 segundos. Agrega una imagen final para guiar el movimiento o combina referencias para definir la escena.", "让照片动起来，时长 2–30 秒。可添加尾帧引导揭示效果，或混合多种参考来引导场景。"),
+    limit: text("Use image-to-video to set the last frame. Choose References to combine different types of media. Both modes support 480p, 720p and 1080p.", "Pour fixer la dernière image, choisissez le mode Image vers vidéo. Pour combiner plusieurs types de médias, utilisez Références. Les deux modes proposent le 480p, le 720p et le 1080p.", "Usa Imagen a video para definir el último fotograma o Referencias para combinar distintos tipos de archivos. Ambos modos ofrecen 480p, 720p y 1080p.", "设置尾帧请使用图生视频；组合不同类型素材请选择 References。两种模式均支持 480p、720p 和 1080p。"),
   },
   'kling-o3-pro': {
     tag: text('Give references a clear role', 'Donner un rôle aux références', 'Dar un papel claro a las referencias', "为每个参考指定明确用途"),
-    reason: text('A 1080p option for image-led scenes, reference-guided work and video transformation. Plan what each reference should control.', 'Une option 1080p pour animer une image, guider une scène par des références ou transformer une vidéo. Précisez le rôle de chaque référence.', 'Una opción 1080p para animar imágenes, guiar escenas con referencias o transformar vídeo. Define el papel de cada referencia.', "适用于图片驱动场景、参考引导创作与视频改造的 1080p 选项。请先想好每个参考要控制什么。"),
+    reason: text('A 1080p option for image-led scenes, reference-guided work and video transformation. Plan what each reference should control.', 'Une option 1080p pour animer une image, guider une scène par des références ou transformer une vidéo. Précisez le rôle de chaque référence.', 'Una opción 1080p para animar imágenes, guiar escenas con referencias o transformar video. Define el papel de cada referencia.', "适用于图片驱动场景、参考引导创作与视频改造的 1080p 选项。请先想好每个参考要控制什么。"),
     limit: text('Inputs and audio behavior differ between modes. A storyboard is direction, not a promise that every cut will match.', 'Les entrées et le comportement du son changent selon le mode. Un storyboard donne une direction sans garantir chaque raccord.', 'Las entradas y el audio cambian según el modo. Un storyboard orienta, pero no garantiza cada corte.', "不同模式的输入与音频行为不同。分镜只是创作指引，并不保证每个剪辑点都完全匹配。"),
   },
   'veo-3-1': {
@@ -95,7 +109,7 @@ export const MODEL_GUIDANCE: Record<string, ModelGuidance> = {
   'veo-3-1-fast': {
     tag: text('Try the Fast route', 'Explorer la variante Fast', 'Probar la variante Fast', "试试 Fast 版本"),
     reason: text('The Fast variant offers text, image and reference workflows, with its own quote and resolution options up to 4K.', 'La variante Fast propose des parcours texte, image et références, avec son propre devis et des options jusqu’en 4K.', 'La variante Fast ofrece texto, imagen y referencias, con su propio presupuesto y opciones hasta 4K.', "Fast 版本提供文字、图片与参考素材流程，有独立报价，分辨率选项最高 4K。"),
-    limit: text('Compare the same settings against Veo 3.1. The variant name alone does not establish latency or final cost.', 'Comparez les mêmes réglages avec Veo 3.1. Le nom de la variante ne suffit pas à établir le délai ou le prix final.', 'Compara los mismos ajustes con Veo 3.1. El nombre de la variante no determina el tiempo ni el coste final.', "请在相同设置下与 Veo 3.1 对比。仅凭版本名称无法确定延迟或最终费用。"),
+    limit: text('Compare the same settings against Veo 3.1. The variant name alone does not establish latency or final cost.', 'Comparez les mêmes réglages avec Veo 3.1. Le nom de la variante ne suffit pas à établir le délai ou le prix final.', 'Compara los mismos ajustes con Veo 3.1. El nombre de la variante no indica el tiempo de generación ni el costo final.', "请在相同设置下与 Veo 3.1 对比。仅凭版本名称无法确定延迟或最终费用。"),
   },
   'kling-3-4k': {
     tag: text('A dedicated 4K option', 'Une option dédiée à la 4K', 'Una opción dedicada a 4K', "专用的 4K 选项"),
@@ -114,18 +128,18 @@ export const MODEL_GUIDANCE: Record<string, ModelGuidance> = {
   },
   'happy-horse-1-1': {
     tag: text('Bring sound into the scene', 'Faire entrer le son dans la scène', 'Dar sonido a la escena', "让声音进入场景"),
-    reason: text('Create from text, an image or references with audio generated alongside the video, up to 1080p.', 'Créez depuis un texte, une image ou des références, avec son généré avec la vidéo, jusqu’au 1080p.', 'Crea desde texto, imagen o referencias con audio generado junto al vídeo, hasta 1080p.', "根据文字、图片或参考素材创作，音频与视频同步生成，最高 1080p。"),
+    reason: text('Create from text, an image or references with audio generated alongside the video, up to 1080p.', 'Créez depuis un texte, une image ou des références, avec son généré avec la vidéo, jusqu’au 1080p.', 'Crea desde texto, imagen o referencias con audio generado junto al video, hasta 1080p.', "根据文字、图片或参考素材创作，音频与视频同步生成，最高 1080p。"),
     limit: text('Generated audio still needs listening checks. For dialogue, review the exact words and mouth timing.', 'Le son généré demande une écoute attentive. Pour un dialogue, vérifiez les mots prononcés et la synchronisation.', 'El audio generado necesita una revisión. En diálogos, comprueba las palabras y la sincronización de la boca.', "生成的音频仍需仔细试听。涉及对白时，请核对具体台词与口型时间。"),
   },
   'ltx-2-5-pro': {
     tag: text('Build around an audio track', 'Construire autour d’une piste son', 'Crear alrededor de una pista de audio', "围绕音轨创作"),
-    reason: text('Use text or an image, or choose audio-to-video with an owned audio file to guide a 1080p scene.', 'Utilisez un texte ou une image, ou choisissez l’audio vers vidéo avec votre fichier son pour guider une scène 1080p.', 'Usa texto o imagen, o elige audio a vídeo con un archivo propio para guiar una escena 1080p.', "使用文字或图片，或选择音频生成视频，用你自己的音频文件引导 1080p 场景。"),
-    limit: text('Audio-to-video requires an audio input. Text and image modes have a different set of available settings.', 'L’audio vers vidéo exige un fichier son. Les modes texte et image proposent d’autres réglages.', 'Audio a vídeo requiere una entrada de audio. Los modos de texto e imagen tienen otros ajustes disponibles.', "音频生成视频需要提供音频输入。文字与图片模式的可用设置有所不同。"),
+    reason: text('Use text or an image, or choose audio-to-video with an owned audio file to guide a 1080p scene.', 'Utilisez un texte ou une image, ou choisissez l’audio vers vidéo avec votre fichier son pour guider une scène 1080p.', 'Usa texto o imagen, o elige audio a video con un archivo propio para guiar una escena 1080p.', "使用文字或图片，或选择音频生成视频，用你自己的音频文件引导 1080p 场景。"),
+    limit: text('Audio-to-video requires an audio input. Text and image modes have a different set of available settings.', 'L’audio vers vidéo exige un fichier son. Les modes texte et image proposent d’autres réglages.', 'Audio a video requiere una entrada de audio. Los modos de texto e imagen tienen otros ajustes disponibles.', "音频生成视频需要提供音频输入。文字与图片模式的可用设置有所不同。"),
   },
   'ltx-2-5-fast': {
     tag: text('Test the movement first', 'Tester le mouvement d’abord', 'Probar primero el movimiento', "先测试动作"),
-    reason: text('Explore text or image-led motion, or use your own audio with audio-to-video. Start with one action you can judge clearly.', 'Explorez le mouvement depuis un texte ou une image, ou utilisez votre propre son en audio vers vidéo. Commencez par une action facile à évaluer.', 'Explora movimiento desde texto o imagen, o usa tu audio con audio a vídeo. Empieza con una acción fácil de evaluar.', "探索由文字或图片驱动的动作，或用自己的音频进行音频生成视频。先从一个容易判断的动作开始。"),
-    limit: text('Available duration changes with resolution. Check the exact quote; do not infer cost from the Fast label.', 'La durée disponible varie avec la résolution. Vérifiez le devis exact sans déduire le coût du nom Fast.', 'La duración disponible cambia con la resolución. Revisa el presupuesto sin deducir el coste del nombre Fast.', "可用时长随分辨率变化。请查看具体报价，不要仅凭 Fast 标签推断费用。"),
+    reason: text('Explore text or image-led motion, or use your own audio with audio-to-video. Start with one action you can judge clearly.', 'Explorez le mouvement depuis un texte ou une image, ou utilisez votre propre son en audio vers vidéo. Commencez par une action facile à évaluer.', 'Explora movimiento desde texto o imagen, o usa tu audio con audio a video. Empieza con una acción fácil de evaluar.', "探索由文字或图片驱动的动作，或用自己的音频进行音频生成视频。先从一个容易判断的动作开始。"),
+    limit: text('Available duration changes with resolution. Check the exact quote; do not infer cost from the Fast label.', 'La durée disponible varie avec la résolution. Vérifiez le devis exact sans déduire le coût du nom Fast.', 'La duración disponible cambia con la resolución. Revisa el precio de los ajustes que elegiste para la variante Fast.', "可用时长随分辨率变化。请查看具体报价，不要仅凭 Fast 标签推断费用。"),
   },
   'kling-3-standard': {
     tag: text('Keep the first test focused', 'Garder un premier test simple', 'Centrar la primera prueba', "让第一次测试保持聚焦"),
@@ -134,8 +148,36 @@ export const MODEL_GUIDANCE: Record<string, ModelGuidance> = {
   },
 };
 
+const REFERENCE_GUIDANCE: Record<string, ModelGuidance> = {
+  happywan: {
+    tag: text('Keep a cast and props together', 'Réunir personnages et accessoires', 'Combinar personajes y objetos', '让角色与道具保持一致'),
+    reason: text('Give each character and prop its own photo. Use References for a new scene or Modify to restage a cut you already like.', 'Séparez les photos des personnages et des accessoires. Choisissez Références pour créer une scène ou Modifier pour reprendre un montage existant.', 'Usa fotos separadas para cada personaje y objeto. Elige Referencias para crear una escena o Modificar para cambiar un montaje existente.', '为每个角色和道具单独提供照片。新场景用 References，想重新编排满意的镜头则用 Modify。'),
+    limit: MODEL_GUIDANCE.happywan.limit,
+  },
+  'kling-v4': {
+    tag: text('Time each shot', 'Régler la durée de chaque plan', 'Ajustar la duración de cada toma', '为每个镜头定时'),
+    reason: text('Reuse the same portraits across a shot list. Set a duration for each angle and write the sound cues into the prompt.', 'Gardez les mêmes portraits sur tous les plans. Fixez la durée de chaque angle et indiquez les sons dans le prompt.', 'Reutiliza los retratos en todas las tomas. Fija la duración de cada ángulo y describe el sonido en el prompt.', '在整个分镜表中复用同一组肖像。为每个机位设定时长，并把声音提示写进提示词。'),
+    limit: MODEL_GUIDANCE['kling-v4'].limit,
+  },
+  'seedance-2-5': {
+    tag: text('Approve a take before finishing', 'Valider une prise avant la finition', 'Aprobar una toma antes del acabado', '定稿前先确认镜头'),
+    reason: text('Test the camera move in a 480p Draft. Finish the take you choose in 1080p or 4K from your library.', 'Testez le mouvement de caméra en brouillon 480p. Finalisez la prise choisie en 1080p ou en 4K depuis la bibliothèque.', 'Prueba el movimiento de cámara en un borrador de 480p. Finaliza la toma elegida en 1080p o 4K desde la biblioteca.', '在 480p Draft 中测试运镜，再从素材库中将选定镜头定稿为 1080p 或 4K。'),
+    limit: MODEL_GUIDANCE['seedance-2-5'].limit,
+  },
+  'magi-2': {
+    tag: text('Shoot a product close-up', 'Tourner un gros plan produit', 'Grabar un primer plano de producto', '拍摄产品特写'),
+    reason: text('Assign one photo to the product and one to the presenter. Check the label in the 1080p close-up as the product turns.', 'Réservez une photo au produit et une autre au présentateur. Vérifiez la lisibilité de l’étiquette en gros plan 1080p pendant la rotation.', 'Asigna una foto al producto y otra al presentador. Comprueba la etiqueta en el primer plano a 1080p cuando gire el producto.', '一张照片用于产品，一张用于出镜者。在 1080p 特写中检查产品转动时的标签。'),
+    limit: MODEL_GUIDANCE['magi-2'].limit,
+  },
+  'wan-3': {
+    tag: text('Bring a brief into the shot', 'Joindre un brief à la scène', 'Incluir las instrucciones del proyecto', '把需求说明带入镜头'),
+    reason: text('Add a link to a supported document or public page for context. Leave room for the new shot in the 30 seconds shared by input and output video.', 'Ajoutez un lien vers un document compatible ou une page publique. Les vidéos fournies et la vidéo générée se partagent 30 secondes.', 'Añade un enlace a un documento compatible o una página pública. El video de entrada y el resultado comparten un máximo de 30 segundos.', '添加受支持文档或公开网页的链接作为背景说明。输入与输出视频共用 30 秒额度，请为新镜头留出时长。'),
+    limit: MODEL_GUIDANCE['wan-3'].limit,
+  },
+};
+
 export function getModelGuidance(slug: string, locale: AppLocale, usecase?: string) {
-  const value = MODEL_GUIDANCE[slug];
+  const value = (usecase === 'reference-to-video' && REFERENCE_GUIDANCE[slug]) || MODEL_GUIDANCE[slug];
   if (!value) return null;
   const candidate = usecase ? USECASE_GUIDANCE[usecase] : undefined;
   const task = candidate?.model === slug ? candidate : undefined;

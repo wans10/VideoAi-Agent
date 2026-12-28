@@ -1,4 +1,6 @@
 import type { ExampleGalleryVideo } from '@/components/examples/ExamplesGalleryGrid';
+import { directGalleryWatchHref } from '@/lib/examples/gallery-watch-path';
+import { buildVideoWatchPath } from '@/lib/video-seo-canonical';
 import { buildOptimizedPosterUrl } from '@/lib/media-helpers';
 import { isLegacyMarketingVideoUrl, resolvePublicMarketingVideoUrl } from '@/lib/media';
 import type { GalleryVideo } from '@/server/videos';
@@ -83,7 +85,7 @@ export function toGalleryCard(
   const isImageWorkspace = appPath === '/app/image';
   const videoHrefBase = isImageWorkspace
     ? `${appPath}?job=${encodeURIComponent(video.id)}`
-    : `/video/${encodeURIComponent(video.id)}`;
+    : buildVideoWatchPath(video.id);
   const videoHref = !isImageWorkspace && fromPath ? `${videoHrefBase}?from=${encodeURIComponent(fromPath)}` : videoHrefBase;
   const thumbUrl =
     video.thumbUrl && !isLegacyMarketingVideoUrl(video.thumbUrl)
@@ -91,7 +93,7 @@ export function toGalleryCard(
       : null;
   return {
     id: video.id,
-    href: videoHref,
+    href: directGalleryWatchHref(video.id, videoHref),
     engineLabel: video.engineLabel || fallbackLabel || 'Sora 2',
     engineIconId: iconId ?? 'sora-2',
     engineBrandId: brandId,

@@ -1,3 +1,4 @@
+import { currencyLocale } from '@/i18n/currency-locale';
 import Link from 'next/link';
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import type { AppLocale } from '@/i18n/locales';
@@ -10,7 +11,7 @@ import styles from './blog-project-budget.module.css';
 export function BlogProjectBudget({ locale }: { locale: AppLocale }) {
   const copy = getProjectBudgetCopy(locale);
   const path = (value: string) => localizePathFromEnglish(locale, value);
-  const money = new Intl.NumberFormat(locale, { style: 'currency', currency: 'USD' });
+  const money = new Intl.NumberFormat(currencyLocale(locale), { style: 'currency', currency: 'USD' });
   const sources = [
     { href: path('/pricing') },
     { href: path('/pay-as-you-go-ai-video-generator') },
@@ -32,7 +33,7 @@ export function BlogProjectBudget({ locale }: { locale: AppLocale }) {
       <table><caption className={styles.visuallyHidden}>{copy.settings}</caption><thead><tr>{copy.table.map(item => <th scope="col" key={item}>{item}</th>)}</tr></thead><tbody>{([1, 3, 6] as const).map(count => { const budget = projectAttemptBudget(count); return <tr key={count}><th scope="row">{count}</th><td>{money.format(budget.spentCents / 100)}</td><td>{money.format(budget.remainingCents / 100)}</td></tr>; })}</tbody></table>
     </section>
     <section className={styles.method} aria-labelledby="cost-method-title"><h2 id="cost-method-title">{copy.stepsTitle}</h2><ol>{copy.steps.map((item, i) => <li key={item.title}><span aria-hidden="true">0{i + 1}</span><div><h3>{item.title}</h3><p>{item.text}</p></div></li>)}</ol></section>
-    <aside className={styles.fair}><h2>{copy.fitTitle}</h2><p>{copy.fit}</p></aside>
+    <section className={styles.fair}><h2>{copy.fitTitle}</h2><p>{copy.fit}</p></section>
     <section className={styles.next}><div><h2>{copy.nextTitle}</h2><p>{copy.nextBody}</p></div><div><Link className={styles.action} href="/app" prefetch={false} data-analytics-event="cta_click" data-analytics-cta-name="project_cost_configure" data-analytics-cta-location="project_cost_article" data-analytics-target-family="workspace">{copy.action}<ArrowRight size={18} aria-hidden="true" /></Link><Link className={styles.secondary} href={path('/blog/compare-ai-video-platforms')}>{copy.secondary}<ArrowUpRight size={16} aria-hidden="true" /></Link></div></section>
     <section className={styles.sources} aria-labelledby="cost-sources-title"><h2 id="cost-sources-title">{copy.sourcesTitle}</h2><p>{copy.sourcesNote}</p><ul>{sources.map(({ href, rel }, i) => <li key={href}><a href={href} rel={rel}>{copy.links[i]}<ArrowUpRight size={14} aria-hidden="true" /></a></li>)}</ul></section>
   </div>;

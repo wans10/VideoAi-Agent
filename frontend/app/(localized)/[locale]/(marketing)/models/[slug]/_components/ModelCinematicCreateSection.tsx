@@ -1,3 +1,4 @@
+import { academyStudyLink } from '@/lib/academy/entry-links';
 import type { CinematicPresentation } from '../_lib/model-page-cinematic-data';
 import { cinematicWorkflowHref } from '../_lib/model-page-workflow-proofs';
 import { ModelCinematicCapabilities } from './ModelCinematicCapabilities.client';
@@ -7,12 +8,13 @@ import { ModelCinematicVideoPrompt } from './ModelCinematicVideoPrompt.client';
 import { ModelCinematicShotBreakdown } from './ModelCinematicShotBreakdown';
 
 export function ModelCinematicCreateSection({ presentation, workspaceHref }: { presentation: CinematicPresentation; workspaceHref: string }) {
-  const { createFilm: film, createBreakdown, content, capabilities, examples, ui } = presentation;
+  const { createFilm: film, createBreakdown, content, capabilities, ui } = presentation;
   const modes = capabilities
-    ? <ModelCinematicCapabilities copy={capabilities} ui={ui} standalone={!film} />
+    ? <ModelCinematicCapabilities copy={capabilities} ui={ui} standalone={!film}
+        study={academyStudyLink(presentation.locale, `/models/${content.modelSlug}`)} />
     : null;
   if (!film && !modes) return null;
-  return <section id="examples" className="cinema-workflow-proofs" aria-label={examples.title ?? content.examplesLabel}>
+  return <section id="examples" className="cinema-workflow-proofs">
     {film ? (
       <ModelCinematicCreateLayout title={film.title} eyebrow={film.eyebrow} body={film.body} credit={film.metadata}
         filmId={`proof-${film.id}`} action={{ href: cinematicWorkflowHref(workspaceHref, 'create'), label: content.primaryLabel }}

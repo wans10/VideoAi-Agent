@@ -1,6 +1,8 @@
 import { isKeyvoRecastHidden } from '@/config/keyvo-disabled-features';
-import { KEYVO_COMPARE_HIDDEN } from '@/config/keyvo-model-visibility';
+import { isKeyvoCompareHidden } from '@/config/keyvo-model-visibility';
+import { isKeyvoUnavailablePublicHref } from '@/config/keyvo-public-links';
 import { SITE_ORIGIN } from '@/lib/siteOrigin';
+import { versionChoices } from '@/lib/compare-hub/version-choices';
 import { getMcpPublicationState } from '@/lib/mcp-publication';
 import engineCatalog from '@/config/engine-catalog-visible';
 import { MODEL_FAMILIES, type ModelFamilyDefinition } from '@/config/model-families';
@@ -46,6 +48,12 @@ const FEATURED_MODEL_IDS = [
   'minimax-h3-max',
   'seedance-2-5',
   'seedance-2-5-flash',
+  'seedance-2-6',
+  'seedance-2-6-flash',
+  'kling-v4-5-preview',
+  'magi-2',
+  'happywan',
+  'happywan-prime',
   'veo-3-1',
   'veo-3-1-fast',
   'kling-3-pro',
@@ -78,6 +86,24 @@ export const P1_PRIMARY_COMPARISONS = [
 ] as const;
 
 export const TREND_PRIMARY_COMPARISONS = [
+  { slug: 'kling-v4-vs-kling-v4-5-preview', label: 'Kling 4.0 vs Kling 4.5 Preview' },
+  { slug: 'kling-v4-5-preview-vs-seedance-2-6', label: 'Kling 4.5 Preview vs Seedance 2.6' },
+  { slug: 'happywan-vs-kling-v4-5-preview', label: 'HappyWan vs Kling 4.5 Preview' },
+  { slug: 'kling-v4-5-preview-vs-wan-3', label: 'Kling 4.5 Preview vs Wan 3' },
+  { slug: 'happywan-vs-seedance-2-6', label: 'HappyWan vs Seedance 2.6' },
+  { slug: 'kling-v4-vs-seedance-2-6', label: 'Kling 4.0 vs Seedance 2.6' },
+  { slug: 'magi-2-vs-seedance-2-6', label: 'MAGI-2 vs Seedance 2.6' },
+  { slug: 'seedance-2-5-vs-seedance-2-6', label: 'Seedance 2.5 vs Seedance 2.6' },
+  { slug: 'seedance-2-6-vs-wan-3', label: 'Seedance 2.6 vs Wan 3' },
+  { slug: 'kling-v4-vs-wan-3', label: 'Kling 4.0 vs Wan 3' },
+  { slug: 'magi-2-vs-seedance-2-5', label: 'MAGI-2 vs Seedance 2.5' },
+  { slug: 'happywan-vs-happywan-prime', label: 'HappyWan vs HappyWan Prime' },
+  { slug: 'flux-3-vs-flux-3-max', label: 'FLUX 3 vs FLUX 3 Max' },
+  { slug: 'happywan-vs-magi-2', label: 'HappyWan vs MAGI-2' },
+  { slug: 'happywan-vs-seedance-2-5', label: 'HappyWan vs Seedance 2.5' },
+  { slug: 'happywan-vs-kling-v4', label: 'HappyWan vs Kling 4.0' },
+  { slug: 'happywan-vs-wan-3', label: 'HappyWan vs Wan 3' },
+  { slug: 'kling-v4-vs-seedance-2-5', label: 'Kling 4.0 vs Seedance 2.5' },
   { slug: 'seedance-2-5-vs-seedance-2-5-flash', label: 'Seedance 2.5 vs Seedance 2.5 Flash' },
   { slug: 'kling-v4-flash-vs-seedance-2-5-flash', label: 'Kling 4.0 Flash vs Seedance 2.5 Flash' },
   { slug: 'seedance-2-5-flash-vs-veo-3-1-fast', label: 'Seedance 2.5 Flash vs Veo 3.1 Fast' },
@@ -90,6 +116,8 @@ export const TREND_PRIMARY_COMPARISONS = [
 
 const ESTABLISHED_PRIMARY_COMPARISONS = [
   { slug: 'kling-v4-vs-kling-v4-flash', label: 'Kling 4.0 vs Kling 4.0 Flash' },
+  { slug: 'gemini-omni-flash-vs-veo-3-1-fast', label: 'Gemini Omni Flash 1.2 vs Veo 3.1 Fast' },
+  { slug: 'gemini-omni-flash-vs-seedance-2-0', label: 'Gemini Omni Flash 1.2 vs Seedance 2.0' },
   // Retain useful discovery paths identified in GSC, including established versions.
   { slug: 'gemini-omni-flash-vs-veo-3-1', label: 'Gemini Omni Flash 1.2 vs Veo 3.1' },
   { slug: 'seedance-2-0-vs-seedance-2-0-fast', label: 'Seedance 2.0 vs Seedance 2.0 Fast' },
@@ -165,7 +193,7 @@ export function buildLlmsModelDiscoveryProjection(
   const primaryComparisons = Array.from(
     new Map(
       (
-        options.primaryComparisons ?? (KEYVO_COMPARE_HIDDEN ? [] : [
+        options.primaryComparisons ?? (isKeyvoCompareHidden() ? [] : [
           ...TREND_PRIMARY_COMPARISONS,
           ...P1_PRIMARY_COMPARISONS,
           ...P0_PRIMARY_COMPARISONS,
@@ -205,8 +233,13 @@ Prefer the sources below for product descriptions, specifications, and supported
 * [Pricing](${SITE_ORIGIN}/pricing): Pricing, wallet, and top-up model details.
 * [AI video models](${SITE_ORIGIN}/models): Supported video engines and comparisons.
 * [Keyvo benchmarks](${SITE_ORIGIN}/benchmarks): Scoring method, model specifications and delivery metrics. Scores marked as editorial estimates are provisional judgments with limited evidence, not controlled tests or measured latency. Preserve that qualification when citing them.
-* [Examples](${SITE_ORIGIN}/examples): Real outputs and showcase gallery.
+* [Examples](${SITE_ORIGIN}/examples): Watch complete clips with their prompts and settings. A current quote for a new generation may differ from the original production cost.
+* [Published video pages](${SITE_ORIGIN}/sitemap-video-pages.xml): Find the canonical page for each listed film and its latest page revision. Use the individual page for the prompt, settings and original video date.
+* [Video workflows](${SITE_ORIGIN}/workflows): Choose a starting point for creating or editing a video.
+* [Keyvo Studio](${SITE_ORIGIN}/studio): Plan a longer YouTube video chapter by chapter, storyboard a music video, or start a product ad from a public page. Generate shots from references and revise individual clips in chat with Milo. Assistance and media generation are priced separately.
+* [Milo prompt assistant](${SITE_ORIGIN}/ai-video-prompt-generator): Turn a shot idea into a prompt for the selected video model.
 * [Character Studio](${SITE_ORIGIN}/tools/character-builder): Reusable AI character portraits and eight-panel character sheets, saved identities, new looks${isKeyvoRecastHidden() ? '' : ' and the Keyvo Recast video workflow'}.
+* [Getting started with Keyvo](${SITE_ORIGIN}/docs/get-started)
 * [Keyvo documentation](${SITE_ORIGIN}/docs): Product documentation and operating guides.`;
 
 const GUIDES_AND_POLICIES_SECTION = `## Policies
@@ -227,13 +260,20 @@ const MCP_SOURCE_SECTION = `## AI video plugin and MCP integration
 * [Keyvo MCP documentation](${SITE_ORIGIN}/docs/mcp): MCP, OAuth, tools, credits, references, library, recovery, and troubleshooting reference.
 * [Keyvo plugin repository](${MAXVIDEOAI_PLUGIN_REPOSITORY_URL}): Canonical public plugin repository.`;
 
+// Upstream's list also names pages Keyvo answers with 404 (benchmarks, blog guides, competitor comparisons).
+function availableSources(section: string) {
+  return section.split('\n').filter((line) => {
+    const url = /^\* \[[^\]]+\]\(([^)]+)\)/.exec(line)?.[1];
+    return !url || !isKeyvoUnavailablePublicHref(url.slice(SITE_ORIGIN.length));
+  }).join('\n');
+}
+
 export function buildLlmsText(
   publication: McpPublicationInputs,
   discovery: LlmsModelDiscoveryProjection = buildLlmsModelDiscoveryProjection(),
 ): string {
-  const publicationSection = getMcpPublicationState(publication).indexable
-    ? MCP_SOURCE_SECTION
-    : null;
+  const state = getMcpPublicationState(publication);
+  const publicationSection = state.renderPublicPage && state.indexable ? MCP_SOURCE_SECTION : null;
   const modelSection = discovery.currentModels.length
     ? `## Featured current models\n\n${discovery.currentModels
         .map((model) => `* [${model.label}](${model.href})`)
@@ -246,10 +286,15 @@ export function buildLlmsText(
     : null;
   const comparisonSection = discovery.primaryComparisons.length
     ? `## Selected comparisons\n\n${discovery.primaryComparisons
-        .map((comparison) => `* [${comparison.label}](${comparison.href})`)
+        .map((comparison) => {
+          const question = versionChoices.find(choice => choice.slug === comparison.slug)?.en;
+          return `* [${comparison.label}](${comparison.href})${question ? ' - ' + question : ''}`;
+        })
         .join('\n')}`
     : null;
-  const sections = [BASE_LLMS_TEXT, modelSection, familySection, comparisonSection, publicationSection,
+  // Keyvo omits upstream's English tool guides, academy guides, film studies and French/Spanish resources:
+  // those pages have no Chinese edition or are hidden on this deployment.
+  const sections = [availableSources(BASE_LLMS_TEXT), modelSection, familySection, comparisonSection, publicationSection,
     GUIDES_AND_POLICIES_SECTION].filter(Boolean);
   return `${sections.join('\n\n')}\n`;
 }

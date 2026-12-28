@@ -8,7 +8,8 @@ import { startDisposablePostgres } from './helpers/disposable-postgres';
 import { getDb } from '../frontend/src/lib/db';
 import { invalidateBillingProductsCache } from '../frontend/src/lib/billing-products';
 import { loadAdminProductPricing } from '../frontend/server/pricing-admin/product-pricing-inventory';
-import { buildCurrentOtherPricing } from '../frontend/app/(localized)/[locale]/(marketing)/pricing/_lib/current-other-pricing';
+import { EXAMPLE_SCRIPT } from '../frontend/app/(localized)/[locale]/(marketing)/pricing/_lib/current-audio-pricing';
+import { buildCurrentOtherPricing, createCurrentOtherPricingDependencies } from '../frontend/app/(localized)/[locale]/(marketing)/pricing/_lib/current-other-pricing';
 import { buildPricingHubData } from '../frontend/app/(localized)/[locale]/(marketing)/pricing/_lib/pricingHubData';
 import { computeCurrentAudioSnapshot } from '../frontend/server/pricing/quote-public';
 
@@ -51,7 +52,7 @@ test('central admin and public rows read changed product/audio prices without an
       assert.equal(row.supplierCents, supplierCents, id);
       assert.equal(row.totalCents, totalCents, id);
       assert.equal(row.supplierBasis, 'catalogue', id);
-      assert.ok(row.notes.some((note) => /contract and invoice unconfirmed/i.test(note)), id);
+      assert.ok(row.notes.some((note) => /contrat et facture non vérifiés/i.test(note)), id);
     }
     assert.match(before.rows.find((row) => row.id === 'character-final')!.scenario, /2K/);
     assert.match(before.rows.find((row) => row.id === 'character-draft')!.notes.join(' '), /Seedream 5\.0 Flash.*Volcengine Ark/);
@@ -65,6 +66,11 @@ test('central admin and public rows read changed product/audio prices without an
       assert.match(row.notes.join(' '), /GPT Image 2.*Fal/);
     }
     assert.equal(before.rows.find((row) => row.id === 'audio:song:0')?.unit, 'song');
+    assert.match(before.rows.find((row) => row.id === 'audio:song:2')!.scenario, /10 s/);
+    assert.equal(before.rows.find((row) => row.id === 'audio:sfx_only:1')?.totalCents,
+      (await computeCurrentAudioSnapshot({pack:'sfx_only', durationSec:10,soundModel:'stable-audio-3'})).totalCents);
+    assert.equal(before.rows.find((row) => row.id === 'audio:ambience_only:2')?.totalCents,
+      (await computeCurrentAudioSnapshot({pack:'ambience_only', durationSec:10,soundModel:'stable-audio-3-small-sfx'})).totalCents);
     assert.deepEqual(before.rows.find((row) => row.id === 'audio:voice_only:0')?.policySelector,
       { engineId: 'audio-generation', mode: 'voice_only', resolution: 'audio' });
     const missingTool = before.rows.find(row => row.id === 'denoise:standard')!;
@@ -101,7 +107,8 @@ test('central admin and public rows read changed product/audio prices without an
     const audio = await computeCurrentAudioSnapshot({ pack: 'voice_only', durationSec: 10 });
     assert.equal(after.rows.find((row) => row.id === 'audio:voice_only:0')?.totalCents, audio.totalCents);
     assert.equal(audio.totalCents, 305);
-    const publicRows = await buildCurrentOtherPricing(buildPricingHubData('en').otherSurfaces, 'en');
+    const publicRows = await buildCurrentOtherPricing(buildPricingHubData('en').otherSurfaces, 'en',
+      createCurrentOtherPricingDependencies({ FAL_KEY: 'offline' }));
     assert.match(publicRows.toolRows.find((row) => row.id === 'change-camera-angle')!.standardOutput, /\$0\.17/);
     // The builder quotes Seedream on the official-list rule path, which needs no tariff schema. Each character row
     // shows its own engine and a live amount; there is no pro-size column for characters.

@@ -5,12 +5,14 @@ import test from 'node:test';
 import { collectCustomerTariffCutoverCheckpoints, cutoverDigest, assertCustomerTariffCutoverRelease,
   projectInitialCustomerTariffCutoverCells,type CustomerTariffCutoverRelease } from '../frontend/server/pricing/customer-tariff-cutover-evidence';
 import { collectSellableManualTariffCoverage } from '../frontend/lib/pricing-audit/manual-tariff-coverage';
+import { collectInitialCustomerTariffCoverage } from '../frontend/server/pricing/customer-tariff-initialization-baseline';
 import { ENV } from '../frontend/src/lib/env';
 import { withArchivedPikaPricingCatalogue } from './helpers/historical-customer-tariff-catalogue';
 
 test('cutover derives all ordinary, workflow and real input duration checkpoints with unique identities', async () => withArchivedPikaPricingCatalogue(() => {
   const cases = collectCustomerTariffCutoverCheckpoints();
-  assert.ok(cases.every(row => !['kling-image-v4', 'happywan', 'happywan-prime'].includes(row.scenario.modelId)));
+  assert.ok(cases.every(row => !['kling-image-v4', 'happywan', 'happywan-prime', 'magi-2', 'kling-v4-5-preview', 'seedance-2-6', 'seedance-2-6-flash'].includes(row.scenario.modelId)));
+  assert.equal(collectInitialCustomerTariffCoverage().scenarios.some(row => ['magi-2', 'kling-v4-5-preview', 'seedance-2-6', 'seedance-2-6-flash'].includes(row.modelId)), false);
   const novemberModels = ['kling-v4-flash', 'gpt-image-2-6-flare', 'gpt-image-2-6-sunburst'];
   const nanoModels = ['nano-banana-2-1', 'nano-banana-3'];
   // Keyvo provider work (2026-11-11): HappyHorse 1.0 (104) and Seedream 5.0 Lite (90) retired, H3 528 -> 288 cells

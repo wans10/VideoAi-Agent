@@ -1,4 +1,5 @@
-import { isSeedance25EngineId } from '@/lib/seedance-model-variants';
+import { getKlingV45ConstraintViolation } from '@/lib/kling-v4-5-preview';
+import { isSeedance25EngineId, isSeedance26EngineId } from '@/lib/seedance-model-variants';
 import { getKlingV4FlashConstraintViolation } from '@/lib/kling-v4-flash';
 import { getKlingV4OfficialLimitViolation } from '@/lib/kling-v4-official-limits';
 import { validateH3MiddleFrame, orderedH3References } from '@/lib/h3-reference-controls';
@@ -204,7 +205,7 @@ function seedanceUrlList(payload: Record<string, unknown>, field: string): strin
   return raw as string[];
 }
 
-function validateSeedance25Constraints(params: {
+function validateSeedanceMultimodalConstraints(params: {
   engineId: string;
   normalizedMode: Mode;
   payload: Record<string, unknown>;
@@ -212,7 +213,7 @@ function validateSeedance25Constraints(params: {
   const { normalizedMode, payload } = params;
   if (normalizedMode === 't2v') return { ok: true };
   if (normalizedMode === 'i2v') {
-    if ('aspect_ratio' in payload) {
+    if (isSeedance25EngineId(params.engineId) && 'aspect_ratio' in payload) {
       return minimaxH3Error('aspect_ratio', 'Seedance image-to-video follows source framing.');
     }
     return typeof payload.image_url === 'string' && payload.image_url.trim()
@@ -237,10 +238,12 @@ function validateSeedance25Constraints(params: {
   }
   if (normalizedMode === 'extend') {
     const sources = seedanceUrlList(payload, 'extension_source_videos');
-    const maximumSources = params.engineId === 'seedance-2-5-flash' ? 5 : 3;
+    const maximumSources = isSeedance26EngineId(params.engineId) ? 1 : params.engineId === 'seedance-2-5-flash' ? 5 : 3;
     return sources && sources.length >= 1 && sources.length <= maximumSources
       ? { ok: true }
-      : minimaxH3Error('extension_source_videos', `Seedance extension requires one to ${maximumSources} source videos.`);
+      : minimaxH3Error('extension_source_videos', maximumSources === 1
+        ? 'Seedance extension requires one source video.'
+        : `Seedance extension requires one to ${maximumSources} source videos.`);
   }
   return minimaxH3Error('mode', 'Seedance mode is unsupported.');
 }
@@ -263,6 +266,17 @@ export function validateProviderSpecificConstraints(params: {
       videoElementCount: elements.filter(entry => typeof (entry as { videoUrl?: unknown }).videoUrl === 'string').length,
     });
     if (violation) return minimaxH3Error(violation.field, violation.message);
+  }
+  if (params.engineId === 'kling-v4-5-preview') {
+    const { image_url, loop, generate_audio, ...input } = params.payload;
+    delete input._uploadedFileMB;
+    const violation = getKlingV45ConstraintViolation(params.normalizedMode, {
+      ...input,
+      ...(image_url !== undefined ? { start_image_url: image_url } : {}),
+      ...(loop !== undefined && loop !== false ? { loop } : {}),
+      ...(generate_audio !== undefined && generate_audio !== true ? { generate_audio } : {}),
+    });
+    return violation ? { ok: false, error: { code: 'ENGINE_CONSTRAINT', ...violation } } : { ok: true };
   }
   if (params.engineId === 'kling-v4-flash') {
     const { image_url, elements, loop, prompt, ...input } = params.payload;
@@ -368,8 +382,8 @@ export function validateProviderSpecificConstraints(params: {
   if (isMinimaxH3EngineId(params.engineId)) {
     return validateMinimaxH3Constraints(params);
   }
-  if (isSeedance25EngineId(params.engineId)) {
-    return validateSeedance25Constraints(params);
+  if (isSeedance25EngineId(params.engineId) || isSeedance26EngineId(params.engineId)) {
+    return validateSeedanceMultimodalConstraints(params);
   }
 
   if (isKlingMultiPromptEngine(params.engineId) && Array.isArray(params.payload.multi_prompt)) {

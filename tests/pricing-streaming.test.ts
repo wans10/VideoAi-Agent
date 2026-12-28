@@ -101,6 +101,15 @@ test('Pricing streams its static hero before current prices, then reveals one ex
       for (;;) { const next = await reader.read(); if (next.done) break; tail += decoder.decode(next.value, { stream: true }); }
       assert.equal(fixture.calls, 1, 'Quick start and all matrices must share one complete current hub');
       assert.match(tail, /data-pricing-content-ready/);
+      // Keyvo keeps the public audio table closed while fal audio is hidden; the hub still carries its six recipes.
+      assert.doesNotMatch(clean(tail), /id="audio-pricing"/);
+      const pricedAudio = fixture.result.otherSurfaces.audioRows.filter((row: { priceRelation?: string }) => row.priceRelation);
+      assert.equal(pricedAudio.length, 6);
+      for (const row of pricedAudio) {
+        assert.equal(row.priceRelation, 'same', 'equal alternatives share one displayed amount per recipe');
+        assert.match(row.quality, /4[.,]32/);
+        assert.equal(row.eco, row.quality);
+      }
       assert.match(tail, /data-pricing-quick-start-ready/);
       if (unavailable) {
         assert.equal(fixture.result.video.highlights.filter((highlight: { featured?: unknown }) => highlight.featured).length, 0);

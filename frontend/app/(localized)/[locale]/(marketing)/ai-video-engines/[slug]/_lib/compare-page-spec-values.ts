@@ -112,6 +112,7 @@ export function buildSpecValues(
   const extension = durations.find(({ mode }) => mode === 'extend');
   return {
     generationDurations,
+    nativeDraft: typeof specs?.nativeDraft === 'string' ? specs.nativeDraft : undefined,
     extensionDuration: extension ? formatCompareDurations(extension.seconds) : resolveModeSupported(entry, 'extend') === 'Not supported' ? 'Not supported' : undefined,
     extensionCombinedLimit: runtime?.engine.inputSchema?.constraints?.maxSourcePlusOutputDurationSec,
     textToVideo: resolveKeySpecValue(specs, 'textToVideo', resolveModeSupported(entry, 't2v')),
@@ -161,6 +162,30 @@ export function localizeSpecDetailValue(
 ): string {
   const normalized = value.trim();
   const lower = normalized.toLowerCase();
+  // These limits are scoped to this comparison, not to the provider's entire product.
+  if (lower === 'not exposed in current maxvideoai route' || /^not exposed in current .+ endpoint set$/.test(lower)) {
+    return { en: 'Not included in this mode', fr: 'Non inclus dans ce mode', es: 'No incluido en este modo', zh: '此模式不包含' }[locale];
+  }
+  if (lower === 'not supported (no video input on this maxvideoai route)') return labels.notSupported;
+  if (lower === 'provider video-edit input is not exposed in current maxvideoai route') {
+    return { en: 'No source video in this mode', fr: 'Sans vidéo source dans ce mode', es: 'Sin video de origen en este modo', zh: '此模式不支持源视频' }[locale];
+  }
+  if (lower === 'supported by xai for video editing; not exposed in current maxvideoai route') {
+    return {
+      en: 'xAI offers editing separately from this generation mode',
+      fr: 'xAI propose le montage séparément de ce mode de génération',
+      es: 'xAI ofrece la edición por separado de este modo de generación',
+      zh: 'xAI 在此生成模式之外单独提供视频编辑',
+    }[locale];
+  }
+  if (lower === 'native audio/dialogue supported; element voice control not exposed yet') {
+    return {
+      en: 'Native sound and dialogue, without per-element voice controls',
+      fr: 'Son et dialogues natifs, sans réglage de la voix par élément',
+      es: 'Audio y diálogos nativos, sin control de voz por elemento',
+      zh: '原生音效与对白，不支持按元素控制语音',
+    }[locale];
+  }
   const capability = localizeCapabilityDetail(normalized, locale);
   if (capability !== null) return capability;
   if (lower === 'supported') return labels.supported;
@@ -179,15 +204,6 @@ export function localizeSpecDetailValue(
   }
   if (lower === 'single start image') {
     return locale === 'fr' ? 'une seule image de départ' : locale === 'es' ? 'una sola imagen inicial' : locale.startsWith('zh') ? '单张起始图像' : normalized;
-  }
-  if (lower === 'not exposed in current maxvideoai route') {
-    return locale === 'fr'
-      ? 'non disponible dans Keyvo actuellement'
-      : locale === 'es'
-        ? 'no disponible actualmente en Keyvo'
-        : locale.startsWith('zh')
-          ? '当前 Keyvo 路线暂未开放'
-          : normalized;
   }
   if (lower === 'multi reference stills') {
     return locale === 'fr'

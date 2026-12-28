@@ -9,8 +9,9 @@ import type {
   EngineCatalogEntry,
 } from './compare-page-types';
 import { isPending } from './compare-page-helpers';
-import { localeRegions, type AppLocale } from '@/i18n/locales';
-import type { PublicBenchmarkLatency } from '@/server/benchmark-lab-metrics';
+import { compareDeliveryTime } from './compare-delivery-times';
+import type { AppLocale } from '@/i18n/locales';
+import type { ComparisonLatency } from '@/server/benchmark-lab-metrics';
 
 export type CompareSpecRow = {
   key?: string;
@@ -33,13 +34,6 @@ const capabilityLabels = {
   zh: { referenceImages: '参考模式下的最大图片数', nativeDraft: '原生草稿与定稿' },
 };
 
-const insufficientProductionSample = {
-  en: 'Insufficient production sample',
-  fr: 'Échantillon de production insuffisant',
-  es: 'Muestra de producción insuficiente',
-  zh: '生产样本不足',
-};
-
 export function selectCapabilityScoreboardRows(rows: CompareSpecRow[]): CompareSpecRow[] {
   return CAPABILITY_SCOREBOARD_KEYS.flatMap(key => {
     const row = rows.find(candidate => candidate.key === key);
@@ -50,7 +44,12 @@ export function selectCapabilityScoreboardRows(rows: CompareSpecRow[]): CompareS
 }
 
 function referenceImageLimit(entry: EngineCatalogEntry): string {
-  const schema = getFalEngineById(entry.engineId)?.engine.inputSchema;
+  const engine = getFalEngineById(entry.engineId)?.engine;
+  if (engine && !engine.modes.includes('ref2v')) return 'Not supported';
+  const schema = engine?.inputSchema;
+  // An opening frame can share the image budget with the reference list.
+  const budget = schema?.referenceBudget;
+  if (budget?.modes?.includes('ref2v') && budget.maxByType?.image) return String(budget.maxByType.image);
   const fields = [...(schema?.required ?? []), ...(schema?.optional ?? [])];
   const field = fields.find(input => input.type === 'image' && input.modes?.includes('ref2v'));
   return field?.maxCount ? String(field.maxCount) : 'Data pending';
@@ -62,14 +61,6 @@ function nativeDraft(entry: EngineCatalogEntry): string {
   return supportsSeedanceDraftSetup({ engineId: entry.engineId, mode: 't2v', iterations: 1, aspectRatio: '16:9' })
     ? `480p → ${DRAFT_FINAL_RESOLUTIONS}`
     : 'Not supported';
-}
-
-function latencyContext(row: PublicBenchmarkLatency | null | undefined, locale: AppLocale): string | null {
-  if (!row) return null;
-  const date = new Intl.DateTimeFormat(localeRegions[locale], {
-    day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC',
-  }).format(new Date(row.asOf));
-  return `P90: ${Math.round(row.p90DurationMs / 1000)}s · ${date}`;
 }
 
 export function buildCompareSpecRows({
@@ -95,10 +86,18 @@ export function buildCompareSpecRows({
   pairHasNativeAudio: boolean;
   specLabels: Record<string, string>;
   activeLocale?: AppLocale;
-  leftLatency?: PublicBenchmarkLatency | null;
-  rightLatency?: PublicBenchmarkLatency | null;
+  leftLatency?: ComparisonLatency | null;
+  rightLatency?: ComparisonLatency | null;
   withCapabilityScoreboard?: boolean;
 }): CompareSpecRow[] {
+  const leftTime = compareDeliveryTime(left.modelSlug, leftLatency, activeLocale);
+  const rightTime = compareDeliveryTime(right.modelSlug, rightLatency, activeLocale);
+  const includesTrials = leftTime?.trial || rightTime?.trial;
+  const context = (time: ReturnType<typeof compareDeliveryTime>) => {
+    if (!time) return null;
+    return includesTrials && 'median' in time ? `${time.median} · ${time.context}` : time.context;
+  };
+  const trialLabel = { en: 'Measured times', fr: 'Délais mesurés', es: 'Tiempos medidos', zh: '实测耗时' }[activeLocale];
   return [
     {
       label: specLabels.pricing ?? 'Pricing (Keyvo)',
@@ -127,7 +126,7 @@ export function buildCompareSpecRows({
     },
     ...(withCapabilityScoreboard ? [
       { key: 'referenceImages', label: capabilityLabels[activeLocale].referenceImages, left: referenceImageLimit(left), right: referenceImageLimit(right) },
-      { key: 'nativeDraft', label: capabilityLabels[activeLocale].nativeDraft, left: nativeDraft(left), right: nativeDraft(right) },
+      { key: 'nativeDraft', label: capabilityLabels[activeLocale].nativeDraft, left: leftSpecs.nativeDraft ?? nativeDraft(left), right: rightSpecs.nativeDraft ?? nativeDraft(right) },
     ] : []),
     { key: 'maxDuration', label: compareDurationLabels(activeLocale).newClip, left: leftSpecs.maxDuration, right: rightSpecs.maxDuration,
       sublines: compareDurationDetails(leftSpecs, activeLocale), rightSublines: compareDurationDetails(rightSpecs, activeLocale) },
@@ -138,13 +137,15 @@ export function buildCompareSpecRows({
       subline: compareExtensionLimit(leftSpecs.extensionCombinedLimit, activeLocale),
       rightSubline: compareExtensionLimit(rightSpecs.extensionCombinedLimit, activeLocale),
     }] : []),
-    ...(leftLatency || rightLatency ? [{
+    ...(leftTime || rightTime ? [{
       kind: 'latency' as const,
-      label: specLabels.observedMedian ?? 'Observed median (30 days)',
-      left: leftLatency ? `${Math.round(leftLatency.medianDurationMs / 1000)}s` : insufficientProductionSample[activeLocale],
-      right: rightLatency ? `${Math.round(rightLatency.medianDurationMs / 1000)}s` : insufficientProductionSample[activeLocale],
-      subline: latencyContext(leftLatency, activeLocale),
-      rightSubline: latencyContext(rightLatency, activeLocale),
+      label: includesTrials ? trialLabel : specLabels.observedMedian ?? 'Observed median (30 days)',
+      left: leftTime?.value ?? '—',
+      right: rightTime?.value ?? '—',
+      subline: context(leftTime),
+      rightSubline: context(rightTime),
+      ...(leftTime?.lines.length && { sublines: [leftTime.context, ...leftTime.lines] }),
+      ...(rightTime?.lines.length && { rightSublines: [rightTime.context, ...rightTime.lines] }),
     }] : []),
     { label: specLabels.aspectRatios ?? 'Aspect ratios', left: leftSpecs.aspectRatios, right: rightSpecs.aspectRatios },
     { label: specLabels.fpsOptions ?? 'FPS options', left: leftSpecs.fpsOptions, right: rightSpecs.fpsOptions },

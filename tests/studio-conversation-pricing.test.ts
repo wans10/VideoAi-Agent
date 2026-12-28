@@ -32,6 +32,37 @@ test('Studio comparison tool is bounded, accepts attached assets or project outp
   assert.deepEqual(result.options.map(option=>option.price.amountCents),[20,100]);
 });
 
+test('Studio recommends eligible Seedream 5.0 Pro first and respects explicit model, framing and price choices',async()=>{
+  const service=createStudioImageGenerationService(actor,{enabled:true,prepareDependencies:{
+    listPublicEngines:async()=>['gpt-image-2','seedream-5-0-flash','nano-banana-3','gpt-image-2-6-flare','seedream-5-0-pro'].map(id=>candidate(id,'image')),
+    resolveMembershipPricing:async()=>membership,resolveRequestExecutability:()=>({executable:true,reason:'available'}),
+    priceGeneration:async(request,tier)=>{
+      const priceCents=['gpt-image-2-6-flare','seedream-5-0-pro'].includes(request.engineId)?50:request.engineId==='nano-banana-3'?45:request.engineId==='seedream-5-0-flash'?30:10;
+      return {priceCents,currency:'USD',membershipTier:tier,pricingSnapshot:{totalCents:priceCents,currency:'USD',membershipTier:tier}};
+    },
+  }});
+  const scenario={surface:'image' as const,mode:'t2i' as const,prompt:'A portrait',settings:{},references:[]};
+  const ordered=async(modelOrder:'recommended'|'lowest_price',candidateModelIds?:string[])=>
+    (await service.compare({...scenario,modelOrder,candidateModelIds})).options.map(row=>row.modelId);
+  assert.equal((await ordered('recommended'))[0],'seedream-5-0-pro');
+  assert.deepEqual(await ordered('recommended',['nano-banana-3','gpt-image-2-6-flare']),['nano-banana-3','gpt-image-2-6-flare']);
+  const portrait=await service.compare({...scenario,modelOrder:'recommended',candidateModelIds:['gpt-image-2-6-flare'],settings:{aspectRatio:'9:16'}});
+  assert.equal(portrait.options[0]?.modelId,'gpt-image-2-6-flare');
+  assert.equal(portrait.options[0]?.settings.resolution,'864x1536');
+  assert.equal(portrait.options[0]?.settings.aspectRatio,undefined);
+  await assert.rejects(service.compare({...scenario,modelOrder:'recommended',candidateModelIds:['gpt-image-2-6-flare'],
+    settings:{aspectRatio:'9:16',resolution:'1024x1024'}}),{code:'PARAMETER_INVALID'});
+  const limited=await service.compare({...scenario,modelOrder:'recommended',maxPriceCents:45});
+  assert.equal(limited.options[0]?.modelId,'nano-banana-3');
+  const result=await service.compare({...scenario,modelOrder:'recommended'});
+  assert.ok('imagePreparation' in result && result.imagePreparation?.length);
+  assert.ok(result.imagePreparation.every(row=>row.mode==='t2i' && result.options.some(option=>option.modelId===row.modelId)));
+  assert.ok(JSON.stringify(result.imagePreparation).length<3610);
+  assert.equal((await ordered('lowest_price'))[0],'seedream-5-0-flash','An unnamed legacy model stays out of automatic recommendations');
+  assert.equal((await ordered('lowest_price',['seedream-5-0-flash','gpt-image-2']))[0],'gpt-image-2');
+  assert.deepEqual(await ordered('recommended',['seedream-5-0-flash','nano-banana-3']),['seedream-5-0-flash','nano-banana-3']);
+});
+
 test('Studio reads a fresh canonical price without quote, wallet or transaction effects',async()=> {
   let price=123;
   const priced: unknown[]=[];

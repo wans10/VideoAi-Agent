@@ -3,14 +3,14 @@ import { AppGlyph } from '@/components/app/AppGlyph';
 import { useI18n } from '@/lib/i18n/I18nProvider';
 export function WorkspaceEmptyPreview({ media }: { media: 'video' | 'image' | 'audio' }) {
   const { locale } = useI18n();
-  const labels = locale === 'fr' ? { video: 'Votre vidéo apparaîtra ici', image: 'Votre image apparaîtra ici', audio: 'Votre audio apparaîtra ici' } : locale === 'es' ? { video: 'Tu vídeo aparecerá aquí', image: 'Tu imagen aparecerá aquí', audio: 'Tu audio aparecerá aquí' } : locale.startsWith('zh') ? { video: '您的视频将展示在此处', image: '您的图像将展示在此处', audio: '您的音频将展示在此处' } : { video: 'Your video will appear here', image: 'Your image will appear here', audio: 'Your audio will appear here' };
+  const labels = locale === 'fr' ? { video: 'Votre vidéo apparaîtra ici', image: 'Votre image apparaîtra ici', audio: 'Votre audio apparaîtra ici' } : locale === 'es' ? { video: 'Tu video aparecerá aquí', image: 'Tu imagen aparecerá aquí', audio: 'Tu audio aparecerá aquí' } : locale.startsWith('zh') ? { video: '您的视频将展示在此处', image: '您的图像将展示在此处', audio: '您的音频将展示在此处' } : { video: 'Your video will appear here', image: 'Your image will appear here', audio: 'Your audio will appear here' };
   const hints = locale === 'fr' ? {
     video: 'Décrivez votre vidéo, ajoutez les références demandées par le modèle, puis cliquez sur Générer.',
     image: 'Décrivez votre image, ajoutez une référence si nécessaire, puis cliquez sur Générer.',
     audio: 'Préparez votre texte et vos réglages, puis lancez la génération.',
   } : locale === 'es' ? {
-    video: 'Describe tu vídeo, añade las referencias que requiera el modelo y pulsa Generar.',
-    image: 'Describe tu imagen, añade una referencia si es necesaria y pulsa Generar.',
+    video: 'Describe tu video, añade las referencias que requiera el modelo y selecciona Generar.',
+    image: 'Describe tu imagen, añade una referencia si es necesaria y selecciona Generar.',
     audio: 'Prepara tu texto y los ajustes, y empieza a generar.',
   } : locale.startsWith('zh') ? {
     video: '描述您的视频，添加模型所需的参考素材，然后点击生成。',

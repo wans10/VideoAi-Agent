@@ -1,3 +1,4 @@
+import { STUDIO_DEFAULT_IMAGE_MODEL_ID } from '@/lib/studio/image-defaults';
 import { isImageToVideoWithoutReferences, isVisualGuideSelection, VIDEO_FRAME_IMAGE_GUIDANCE } from '@/lib/video-image-intent';
 import { getRuntimeModelById } from "@/config/model-runtime";
 import { AgentApiError, type AgentApiErrorCode } from "./errors";
@@ -6,6 +7,7 @@ import {
   type GenerationActor,
 } from "./generation-actor";
 import {createHash} from 'node:crypto';
+import { generationInputCorrection, SOURCE_FRAMING_GUIDANCE, SOURCE_TIMING_GUIDANCE } from './generation-request-guidance';
 import { normalizeGenerationComparisonRequest, stableJson } from "./generation-normalization";
 import type {AgentPublicGenerationEngine} from './model-catalog';
 import type {Mode} from '@/types/engines';
@@ -16,7 +18,8 @@ import {
   getAgentModelEditorialSummary,
   isAgentModelRecommendationEligible,
 } from "./model-editorial-policy";
-import { comparisonEngine, priceComparisonScenario } from './generation-price-scenario';
+import { createComparisonReferenceChecks, type ComparisonMediaChecks } from './comparison-reference-checks';
+import { comparisonEngine, priceComparisonScenario, videoResolutionHeight } from './generation-price-scenario';
 import { comparableVideoPrices } from './generation-price-comparable-video';
 import { getPickerRecommendations } from '@/lib/model-picker-policy';
 import { currentVideoWorkflowPreferenceRank } from '@/lib/video-workflow-review';
@@ -85,14 +88,14 @@ function comparisonCandidates(input:ComparisonCatalogScope,catalog:readonly Agen
 export function generationComparisonCatalogFingerprint(input:ComparisonCatalogScope,catalog:readonly AgentPublicGenerationEngine[]):string {
   const models=comparisonCandidates(input,catalog).map(candidate=>({modelId:candidate.engine.id,engine:candidate.engine,modeCaps:candidate.modeCaps,publicModes:candidate.publicModes}))
     .sort((a,b)=>a.modelId.localeCompare(b.modelId));
-  return createHash('sha256').update(stableJson(JSON.parse(JSON.stringify({validationPolicy:input.surface === 'video' ? 'canonical-video-delivery-tiers-v3' : 'canonical-video-references-v2',surface:input.surface,mode:input.mode,...(input.operation ? {operation:input.operation}:{}),models})))).digest('hex');
+  return createHash('sha256').update(stableJson(JSON.parse(JSON.stringify({validationPolicy:input.surface === 'video' ? 'canonical-video-delivery-tiers-v4' : 'canonical-video-references-v2',surface:input.surface,mode:input.mode,...(input.operation ? {operation:input.operation}:{}),models})))).digest('hex');
 }
 
 /** Prices only: validates actual owned references and executability through the quote's canonical read seam. */
 export async function compareGenerationPrices(
   input: GenerationPriceComparisonInput,
   actor: GenerationActor,
-  deps: GenerationPricingReadDependencies,
+  deps: GenerationPricingReadDependencies & { comparisonMedia?: ComparisonMediaChecks },
 ): Promise<GenerationPriceComparison> {
   requireGenerationActor(actor);
   if (input.maxPriceCents !== undefined && (!Number.isSafeInteger(input.maxPriceCents) || input.maxPriceCents < 0))
@@ -113,8 +116,12 @@ export async function compareGenerationPrices(
         surface: input.surface, mode, prompt: input.prompt, settings: input.settings, references,
         engineId: input.baselineModelId ?? 'comparison', outputCount: 1,
       });
-    } catch {
-      throw new AgentApiError('PARAMETER_INVALID', 'Use supported canonical comparison settings, including durationSec for video.');
+    } catch (error) {
+      if (actor.authMethod === 'oauth') {
+        const correction = generationInputCorrection(error);
+        if (correction) throw correction;
+      }
+      throw new AgentApiError('PARAMETER_INVALID', 'Check the mode in get_model_details. Use durationSec for requested output timing and omit it for source_video timing.');
     }
   }
   // Validate authored reference slots in the intended mode. Ownership and image kind are
@@ -131,16 +138,20 @@ export async function compareGenerationPrices(
     && comparisonCandidates({...input, mode: 'ref2v'}, catalog).length === 0;
   if (nativeGuidesOnly) base = envelope(input.mode, input.references);
   const resolveRefs = deps.resolveGenerationReferences ?? resolveGenerationReferencesForActor;
-  let references = base.references.length ? await resolveRefs(base, actor) : [];
+  // Preserve the named model's request normalization (e.g. ordered images and shot plans).
+  // Ownership is common. Measurements and validation are specific to each candidate.
+  const resolveOwned = (request: CanonicalGenerationRequest) => resolveRefs({ ...request, engineId: 'comparison' }, actor);
+  let references = base.references.length ? await resolveOwned(base) : [];
   if (guideIntent && !nativeGuidesOnly) {
     const images = new Set(references.filter(ref => ref.mediaKind === 'image').map(ref => ref.assetId));
     const allImages = images.size === base.references.length && references.length === images.size
       && base.references.every(ref => ref.kind === 'asset' && images.has(ref.assetId));
     if (!allImages) {
       base = envelope(input.mode, input.references);
-      references = await resolveRefs(base, actor);
+      references = await resolveOwned(base);
     }
   }
+  const referencesFor = createComparisonReferenceChecks(base, actor, references, deps.comparisonMedia);
   const membership = await deps.resolveMembershipPricing(actor.userId);
   const estimatedAt = new Date().toISOString();
   const unavailable: GenerationPriceComparison["unavailable"] = [];
@@ -188,7 +199,7 @@ export async function compareGenerationPrices(
   for (let start = 0; start < scenarios.length; start += 4) {
     const batch = scenarios.slice(start, start + 4);
     const results = await Promise.all(batch.map(scenario =>
-      priceComparisonScenario(scenario, input, base, references, actor, estimatedAt, pricingDeps)));
+      priceComparisonScenario(scenario, input, base, referencesFor, actor, estimatedAt, pricingDeps)));
     for (const [index, result] of results.entries()) {
       const scenario = batch[index];
       if ('options' in result) {
@@ -212,7 +223,8 @@ export async function compareGenerationPrices(
         const { candidate } = comparisonEngine(entry, input);
         const details = projectAgentModelModeDetails(candidate, base.mode);
         const {mode,duration,durationPolicy,audio,resolutions,aspectRatios,references,referenceRequirement,settings}=details;
-        return [{modelId: candidate.engine.id,mode,duration,durationPolicy,audio,resolutions,aspectRatios,references,referenceRequirement,settings}];
+        return [{modelId: candidate.engine.id,mode,duration,durationPolicy,audio,resolutions,aspectRatios,references,referenceRequirement,settings,
+          ...(details.inheritsSourceFraming ? { inheritsSourceFraming: true } : {})}];
       } catch (error) {
         if (!(error instanceof AgentApiError)) throw error;
         return [];
@@ -231,14 +243,35 @@ export async function compareGenerationPrices(
       return longest(b)-longest(a)||a.modelId.localeCompare(b.modelId);
     });
     const priceLookupRejected = candidates.length > 0 && failedOptionPriceLookups === candidates.length;
+    // In an open catalog, short-only models must not hide a missing frame on
+    // other candidates. Preserve conflicts for explicitly named comparisons.
+    const allNeedFrame = validationFailures.every(failure => failure.code === 'REFERENCE_REQUIRED');
+    const openFrameChoice = explicitIds.size === 0 && unavailable.some(entry => entry.code === 'REFERENCE_REQUIRED');
     const frameImageRequired = actor.authMethod === 'oauth' && isImageToVideoWithoutReferences(base)
-      && !durationMismatch && scenarios.length > 0 && validationFailures.length === scenarios.length
-      && validationFailures.every(failure => failure.code === 'REFERENCE_REQUIRED');
+      && !durationMismatch && scenarios.length > 0
+      && (openFrameChoice || (validationFailures.length === scenarios.length && allNeedFrame));
     let mismatchMessage = "No current model could be verified and priced for all these constraints and references. Keep the requirements; use the returned mode facts to explain the mismatch or unavailable pricing. No quote or generation was created.";
+    if (actor.authMethod === 'oauth' && input.candidateModelIds?.length && candidates.length === 0) {
+      mismatchMessage = "No named model is available for this mode. Check exact IDs in list_models and modes in get_model_details. Keep the requested settings and use only a verified ID. Do not silently substitute another model. No quote or generation was created.";
+    }
     if (priceLookupRejected) {
       mismatchMessage = "The pricing lookup could not return an amount for any eligible model. Report unavailable pricing for this setup and keep the requested settings. No quote or generation was created.";
     }
-    if (frameImageRequired) mismatchMessage = VIDEO_FRAME_IMAGE_GUIDANCE;
+    if (actor.authMethod === 'oauth' && base.mode === 'v2v' && models.length > 0
+      && models.length === candidates.length && scenarios.length > 0 && validationFailures.length === scenarios.length) {
+      if (requestedDurationSec !== null && models.every(model => model.durationPolicy === 'source_video')
+        && validationFailures.every(failure => failure.field === 'durationSec')) {
+        mismatchMessage = SOURCE_TIMING_GUIDANCE;
+      } else if (base.settings.aspectRatio != null && models.every(model => model.inheritsSourceFraming)
+        && validationFailures.every(failure => failure.field === 'aspectRatio')) {
+        mismatchMessage = SOURCE_FRAMING_GUIDANCE;
+      }
+    }
+    if (frameImageRequired) {
+      mismatchMessage = (allNeedFrame ? '' : 'Some models cannot meet the requested settings. Keep those settings. ')
+        + 'For a planning estimate before upload, use calculate_project_budget with supported referenceRoles where pricing allows. '
+        + VIDEO_FRAME_IMAGE_GUIDANCE;
+    }
     throw new AgentApiError(
       frameImageRequired ? "REFERENCE_REQUIRED" : "PARAMETER_INVALID",
       durationMismatch
@@ -332,11 +365,14 @@ export async function compareGenerationPrices(
       estimatedAt,
       quoteRequired: true,
     };
-  if (input.modelOrder && base.surface === 'video') {
+  const studioImage = actor.authMethod === 'studio-session' && base.surface === 'image';
+  if (input.modelOrder && (base.surface === 'video' || studioImage)) {
     if (input.modelOrder === 'recommended') {
       const mode = base.mode as Mode;
-      const picker = getPickerRecommendations(candidates.map(candidate => candidate.engine), mode).flatMap(group => group.ids);
-      const priorities = [...new Set([...(input.candidateModelIds ?? []), ...(input.studioEdit?.preferred ?? [])])];
+      const picker = getPickerRecommendations(candidates.map(candidate => candidate.engine), mode, 'assistant').flatMap(group => group.ids);
+      const priorities = studioImage && !input.operation && !input.baselineModelId && !input.candidateModelIds?.length
+        ? [STUDIO_DEFAULT_IMAGE_MODEL_ID]
+        : [...new Set([...(input.candidateModelIds ?? []), ...(input.studioEdit?.preferred ?? [])])];
       const rank = (ids: string[], id: string) => {
         const index = ids.indexOf(id);
         return index === -1 ? Infinity : index;
@@ -348,6 +384,19 @@ export async function compareGenerationPrices(
         || rank(picker, a.modelId) - rank(picker, b.modelId)
         || editorial(b) - editorial(a)
         || a.modelId.localeCompare(b.modelId));
+      // Missing low-tier tariffs can leave an expensive HD-only result in a
+      // discovery list. Keep the creative order among affordable previews.
+      // Named models, source edits, comparable budgets and MCP retain all their choices.
+      if (actor.authMethod === 'studio-session' && base.surface === 'video'
+          && ['t2v','i2v','ref2v','fl2v'].includes(mode) && !input.operation && !input.includeAllModels
+          && !input.candidateModelIds?.length && !input.baselineModelId && base.settings.resolution == null) {
+        const preview = comparable.find(option => {
+          const height = videoResolutionHeight(option.settings.resolution);
+          return height > 0 && height <= 720;
+        });
+        if (preview) comparable = comparable.filter(option =>
+          videoResolutionHeight(option.settings.resolution) < 1080 || option.price.amountCents <= preview.price.amountCents);
+      }
     }
     return {options: input.includeAllModels ? comparable : comparable.slice(0, 3), baseline, comparisonCurrency, excludedCurrencies,
       ...(comparisonAssumptions ? {comparisonAssumptions} : {}),

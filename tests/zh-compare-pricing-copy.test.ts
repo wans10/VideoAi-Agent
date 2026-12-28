@@ -24,7 +24,7 @@ test('English, French and Spanish scenario labels are unchanged', () => {
   const scenario = { durationSec: 6, aspectRatio: '16:9', audio: true };
   assert.equal(getCompareScenarioLabel('en', scenario), 'Text to video · 6 s · 16:9 · audio on');
   assert.equal(getCompareScenarioLabel('fr', scenario), 'Texte vers vidéo · 6 s · 16:9 · audio activé');
-  assert.equal(getCompareScenarioLabel('es', scenario), 'Texto a vídeo · 6 s · 16:9 · audio activado');
+  assert.equal(getCompareScenarioLabel('es', scenario), 'Texto a video · 6 s · 16:9 · audio activado');
   const silent = { durationSec: 4, aspectRatio: '16:9', audio: false };
   assert.equal(getCompareScenarioLabel('en', silent), 'Text to video · 4 s · 16:9 · audio off');
 });
@@ -40,7 +40,7 @@ test('zh panel labels are Chinese and other locales keep their existing wording'
   assert.equal(getComparePerVideoLabel('zh'), '每个视频');
   assert.equal(getComparePerVideoLabel('en'), 'per video');
   assert.equal(getComparePerVideoLabel('fr'), 'par vidéo');
-  assert.equal(getComparePerVideoLabel('es'), 'por vídeo');
+  assert.equal(getComparePerVideoLabel('es'), 'por video');
   assert.match(getCompareQuoteUnavailableLabel('zh'), CJK);
   assert.equal(
     getCompareQuoteUnavailableLabel('en'),

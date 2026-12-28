@@ -1,23 +1,20 @@
+import { localizePathFromEnglish } from '@/lib/i18n/paths';
+import { buildMarketingServiceJsonLd } from '@/lib/seo/marketingServiceJsonLd';
+import { buildToolBreadcrumbJsonLd, serializeJsonLd } from './landing/tool-marketing-json-ld';
+import { ToolDecision } from '@/components/tools/landing/ToolDecision';
 import { resolveDictionary } from '@/lib/i18n/server';
 import { ProductionReviewNotes } from './production/ProductionReviewNotes';
 import { ToolWorkspacePreview } from '@/components/tools/landing/ToolWorkspacePreview';
 import { QUICK_TOOL_ART } from './toolbox-art';
 import Image from 'next/image';
-import { ArrowRight, Maximize2 } from 'lucide-react';
 import type { Dictionary } from '@/lib/i18n/types';
-import { Link } from '@/i18n/navigation';
 import { FAQSchema } from '@/components/seo/FAQSchema';
-import { ButtonLink } from '@/components/ui/Button';
-import { MarketingHeroImage } from '@/components/marketing/MarketingHeroImage';
+import { UpscaleInspector } from './upscale/_components/UpscaleInspector.client';
+import styles from './upscale/_components/upscale-inspector.module.css';
 
-const DETAIL_IMAGE_URL =
-  'https://media.maxvideoai.com/rendersthumbs/301cc489-d689-477f-94c4-0b051deda0bc/7a859184-b718-4481-ae01-35efe66f4c9a.webp';
+const DETAIL_IMAGE_URL = QUICK_TOOL_ART['upscale-video'];
 
 type UpscaleLandingContent = Dictionary['toolMarketing']['upscale'];
-
-function serializeJsonLd(data: object) {
-  return JSON.stringify(data).replace(/</g, '\\u003c');
-}
 
 function SectionIntro({
   eyebrow,
@@ -37,78 +34,47 @@ function SectionIntro({
   );
 }
 
-function HeroVisual({ imageAlt, note }: { imageAlt: string; note: string }) {
-  return (
-    <div className="relative aspect-[16/10] overflow-hidden rounded-[28px] shadow-[0_42px_120px_rgba(15,23,42,0.18)] dark:shadow-[0_42px_120px_rgba(0,0,0,0.42)]">
-      <MarketingHeroImage
-        src={QUICK_TOOL_ART['upscale-image']}
-        alt={imageAlt}
-        imageClassName="object-cover object-top"
-        sizes="(max-width: 1024px) 100vw, 560px"
-      />
-      <span className="tool-art-note">{note}</span>
-      <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(255,255,255,0.02),rgba(255,255,255,0.00)_58%,rgba(255,255,255,0.10))] dark:bg-[linear-gradient(180deg,rgba(3,7,18,0.02),rgba(3,7,18,0.00)_58%,rgba(3,7,18,0.12))]" />
-    </div>
-  );
-}
-
 export async function UpscaleLandingPage({ content }: { content: UpscaleLandingContent }) {
-  const {dictionary, locale}=await resolveDictionary();
-  const c=dictionary.toolMarketing.journey;
+  const { locale, dictionary } = await resolveDictionary();
   const faqEntries = content.faq.map((entry) => ({ question: entry.q, answer: entry.a }));
   const modelGuide = content.modelGuide;
-  const serviceJsonLd = {
-    '@context': 'https://schema.org',
-    '@type': 'Service',
-    name: content.meta.title,
-    description: content.meta.description,
-    serviceType: 'AI image and video upscale',
-    provider: {
-      '@type': 'Organization',
-      name: 'Keyvo',
-      url: 'https://app.keyvo.cn',
+  const canonicalUrl = 'https://app.keyvo.cn' + localizePathFromEnglish(locale, '/tools/upscale');
+  const serviceJsonLd = buildMarketingServiceJsonLd({
+    url: canonicalUrl, description: content.meta.description, name: content.hero.title, serviceType: content.hero.badge,
+  });
+  const breadcrumb = buildToolBreadcrumbJsonLd({
+    locale, canonicalUrl,
+    breadcrumb: {
+      home: { en: 'Home', fr: 'Accueil', es: 'Inicio', zh: '首页' }[locale],
+      tools: dictionary.toolMarketing.journey.all,
+      current: dictionary.toolMarketing.journey.upscale,
     },
-    areaServed: 'Worldwide',
-  };
+  });
 
   return (
     <div className="bg-bg tool-detail-page tool-upscale-page">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumb) }} />
       <FAQSchema questions={faqEntries} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(serviceJsonLd) }} />
 
-      <section className="border-b border-hairline bg-[linear-gradient(180deg,#ffffff,#f6f8fb)] dark:bg-[linear-gradient(180deg,#070b12,#0b111c)]">
-        <div className="container-page grid min-h-[720px] max-w-6xl gap-10 py-16 lg:grid-cols-[minmax(0,0.86fr)_minmax(0,1fr)] lg:items-center lg:py-20">
-          <div>
-            <div className="inline-flex w-fit items-center gap-2 rounded-full border border-hairline bg-white px-4 py-1.5 text-[11px] font-semibold uppercase tracking-[0.22em] text-text-muted shadow-card dark:bg-white/[0.055] dark:shadow-[0_18px_54px_rgba(0,0,0,0.22)]">
-              <Maximize2 className="h-3.5 w-3.5 text-brand" />
-              {content.hero.badge}
-            </div>
-            <h1 className="mt-6 text-5xl font-semibold tracking-tight text-text-primary sm:text-6xl">
-              {content.hero.title}
-            </h1>
-            <p className="mt-5 max-w-xl text-base leading-8 text-text-secondary sm:text-lg">{content.hero.body}</p>
-            <div className="mt-7 flex flex-wrap gap-3">
-              <ButtonLink href="/app/tools/upscale" linkComponent={Link} size="lg">
-                {content.hero.primaryCta}
-                <ArrowRight className="h-4 w-4" />
-              </ButtonLink>
-              <ButtonLink href="/tools" linkComponent={Link} variant="outline" size="lg">
-                {content.hero.secondaryCta}
-              </ButtonLink>
-            </div>
-
-          </div>
-
-          <HeroVisual imageAlt={`${content.hero.badge} — ${c.proof}`} note={c.proof} />
+      <UpscaleInspector locale={locale} badge={content.hero.badge} title={content.hero.title} body={content.hero.body} />
+      <section className={`container-page ${styles.tips}`} aria-labelledby="upscale-size-guide">
+        <div>
+          <h2 id="upscale-size-guide">{content.models.title}</h2>
+          <p>{content.models.body}</p>
         </div>
+        {content.models.cards.map((card, index) => (
+          <article key={card.title}>
+            <h3>{index + 1}. {card.title}</h3>
+            <p>{card.body}</p>
+          </article>
+        ))}
       </section>
-
+      <div className="container-page"><ToolDecision locale={locale} id="upscale" /></div>
       <ProductionReviewNotes locale={locale} kind="upscale" />
       <ToolWorkspacePreview tool="upscale" title={content.hero.studioLabel} body={content.workflow.overlay.body} />
       <section className="section">
         <div className="container-page max-w-6xl stack-gap-md">
-          <SectionIntro eyebrow={content.models.eyebrow} title={content.models.title} body={content.models.body} />
-
           <div className="overflow-hidden rounded-[22px] border border-hairline bg-surface shadow-card">
             <div className="grid gap-4 border-b border-hairline bg-bg px-5 py-5 lg:grid-cols-[minmax(0,0.72fr)_minmax(0,1fr)] lg:items-end">
               <SectionIntro eyebrow={modelGuide.eyebrow} title={modelGuide.title} body={modelGuide.body} />

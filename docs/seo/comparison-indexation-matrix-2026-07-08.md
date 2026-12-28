@@ -8,14 +8,14 @@ Source : Google Search Console, propriété `sc-domain:maxvideoai.com`, recherch
 
 | Mesure | Total |
 | --- | ---: |
-| Slugs publiés | 216 |
-| URLs localisées auditées | 648 |
+| Slugs publiés | 228 |
+| URLs localisées auditées | 684 |
 | URLs présentes dans l'export GSC | 423 |
-| URLs sans ligne GSC dans les 996 premières pages | 225 |
+| URLs sans ligne GSC dans les 996 premières pages | 261 |
 | URLs avec au moins un clic | 93 |
 | Lignes GSC hors du périmètre publié | 237 |
 | Lignes hors périmètre avec clics | 53 |
-| Keep | 279 |
+| Keep | 315 |
 | Enrich | 17 |
 | Review | 225 |
 | Noindex candidate | 127 |
@@ -32,7 +32,7 @@ Source : Google Search Console, propriété `sc-domain:maxvideoai.com`, recherch
 | Locale | Comparatif | Clics | Impressions | Position | Signaux |
 | --- | --- | ---: | ---: | ---: | --- |
 | en | [seedance-2-0-vs-seedance-2-0-fast](https://maxvideoai.com/ai-video-engines/seedance-2-0-vs-seedance-2-0-fast) | 218 | 33636 | 6.2 | override localise, related_graph, showdown, gsc_clicks, gsc_high_impressions, localized_editorial_override, english_strategic_surface |
-| en | [ltx-2-3-fast-vs-seedance-2-0](https://maxvideoai.com/ai-video-engines/ltx-2-3-fast-vs-seedance-2-0) | 47 | 5218 | 5.9 | override localise, gsc_clicks, gsc_high_impressions, localized_editorial_override |
+| en | [ltx-2-3-fast-vs-seedance-2-0](https://maxvideoai.com/ai-video-engines/ltx-2-3-fast-vs-seedance-2-0) | 47 | 5218 | 5.9 | override localise, related_graph, gsc_clicks, gsc_high_impressions, localized_editorial_override, english_strategic_surface |
 | es | [seedance-2-0-vs-seedance-2-0-fast](https://maxvideoai.com/es/comparativa/seedance-2-0-vs-seedance-2-0-fast) | 34 | 973 | 5.4 | override localise, related_graph, showdown, gsc_clicks, gsc_high_impressions, localized_editorial_override |
 | en | [ltx-2-3-fast-vs-ltx-2-fast](https://maxvideoai.com/ai-video-engines/ltx-2-3-fast-vs-ltx-2-fast) | 30 | 12049 | 9.9 | override localise, opponent_override, gsc_clicks, gsc_high_impressions, localized_editorial_override, english_strategic_surface |
 | en | [veo-3-1-fast-vs-veo-3-1-lite](https://maxvideoai.com/ai-video-engines/veo-3-1-fast-vs-veo-3-1-lite) | 28 | 13396 | 7.6 | override localise, related_graph, showdown, gsc_clicks, gsc_high_impressions, localized_editorial_override, english_strategic_surface |
@@ -178,7 +178,7 @@ Ce lot commence par les URLs absentes de l'export GSC, puis par celles avec le m
 
 ## URLs GSC hors du périmètre publié
 
-Ces anciennes URLs ou variantes ne font pas partie des 216 slugs actuellement publiés. Celles qui ont des clics doivent être vérifiées en priorité pour décider entre republication, redirection 301 pertinente ou maintien temporaire.
+Ces anciennes URLs ou variantes ne font pas partie des 228 slugs actuellement publiés. Celles qui ont des clics doivent être vérifiées en priorité pour décider entre republication, redirection 301 pertinente ou maintien temporaire.
 
 - 19 anciennes variantes Veo `first-last` sont déjà normalisées par une redirection permanente vers les comparatifs Veo 3.1 canoniques.
 - Les 2 URLs localisées Happy Horse 1.0 vs Sora 2 Pro passent désormais par une redirection permanente vers le comparatif publié Happy Horse 1.1 vs Sora 2 Pro dans cette branche.
@@ -423,4 +423,4 @@ Ces anciennes URLs ou variantes ne font pas partie des 216 slugs actuellement pu
 | fr | [veo-3-1-fast-vs-wan-2-5](https://maxvideoai.com/fr/comparatif/veo-3-1-fast-vs-wan-2-5) | 0 | 1 | 1 |
 | fr | [veo-3-1-lite-vs-wan-2-6](https://maxvideoai.com/fr/comparatif/veo-3-1-lite-vs-wan-2-6) | 0 | 1 | 10 |
 
-L'inventaire exhaustif des 648 URLs se trouve dans `docs/seo/comparison-indexation-matrix-2026-07-08.json`.
+L'inventaire exhaustif des 684 URLs se trouve dans `docs/seo/comparison-indexation-matrix-2026-07-08.json`.

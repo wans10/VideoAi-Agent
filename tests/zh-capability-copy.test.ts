@@ -44,8 +44,8 @@ test('zh-only phrases are case-insensitive and produce Chinese', () => {
 });
 
 test('zh-only phrases return null for fr, es and en so their existing behaviour is unchanged', () => {
-  // Upstream now ships fr/es for 'Optional generated audio', so use a phrase that is still zh-only.
-  const sample = 'Related image-start workflow';
+  // Upstream now ships fr/es for 'Related image-start workflow' too, so use a phrase that is still zh-only.
+  const sample = 'Optional supplied soundtrack in text-to-video and image-to-video';
   assert.equal(localizeCapabilityDetail(sample, 'fr'), null);
   assert.equal(localizeCapabilityDetail(sample, 'es'), null);
   assert.equal(localizeCapabilityDetail(sample, 'en'), null);

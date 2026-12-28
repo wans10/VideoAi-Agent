@@ -1,3 +1,4 @@
+import { directoryMetadata, orderAccounts, readDirectoryOptions } from '@/lib/admin/directory';
 import { NextRequest, NextResponse } from 'next/server';
 import { ADMIN_EXCLUDED_USER_IDS, resolveExcludeAdminParam } from '@/lib/admin/exclusions';
 import { resolveAdminRegistrationWindow, resolveRegistrationStatus } from '@/lib/admin/registration-reporting';
@@ -64,8 +65,10 @@ export async function GET(req: NextRequest) {
   const matches = profileFilterUnavailable
     ? []
     : filterRegistrationDirectory(accounts, profiles, status, '').filter((user) => matchesAccountSearch(user, search));
+  const {sort,ascending}=readDirectoryOptions(params);
+  const compact=params.get('view')==='directory';
   const offset = (page - 1) * perPage;
-  const users = await Promise.all(matches.slice(offset, offset + perPage).map(async (user) => ({
+  const users = await Promise.all(orderAccounts(matches,sort,ascending).slice(offset, offset + perPage).map(async (user) => ({
     id: user.id,
     email: normalizeAccountEmail(user.email),
     // Phone sign-up accounts have no email; admins see the masked number.
@@ -74,8 +77,7 @@ export async function GET(req: NextRequest) {
     confirmedAt: user.confirmed_at ?? null,
     profileState: registrationProfileState(user.id, profiles),
     lastSignInAt: user.last_sign_in_at ?? null,
-    appMetadata: user.app_metadata ?? null,
-    userMetadata: user.user_metadata ?? null,
+    ...(compact ? directoryMetadata(user) : {appMetadata:user.app_metadata??null,userMetadata:user.user_metadata??null}),
     factors: user.factors?.length ?? 0,
     isAdmin: await isUserAdmin(user.id),
   })));

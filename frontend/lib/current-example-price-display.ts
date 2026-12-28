@@ -5,7 +5,7 @@ const LABELS = {
   zh: { current: '当前价格', from: '起价', mode: '文生视频' },
   en: { current: 'Current price', from: 'From', mode: 'Text to video' },
   fr: { current: 'Prix actuel', from: 'Dès', mode: 'Texte vers vidéo' },
-  es: { current: 'Precio actual', from: 'Desde', mode: 'Texto a vídeo' },
+  es: { current: 'Precio actual', from: 'Desde', mode: 'Texto a video' },
 } as const;
 
 export function formatCurrentExampleAmount(price: CurrentExamplePrice, locale: AppLocale): string | null {

@@ -52,7 +52,7 @@ async function main() {
   await check('manifest.brand', () => { const m=JSON.parse(fs.readFileSync('frontend/public/site.webmanifest','utf8')); assert.equal(m.name,'Keyvo'); assert.equal(m.short_name,'Keyvo'); return m; });
   await check('wallet.cny-label', () => { const actual=require(root+'/frontend/lib/product-brand.ts').WALLET_TOPUP_PRODUCT_NAME; assert.equal(actual,'Keyvo 账户充值'); return actual; });
   await check('robots.http-handler.sitemap-hosts', async () => {
-    const response=require(root+'/frontend/app/robots.txt/route.ts').GET(new Request('https://app.keyvo.cn/robots.txt',{headers:{host:'app.keyvo.cn'}}));
+    const response=await require(root+'/frontend/app/robots.txt/route.ts').GET(new Request('https://app.keyvo.cn/robots.txt',{headers:{host:'app.keyvo.cn'}}));
     const text=await response.text(); fs.writeFileSync(out+'/robots-handler.txt',text);
     const actual=text.split('\n').filter(l=>l.startsWith('Sitemap:')).map(l=>new URL(l.slice(9)).hostname);
     assert.ok(actual.length); assert.deepEqual([...new Set(actual)],['app.keyvo.cn']); return actual;

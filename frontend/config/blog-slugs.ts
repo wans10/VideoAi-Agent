@@ -1,6 +1,16 @@
 export type BlogSlugLocale = 'en' | 'fr' | 'es' | 'zh';
 
 export const BLOG_SLUGS_BY_CANONICAL = {
+  "storyboard-to-video-ai": {
+    en: "storyboard-to-video-ai",
+    fr: "transformer-un-storyboard-en-video-ia",
+    es: "storyboard-a-video-con-ia",
+  },
+  "ai-product-ads-chatgpt-blender": {
+    en: "ai-product-ads-chatgpt-blender",
+    fr: "pub-produit-ia-chatgpt-blender",
+    es: "anuncios-producto-ia-chatgpt-blender",
+  },
   "change-video-background-wan-3-prime": {
     en: "change-video-background-wan-3-prime",
     fr: "change-video-background-wan-3-prime",

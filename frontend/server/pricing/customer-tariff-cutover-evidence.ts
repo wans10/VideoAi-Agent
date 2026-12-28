@@ -1,5 +1,7 @@
+import { isSeedance26EngineId } from '@/lib/seedance-model-variants';
 import { isHappyWanEngineId } from '@/lib/happywan';
 import { isKlingImageV4EngineId } from '@/lib/image/kling-image-v4';
+import { MAGI_2_ID } from '@/lib/magi-2';
 import { createHash } from 'node:crypto';
 import type { ManualTariffCell } from '@maxvideoai/pricing';
 import { buildManualTariffCoverageScenario, collectSellableManualTariffCoverage } from '@/lib/pricing-audit/manual-tariff-coverage';
@@ -21,9 +23,11 @@ export function cutoverDigest(value: unknown): string {
   return createHash('sha256').update(canonical(value)).digest('hex');
 }
 export function collectCustomerTariffCutoverCheckpoints() {
-  // Kling Image, native Kling 4K and HappyWan have dedicated launch tariffs.
+  // Keep later launches with their own versioned tariffs out of the historical cutover.
   const current = collectSellableManualTariffCoverage().scenarios.filter(scenario =>
     !isHappyWanEngineId(scenario.modelId) && !isKlingImageV4EngineId(scenario.modelId)
+    && scenario.modelId !== MAGI_2_ID && !isSeedance26EngineId(scenario.modelId)
+    && scenario.modelId !== 'kling-v4-5-preview'
     && !(scenario.modelId === 'kling-v4' && scenario.selector.resolution === '4k'));
   // Preserve every original financial identity as a negative current quote check.
   const archived = current.filter(s => isSeedance25LasInputPricing(s.modelId, s.selector.mode) && s.context.resolution === '720p')

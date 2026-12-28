@@ -1,0 +1,2995 @@
+{
+  "01": {
+    "width": 1920,
+    "height": 1080,
+    "duration": 81.0,
+    "chapters": [
+      0.0,
+      3.3333333333333335,
+      10.541666666666666,
+      43.958333333333336,
+      52.208333333333336
+    ],
+    "transcripts": {
+      "en": [
+        "[Dinosaur roars]",
+        "Open Create, then choose Video. Choose a model below the prompt. Leave References empty.",
+        "You can type here, or paste your text. Want help writing it? Open AI assistant and tell Milo your idea. When you’re ready, press the arrow to send your idea. Milo writes a prompt for the model and settings you’ve chosen. Click View prompt to read it. You can edit it here. Click Use prompt. That just updates your draft. Set the length and the format. For this clip, I’m using ten seconds, with sound on.",
+        "Check the price on Generate. If it looks right, click once. I’ll skip the wait here. You can follow the progress on the right.",
+        "You’ll see your new video here when it’s ready. Your clips appear on the right, under Activity. Click a thumbnail to watch one here. This is the original clip. [Dinosaur roars] Is that included? [Dinosaur burps] [Crunching] To save it, click the download arrow below the player. You can also find it later in Media, under Videos."
+      ],
+      "fr": [
+        "[Le dinosaure rugit]",
+        "Ouvrez Create, puis choisissez Video. Choisissez un modèle sous Prompt. Laissez References vide.",
+        "Tapez ou collez votre texte ici. Besoin d’aide ? Ouvrez AI assistant et donnez votre idée à Milo. Quand tout est prêt, envoyez votre idée avec la flèche. Milo rédige un prompt adapté à votre modèle et à vos réglages. Ouvrez View prompt pour le lire. Vous pouvez le modifier ici. Cliquez sur Use prompt. Seul votre brouillon est mis à jour. Réglez la durée et le format. Ici, je choisis dix secondes avec le son activé.",
+        "Vérifiez le prix sur Generate. Si tout est bon, cliquez une fois. J’écourte l’attente. Suivez la progression à droite.",
+        "Votre vidéo apparaîtra ici dès qu’elle sera prête. Vos vidéos s’affichent à droite, dans Activity. Cliquez sur une vignette pour voir la vidéo. Voici la vidéo originale. [Le dinosaure rugit] C’est inclus ? [Le dinosaure rote] [Croquement] Pour la télécharger, cliquez sur la flèche sous le lecteur. Vous la retrouverez aussi dans Media, sous Videos."
+      ],
+      "es": [
+        "[Rugido de dinosaurio]",
+        "Abre Create y elige Video. Elige un modelo debajo de Prompt. Deja References vacío.",
+        "Escribe o pega aquí tu texto. ¿Necesitas ayuda? Abre AI assistant y cuéntale tu idea a Milo. Cuando quieras, haz clic en la flecha para enviar tu idea. Milo redacta un prompt para el modelo y los ajustes que elegiste. Selecciona View prompt para leerlo. Aquí puedes editarlo. Haz clic en Use prompt. Solo se actualiza tu borrador. Ajusta la duración y el formato. Aquí elijo diez segundos con el sonido activado.",
+        "Revisa el precio en Generate. Si te parece bien, haz clic una vez. Voy a adelantar esta parte. Puedes seguir el progreso a la derecha.",
+        "Tu video aparecerá aquí cuando esté listo. Tus clips aparecen a la derecha, en Activity. Haz clic en una miniatura para ver el clip aquí. Este es el clip original. [Rugido de dinosaurio] ¿Eso está incluido? [El dinosaurio eructa] [Crujido] Para descargarlo, haz clic en la flecha debajo del reproductor. También lo encontrarás en Media, en la pestaña Videos."
+      ]
+    },
+    "chapterLabels": {
+      "en": [
+        "Make a video from text",
+        "Choose a model and settings",
+        "Enter your text or ask Milo",
+        "Check the price and generate",
+        "Watch and download your video"
+      ],
+      "fr": [
+        "Créer une vidéo à partir d’un texte",
+        "Choisir le modèle et les réglages",
+        "Saisir le texte ou demander à Milo",
+        "Vérifier le prix et générer",
+        "Voir et télécharger la vidéo"
+      ],
+      "es": [
+        "Crear un video a partir de texto",
+        "Elegir el modelo y los ajustes",
+        "Escribe el texto o pide ayuda a Milo",
+        "Comprobar el precio y generar",
+        "Ver y descargar el video"
+      ]
+    },
+    "sourceSha256": "919b3306dcc3602665c6e44d8ddfb7f316667ce2cfa4b9a1bca822564d28c258"
+  },
+  "02": {
+    "width": 1920,
+    "height": 1080,
+    "duration": 75.0,
+    "chapters": [
+      0.0,
+      4.0,
+      16.958333333333332,
+      27.666666666666668,
+      43.875,
+      52.125
+    ],
+    "transcripts": {
+      "en": [
+        "Eight seconds. Watch for the car.",
+        "In Create, choose Video. Click the model name below the prompt. Pick a row in Our selection, or type a name in Search models. Compare the prices on the right, then click the version you want.",
+        "You’re back in the editor. The name has changed. Open Resolution. Now I can choose seven twenty p. I’ll keep the vertical format and set the length to eight seconds.",
+        "If you have a photo or a clip, open References. The choices depend on your model. In AI assistant, give Milo your idea. He’ll write the prompt for the model you chose. Or type your own text in Prompt. That’s what I did here.",
+        "Check your settings. Then click Generate once. I’ll skip the wait here. You can follow the progress on the right.",
+        "Once it’s ready, click the new thumbnail in Activity. Follow the road below the flyer. [Wind rushes] [Engine roars past] To save it, click the download arrow below the player. You can also find it later in Media, under Videos."
+      ],
+      "fr": [
+        "Huit secondes. Guettez la voiture.",
+        "Dans Create, choisissez Video. Cliquez sur le modèle sous Prompt. Choisissez dans Our selection ou tapez un nom dans Search models. Comparez les prix à droite, puis cliquez sur la version voulue.",
+        "Retour à l’éditeur. Le nom a changé. Ouvrez Resolution. Je peux choisir 720p. Je garde le format vertical et règle la durée sur huit secondes.",
+        "Pour une photo ou un clip, ouvrez References. Les choix varient selon le modèle. Dans AI assistant, donnez l’idée à Milo. Il écrit le prompt pour le modèle choisi. Ou écrivez dans Prompt. C’est ce que j’ai fait.",
+        "Vérifiez vos réglages. Cliquez une fois sur Generate. J’écourte l’attente. Suivez la progression à droite.",
+        "Vidéo prête ? Cliquez sur sa vignette dans Activity. Suivez la route en contrebas. [Vent qui siffle] [Bruit du moteur] Téléchargez la vidéo avec la flèche sous le lecteur. Retrouvez la vidéo dans Media, sous Videos."
+      ],
+      "es": [
+        "Ocho segundos. Busca el auto.",
+        "En Create, elige Video. Abre la lista de modelos debajo de Prompt. Elige en Our selection o escribe el nombre en Search models. Compara los precios de la derecha y elige una versión.",
+        "De vuelta al editor. Ha cambiado el nombre. Abre Resolution. Ya puedo elegir 720p. Mantengo el formato vertical y elijo ocho segundos.",
+        "Para añadir una foto o un video, abre References. Las opciones dependen del modelo. Dale tu idea a Milo en AI assistant. Escribe el prompt para el modelo elegido. O escribe tu texto en Prompt. Es lo que hice aquí.",
+        "Verifica los ajustes. Selecciona Generate una sola vez. Voy a adelantar esta parte. Sigue el progreso a la derecha.",
+        "Cuando esté listo, haz clic en su miniatura en Activity. Fíjate en la carretera de abajo. [Silba el viento] [Ruido de motor] Descárgalo con la flecha bajo el reproductor. Lo encontrarás en Media, en la pestaña Videos."
+      ]
+    },
+    "chapterLabels": {
+      "en": [
+        "Choose a video model",
+        "Choose a version",
+        "Adjust the video settings",
+        "Attach a file or describe the shot",
+        "Generate and watch the video",
+        "Check the wingsuit shot"
+      ],
+      "fr": [
+        "Choisir un modèle vidéo",
+        "Choisir une version",
+        "Ajuster les réglages du plan",
+        "Joindre un fichier ou décrire le plan",
+        "Générer et ouvrir le résultat",
+        "Vérifier le plan en wingsuit"
+      ],
+      "es": [
+        "Elegir un modelo de video",
+        "Elegir una versión",
+        "Ajustar el plano",
+        "Adjuntar un archivo o describir el plano",
+        "Generar y abrir el resultado",
+        "Revisar el plano de vuelo en traje de alas"
+      ]
+    },
+    "sourceSha256": "835438c6c267b3a6c3e60cf2079655e3d4c28a5b81b89c6e48b7bdbde6a44359"
+  },
+  "03": {
+    "width": 1920,
+    "height": 1080,
+    "duration": 48.0,
+    "chapters": [
+      0.0,
+      4.0,
+      16.708333333333332,
+      21.333333333333332,
+      32.166666666666664
+    ],
+    "transcripts": {
+      "en": [
+        "How much would another take cost? Tell me it has brakes.",
+        "In Create, choose Video. Here’s the shot I made earlier. Pick your model and add your text, or let Milo write it. I’ve got seven seconds, sound on, and one video.",
+        "Look at Generate, but don’t click it yet. The price on the right is the total.",
+        "Let’s change just the resolution. I’ll switch from seven twenty p to four eighty p. Watch the same button. Once the price updates, you can compare the two.",
+        "I’ll go back to seven twenty p. There’s the first price again. No new video was made. Here’s the original. [Metal clanking] Tell me it has brakes."
+      ],
+      "fr": [
+        "Combien coûterait une autre prise ? Dis-moi qu’il a des freins.",
+        "Dans Create, choisissez Video. Voici un plan déjà créé. Choisissez le modèle. Ajoutez le texte ou confiez-le à Milo. J’ai 7 secondes, le son activé et une seule vidéo.",
+        "Regardez Generate sans cliquer. Le prix à droite est le total.",
+        "Modifions juste la résolution. Je passe de 720p à 480p. Même bouton. Comparez les deux prix après la mise à jour.",
+        "Je reviens à 720p. On retrouve le premier prix. Aucune vidéo créée. Voici l’original. [Cliquetis métalliques] Dis-moi qu’il a des freins."
+      ],
+      "es": [
+        "¿Cuánto costaría otra toma? Dime que tiene frenos.",
+        "En Create, elige Video. Esta toma ya estaba hecha. Elige el modelo. Escribe el texto o pídeselo a Milo. Son 7 segundos, con sonido y un video.",
+        "Mira Generate sin presionarlo. El precio de la derecha es el total.",
+        "Cambia solo la resolución. Paso de 720p a 480p. El mismo botón. Cuando se actualice el precio, compáralos.",
+        "Vuelvo a 720p. Vuelve el precio anterior. No se creó otro video. Aquí está el original. [Ruido metálico] Dime que tiene frenos."
+      ]
+    },
+    "chapterLabels": {
+      "en": [
+        "Check the price before generating a video",
+        "Set up your draft",
+        "Note the first price",
+        "Compare two resolutions",
+        "Confirm the first price returns"
+      ],
+      "fr": [
+        "Vérifier le prix d’une vidéo",
+        "Préparer le brouillon",
+        "Relever le premier montant",
+        "Comparer deux résolutions",
+        "Retrouver le premier prix"
+      ],
+      "es": [
+        "Consultar el precio de un video",
+        "Preparar el borrador",
+        "Anotar el primer monto",
+        "Comparar dos resoluciones",
+        "Comprobar que vuelve el precio inicial"
+      ]
+    },
+    "sourceSha256": "486e718f4aac3c18293f02d9727529cd6be45c0574822999d90d32a17827699a"
+  },
+  "04": {
+    "width": 1920,
+    "height": 1080,
+    "duration": 41.0,
+    "chapters": [
+      0.0,
+      4.0,
+      8.0,
+      18.458333333333332,
+      22.875
+    ],
+    "transcripts": {
+      "en": [
+        "Which take was it? Listen for the last word.",
+        "Open Media in the sidebar and choose Videos.",
+        "Click the thumbnail to open the player. If two takes look alike, skip to the end. Two.",
+        "That’s the one. Under the player, click Download original.",
+        "Open the saved file and play that last line again. On three. One. [A roar shakes the valley] [Apple snaps off] Two."
+      ],
+      "fr": [
+        "Quelle prise choisir ? Écoutez le dernier mot.",
+        "Ouvrez Media à gauche, puis Videos.",
+        "Ouvrez le lecteur via la vignette. Deux prises se ressemblent ? Avancez à la fin. Deux.",
+        "C’est celle-ci. Sous le lecteur, cliquez sur Download original.",
+        "Ouvrez le fichier et réécoutez la fin. À trois. Un. [Un cri résonne dans la vallée] [Une pomme tombe] Deux."
+      ],
+      "es": [
+        "¿Cuál era la toma? Escucha la última palabra.",
+        "Abre Media a la izquierda y elige Videos.",
+        "Abre el video desde la miniatura. Si las tomas se parecen, ve al final. Dos.",
+        "Es esta. Selecciona Download original debajo del video.",
+        "Abre el archivo y vuelve a oír el final. A la de tres. Uno. [Un rugido sacude el valle] [Cae una manzana] Dos."
+      ]
+    },
+    "chapterLabels": {
+      "en": [
+        "Download your original video",
+        "Find the clip",
+        "Check the version",
+        "Download the original",
+        "Play the downloaded file"
+      ],
+      "fr": [
+        "Télécharger sa vidéo originale",
+        "Retrouver la prise",
+        "Ouvrir la bonne version",
+        "Télécharger l’original",
+        "Lire le fichier téléchargé"
+      ],
+      "es": [
+        "Descargar el video original",
+        "Buscar la toma",
+        "Abrir la versión correcta",
+        "Descargar el original",
+        "Reproducir el archivo descargado"
+      ]
+    },
+    "sourceSha256": "756e6818eb099dad9c088b7c7d12483bdec0cd87396fb658bc5734d24b450be2"
+  },
+  "05": {
+    "width": 1920,
+    "height": 1080,
+    "duration": 57.0,
+    "chapters": [
+      0.0,
+      4.0,
+      13.833333333333334,
+      21.791666666666668,
+      36.291666666666664,
+      51.708333333333336
+    ],
+    "transcripts": {
+      "en": [
+        "This book cover started with a single description.",
+        "In Create, choose Image. Click the model name below the prompt, then pick one from the list. Leave References empty. We’re starting from text.",
+        "For this cover, I’ll set Format to Portrait, four by five. I’ll choose two K for Resolution and keep it to one image.",
+        "You can give Milo the idea in AI assistant. He’ll write the prompt around your settings. Or type your own text in Prompt. That’s what I did here. Two kids in a boat, a paper moon, and room for the title at the top.",
+        "Check the price, then click Generate. Processing means your image is on its way. Once it’s ready, click the new thumbnail in Activity. Under the picture, click Download original.",
+        "See that space above the moon? That’s where the title goes."
+      ],
+      "fr": [
+        "Une description a suffi pour créer cette couverture.",
+        "Dans Create, choisissez Image. Sous Prompt, cliquez sur le nom du modèle, puis faites votre choix. Laissez References vide. On part du texte seul.",
+        "Pour la couverture, je choisis Portrait 4:5 dans Format. Je choisis la résolution 2K et une seule image.",
+        "Donnez votre idée à Milo dans AI assistant. Il rédige le texte selon vos réglages. Ou écrivez dans Prompt. C’est ce que j’ai fait. Deux enfants en bateau, une lune en papier et de la place pour le titre.",
+        "Vérifiez le prix puis cliquez sur Generate. Processing indique que la création est en cours. Cliquez sur la nouvelle vignette dans Activity. Sous l’image, cliquez sur Download original.",
+        "Vous voyez la marge en haut ? C’est la place du titre."
+      ],
+      "es": [
+        "Una descripción bastó para esta portada.",
+        "En Create, elige Image. Bajo Prompt, haz clic en el nombre del modelo y elige uno de la lista. Deja References vacío. Partimos de un texto.",
+        "Para la portada, elijo Portrait 4:5 en Format. Elijo 2K de resolución y una sola imagen.",
+        "Dale la idea a Milo en AI assistant. Adaptará el texto a tus ajustes. O escribe en Prompt. Es lo que hice aquí. Dos niños en un barco, una luna de papel y espacio arriba para el título.",
+        "Verifica el precio y selecciona Generate. Processing indica que se está creando la imagen. Haz clic en la nueva miniatura en Activity. Bajo la imagen, selecciona Download original.",
+        "¿Ves el hueco sobre la luna? Ahí irá el título."
+      ]
+    },
+    "chapterLabels": {
+      "en": [
+        "Create an image from text",
+        "Start with text alone",
+        "Choose an aspect ratio",
+        "Describe the image",
+        "Generate and download",
+        "Check the space for the title"
+      ],
+      "fr": [
+        "Créer une image à partir d’un texte",
+        "Partir du texte seul",
+        "Régler le format",
+        "Décrire l’image",
+        "Générer et télécharger",
+        "Vérifier la place du titre"
+      ],
+      "es": [
+        "Crear una imagen a partir de texto",
+        "Partir solo del texto",
+        "Elegir el formato",
+        "Describir la imagen",
+        "Generar y descargar",
+        "Comprobar el espacio para el título"
+      ]
+    },
+    "sourceSha256": "b81cfb596e142b3847ff06db370fa743cf363ab9de124961c0feff05c5cd23f2"
+  },
+  "06": {
+    "width": 1920,
+    "height": 1080,
+    "duration": 72.0,
+    "chapters": [
+      0.0,
+      4.0,
+      18.375,
+      40.458333333333336,
+      48.583333333333336,
+      65.16666666666667
+    ],
+    "transcripts": {
+      "en": [
+        "One poster, three languages. Watch the title.",
+        "In Create, choose Image. If your poster is already on screen, click the pencil underneath it. That puts the original in Image 1. Starting from a file instead? Open References and click Upload.",
+        "Match the original format. This poster is four by five. I’ll choose two K for Resolution and keep it to one image. In AI assistant, tell Milo which words to replace. He’ll write the prompt around your settings. Or type your own text in Prompt. That’s what I did here. Give the old title, then the new one. Say where the line break goes.",
+        "Check the price, then click Generate.",
+        "Once it’s ready, click the new thumbnail in Activity. In French, the word Signal moves up to the first line. Under the picture, click Download original. For Spanish, I started from the English poster again.",
+        "Check the spelling and accents. Then compare the artwork. Here, the black wave lines up."
+      ],
+      "fr": [
+        "Une affiche, trois langues. Regardez le titre.",
+        "Dans Create, choisissez Image. L’affiche est déjà à l’écran ? Cliquez sur le crayon juste en dessous. L’original apparaît dans Image 1. Vous partez d’un fichier ? Ouvrez References, puis cliquez sur Upload.",
+        "Gardez le format d’origine. Ici, l’affiche est en 4:5. Je choisis la résolution 2K et une seule image. Dans AI assistant, dites à Milo quels mots remplacer. Il adapte le texte à vos réglages. Ou écrivez dans Prompt. C’est ce que j’ai fait. Indiquez le titre actuel, puis le nouveau. Précisez où passer à la ligne.",
+        "Vérifiez le prix puis cliquez sur Generate.",
+        "Cliquez sur la nouvelle vignette dans Activity. En français, « Signal » passe à la première ligne. Sous l’image, cliquez sur Download original. Pour l’espagnol, je repars de l’affiche en anglais.",
+        "Vérifiez les mots et les accents. Puis comparez le motif. Ici, l’onde noire reste alignée."
+      ],
+      "es": [
+        "Un cartel en tres idiomas. Fíjate en el título.",
+        "En Create, elige Image. Si ya ves el cartel, haz clic en el lápiz que hay debajo. El original aparece en Image 1. ¿Tienes un archivo? Abre References y selecciona Upload.",
+        "Conserva el formato original. Este cartel es de 4:5. Elijo 2K de resolución y una sola imagen. En AI assistant, dile a Milo qué palabras cambiar. Adaptará el texto a tus ajustes. O escribe en Prompt. Es lo que hice aquí. Indica el título actual y el nuevo. Marca el salto de línea.",
+        "Verifica el precio y selecciona Generate.",
+        "Haz clic en la nueva miniatura en Activity. En francés, «Signal» pasa a la primera línea. Bajo la imagen, selecciona Download original. Para el español, parto del cartel en inglés.",
+        "Revisa las letras y las tildes. Compara los diseños. Aquí, la onda negra queda alineada."
+      ]
+    },
+    "chapterLabels": {
+      "en": [
+        "Edit text in an image",
+        "Attach the original",
+        "Match the layout and edit the text",
+        "Generate the edit",
+        "Check the result",
+        "Check the spelling and artwork"
+      ],
+      "fr": [
+        "Modifier le texte d’une image",
+        "Joindre l’original",
+        "Régler le format et corriger le texte",
+        "Lancer la retouche",
+        "Vérifier le résultat",
+        "Vérifier le texte et l’illustration"
+      ],
+      "es": [
+        "Cambiar el texto de una imagen",
+        "Adjuntar el original",
+        "Ajustar el formato y corregir el texto",
+        "Aplicar el cambio",
+        "Revisar el resultado",
+        "Revisar la ortografía y el dibujo"
+      ]
+    },
+    "sourceSha256": "8cb535c6daf0b51214785ecf3edfa33495a18ea29fe0a9feeba76dd0c821c67a"
+  },
+  "07": {
+    "width": 1920,
+    "height": 1080,
+    "duration": 67,
+    "chapters": [
+      0,
+      4,
+      12.625,
+      30.667,
+      38.583,
+      58
+    ],
+    "transcripts": {
+      "en": [
+        "Can one photo show both sides of this conversation?",
+        "In Tools, choose Image, then Camera angles. Under Source image, upload your photo or pick one from Media.",
+        "In Shot explorer, try Reverse. That picture is an example. Click Over shoulder. Watch the card turn as the camera moves. Under Framing, I’ll choose Full tilt range for these two views. Set Tilt to 2° and Rotation to 92°. Leave Zoom at 1.2.",
+        "For one picture, leave Generate four views unchecked. Check the price and click Generate.",
+        "Here’s an earlier result with those settings. We’re looking over his shoulder. Click the download arrow before you change sides. Keep the photo. Slide Rotation to 272°. Check the price again. Each click on Generate starts a separate run.",
+        "Now we’re looking over her shoulder. See the diners behind her? The model imagined what was outside the frame."
+      ],
+      "fr": [
+        "Une seule photo suffit pour voir les deux côtés de la scène ?",
+        "Dans Tools, choisissez Image, puis Camera angles. Dans Source image, importez la photo ou choisissez-la dans Media.",
+        "Dans Shot explorer, essayez Reverse. L’image sert d’exemple. Cliquez sur Over shoulder. La photo pivote avec la caméra. Dans Framing, je choisis Full tilt range pour les deux vues. Réglez Tilt à 2° et Rotation à 92°. Gardez le zoom à 1,2.",
+        "Pour une image, laissez Generate four views décoché. Vérifiez le prix et cliquez sur Generate.",
+        "Sur cette prise, on regarde par-dessus l’épaule de l’homme. Téléchargez la vue avant de changer de côté. Gardez la photo. Déplacez Rotation jusqu’à 272°. Revérifiez le prix. Chaque clic sur Generate lance un autre calcul.",
+        "On voit l’homme de face. Les clients derrière elle ? Le modèle a imaginé le hors-champ."
+      ],
+      "es": [
+        "¿Podemos ver los dos lados de la escena con una sola foto?",
+        "En Tools, elige Image y luego Camera angles. En Source image, sube tu foto o elige una de Media.",
+        "En Shot explorer, prueba Reverse. La imagen es un ejemplo. Elige Over shoulder. La foto gira con la cámara. En Framing, elijo Full tilt range para las dos vistas. Ajusta Tilt a 2° y Rotation a 92°. Deja el zoom en 1,2.",
+        "Para una sola imagen, no marques Generate four views. Revisa el precio y elige Generate.",
+        "Con estos ajustes, la toma anterior mira sobre el hombro de él. Descarga la imagen antes de cambiar de lado. Conserva la foto. Mueve Rotation hasta los 272°. Revisa el precio. Cada clic en Generate inicia otro proceso.",
+        "Vemos al hombre de frente. ¿Ves a los clientes detrás? El modelo imaginó lo que quedaba fuera."
+      ]
+    },
+    "chapterLabels": {
+      "en": [
+        "Change the camera angle in a photo",
+        "Choose the source photo",
+        "Set up the first view",
+        "Generate one view",
+        "Save and reverse the angle",
+        "Compare the two views"
+      ],
+      "fr": [
+        "Changer l’angle de caméra d’une photo",
+        "Choisir la photo de départ",
+        "Cadrer le premier plan",
+        "Générer une seule vue",
+        "Enregistrer le champ et passer au contrechamp",
+        "Comparer les deux points de vue"
+      ],
+      "es": [
+        "Cambiar el ángulo de cámara de una foto",
+        "Elige la foto de origen",
+        "Encuadra el primer plano",
+        "Genera una sola vista",
+        "Guarda la vista y cambia de lado",
+        "Comparar los dos ángulos"
+      ]
+    },
+    "sourceSha256": "003e645435e573ab4829cec08b27c4bd847570ac696fd648cc08e50346da46e4"
+  },
+  "08": {
+    "width": 1920,
+    "height": 1080,
+    "duration": 47,
+    "chapters": [
+      0,
+      4,
+      16,
+      31.75,
+      39
+    ],
+    "transcripts": {
+      "en": [
+        "Can we lose the rink and keep those loose strands of hair?",
+        "In Tools, choose Image. Open Image Background Remover. Sign in, then click Import and choose your photo. You’ll see the price as soon as the photo loads.",
+        "Pick the checkerboard for a transparent background. Pick a color instead, and that color becomes part of the picture. I’ll switch back to Transparent. The PNG keeps the original dimensions. Check the total, then click Remove background.",
+        "Here’s the result. Drag the divider across her hair. Click Download PNG.",
+        "Now put the file over a light background, then a dark one. Look along the helmet and between the braids."
+      ],
+      "fr": [
+        "Peut-on retirer le décor sans perdre ces mèches ?",
+        "Dans Tools, choisissez Image, puis Image Background Remover. Connectez-vous. Cliquez sur Import et choisissez la photo. Le prix s’affiche dès l’import.",
+        "Le damier donne un fond transparent. Si vous choisissez une couleur, elle fera partie de la photo. Je reviens sur Transparent. Le PNG garde les dimensions d’origine. Vérifiez le total et cliquez sur Remove background.",
+        "Voici le résultat. Faites glisser la barre sur les cheveux. Cliquez sur Download PNG.",
+        "Placez le fichier sur un fond clair, puis sur un fond sombre. Regardez le casque et les tresses."
+      ],
+      "es": [
+        "¿Se puede quitar la pista sin perder esos cabellos?",
+        "En Tools, elige Image y abre Image Background Remover. Inicia sesión. Haz clic en Import y elige la foto. El precio aparece al cargar la foto.",
+        "Los cuadros indican transparencia. Si eliges un color, quedará en la foto. Vuelvo a Transparent. El PNG mantiene el tamaño original. Revisa el total y elige Remove background.",
+        "Este es el resultado. Mueve la barra sobre el cabello. Elige Download PNG.",
+        "Prueba el archivo sobre un fondo claro y luego uno oscuro. Mira el casco y el espacio entre las trenzas."
+      ]
+    },
+    "chapterLabels": {
+      "en": [
+        "Remove the background from an image",
+        "Import a photo and check the price",
+        "Choose a transparent PNG",
+        "Compare the edges and download",
+        "Check the hair against light and dark"
+      ],
+      "fr": [
+        "Détourer une photo et garder un fond transparent",
+        "Importer la photo et vérifier le prix",
+        "Choisir un PNG transparent",
+        "Vérifier les contours et télécharger",
+        "Contrôler les mèches sur fond clair et sombre"
+      ],
+      "es": [
+        "Quitar el fondo de una imagen y descargar un PNG transparente",
+        "Importa la foto y revisa el precio",
+        "Elige un PNG transparente",
+        "Revisa los bordes y descarga la imagen",
+        "Revisar el cabello sobre fondos claros y oscuros"
+      ]
+    },
+    "sourceSha256": "5e1283ac4c8f27aa53dfa778885e3c8f2c24c422a37ec7eafc7cf43e15d81031"
+  },
+  "09": {
+    "width": 1920,
+    "height": 1080,
+    "duration": 48,
+    "chapters": [
+      0,
+      4,
+      28.708,
+      40.5,
+      44.958
+    ],
+    "transcripts": {
+      "en": [
+        "What’s the difference between Zoom and Size?",
+        "In Tools, choose Image. Open Upscale image. Click Import and pick your photo. On Original, the numbers at the top left are the width and height in pixels. Set Zoom to 100% and scroll up. See the bulbs in the word LAST? That only changes the view. Switch back to Fit.",
+        "To double both dimensions, click Factor. Under Size, choose 2×. That’s twice the width and twice the height. Check the price before you click Upscale.",
+        "When it’s ready, open Result. Check the new dimensions.",
+        "Then check those same lights at 100%."
+      ],
+      "fr": [
+        "Quelle différence entre Zoom et Size ?",
+        "Dans Tools, ouvrez Image, puis Upscale image. Cliquez sur Import et choisissez la photo. Dans Original, lisez en haut à gauche la largeur et la hauteur en pixels. Dans Zoom, réglez sur 100 % puis remontez. Vous voyez les ampoules de LAST ? Seul l’affichage change. Revenez à Fit.",
+        "Pour doubler les dimensions, cliquez sur Factor. Dans Size, choisissez 2×. La largeur et la hauteur doublent. Vérifiez le prix avant de cliquer sur Upscale.",
+        "Ouvrez Result une fois le fichier prêt. Vérifiez ses dimensions.",
+        "Comparez ces ampoules à 100 %."
+      ],
+      "es": [
+        "¿Qué diferencia hay entre Zoom y Size?",
+        "En Tools, elige Image y abre Upscale image. Usa Import y elige una foto. En Original, arriba a la izquierda, verás el ancho y el alto en píxeles. En Zoom, elige 100 % y desplázate hacia arriba. ¿Ves las bombillas de LAST? Solo cambia la vista. Vuelve a Fit.",
+        "Para duplicar ambas dimensiones, elige Factor. En Size, elige 2×. Se duplican el ancho y la altura. Revisa el precio antes de elegir Upscale.",
+        "Cuando esté listo, abre Result y verifica las dimensiones.",
+        "Compara estas luces al 100 %."
+      ]
+    },
+    "chapterLabels": {
+      "en": [
+        "Upscale an image by 2×",
+        "Read the original dimensions",
+        "Set the size to 2×",
+        "Check the new file",
+        "Find the bulbs in the original at 100%"
+      ],
+      "fr": [
+        "Agrandir une image en 2×",
+        "Relever les dimensions d’origine",
+        "Régler la taille sur 2×",
+        "Vérifier le nouveau fichier",
+        "Repérer les ampoules de l’original à 100 %"
+      ],
+      "es": [
+        "Ampliar una imagen al doble",
+        "Revisa las dimensiones originales",
+        "Elige el tamaño 2×",
+        "Verifica el archivo nuevo",
+        "Localizar las bombillas del original al 100 %"
+      ]
+    },
+    "sourceSha256": "d2f39a8c603545c1f15b7a35040075a4bf0b0cc14719e14c1b133d986512dfc2"
+  },
+  "10": {
+    "width": 1920,
+    "height": 1080,
+    "duration": 81.0,
+    "chapters": [
+      0.0,
+      4.0,
+      10.416666666666666,
+      34.416666666666664,
+      53.5,
+      61.25
+    ],
+    "transcripts": {
+      "en": [
+        "This whole dance starts with one photo.",
+        "In Create, choose Video. Click the model name below the prompt.",
+        "Open References. Here’s the important part. Images can guide the look of a shot. To open on your photo, choose Start image. Some models call it First frame. Upload your photo, or pick one from Media. Look for the thumbnail right here. I’ll leave the end open and set the length to twelve seconds. Notice how the format option disappears. This model uses the shape of your photo.",
+        "In Prompt, describe what should move. Here, it’s the dancer and her shadow. Or give Milo the idea in AI assistant. He’ll use the settings you’ve just picked. Check your settings. Then click Generate once. I’ll skip the wait here. You can follow the progress on the right.",
+        "Once it’s ready, click the new thumbnail in Activity. Watch her feet. Same tile, same starting position.",
+        "[Two taps echo] [Fabric swishes] [A thud] [She laughs] To save it, click the download arrow below the player. You can also find it later in Media, under Videos."
+      ],
+      "fr": [
+        "Cette danse part d’une seule photo.",
+        "Dans Create, choisissez Video. Cliquez sur le modèle sous Prompt.",
+        "Ouvrez References. Voici le point clé. Le champ Images guide le style. Pour ouvrir sur la photo, choisissez Start image. Parfois, c’est First frame. Importez la photo ou choisissez-la dans Media. Vérifiez la miniature. Je laisse la fin libre et je choisis 12 secondes. Le réglage Format disparaît. Ici, la photo fixe le format.",
+        "Dans Prompt, décrivez ce qui doit bouger. Ici, la danseuse et son ombre. Ou confiez l’idée à Milo dans AI assistant. Il reprend vos réglages. Vérifiez vos réglages. Cliquez une fois sur Generate. J’écourte l’attente. Suivez la progression à droite.",
+        "Vidéo prête ? Cliquez sur sa vignette dans Activity. Regardez ses pieds. Même carreau, même position de départ.",
+        "[Deux coups résonnent] [Froissement du tissu] [Choc sourd] [Elle rit] Téléchargez la vidéo avec la flèche sous le lecteur. Retrouvez la vidéo dans Media, sous Videos."
+      ],
+      "es": [
+        "Este baile nace de una sola foto.",
+        "En Create, elige Video. Abre la lista de modelos debajo de Prompt.",
+        "Abre References. Fíjate en esto. El campo Images guía el estilo. Para empezar con tu foto, elige Start image. A veces se llama First frame. Sube tu foto o elige una de Media. Mira la miniatura. Dejo el final libre y elijo 12 segundos. La opción Format desaparece. Se usa el formato de tu foto.",
+        "En Prompt, indica qué debe moverse. Aquí, la bailarina y su sombra. O cuéntale tu idea a Milo en AI assistant. Usará los ajustes elegidos. Verifica los ajustes. Selecciona Generate una sola vez. Voy a adelantar esta parte. Sigue el progreso a la derecha.",
+        "Cuando esté listo, haz clic en su miniatura en Activity. Mira sus pies. Misma baldosa, misma posición inicial.",
+        "[Dos golpes con eco] [Roce de tela] [Golpe seco] [Ella se ríe] Descárgalo con la flecha bajo el reproductor. Lo encontrarás en Media, en la pestaña Videos."
+      ]
+    },
+    "chapterLabels": {
+      "en": [
+        "Turn a photo into a video",
+        "Choose a model",
+        "Set the opening frame",
+        "Describe the motion",
+        "Find the video and check the first frame",
+        "Watch the dancer’s first step"
+      ],
+      "fr": [
+        "Animer une photo en vidéo",
+        "Choisir le modèle",
+        "Placer la photo au début du plan",
+        "Indiquer le mouvement",
+        "Retrouver la vidéo et vérifier le départ",
+        "Regarder le premier pas de la danseuse"
+      ],
+      "es": [
+        "Animar una foto para crear un video",
+        "Elegir el modelo",
+        "Colocar la foto al principio del plano",
+        "Indicar el movimiento",
+        "Abrir el video y comprobar el inicio",
+        "Ver el primer paso de la bailarina"
+      ]
+    },
+    "sourceSha256": "11f9a8d454e0176b4bcd219f9442aa06f798d9502fa8f5788480aacb3dd81b9a"
+  },
+  "11": {
+    "width": 1920,
+    "height": 1080,
+    "duration": 85.0,
+    "chapters": [
+      0.0,
+      4.0,
+      11.833333333333334,
+      28.166666666666668,
+      51.875,
+      60.875
+    ],
+    "transcripts": {
+      "en": [
+        "Two photos, one shot. Watch the sail.",
+        "In Create, choose Video. Click the model name below the prompt. Choose your model, then open References.",
+        "Use these two slots to set the first and last frames. Click Start image. Upload your first photo, or pick one from Media. Now click End image and add your second photo. Close References. Both thumbnails are right below the prompt.",
+        "Set the length of your shot. I’ll choose sixteen seconds. In Prompt, describe what happens in between. Here, a red sail sweeps across the frame. Or give Milo the idea in AI assistant. He’ll use the settings you’ve just picked. Check your settings. Then click Generate once. I’ll skip the wait here. You can follow the progress on the right.",
+        "Once it’s ready, click the new thumbnail in Activity. Compare the start and end of the shot with your two photos.",
+        "[Water laps at the hull] Are you filming me again? It’s the first time. [She laughs] [The sail flaps in the wind] [She laughs] [Waves lap against the boat] To save it, click the download arrow below the player. You can also find it later in Media, under Videos."
+      ],
+      "fr": [
+        "Deux photos, un seul plan. Regardez la voile.",
+        "Dans Create, choisissez Video. Cliquez sur le modèle sous Prompt. Choisissez le modèle et ouvrez References.",
+        "Ces deux champs fixent la première et la dernière image. Cliquez sur Start image. Importez la première photo ou choisissez-la dans Media. Cliquez sur End image et ajoutez la seconde photo. Fermez References. Les deux miniatures sont sous Prompt.",
+        "Réglez la durée du plan. Ici, je choisis 16 secondes. Dans Prompt, décrivez la transition. Ici, une voile rouge traverse le cadre. Ou confiez l’idée à Milo dans AI assistant. Il reprend vos réglages. Vérifiez vos réglages. Cliquez une fois sur Generate. J’écourte l’attente. Suivez la progression à droite.",
+        "Vidéo prête ? Cliquez sur sa vignette dans Activity. Comparez le début et la fin du plan à vos deux photos.",
+        "[Clapotis contre la coque] Tu me filmes encore ? C’est la première fois. [Elle rit] [La voile claque au vent] [Elle rit] [Clapotis contre le bateau] Téléchargez la vidéo avec la flèche sous le lecteur. Retrouvez la vidéo dans Media, sous Videos."
+      ],
+      "es": [
+        "Dos fotos, un solo plano. Fíjate en la vela.",
+        "En Create, elige Video. Abre la lista de modelos debajo de Prompt. Elige el modelo y abre References.",
+        "Estos dos campos fijan el primer y el último fotograma. Selecciona Start image. Sube la primera foto o elígela en Media. Selecciona End image y añade la segunda foto. Cierra References. Verás las dos miniaturas bajo Prompt.",
+        "Fija la duración del plano. Aquí elijo 16 segundos. En Prompt, describe la transición. Aquí, una vela roja cruza el encuadre. O cuéntale tu idea a Milo en AI assistant. Usará los ajustes elegidos. Verifica los ajustes. Selecciona Generate una sola vez. Voy a adelantar esta parte. Sigue el progreso a la derecha.",
+        "Cuando esté listo, haz clic en su miniatura en Activity. Compara el inicio y el final del plano con tus dos fotos.",
+        "[Agua contra el casco] ¿Me estás grabando otra vez? Es la primera vez. [Ella se ríe] [La vela bate al viento] [Ella se ríe] [Olas contra el barco] Descárgalo con la flecha bajo el reproductor. Lo encontrarás en Media, en la pestaña Videos."
+      ]
+    },
+    "chapterLabels": {
+      "en": [
+        "Turn two photos into one video",
+        "Open References",
+        "Add each photo",
+        "Connect the two photos",
+        "Compare the start and end",
+        "Watch the sail cross the shot"
+      ],
+      "fr": [
+        "Relier deux photos en vidéo",
+        "Ouvrir Références",
+        "Placer chaque photo",
+        "Relier les deux images",
+        "Comparer le début et la fin",
+        "Voir la voile traverser le plan"
+      ],
+      "es": [
+        "Unir dos fotos en un video",
+        "Abrir Referencias",
+        "Colocar cada foto",
+        "Unir las dos imágenes",
+        "Comparar el inicio y el final",
+        "Ver cómo la vela cruza el plano"
+      ]
+    },
+    "sourceSha256": "253cc7e636ddedcb528fca79a7644177aab0a4566958feed60ad90dfa7badbf9"
+  },
+  "12": {
+    "width": 1920,
+    "height": 1080,
+    "duration": 94.0,
+    "chapters": [
+      0.0,
+      4.0,
+      15.083333333333334,
+      30.083333333333332,
+      55.583333333333336,
+      65.58333333333333
+    ],
+    "transcripts": {
+      "en": [
+        "Four photos. One getaway.",
+        "In Create, choose Video. Click the model name below the prompt. Choose your model, then open References. Use Images. That leaves the opening shot up to you.",
+        "Upload your photos one at a time, or choose them from Media. Here we’ve got two people, a city, and a car. The counter shows four. Close the panel. See that plus one? Click it to find the fourth photo.",
+        "Choose the length and format. I’ll use twenty seconds in widescreen. Want help? Open AI assistant and tell Milo who’s driving and who needs a lift. He’ll write the prompt using your settings. Or type your own text in Prompt. That’s what I did here. Check your settings. Then click Generate once. I’ll skip the wait here. You can follow the progress on the right.",
+        "Once it’s ready, click the new thumbnail in Activity. Watch the man in the red cap. His photo sets the look, but the camera can move in close.",
+        "Where’s my wallet? Try your coat. Cash or card? His card! Get out! [He screams as he falls] [Wind rushes past] What floor? All of them! [He lands in the car] Down! How do you say… Seat belt? Yes. Yours. [The engine roars] To save it, click the download arrow below the player. You can also find it later in Media, under Videos."
+      ],
+      "fr": [
+        "Quatre photos. Une seule cavale.",
+        "Dans Create, choisissez Video. Cliquez sur le modèle sous Prompt. Choisissez le modèle et ouvrez References. Utilisez Images. Vous gardez le choix du premier plan.",
+        "Importez les photos une à une ou choisissez-les dans Media. Ici, deux personnes, une ville et une voiture. Le compteur indique 4. Fermez le panneau. Vous voyez « +1 » ? Cliquez pour voir la quatrième photo.",
+        "Réglez la durée et le format. Je choisis 20 secondes en 16:9. Besoin d’aide ? Dans AI assistant, précisez à Milo qui conduit et qui monte. Milo rédige le prompt selon vos réglages. Ou écrivez dans Prompt. C’est ce que j’ai fait. Vérifiez vos réglages. Cliquez une fois sur Generate. J’écourte l’attente. Suivez la progression à droite.",
+        "Vidéo prête ? Cliquez sur sa vignette dans Activity. Repérez la casquette rouge. On reconnaît le passager, même en très gros plan.",
+        "Mon portefeuille ? Dans ta veste. Carte ou espèces ? Sa carte ! Dehors ! [Il crie en tombant] [Le vent siffle] Quel étage ? Tous ! [Il atterrit à bord] Baisse-toi ! Comment on dit… Ceinture ? Oui. La tienne. [Le moteur rugit] Téléchargez la vidéo avec la flèche sous le lecteur. Retrouvez la vidéo dans Media, sous Videos."
+      ],
+      "es": [
+        "Cuatro fotos. Una sola fuga.",
+        "En Create, elige Video. Abre la lista de modelos debajo de Prompt. Elige el modelo y abre References. Usa Images. Tú eliges el encuadre inicial.",
+        "Sube las fotos de una en una o elígelas en Media. Aquí tenemos dos personas, una ciudad y un auto. El contador marca 4. Cierra el panel. ¿Ves el «+1»? Haz clic para ver la cuarta foto.",
+        "Elige duración y formato. Elijo 20 segundos en 16:9. ¿Una ayuda? En AI assistant, dile a Milo quién conduce y a quién recoge. Milo escribe el prompt según tus ajustes. O escribe tu texto en Prompt. Es lo que hice aquí. Verifica los ajustes. Selecciona Generate una sola vez. Voy a adelantar esta parte. Sigue el progreso a la derecha.",
+        "Cuando esté listo, haz clic en su miniatura en Activity. Fíjate en la gorra roja. Reconoces al pasajero incluso en primer plano.",
+        "¿Y mi cartera? Mira en tu abrigo. ¿Efectivo o tarjeta? ¡Su tarjeta! ¡Fuera! [Grita al caer] [Silba el viento] ¿A qué piso? ¡A todos! [Cae en el auto] ¡Agáchate! ¿Cómo se dice…? ¿Cinturón? Sí. El tuyo. [Ruge el motor] Descárgalo con la flecha bajo el reproductor. Lo encontrarás en Media, en la pestaña Videos."
+      ]
+    },
+    "chapterLabels": {
+      "en": [
+        "Make a video with multiple reference photos",
+        "Open Images",
+        "Add the photos",
+        "Set up the scene",
+        "Compare the video with your photos",
+        "Spot the references in the getaway"
+      ],
+      "fr": [
+        "Créer une vidéo avec plusieurs photos de référence",
+        "Ouvrir le champ Images",
+        "Ajouter les photos",
+        "Préparer la scène",
+        "Retrouver les éléments des photos",
+        "Reconnaître les références dans la scène"
+      ],
+      "es": [
+        "Crear un video con varias fotos de referencia",
+        "Abrir el campo Imágenes",
+        "Añadir las fotos",
+        "Preparar la escena",
+        "Identificar los elementos de las fotos",
+        "Reconocer las referencias en la huida"
+      ]
+    },
+    "sourceSha256": "c50b1865ff9e5b6cf7b0d00e7018226bbc093b6f44f59b6698b5dc8384054fd1"
+  },
+  "13": {
+    "width": 1920,
+    "height": 1080,
+    "duration": 79.0,
+    "chapters": [
+      0.0,
+      4.0,
+      14.5,
+      28.125,
+      51.958333333333336,
+      60.958333333333336
+    ],
+    "transcripts": {
+      "en": [
+        "An empty skateboard. Now watch the rider.",
+        "In Create, choose Video. Click the model name below the prompt. Choose your model, then open References. Click Videos. This clip will guide the motion.",
+        "Click Upload, or pick a clip from Media. In this animation, the board jumps over a can. I’ll use all three seconds. Under Images, I’ll add two photos. First the skater, then the can.",
+        "Close the panel. Set the length of the new shot. I’ll choose three seconds. You can give Milo the idea in AI assistant. He’ll write the prompt around your settings. Or type your own text in Prompt. That’s what I did here. Check your settings. Then click Generate once. I’ll skip the wait here. You can follow the progress on the right.",
+        "Once it’s ready, click the new thumbnail in Activity. Watch the board clear the can. The timing comes from the reference.",
+        "[Wheels rattle] [Wheels hit concrete] For the winter shot, we used a snowboard instead. [Snow hisses] [Board lands] To save it, click the download arrow below the player. You can also find it later in Media, under Videos."
+      ],
+      "fr": [
+        "Un skate tout seul. Et voici la skateuse.",
+        "Dans Create, choisissez Video. Cliquez sur le modèle sous Prompt. Choisissez le modèle et ouvrez References. Cliquez sur Videos. Le clip guide le mouvement.",
+        "Cliquez sur Upload ou choisissez le clip dans Media. La planche saute par-dessus une canette. Je garde les trois secondes. Dans Images, j’ajoute deux photos. La skateuse, puis la canette.",
+        "Fermez le panneau. Réglez la durée de sortie. Je choisis trois secondes. Dans AI assistant, décrivez l’idée à Milo. Il écrit le prompt selon vos réglages. Ou écrivez dans Prompt. C’est ce que j’ai fait. Vérifiez vos réglages. Cliquez une fois sur Generate. J’écourte l’attente. Suivez la progression à droite.",
+        "Vidéo prête ? Cliquez sur sa vignette dans Activity. Le skate franchit la canette. Le clip donne le rythme du saut.",
+        "[Les roues vibrent] [Choc sur le béton] Pour l’hiver, on a utilisé un snowboard. [Neige qui crisse] [Réception du saut] Téléchargez la vidéo avec la flèche sous le lecteur. Retrouvez la vidéo dans Media, sous Videos."
+      ],
+      "es": [
+        "Un monopatín sin nadie. Ahora mira a la patinadora.",
+        "En Create, elige Video. Abre la lista de modelos debajo de Prompt. Elige el modelo y abre References. Selecciona Videos. El clip guiará el movimiento.",
+        "Selecciona Upload o elige un video en Media. La tabla salta por encima de una lata. Usaré los tres segundos. En Images, añado dos fotos. La patinadora y luego la lata.",
+        "Cierra el panel. Elige la duración del video. Voy a elegir tres segundos. En AI assistant, dale la idea a Milo. Escribe el prompt con tus ajustes. O escribe tu texto en Prompt. Es lo que hice aquí. Verifica los ajustes. Selecciona Generate una sola vez. Voy a adelantar esta parte. Sigue el progreso a la derecha.",
+        "Cuando esté listo, haz clic en su miniatura en Activity. La tabla salta la lata. El clip marca el ritmo.",
+        "[Vibran las ruedas] [Golpe en el suelo] Para el invierno usamos una tabla de snowboard. [Crujido de nieve] [La tabla aterriza] Descárgalo con la flecha bajo el reproductor. Lo encontrarás en Media, en la pestaña Videos."
+      ]
+    },
+    "chapterLabels": {
+      "en": [
+        "Create a new shot using a reference video",
+        "Open video references",
+        "Attach the clip and photos",
+        "Generate the new shot",
+        "Compare the two shots",
+        "Compare the summer and winter jumps"
+      ],
+      "fr": [
+        "Créer un plan à partir d’une vidéo de référence",
+        "Ouvrir les références vidéo",
+        "Joindre le clip et les photos",
+        "Lancer la génération",
+        "Comparer les deux plans",
+        "Comparer les sauts d’été et d’hiver"
+      ],
+      "es": [
+        "Crear un plano a partir de un video de referencia",
+        "Abrir las referencias de video",
+        "Adjuntar el clip y las fotos",
+        "Generar el plano",
+        "Comparar los dos planos",
+        "Comparar los saltos de verano e invierno"
+      ]
+    },
+    "sourceSha256": "9b5f3474486eda078ec03e4f6a1eed3c363d30449a7599a685ca095524a94d2f"
+  },
+  "14": {
+    "width": 1920,
+    "height": 1080,
+    "duration": 74.0,
+    "chapters": [
+      0.0,
+      4.0,
+      8.0,
+      23.875,
+      43.666666666666664,
+      54.25
+    ],
+    "transcripts": {
+      "en": [
+        "Two cars. Only one has sound.",
+        "In Create, choose Video. Look below the prompt.",
+        "Next to the format, click the speaker. Here it’s set to Off. That’s how I made the silent clip. For the rally car, I’ll set the length to eight seconds. Open the speaker menu again and choose On. This tells the model to generate sound with the video.",
+        "Want some help? In AI assistant, tell Milo what you want to hear. He’ll write the prompt using your settings. Or type your own text in Prompt. That’s what I did here. Check your settings. Then click Generate once. I’ll skip the wait here. You can follow the progress on the right.",
+        "Once it’s ready, click the new thumbnail in Activity. There’s a second speaker, right under the player. Click it to unmute the preview. Listen for the gravel.",
+        "[Engine revs] [Gravel hits the car] [The engine fades into the distance] Muting the player won’t remove sound from the file. To save it, click the download arrow below the player. You can also find it later in Media, under Videos."
+      ],
+      "fr": [
+        "Deux voitures. Une seule avec du son.",
+        "Dans Create, choisissez Video. Regardez sous Prompt.",
+        "À côté du format, cliquez sur le haut-parleur. Il est sur Off. J’ai créé la vidéo muette ainsi. Pour le rallye, je choisis huit secondes. Rouvrez ce menu et choisissez On. Le modèle crée le son avec la vidéo.",
+        "Besoin d’aide ? Dans AI assistant, décrivez à Milo le son souhaité. Il rédige le prompt selon vos réglages. Ou écrivez dans Prompt. C’est ce que j’ai fait. Vérifiez vos réglages. Cliquez une fois sur Generate. J’écourte l’attente. Suivez la progression à droite.",
+        "Vidéo prête ? Cliquez sur sa vignette dans Activity. Sous le lecteur, il y a un second haut-parleur. Cliquez pour activer le son. Écoutez le gravier.",
+        "[Le moteur rugit] [Le gravier crépite] [Le moteur s’éloigne] Le fichier garde son audio même en mode muet. Téléchargez la vidéo avec la flèche sous le lecteur. Retrouvez la vidéo dans Media, sous Videos."
+      ],
+      "es": [
+        "Dos autos. Solo uno con sonido.",
+        "En Create, elige Video. Mira debajo de Prompt.",
+        "Haz clic en el altavoz junto al formato. Está en Off. Así creé el video sin sonido. Para el auto de rally, elijo ocho segundos. Abre el menú de nuevo y elige On. El modelo genera el sonido junto con el video.",
+        "¿Necesitas ayuda? En AI assistant, dile a Milo qué quieres oír. Crea el prompt según tus ajustes. O escribe tu texto en Prompt. Es lo que hice aquí. Verifica los ajustes. Selecciona Generate una sola vez. Voy a adelantar esta parte. Sigue el progreso a la derecha.",
+        "Cuando esté listo, haz clic en su miniatura en Activity. Hay otro altavoz debajo del reproductor. Haz clic para activar el sonido. Escucha la grava.",
+        "[El motor ruge] [Golpes de grava] [El motor se aleja] El archivo conserva el sonido al silenciarlo. Descárgalo con la flecha bajo el reproductor. Lo encontrarás en Media, en la pestaña Videos."
+      ]
+    },
+    "chapterLabels": {
+      "en": [
+        "Generate a video with or without sound",
+        "Choose a model",
+        "Set the audio for the video",
+        "Generate the video",
+        "Listen to the result",
+        "Listen for the gravel"
+      ],
+      "fr": [
+        "Générer une vidéo avec ou sans son",
+        "Choisir le modèle",
+        "Régler le son de la vidéo",
+        "Lancer la génération",
+        "Écouter le résultat",
+        "Écouter le bruit du gravier"
+      ],
+      "es": [
+        "Generar un video con o sin sonido",
+        "Elegir el modelo",
+        "Ajustar el sonido del video",
+        "Generar el video",
+        "Escuchar el resultado",
+        "Escuchar el ruido de la gravilla"
+      ]
+    },
+    "sourceSha256": "53a04b04361b675c03e967b41047f8f73fe064fad6a7154a115128b95a56e003"
+  },
+  "15": {
+    "width": 1920,
+    "height": 1080,
+    "duration": 68.0,
+    "chapters": [
+      0.0,
+      4.0,
+      12.5,
+      22.5,
+      42.958333333333336
+    ],
+    "transcripts": {
+      "en": [
+        "One tiny waiter. One very tall guest.",
+        "In Create, choose Video. Click the model name below the prompt. Choose your model. Now look for the rectangle next to the resolution.",
+        "Click the current format. Here it’s sixteen by nine. Scroll down inside the menu and choose nine by sixteen. Nine by sixteen means your video will be vertical.",
+        "I’ll leave the length at ten seconds. You can give Milo the idea in AI assistant. He’ll write the prompt around your settings. Or type your own text in Prompt. That’s what I did here. Check your settings. Then click Generate once. I’ll skip the wait here. You can follow the progress on the right.",
+        "Once it’s ready, click the new thumbnail in Activity. Watch the lift climb from her feet to her face. [Bell rings] [Gears turn] Coffee? [Ding!] To save it, click the download arrow below the player. You can also find it later in Media, under Videos."
+      ],
+      "fr": [
+        "Un tout petit serveur. Une très grande cliente.",
+        "Dans Create, choisissez Video. Cliquez sur le modèle sous Prompt. Choisissez un modèle. Trouvez le rectangle près de la résolution.",
+        "Cliquez sur le format. Ici, c’est le 16:9. Faites défiler le menu vers le bas et choisissez 9:16. Avec le 9:16, la vidéo sera verticale.",
+        "Je garde les dix secondes. Donnez votre idée à Milo dans AI assistant. Il rédige le prompt selon vos réglages. Ou écrivez dans Prompt. C’est ce que j’ai fait. Vérifiez vos réglages. Cliquez une fois sur Generate. J’écourte l’attente. Suivez la progression à droite.",
+        "Vidéo prête ? Cliquez sur sa vignette dans Activity. Le manchot monte jusqu’au visage de la girafe. [Clochette] [Les rouages tournent] Un café ? [Ding !] Téléchargez la vidéo avec la flèche sous le lecteur. Retrouvez la vidéo dans Media, sous Videos."
+      ],
+      "es": [
+        "Un camarero diminuto. Una clienta altísima.",
+        "En Create, elige Video. Abre la lista de modelos debajo de Prompt. Elige un modelo. Busca el rectángulo junto a la resolución.",
+        "Haz clic en el formato. Aquí es 16:9. Desplázate hacia abajo en el menú y elige 9:16. El formato 9:16 te da un video vertical.",
+        "Dejo la duración en diez segundos. Cuéntale tu idea a Milo en AI assistant. Crea el prompt según tus ajustes. O escribe tu texto en Prompt. Es lo que hice aquí. Verifica los ajustes. Selecciona Generate una sola vez. Voy a adelantar esta parte. Sigue el progreso a la derecha.",
+        "Cuando esté listo, haz clic en su miniatura en Activity. El pingüino sube hasta la cara de la jirafa. [Campanilla] [Giran los engranajes] ¿Café? [¡Din!] Descárgalo con la flecha bajo el reproductor. Lo encontrarás en Media, en la pestaña Videos."
+      ]
+    },
+    "chapterLabels": {
+      "en": [
+        "Make a vertical 9:16 video",
+        "Find the aspect ratio",
+        "Switch to 9:16",
+        "Create and check the video",
+        "Watch the elevator climb"
+      ],
+      "fr": [
+        "Créer une vidéo verticale en 9:16",
+        "Repérer le format",
+        "Passer en 9:16",
+        "Créer et vérifier la vidéo",
+        "Suivre la montée de l’ascenseur"
+      ],
+      "es": [
+        "Crear un video vertical en 9:16",
+        "Localizar el formato",
+        "Cambiar a 9:16",
+        "Crear y revisar el video",
+        "Seguir la subida del ascensor"
+      ]
+    },
+    "sourceSha256": "c069b080c5fa6e8f9af2f285f9e61a1c1e87c655c32f11e07554695084071f09"
+  },
+  "16": {
+    "width": 1920,
+    "height": 1080,
+    "duration": 72.0,
+    "chapters": [
+      0.0,
+      4.0,
+      10.0,
+      20.083333333333332,
+      26.791666666666668,
+      53.5
+    ],
+    "transcripts": {
+      "en": [
+        "This is where my clip ends. What’s behind those doors?",
+        "In Create, choose Video. Click Extend, next to Modify.",
+        "Under the prompt, click Video to extend. Click Upload, or pick a clip from Media. Here’s my sixteen-second clip. I’ll keep it all and click Close.",
+        "Click the number next to the clock. I’ll add seven seconds. I’ll turn on sound for the new part.",
+        "You can give Milo the idea in AI assistant. He’ll write the prompt around your settings. Or type your own text in Prompt. That’s what I did here. Check your settings. Then click Extend video. I’ll skip the wait here. You can follow the progress on the right. Once it’s ready, click the new thumbnail in Activity. This file is just the extra seven seconds. Keep the original, too.",
+        "Here’s the cut. Watch his hands as the doors open. [Doors swing open] Surprise! [Thud] [Gorilla grunts] To save it, click the download arrow below the player. You can also find it later in Media, under Videos."
+      ],
+      "fr": [
+        "Mon clip finit ici. Que cachent ces portes ?",
+        "Dans Create, choisissez Video. Cliquez sur Extend, à côté de Modify.",
+        "Sous Prompt, cliquez sur Video to extend. Cliquez sur Upload ou choisissez le clip dans Media. Voici mon clip de 16 secondes. Je le garde entier et clique sur Close.",
+        "Cliquez sur le chiffre près de l’horloge. J’ajoute sept secondes. J’active le son pour la suite.",
+        "Dans AI assistant, décrivez l’idée à Milo. Il écrit le prompt selon vos réglages. Ou écrivez dans Prompt. C’est ce que j’ai fait. Vérifiez les réglages. Puis cliquez sur Extend video. J’écourte l’attente. Suivez la progression à droite. Vidéo prête ? Cliquez sur sa vignette dans Activity. Ce fichier contient juste les 7 s ajoutées. Gardez aussi l’original.",
+        "Voici le raccord. Regardez ses mains à l’ouverture. [Les portes s’ouvrent] Surprise ! [Bruit sourd] [Grognement] Téléchargez la vidéo avec la flèche sous le lecteur. Retrouvez la vidéo dans Media, sous Videos."
+      ],
+      "es": [
+        "Mi video acaba aquí. ¿Qué hay tras las puertas?",
+        "En Create, elige Video. Selecciona Extend, junto a Modify.",
+        "Debajo de Prompt, selecciona Video to extend. Selecciona Upload o elige un video en Media. Mi video dura 16 segundos. Lo uso entero y pulso Close.",
+        "Haz clic en el número junto al reloj. Añadiré siete segundos. Activo el sonido para la nueva parte.",
+        "En AI assistant, dale la idea a Milo. Escribe el prompt con tus ajustes. O escribe tu texto en Prompt. Es lo que hice aquí. Revisa los ajustes. Luego selecciona Extend video. Voy a adelantar esta parte. Sigue el progreso a la derecha. Cuando esté listo, haz clic en su miniatura en Activity. Este video solo incluye los 7 s extra. Guarda también el original.",
+        "Aquí va el corte. Fíjate en las manos al abrir. [Se abren las puertas] ¡Sorpresa! [Golpe sordo] [Gruñido] Descárgalo con la flecha bajo el reproductor. Lo encontrarás en Media, en la pestaña Videos."
+      ]
+    },
+    "chapterLabels": {
+      "en": [
+        "Extend a video",
+        "Switch to Extend mode",
+        "Add the source video",
+        "Set the length and sound of the extension",
+        "Generate and check the cut",
+        "Check the cut at the doors"
+      ],
+      "fr": [
+        "Prolonger une vidéo",
+        "Passer en mode Prolonger",
+        "Ajouter la vidéo source",
+        "Régler la durée et le son de la suite",
+        "Générer et vérifier le raccord",
+        "Vérifier le raccord à l’ouverture des portes"
+      ],
+      "es": [
+        "Extender un video",
+        "Activar el modo Extender",
+        "Añadir el video de origen",
+        "Ajustar la duración y el sonido de la continuación",
+        "Generar y comprobar la continuidad",
+        "Revisar el corte al abrirse las puertas"
+      ]
+    },
+    "sourceSha256": "d8959916952ad56cd10e2886a9921e546efeb9abb49136328e9b9b7e86e7afb1"
+  },
+  "17": {
+    "width": 1920,
+    "height": 1080,
+    "duration": 72.0,
+    "chapters": [
+      0.0,
+      4.0,
+      8.0,
+      24.541666666666668,
+      52.916666666666664,
+      59.041666666666664
+    ],
+    "transcripts": {
+      "en": [
+        "See the light in his hand? Now it’s a planet.",
+        "In Create, choose Video, then click Modify.",
+        "Open Video to modify. Upload your clip, or choose one from Media. For the new look, I’ll open References and add a picture under Images. The picture is optional. Here, it shows the suit, the planet, and the open hand.",
+        "My clip is four seconds long. I’ll match the output duration and keep it vertical. I’ll turn Generated audio off. The new clip will be silent. In Prompt, say what changes and what stays. Or tell Milo what to change in AI assistant. He’ll write the prompt around your settings. Replace the light with a floating planet. Keep his face and the camera angle. Click Modify video once. I’ll skip the wait here. You can follow the progress on the right.",
+        "Once it’s ready, click the new thumbnail in Activity. Compare his hand in both shots.",
+        "Now watch my chin. See how the blue light follows my hand? To save it, click the download arrow below the player. You can also find it later in Media, under Videos."
+      ],
+      "fr": [
+        "La lampe dans sa main ? La voilà en planète.",
+        "Dans Create, choisissez Video, puis Modify.",
+        "Ouvrez Video to modify. Cliquez sur Upload ou passez par Media. J’ouvre References et j’ajoute une photo dans Images. La photo est facultative. Elle montre la tenue, la planète et la main ouverte.",
+        "Mon clip dure 4 secondes. Je garde sa durée et le format vertical. Je coupe Generated audio. Le nouveau clip sera muet. Dans Prompt, dites quoi changer et garder. Ou dites-le à Milo dans AI assistant. Il écrit le prompt selon vos réglages. Remplace la lampe par une planète. Garde le visage et l’angle de vue. Cliquez une fois sur Modify video. J’écourte l’attente. Suivez la progression à droite.",
+        "Vidéo prête ? Cliquez sur sa vignette dans Activity. Comparez sa main dans les deux plans.",
+        "Regardez mon menton. La lumière bleue suit ma main, vous voyez ? Téléchargez la vidéo avec la flèche sous le lecteur. Retrouvez la vidéo dans Media, sous Videos."
+      ],
+      "es": [
+        "¿Ves la luz en su mano? Ahora es un planeta.",
+        "En Create, elige Video y selecciona Modify.",
+        "Abre Video to modify. Selecciona Upload o elige el video en Media. Abro References y añado una foto en Images. La foto es opcional. Aquí muestra el traje, el planeta y la mano abierta.",
+        "Mi video dura 4 segundos. Mantengo la duración y el formato vertical. Desactivo Generated audio. El video quedará sin sonido. En Prompt, indica qué cambiar y qué mantener. O díselo a Milo en AI assistant. Escribe el prompt según tus ajustes. Cambia la luz por un planeta. Mantén la cara y el ángulo de cámara. Selecciona Modify video una vez. Voy a adelantar esta parte. Sigue el progreso a la derecha.",
+        "Cuando esté listo, haz clic en su miniatura en Activity. Compara su mano en ambas tomas.",
+        "Mira mi barbilla. ¿Ves cómo la luz azul sigue mi mano? Descárgalo con la flecha bajo el reproductor. Lo encontrarás en Media, en la pestaña Videos."
+      ]
+    },
+    "chapterLabels": {
+      "en": [
+        "Edit a video",
+        "Switch to Modify mode",
+        "Attach the source clip",
+        "Choose the settings and describe the edit",
+        "Compare the two versions",
+        "Check the light on his chin"
+      ],
+      "fr": [
+        "Modifier une vidéo",
+        "Activer le mode Modifier",
+        "Joindre le clip source",
+        "Régler la sortie et décrire la retouche",
+        "Comparer les deux versions",
+        "Vérifier la lumière sur le menton"
+      ],
+      "es": [
+        "Modificar un video",
+        "Activar el modo Modificar",
+        "Adjuntar el clip de origen",
+        "Ajustar el video y describir el cambio",
+        "Comparar las dos versiones",
+        "Revisar la luz en la barbilla"
+      ]
+    },
+    "sourceSha256": "f4949e26adb4f0fd428ebe29820570b1766d49ec44033a147fe35384075454c1"
+  },
+  "18": {
+    "width": 1920,
+    "height": 1080,
+    "duration": 79.0,
+    "chapters": [
+      0.0,
+      4.0,
+      19.416666666666668,
+      24.708333333333332,
+      47.208333333333336,
+      55.958333333333336
+    ],
+    "transcripts": {
+      "en": [
+        "We changed the backdrop. Did the voices change, too?",
+        "In Create, choose Video, then click Modify. Open Video to modify. Upload your clip, or choose one from Media. I’ll use the whole clip, so I’ll click Close. Source video duration means the new clip is just as long.",
+        "I’ll leave Generated audio on. That gives me sound, but the voices can change.",
+        "In Prompt, say what changes and what stays. Or tell Milo what to change in AI assistant. He’ll write the prompt around your settings. Turn the blue backdrop coral and add a pale sun. Keep the people and their conversation. Check your settings. Then click Modify video once. I’ll skip the wait here. You can follow the progress on the right.",
+        "Once it’s ready, click the new thumbnail in Activity. Watch her hair against the new backdrop. Then listen to both takes.",
+        "Does Sunday work? Only if I don’t have to invoice you. Does Sunday work? Only if I don’t have to invoice you. [Laughter, shutter clicks] For the original voices, use the source audio in your edit. Check the lip sync. To save it, click the download arrow below the player. You can also find it later in Media, under Videos."
+      ],
+      "fr": [
+        "On a changé le fond. Et les voix, ont-elles changé ?",
+        "Dans Create, choisissez Video, puis Modify. Ouvrez Video to modify. Cliquez sur Upload ou passez par Media. Je garde tout le clip et je clique sur Close. Source video duration garde la durée du clip d’origine.",
+        "Je laisse Generated audio sur On. Le clip aura du son, mais les voix peuvent changer.",
+        "Dans Prompt, dites quoi changer et garder. Ou dites-le à Milo dans AI assistant. Il écrit le prompt selon vos réglages. Remplace le fond bleu par du corail et ajoute un soleil pâle. Garde le duo et le dialogue. Vérifiez les réglages. Puis cliquez sur Modify video. J’écourte l’attente. Suivez la progression à droite.",
+        "Vidéo prête ? Cliquez sur sa vignette dans Activity. Regardez les cheveux sur le nouveau fond. Puis écoutez les deux prises.",
+        "Dimanche, ça te va ? Si je n’ai pas à te facturer. Dimanche, ça te va ? Si je n’ai pas à te facturer. [Rires et déclic] Pour garder les voix, montez le son d’origine sur la vidéo. Vérifiez les lèvres. Téléchargez la vidéo avec la flèche sous le lecteur. Retrouvez la vidéo dans Media, sous Videos."
+      ],
+      "es": [
+        "Cambiamos el fondo. ¿Cambiaron también las voces?",
+        "En Create, elige Video y selecciona Modify. Abre Video to modify. Selecciona Upload o elige el video en Media. Uso todo el video y pulso Close. Source video duration conserva la duración original.",
+        "Dejo Generated audio en On. Habrá sonido, pero las voces pueden cambiar.",
+        "En Prompt, indica qué cambiar y qué mantener. O díselo a Milo en AI assistant. Escribe el prompt según tus ajustes. Cambia el fondo azul a coral y añade un sol pálido. Mantén a la pareja y su diálogo. Revisa los ajustes. Luego selecciona Modify video. Voy a adelantar esta parte. Sigue el progreso a la derecha.",
+        "Cuando esté listo, haz clic en su miniatura en Activity. Mira el pelo sobre el nuevo fondo. Escucha las dos tomas.",
+        "¿Te va bien el domingo? Solo si no tengo que cobrarte. ¿Te va bien el domingo? Solo si no tengo que cobrarte. [Risas y disparo de cámara] Para conservar las voces, usa el audio original al editar. Verifica la sincronía labial. Descárgalo con la flecha bajo el reproductor. Lo encontrarás en Media, en la pestaña Videos."
+      ]
+    },
+    "chapterLabels": {
+      "en": [
+        "Change the background of a video",
+        "Add the video to edit",
+        "Set the audio",
+        "Describe the new background",
+        "Compare the motion and voices",
+        "Listen to both takes of the same line"
+      ],
+      "fr": [
+        "Changer le décor d’une vidéo",
+        "Ajouter la vidéo à modifier",
+        "Régler le son",
+        "Décrire le nouveau décor",
+        "Comparer le mouvement et les voix",
+        "Écouter les deux versions de la même réplique"
+      ],
+      "es": [
+        "Cambiar el escenario de un video",
+        "Añadir el video que quieres modificar",
+        "Ajustar el sonido",
+        "Describir el nuevo escenario",
+        "Comparar el movimiento y las voces",
+        "Escuchar las dos versiones de la misma frase"
+      ]
+    },
+    "sourceSha256": "eb422544ff6a588fe04658d7164af4aa5eeeb66dd87c5bacd69207aee6c7cc32"
+  },
+  "19": {
+    "width": 1920,
+    "height": 1080,
+    "duration": 52,
+    "chapters": [
+      0,
+      4,
+      17,
+      38,
+      43
+    ],
+    "transcripts": {
+      "en": [
+        "How do you keep the background transparent when you download a video?",
+        "Open Tools, choose Video, then Video Background Remover. Sign in and import a clip up to a minute long. Check the duration and the price. This clip is 2 seconds long.",
+        "Under Export, choose WebM VP9 · Transparent. That’s the only option here that keeps the alpha channel. Need an MP4 instead? Pick a solid color. It stays in the video. I’ll go back to Transparent and leave Keep audio on. Review the total, then click Remove background.",
+        "When it’s ready, compare Original and Result. Download the result.",
+        "Some players ignore alpha. Try the file over a colored layer in your editor. Watch the space around her hair as the color changes."
+      ],
+      "fr": [
+        "Comment garder la transparence en téléchargeant la vidéo ?",
+        "Ouvrez Tools, puis Video et Video Background Remover. Connectez-vous et importez jusqu’à une minute de vidéo. Vérifiez la durée et le prix. Cet extrait dure deux secondes.",
+        "Dans Export, choisissez WebM VP9 · Transparent. Seule cette option conserve le canal alpha. Besoin d’un MP4 ? Choisissez un fond uni. Il reste dans la vidéo. Je reviens sur Transparent et garde Keep audio activé. Vérifiez le total et cliquez sur Remove background.",
+        "Comparez Original et Result une fois le clip prêt. Téléchargez-le.",
+        "Certains lecteurs ignorent l’alpha. Essayez un calque de couleur au montage. Regardez les cheveux quand la couleur change."
+      ],
+      "es": [
+        "¿Cómo mantienes la transparencia al descargar el video?",
+        "Abre Tools, elige Video y luego Video Background Remover. Inicia sesión y sube un clip de hasta un minuto. Revisa la duración y el precio. El clip dura dos segundos.",
+        "En Export, elige WebM VP9 · Transparent. Solo esta opción conserva el canal alfa. ¿Necesitas un MP4? Elige un color sólido. Quedará en el video. Vuelvo a Transparent y dejo Keep audio activado. Revisa el total y elige Remove background.",
+        "Cuando esté listo, compara Original y Result. Descarga el resultado.",
+        "Algunos reproductores ignoran el canal alfa. Prueba con una capa de color. Mira el borde del cabello al cambiar el color."
+      ]
+    },
+    "chapterLabels": {
+      "en": [
+        "Remove a video background and keep transparency",
+        "Import the clip and check the total",
+        "Choose transparency or a solid color",
+        "Download and test the result",
+        "Check transparency in motion"
+      ],
+      "fr": [
+        "Détourer une vidéo et garder la transparence",
+        "Importer la vidéo et vérifier le total",
+        "Choisir entre transparence et fond uni",
+        "Télécharger et tester le résultat",
+        "Vérifier la transparence en mouvement"
+      ],
+      "es": [
+        "Quitar el fondo de un video y conservar la transparencia",
+        "Importa el video y revisa el total",
+        "Elige transparencia o un color sólido",
+        "Descarga y prueba el resultado",
+        "Verificar la transparencia en movimiento"
+      ]
+    },
+    "sourceSha256": "a461c29c3f8591fabe08dcbc0fde055d050aff4fe282b4dddfe9f99ceef06793"
+  },
+  "20": {
+    "width": 1920,
+    "height": 1080,
+    "duration": 47,
+    "chapters": [
+      0,
+      4,
+      16.042,
+      32.667,
+      39.667
+    ],
+    "transcripts": {
+      "en": [
+        "Follow the bow tie as the wood flies past.",
+        "Open Tools and select the Video filter. Choose Upscale video and import the original clip. Under Source, you can see this clip starts at 720p.",
+        "For a specific resolution, click Target above Size. Choose 1080p. Here’s why the setting matters. With Factor at 2×, this clip would go all the way to 1440p. Go back to Target. Open Options and choose MP4 under Format.",
+        "Check the price for this size before you click Upscale. Download the result when it’s ready. Check the dimensions in the file properties.",
+        "Compare the knot at the same moment in both clips."
+      ],
+      "fr": [
+        "Suivez le nœud malgré les éclats de bois.",
+        "Ouvrez Tools et sélectionnez le filtre Video. Choisissez Upscale video et importez l’original. Sous Source, le clip est en 720p.",
+        "Pour une résolution précise, cliquez sur Target au-dessus de Size. Choisissez 1080p. Voici pourquoi ce réglage compte. Avec Factor sur 2×, ce plan passerait à 1440p. Revenez sur Target. Ouvrez Options et choisissez MP4 sous Format.",
+        "Vérifiez le prix avant de cliquer sur Upscale. Téléchargez le résultat. Lisez la définition dans les propriétés.",
+        "Comparez le nœud au même instant dans les deux clips."
+      ],
+      "es": [
+        "Sigue la pajarita entre las astillas.",
+        "Abre Tools y elige el filtro Video. Elige Upscale video e importa el original. En Source, el video está en 720p.",
+        "Para fijar la resolución, elige Target sobre Size. Elige 1080p. Veamos por qué importa el ajuste. Con Factor en 2×, este video llegaría a 1440p. Vuelve a Target. Abre Options y elige MP4 en Format.",
+        "Revisa el precio antes de elegir Upscale. Descarga el resultado. Revisa sus dimensiones en las propiedades.",
+        "Compara el nudo en ambas tomas en el mismo instante."
+      ]
+    },
+    "chapterLabels": {
+      "en": [
+        "Upscale a video to 1080p",
+        "Read the original resolution",
+        "Choose 1080p and MP4",
+        "Check the price and the moving edges",
+        "Find a moving edge in the original"
+      ],
+      "fr": [
+        "Agrandir une vidéo en 1080p",
+        "Lire la résolution d’origine",
+        "Choisir 1080p et MP4",
+        "Vérifier le prix et les contours en mouvement",
+        "Repérer un contour en mouvement dans l’original"
+      ],
+      "es": [
+        "Ampliar un video a 1080p",
+        "Revisa la resolución original",
+        "Elige 1080p y MP4",
+        "Revisa el precio y los bordes en movimiento",
+        "Localizar un borde en movimiento en el original"
+      ]
+    },
+    "sourceSha256": "d493093b10f453678c2bb8b42e521b97da251a433f23e802e7e03cf3d97bc1eb"
+  },
+  "21": {
+    "width": 1920,
+    "height": 1080,
+    "duration": 47,
+    "chapters": [
+      0,
+      4,
+      11.583,
+      30.833,
+      42.208,
+      43.833
+    ],
+    "transcripts": {
+      "en": [
+        "Watch the focus shift from the ring to his eyes.",
+        "Open Tools and select the Video filter. Choose Fix Focus and upload your video.",
+        "Click Choose section to work on just part of the shot. Under In, enter 22.5 seconds. Set Out to 25. Click Play section. Watch where his eyes come into focus. Choose Use this section and check the selected passage.",
+        "Start with Normal under Correction strength. Click See price to get a quote for those 2.5 seconds. Before you confirm, decide if you want to keep that shift in focus.",
+        "If you run the correction,",
+        "check the eyes for flicker before you download."
+      ],
+      "fr": [
+        "Le point passe de la bague aux yeux.",
+        "Ouvrez Tools et sélectionnez le filtre Video. Choisissez Fix Focus et importez la vidéo.",
+        "Pour un extrait, cliquez sur Choose section. Dans In, saisissez 22,5 secondes. Dans Out, mettez 25. Cliquez sur Play section. Quand les yeux deviennent-ils nets ? Cliquez sur Use this section et vérifiez le passage choisi.",
+        "Dans Correction strength, commencez par Normal. Cliquez sur See price pour connaître le prix de ces 2,5 secondes. Avant de confirmer, décidez si vous voulez garder ce changement de point.",
+        "Vous corrigez le plan ?",
+        "Avant de télécharger, voyez si les yeux scintillent."
+      ],
+      "es": [
+        "El foco pasa del anillo a los ojos.",
+        "Abre Tools y elige el filtro Video. Elige Fix Focus y sube el video.",
+        "Para un fragmento, elige Choose section. En In, escribe 22,5 segundos. En Out, escribe 25. Elige Play section. Fíjate en cuándo se enfocan los ojos. Elige Use this section y revisa el fragmento elegido.",
+        "En Correction strength, elige Normal. Elige See price para ver el precio de esos 2,5 segundos. Antes de confirmar, decide si quieres conservar el cambio de foco.",
+        "¿Vas a corregir el enfoque?",
+        "Antes de descargar, busca destellos en los ojos."
+      ]
+    },
+    "chapterLabels": {
+      "en": [
+        "Fix focus in part of a video",
+        "Upload the shot",
+        "Select the section to fix",
+        "Check the focus and price",
+        "Review the file",
+        "Look for flicker around the eyes"
+      ],
+      "fr": [
+        "Corriger la mise au point d’une vidéo",
+        "Importer le plan",
+        "Délimiter le passage à corriger",
+        "Vérifier la mise au point et le prix",
+        "Contrôler le fichier obtenu",
+        "Repérer un scintillement autour des yeux"
+      ],
+      "es": [
+        "Corregir el enfoque de un video",
+        "Subir el plano",
+        "Delimita el fragmento que quieres corregir",
+        "Comprobar el enfoque y el precio",
+        "Revisar el archivo obtenido",
+        "Detectar parpadeos alrededor de los ojos"
+      ]
+    },
+    "sourceSha256": "45128e0ebc45c1149151ab3e11594cb792f35e41e576cc9c40d1a36980fdbdb4"
+  },
+  "22": {
+    "width": 1920,
+    "height": 1080,
+    "duration": 54,
+    "chapters": [
+      0,
+      4,
+      16.875,
+      29.25,
+      41.625,
+      46.292
+    ],
+    "transcripts": {
+      "en": [
+        "Listen to the last word. Please?",
+        "Open Tools and select the Video filter. Under Edit & animate, choose Subtitles. Upload a clip with speech. Under Language, choose the language you hear.",
+        "Check the cost with See price. Confirm if the amount looks right. Let's open a saved draft of this scene. At the bottom, click Your saved subtitles, then Open subtitles.",
+        "Listen again. Get him to blow out the candles. Please? She’s asking a question. Under Edit the words, replace the period with a question mark.",
+        "Check the start and end times. Then click Save changes.",
+        "Click Download SRT for a separate file with the words and timing."
+      ],
+      "fr": [
+        "Écoutez le dernier mot. S’il te plaît ?",
+        "Ouvrez Tools et sélectionnez le filtre Video. Dans Edit & animate, choisissez Subtitles. Importez un extrait parlé. Dans Language, choisissez la langue parlée.",
+        "Vérifiez le prix avec See price. Confirmez si le montant vous convient. Ouvrons un brouillon de cette scène. En bas, cliquez sur Your saved subtitles, puis Open subtitles.",
+        "Réécoutez. Fais-lui souffler les bougies. S’il te plaît ? Elle pose une question. Dans Edit the words, remplacez le point par un point d’interrogation.",
+        "Vérifiez le début et la fin. Cliquez sur Save changes.",
+        "Download SRT exporte le texte et les temps dans un fichier séparé."
+      ],
+      "es": [
+        "Escucha la última palabra. ¿Por favor?",
+        "Abre Tools y elige el filtro Video. En Edit & animate, elige Subtitles. Sube un video con voz. En Language, elige el idioma que oyes.",
+        "Mira el costo en See price. Confirma si te parece bien. Abramos un borrador de esta escena. Abajo, elige Your saved subtitles y después Open subtitles.",
+        "Escucha de nuevo. Haz que sople las velas. ¿Por favor? Lo dice como pregunta. En Edit the words, cambia el punto por un signo de interrogación.",
+        "Revisa el inicio y el final. Elige Save changes.",
+        "Download SRT guarda el texto y los tiempos en un archivo aparte."
+      ]
+    },
+    "chapterLabels": {
+      "en": [
+        "Download subtitles as an SRT file",
+        "Upload a video or audio file",
+        "Start or reopen a transcript",
+        "Review and save your edits",
+        "Save and download the SRT",
+        "Check the text and timing in the SRT"
+      ],
+      "fr": [
+        "Télécharger des sous-titres en SRT",
+        "Importer la vidéo ou l’audio",
+        "Lancer ou rouvrir une transcription",
+        "Relire et enregistrer les corrections",
+        "Enregistrer et télécharger le SRT",
+        "Vérifier le texte et les temps du SRT"
+      ],
+      "es": [
+        "Descargar subtítulos en SRT",
+        "Subir el video o el audio",
+        "Inicia o abre una transcripción",
+        "Revisar y guardar las correcciones",
+        "Guarda y descarga el SRT",
+        "Revisar el texto y los tiempos del SRT"
+      ]
+    },
+    "sourceSha256": "b15f6371eaecda2301307c8f8a08eaf8300c01456d4872decd537769192b8da2"
+  },
+  "23": {
+    "width": 1920,
+    "height": 1080,
+    "duration": 38,
+    "chapters": [
+      0,
+      4,
+      15.917,
+      23.458,
+      27.042
+    ],
+    "transcripts": {
+      "en": [
+        "How do I save this character for another scene?",
+        "In Tools, open Character Studio. Choose My images to find a portrait you’ve already made. Click the picture to see the whole character. Then close the preview.",
+        "The sparkles save the image to Media. To reuse the character, click Save character below the portrait.",
+        "Give her a name and click Save.",
+        "My characters opens with her original portrait and her name. For another outfit, click New look. To put her in an existing clip, choose Use in Recast."
+      ],
+      "fr": [
+        "Comment garder ce personnage pour une autre scène ?",
+        "Dans Tools, ouvrez Character Studio. Dans My images, retrouvez un portrait déjà créé. Cliquez pour voir le portrait entier. Fermez l’aperçu.",
+        "Les étincelles gardent l’image dans Media. Pour réutiliser le personnage, cliquez sur Save character sous le portrait.",
+        "Donnez-lui un nom et cliquez sur Save.",
+        "My characters affiche le portrait et son nom. Pour changer de tenue, choisissez New look. Pour une vidéo existante, Use in Recast."
+      ],
+      "es": [
+        "¿Cómo guardo este personaje para otra escena?",
+        "En Tools, abre Character Studio. En My images, busca un retrato que ya hayas creado. Haz clic para ver el retrato entero. Cierra la vista previa.",
+        "Las estrellas guardan la imagen en Media. Para reutilizar el personaje, elige Save character bajo el retrato.",
+        "Dale un nombre y elige Save.",
+        "My characters muestra el retrato y su nombre. Para otro atuendo, elige New look. Para un video existente, usa Use in Recast."
+      ]
+    },
+    "chapterLabels": {
+      "en": [
+        "Save a character to use again",
+        "Find the portrait",
+        "Choose what to save",
+        "Name the character",
+        "Choose New look or Recast"
+      ],
+      "fr": [
+        "Enregistrer un personnage réutilisable",
+        "Retrouver le portrait",
+        "Choisir ce que vous enregistrez",
+        "Nommer le personnage",
+        "Choisir entre Nouveau look et Recast"
+      ],
+      "es": [
+        "Guardar un personaje para reutilizarlo",
+        "Busca el retrato",
+        "Elige qué guardar",
+        "Ponle nombre al personaje",
+        "Elegir entre Nuevo look y Recast"
+      ]
+    },
+    "sourceSha256": "f9768649b2f5e4dd6e48e2d5af3f4413f11cdd68cb70de25c28283bb84c98447"
+  },
+  "24": {
+    "width": 1920,
+    "height": 1080,
+    "duration": 38.0,
+    "chapters": [
+      0.0,
+      4.0,
+      15.166666666666666,
+      26.25,
+      31.625
+    ],
+    "transcripts": {
+      "en": [
+        "Start a video with a character you’ve saved.",
+        "In Media, click Characters. Open your character. Pick Identity for the original portrait, or choose a saved look.",
+        "Click Animate this image. Under Reference role, choose Start frame. Then click Add. That little Start image thumbnail means the portrait is in place.",
+        "Now describe what moves. She straightens her jacket and turns to the camera.",
+        "Check the duration and price before you click Generate. When it’s ready, open Media, then Videos."
+      ],
+      "fr": [
+        "Partez d’un personnage enregistré pour créer une vidéo.",
+        "Dans Media, cliquez sur Characters. Ouvrez votre personnage. Choisissez Identity pour le portrait d’origine, ou une tenue enregistrée.",
+        "Cliquez sur Animate this image. Dans Reference role, choisissez Start frame. Puis cliquez sur Add. La miniature Start image confirme que le portrait est en place.",
+        "Décrivez le mouvement. Elle ajuste sa veste et se tourne vers la caméra.",
+        "Vérifiez la durée et le prix avant de cliquer sur Generate. Quand le clip est prêt, ouvrez Media puis Videos."
+      ],
+      "es": [
+        "Inicia un video con un personaje guardado.",
+        "En Media, haz clic en Characters. Abre tu personaje. Elige Identity para el retrato original o un look que hayas guardado.",
+        "Selecciona Animate this image. En Reference role, elige Start frame. Haz clic en Add. La miniatura Start image indica que el retrato está en su sitio.",
+        "Describe el movimiento. Se arregla la chaqueta y gira hacia la cámara.",
+        "Verifica la duración y el precio antes de presionar Generate. Cuando esté listo, abre Media y luego Videos."
+      ]
+    },
+    "chapterLabels": {
+      "en": [
+        "Animate a saved character",
+        "Choose the look",
+        "Set the first frame",
+        "Animate the character",
+        "Check the duration and price"
+      ],
+      "fr": [
+        "Animer un personnage enregistré",
+        "Choisir l’apparence",
+        "Placer l’image au début",
+        "Lancer l’animation",
+        "Vérifier la durée et le prix"
+      ],
+      "es": [
+        "Animar un personaje guardado",
+        "Elegir el aspecto",
+        "Colocar la imagen al principio",
+        "Iniciar la animación",
+        "Comprobar la duración y el precio"
+      ]
+    },
+    "sourceSha256": "4b0a12b52af420dd6d2ea4facab7803d31726e050e7127b3118bfedff0779a1a"
+  },
+  "25": {
+    "width": 1920,
+    "height": 1080,
+    "duration": 65,
+    "chapters": [
+      0,
+      4,
+      15.917,
+      32.5,
+      47,
+      51.042
+    ],
+    "transcripts": {
+      "en": [
+        "Watch the dancer’s arm. Now watch hers.",
+        "Open Tools, then Motion Transfer. Upload the character photo first. That’s who you’ll see. Under Movement video, add the clip with the motion you want.",
+        "If you only need part of it, check Choose a passage. Set the start and end, then play the passage. Here, I’ll use all 8 seconds.",
+        "Under How to guide the movement, look at the two options. Follow the performance can take a longer clip. I’ll use Video inspiration. The gestures can vary. In Advanced options, I’ll choose No audio for this silent clip.",
+        "Click See price. Review it before you confirm.",
+        "Here’s an earlier result with those same files. Look at the arm sweep, then the low lunge."
+      ],
+      "fr": [
+        "Voyez le bras du danseur. Puis celui de la danseuse.",
+        "Ouvrez Tools, puis Motion Transfer. Importez sa photo. Ce sera votre personnage. Dans Movement video, ajoutez la vidéo qui montre le geste.",
+        "Pour garder un extrait, cochez Choose a passage. Fixez le début et la fin, puis lisez l’extrait. Ici, je garde les 8 secondes.",
+        "Dans How to guide the movement, comparez les deux options. Follow the performance accepte un plan plus long. J’utilise Video inspiration. Les gestes peuvent varier. Dans Advanced options, je choisis No audio pour ce plan muet.",
+        "Cliquez sur See price. Vérifiez le prix avant de confirmer.",
+        "Voici un résultat obtenu avec ces mêmes fichiers. Voyez le geste du bras, puis la fente."
+      ],
+      "es": [
+        "Mira el brazo del bailarín. Y ahora el de ella.",
+        "Abre Tools y luego Motion Transfer. Sube primero la foto. Ese será tu personaje. En Movement video, añade el video con el movimiento deseado.",
+        "Para usar un fragmento, marca Choose a passage. Marca el inicio y el fin, y reproduce el fragmento. Aquí voy a usar los 8 segundos.",
+        "En How to guide the movement, compara las dos opciones. Follow the performance admite más duración. Elijo Video inspiration. Los gestos pueden variar. En Advanced options, elijo No audio para este clip mudo.",
+        "Elige See price. Revisa el precio antes de confirmar.",
+        "Ya usamos estos archivos. Este fue el resultado. Mira el giro del brazo y la zancada."
+      ]
+    },
+    "chapterLabels": {
+      "en": [
+        "Transfer motion to a character",
+        "Add the photo and movement video",
+        "Keep the whole clip or isolate a gesture",
+        "Choose the movement and sound",
+        "Compare the two performances",
+        "Compare the arm sweep in an earlier take"
+      ],
+      "fr": [
+        "Transférer un mouvement à un personnage",
+        "Ajouter la photo et la vidéo du mouvement",
+        "Garder tout le plan ou isoler un geste",
+        "Choisir le mouvement et le son",
+        "Comparer les deux interprétations",
+        "Comparer le geste du bras sur une prise antérieure"
+      ],
+      "es": [
+        "Transferir un movimiento a un personaje",
+        "Agrega la foto y el video del movimiento",
+        "Usa todo el clip o aísla un gesto",
+        "Elige el movimiento y el sonido",
+        "Compara las dos interpretaciones",
+        "Comparar el movimiento del brazo con una toma anterior"
+      ]
+    },
+    "sourceSha256": "353ce7f68d609699dce7701ec5fc02df3a214bd11c2b473445cd7420b58192fb"
+  },
+  "26": {
+    "width": 1920,
+    "height": 1080,
+    "duration": 73,
+    "chapters": [
+      0,
+      4,
+      25.542,
+      48.417,
+      53.833
+    ],
+    "transcripts": {
+      "en": [
+        "How do you make a photo talk? I was going to take the last train tonight.",
+        "Open Tools and choose Lip Sync. Choose Photo. For this 10-second line, I’ll use Short take. For more than 15 seconds, choose Long take, up to 45. Back on Short take, upload a portrait with the mouth clearly visible. Under Voice recording, add your MP3 or WAV file.",
+        "To isolate one line, tick the box marked Choose a passage. Set the start and end, then click Play passage. Listen for the first and last words. Then you walked in, smiling like nothing had happened. Why does it say 11 seconds? That’s the video length before trimming. You keep the whole line.",
+        "Choose a resolution. Click See price, then review it before you confirm.",
+        "Here’s an earlier result with this photo and voice. Watch her lips as she says tonight. I was going to take the last train tonight. Then you walked in, smiling like nothing had happened. And suddenly, leaving didn’t feel like such a good idea."
+      ],
+      "fr": [
+        "Faire parler une photo ? Je devais prendre le dernier train ce soir.",
+        "Dans Tools, ouvrez Lip Sync. Choisissez Photo. Pour ces dix secondes, j’utilise Short take. Au-delà de 15 secondes, choisissez Long take, jusqu’à 45 secondes. Avec Short take, importez un portrait où la bouche est bien visible. Dans Voice recording, ajoutez votre MP3 ou WAV.",
+        "Pour isoler une phrase, cochez Choose a passage. Fixez le début et la fin. Cliquez sur Play passage. Écoutez le premier et le dernier mot. Puis tu es entré, souriant comme si de rien n’était. Pourquoi 11 secondes ? C’est la durée vidéo avant la coupe. La réplique reste entière.",
+        "Fixez la résolution. Cliquez sur See price et vérifiez le prix avant de confirmer.",
+        "Voici le résultat obtenu avec cette photo et cette voix. Regardez ses lèvres sur « tonight ». Je devais prendre le dernier train ce soir. Puis tu es entré, souriant comme si de rien n’était. Et tout à coup, partir ne semblait plus une si bonne idée."
+      ],
+      "es": [
+        "¿Cómo hacer hablar una foto? Iba a tomar el último tren esta noche.",
+        "En Tools, abre Lip Sync. Elige Photo. Para esta frase de diez segundos, uso Short take. Para más de 15 segundos, elige Long take. Admite hasta 45. Vuelve a Short take y sube un retrato con la boca bien visible. En Voice recording, agrega tu MP3 o WAV.",
+        "Para aislar una frase, marca Choose a passage. Marca el inicio y el fin. Elige Play passage. Escucha la primera y la última palabra. Entonces entraste, sonriendo como si no hubiera pasado nada. ¿Por qué indica 11 segundos? Es la duración del video antes del corte. La frase queda entera.",
+        "Elige la resolución. Elige See price y revisa el precio antes de confirmar.",
+        "Este fue el resultado con esa foto y esa voz. Fíjate en sus labios al decir «tonight». Iba a tomar el último tren esta noche. Entonces entraste, sonriendo como si no hubiera pasado nada. Y de repente, irme ya no parecía tan buena idea."
+      ]
+    },
+    "chapterLabels": {
+      "en": [
+        "Make a photo talk with Lip Sync",
+        "Choose the take and add your files",
+        "Listen to the selected words",
+        "Check the price and the lip sync",
+        "Check the lip sync on a previous take"
+      ],
+      "fr": [
+        "Faire parler une photo avec Lip Sync",
+        "Choisir la prise et importer les fichiers",
+        "Écouter les mots retenus",
+        "Vérifier le prix et la synchronisation",
+        "Vérifier les lèvres sur une prise antérieure"
+      ],
+      "es": [
+        "Hacer hablar a una foto con Lip Sync",
+        "Elige la toma y sube los archivos",
+        "Escucha el fragmento",
+        "Revisa el precio y la sincronización",
+        "Revisar los labios en una toma anterior"
+      ]
+    },
+    "sourceSha256": "0106ac8ec6fd83808f3bfa95b0d13111251c58b2ae4e737d05596bad2fb8596d"
+  },
+  "27": {
+    "width": 1920,
+    "height": 1080,
+    "duration": 52.0,
+    "chapters": [
+      0.0,
+      4.0,
+      16.0,
+      27.75,
+      37.333333333333336
+    ],
+    "transcripts": {
+      "en": [
+        "Turn a few lines of text into a voice-over.",
+        "In Create, choose Audio. Select Voice over. Below Your script, pick a model, then choose a voice. Set Language to match the text. I’ll use English.",
+        "You can also give Milo an idea in AI assistant. He’ll write the script for you. Or go straight to Your script and paste just the words you want to hear.",
+        "Once the price appears, click Generate. When the recording is ready, press play under Listen. Notice the pauses between sentences.",
+        "Every story starts with a small idea. A place you have never been. A character you cannot forget. Give it a voice, and suddenly, the whole world comes alive. Click the arrow below the player to download the original."
+      ],
+      "fr": [
+        "Transformez quelques lignes de texte en voix off.",
+        "Dans Create, choisissez Audio. Choisissez Voice over. Sous Your script, choisissez un modèle puis une voix. Réglez Language selon la langue du texte. Ici, je choisis English.",
+        "Dans AI assistant, donnez une idée à Milo. Il écrira le texte pour vous. Ou collez dans Your script uniquement le texte à lire.",
+        "Une fois le prix affiché, cliquez sur Generate. Quand le fichier est prêt, lancez la lecture sous Listen. Écoutez les pauses entre les phrases.",
+        "Toute histoire part d’une petite idée. Un lieu encore inconnu. Un personnage inoubliable. Donnez-lui une voix et soudain, le monde entier prend vie. Sous le lecteur, cliquez sur la flèche pour télécharger l’original."
+      ],
+      "es": [
+        "Convierte unas líneas de texto en una voz en off.",
+        "En Create, elige Audio. Elige Voice over. En Your script, elige el modelo y luego la voz. Ajusta Language al idioma del texto. Aquí elijo English.",
+        "En AI assistant, dale una idea a Milo. Él te escribirá el texto. O pega en Your script solo lo que deba decir la voz.",
+        "Cuando veas el precio, selecciona Generate. Cuando esté listo el audio, selecciona reproducir en Listen. Fíjate en las pausas entre frases.",
+        "Cada historia nace de una pequeña idea. Un lugar que nunca has visitado. Un personaje que no olvidas. Dale voz y, de repente, el mundo entero cobra vida. Haz clic en la flecha bajo el reproductor para descargar el original."
+      ]
+    },
+    "chapterLabels": {
+      "en": [
+        "Create a voice-over",
+        "Choose the voice and language",
+        "Enter the script",
+        "Listen and download",
+        "Hear the pauses in an earlier recording"
+      ],
+      "fr": [
+        "Créer une voix off",
+        "Choisir la voix et la langue",
+        "Saisir le texte à lire",
+        "Écouter et télécharger",
+        "Écouter les pauses dans un enregistrement antérieur"
+      ],
+      "es": [
+        "Crear una voz en off",
+        "Elegir la voz y el idioma",
+        "Escribir el texto que se va a leer",
+        "Escuchar y descargar",
+        "Escuchar las pausas en una grabación anterior"
+      ]
+    },
+    "sourceSha256": "61fae80d221311b092fb9606b48af187765bb66f8d031b1b2b34ce93c942453e"
+  },
+  "28": {
+    "width": 1920,
+    "height": 1080,
+    "duration": 53.0,
+    "chapters": [
+      0.0,
+      4.0,
+      11.833333333333334,
+      35.25,
+      43.416666666666664
+    ],
+    "transcripts": {
+      "en": [
+        "[Click, then fizz] This tiny click makes the shot.",
+        "In Create, choose Audio. Select Sound effects. Set Duration first. I’ll choose three seconds.",
+        "In AI assistant, tell Milo what you need in a few words. Or type it in Describe the sound. Here, I want a sharp click and a burst of fizz. Once the price appears, click Generate. Under Listen, play it back and check the timing. [Tab clicks, soda fizzes] Click the arrow below the player to download the original.",
+        "Here’s a separate example from a commercial we edited. First, just the sound of the skateboard. [Wheels rolling]",
+        "Now listen for the click as the tab opens. [Click, fizz, skateboard wheels] In your editor, put the effect on a separate track and line it up with the action."
+      ],
+      "fr": [
+        "[Clic, pétillement] Ce petit clic fait tout le plan.",
+        "Dans Create, choisissez Audio. Choisissez Sound effects. Réglez d’abord Duration. Je choisis 3 secondes.",
+        "Dans AI assistant, décrivez à Milo le son voulu en quelques mots. Ou écrivez dans Describe the sound. Je veux un clic net puis des bulles. Une fois le prix affiché, cliquez sur Generate. Sous Listen, écoutez le son pour repérer le bon moment. [Clic de la languette, pétillement] Sous le lecteur, cliquez sur la flèche pour télécharger l’original.",
+        "Autre exemple tiré d’une de nos pubs. D’abord, juste le roulement du skate. [Roulement]",
+        "Écoutez le clic quand la languette se lève. [Clic, bulles, roulement du skate] Au montage, isolez le son sur une piste et calez-le sur le geste."
+      ],
+      "es": [
+        "[Clic y burbujeo] Ese clic cambia el plano.",
+        "En Create, elige Audio. Elige Sound effects. Ajusta primero Duration. Elijo 3 segundos.",
+        "En AI assistant, cuéntale a Milo en pocas palabras qué necesitas. O escribe en Describe the sound. Busco un clic seco y un breve burbujeo. Cuando veas el precio, selecciona Generate. En Listen, reproduce el sonido para comprobar el ritmo. [Clic de la anilla y burbujas] Haz clic en la flecha bajo el reproductor para descargar el original.",
+        "Otro ejemplo de uno de nuestros anuncios. Primero, solo se oye el monopatín. [Ruedas]",
+        "Escucha el clic al levantar la anilla. [Clic, burbujas y ruedas] Pon el efecto en una pista aparte y hazlo coincidir con la acción."
+      ]
+    },
+    "chapterLabels": {
+      "en": [
+        "Create a sound effect for a video",
+        "Choose the length of the sound",
+        "Describe and generate the effect",
+        "Sync the sound to the action",
+        "Sync the click to the pull tab"
+      ],
+      "fr": [
+        "Créer un bruitage pour une vidéo",
+        "Choisir la durée du son",
+        "Décrire et générer le bruitage",
+        "Caler le son sur le geste",
+        "Caler le clic sur la languette"
+      ],
+      "es": [
+        "Crear un efecto de sonido para un video",
+        "Elegir la duración del sonido",
+        "Describir y generar el efecto",
+        "Sincronizar el sonido con el gesto",
+        "Sincronizar el clic con la anilla"
+      ]
+    },
+    "sourceSha256": "07647b4fcad8a57f12fb8e4f16406f27d674c24c8b487df5bac7d0dfbbde383a"
+  },
+  "29": {
+    "width": 1920,
+    "height": 1080,
+    "duration": 70.0,
+    "chapters": [
+      0.0,
+      4.0,
+      18.375,
+      33.125,
+      54.625
+    ],
+    "transcripts": {
+      "en": [
+        "Can you hear every word over the music?",
+        "In Create, choose Audio. Select Instrumental. For a short clip, keep the 30-second option. For a different length, choose the option on the right. Under Duration, I’ll pick 45 seconds.",
+        "Set Tempo to suggest how fast the music should feel. You can tell Milo in AI assistant that you need room for a voice. Or describe the sound yourself in Musical direction.",
+        "Once the price appears, click Generate. Under Listen, use the arrow to download the track. Let’s try a track from the sample library. First, the music on its own. [Instrumental music]",
+        "Now the same section with a voice-over. This book cover started with a single description. Two kids in a boat, a paper moon, and room for the title at the top. In your editor, lower the music until every word is clear."
+      ],
+      "fr": [
+        "La voix reste-t-elle claire sur la musique ?",
+        "Dans Create, choisissez Audio. Choisissez Instrumental. Pour un extrait court, gardez l’option 30 secondes. Pour une autre durée, choisissez l’option de droite. Dans Duration, je choisis 45 secondes.",
+        "Le réglage Tempo indique le rythme souhaité. Dans AI assistant, dites à Milo de laisser de la place à la voix. Ou décrivez le son dans Musical direction.",
+        "Une fois le prix affiché, cliquez sur Generate. Sous Listen, cliquez sur la flèche pour télécharger le morceau. Écoutons un morceau de la bibliothèque. D’abord, la musique seule. [Musique instrumentale]",
+        "Puis le même passage avec une voix off. Cette couverture est née d’une simple description. Deux enfants en bateau, une lune en papier et de la place en haut pour le titre. Au montage, baissez la musique pour bien entendre chaque mot."
+      ],
+      "es": [
+        "¿Se entiende cada palabra con la música?",
+        "En Create, elige Audio. Elige Instrumental. Para un fragmento corto, deja la opción de 30 segundos. Para otra duración, elige la opción de la derecha. En Duration, elijo 45 segundos.",
+        "En Tempo, indica a qué velocidad debe ir la música. En AI assistant, pide a Milo que deje espacio para la voz. O describe el sonido en Musical direction.",
+        "Cuando veas el precio, selecciona Generate. En Listen, haz clic en la flecha para descargar la pista. Escuchemos una muestra de la biblioteca. Primero, solo la música. [Música instrumental]",
+        "Ahora, el mismo tramo con una voz en off. Esta portada nació de una simple descripción. Dos niños en un barco, una luna de papel y espacio arriba para el título. En el editor, baja la música hasta entender cada palabra."
+      ]
+    },
+    "chapterLabels": {
+      "en": [
+        "Create background music",
+        "Choose a duration",
+        "Set the tempo and describe the music",
+        "Listen with the voice-over",
+        "Hear the same passage with narration"
+      ],
+      "fr": [
+        "Créer une musique de fond",
+        "Choisir une durée",
+        "Régler le tempo et décrire la musique",
+        "Écouter le résultat avec la voix",
+        "Écouter le même passage avec la voix"
+      ],
+      "es": [
+        "Crear música de fondo",
+        "Elegir la duración",
+        "Ajustar el tempo y describir la música",
+        "Escuchar el resultado con la voz",
+        "Escuchar el mismo fragmento con la voz"
+      ]
+    },
+    "sourceSha256": "727d5c048519f975e5c2a761a50ef240933a4f32b2d64f9c31ba029091ffbdeb"
+  },
+  "30": {
+    "width": 1920,
+    "height": 1080,
+    "duration": 61.0,
+    "chapters": [
+      0.0,
+      4.0,
+      21.875,
+      29.958333333333332,
+      37.125
+    ],
+    "transcripts": {
+      "en": [
+        "♪ Airwalk! ♪ Turn your own lyrics into a song.",
+        "In Create, choose Audio. Select Song. In Musical direction, describe the style and the voice you want. For this dance tutorial, I asked for a male singer and an upbeat rhythm. Or select AI assistant and tell Milo how the song should sound.",
+        "Paste the words you want sung into Lyrics. Put the chorus on its own lines. Scroll down to check the ending.",
+        "Once the price appears, click Generate. When the recording is ready, press play under Listen.",
+        "♪ One! ♪ ♪ Lift that knee ♪ ♪ Do it like me ♪ Follow the lyrics as you listen, especially the chorus. ♪ Airwalk! ♪ ♪ We’re walking on air! ♪ ♪ Airwalk! ♪ ♪ Now do it with me! ♪ Click the arrow below the player to download the original."
+      ],
+      "fr": [
+        "♪ Airwalk ! ♪ Transformez vos paroles en chanson.",
+        "Dans Create, choisissez Audio. Choisissez Song. Précisez le style et la voix dans Musical direction. Pour ce tuto de danse, j’ai demandé une voix masculine et un rythme entraînant. Ou ouvrez AI assistant et décrivez l’ambiance à Milo.",
+        "Collez le texte à chanter dans Lyrics. Isolez les lignes du refrain. Descendez pour vérifier la fin.",
+        "Une fois le prix affiché, cliquez sur Generate. Une fois le morceau prêt, lancez la lecture dans Listen.",
+        "♪ Un ! ♪ ♪ Lève le genou ♪ ♪ Fais comme moi ♪ Suivez les paroles à l’écoute, surtout le refrain. ♪ Airwalk ! ♪ ♪ On marche en l’air ! ♪ ♪ Airwalk ! ♪ ♪ Maintenant, avec moi ! ♪ Pour télécharger l’original, cliquez sur la flèche sous le lecteur."
+      ],
+      "es": [
+        "♪ ¡Airwalk! ♪ Convierte tu letra en una canción.",
+        "En Create, elige Audio. Elige Song. En Musical direction, describe el estilo y la voz que buscas. Para este tutorial de baile, pedí una voz masculina y un ritmo animado. O elige AI assistant y dile a Milo cómo quieres que suene.",
+        "Pega en Lyrics la letra que quieres oír. Separa las líneas del estribillo. Baja para comprobar el final.",
+        "Cuando veas el precio, selecciona Generate. Cuando esté lista, reproduce la canción en Listen.",
+        "♪ ¡Uno! ♪ ♪ Levanta la rodilla ♪ ♪ Hazlo como yo ♪ Lee la letra al escucharla, sobre todo el estribillo. ♪ ¡Airwalk! ♪ ♪ ¡Vamos por el aire! ♪ ♪ ¡Airwalk! ♪ ♪ ¡Ahora, conmigo! ♪ Haz clic en la flecha bajo el reproductor para descargar el original."
+      ]
+    },
+    "chapterLabels": {
+      "en": [
+        "Turn lyrics into a song",
+        "Describe the style",
+        "Add the lyrics",
+        "Listen and save",
+        "Follow the verse and chorus in an earlier take"
+      ],
+      "fr": [
+        "Transformer des paroles en chanson",
+        "Décrire le style",
+        "Ajouter les paroles",
+        "Écouter et enregistrer",
+        "Suivre le couplet et le refrain sur une prise antérieure"
+      ],
+      "es": [
+        "Convertir una letra en canción",
+        "Describir el estilo",
+        "Añadir la letra",
+        "Escuchar y guardar",
+        "Seguir la estrofa y el estribillo en una toma anterior"
+      ]
+    },
+    "sourceSha256": "1afc8b2c1644bad1479319dd36f6ca8d3083e01fa6014f4213ccc59a5efe24c8"
+  },
+  "31": {
+    "width": 1920,
+    "height": 1080,
+    "duration": 59.0,
+    "chapters": [
+      0.0,
+      4.0,
+      15.416666666666666,
+      32.458333333333336,
+      47.666666666666664
+    ],
+    "transcripts": {
+      "en": [
+        "How do you get Milo to write the prompt?",
+        "In Create, open Video. Pick a model under Prompt, then set the length. Six seconds gives her time for a sip and a toast.",
+        "Open AI assistant. Milo already knows your settings. Just tell him what happens. A skater toasts the camera with her soda can. Click the arrow to send your idea.",
+        "Click View prompt to read or edit the suggestion. Then click Use prompt. The text goes into your draft. You haven’t started a video yet. When you’re ready, check the price and click Generate.",
+        "Here’s an earlier take made with that text. [Sips soda] [Sighs] [Birds chirp]"
+      ],
+      "fr": [
+        "Comment faire écrire le prompt par Milo ?",
+        "Dans Create, ouvrez Video. Choisissez le modèle sous Prompt, puis la durée. En six secondes, elle peut boire et lever sa canette.",
+        "Ouvrez AI assistant. Milo connaît déjà vos réglages. Décrivez juste la scène. Une skateuse trinque face caméra avec son soda. Envoyez l’idée avec la flèche.",
+        "Cliquez sur View prompt pour relire ou modifier le texte. Cliquez sur Use prompt. Le texte rejoint votre brouillon. La vidéo n’est pas lancée. Quand tout est prêt, vérifiez le prix et cliquez sur Generate.",
+        "Une prise précédente faite avec ce texte. [Elle boit une gorgée] [Elle soupire] [Chant d’oiseaux]"
+      ],
+      "es": [
+        "¿Cómo le pides a Milo que redacte el prompt?",
+        "En Create, abre Video. Elige el modelo bajo Prompt y luego la duración. En seis segundos le da tiempo a beber y brindar.",
+        "Abre AI assistant. Milo ya conoce tus ajustes. Cuéntale qué pasa. Una patinadora brinda a cámara con su refresco. Envía tu idea con la flecha.",
+        "Selecciona View prompt para leer o editar el texto. Selecciona Use prompt. El texto pasa a tu borrador. El video aún no se genera. Verifica el precio y selecciona Generate cuando quieras.",
+        "Una toma anterior con ese texto. [Bebe un sorbo] [Suspira] [Trinan los pájaros]"
+      ]
+    },
+    "chapterLabels": {
+      "en": [
+        "Ask Milo to write a video prompt",
+        "Choose your settings",
+        "Describe your idea",
+        "Review and apply the prompt",
+        "Watch a previous take"
+      ],
+      "fr": [
+        "Faire écrire le prompt vidéo par Milo",
+        "Choisir les réglages",
+        "Décrire votre idée",
+        "Relire et appliquer le texte",
+        "Voir une prise antérieure"
+      ],
+      "es": [
+        "Pedirle a Milo que redacte el prompt de video",
+        "Elegir los ajustes",
+        "Describir la idea",
+        "Revisar y aplicar el texto",
+        "Ver una toma anterior"
+      ]
+    },
+    "sourceSha256": "2cf30ce8992a7b0c899ec11e24dd7366585c5e113820f7fcd7455ae417f9f75e"
+  },
+  "32": {
+    "width": 1920,
+    "height": 1080,
+    "duration": 69.0,
+    "chapters": [
+      0.0,
+      4.0,
+      17.333333333333332,
+      33.666666666666664,
+      50.541666666666664,
+      54.041666666666664
+    ],
+    "transcripts": {
+      "en": [
+        "How do you turn an idea into your first scene?",
+        "Open Studio in the left menu. For a fresh start, click Projects, then New conversation. Use Milo Standard or Max to plan several scenes.",
+        "Start with one simple idea. Milo can write the prompts. A love story at a roller rink. Give me two short scenes. Click the arrow. Here’s one way to break it down. First, the gift. Then, one last lap together.",
+        "Ask for a quote on scene one, with sound. This price covers just the seven-second gift scene. To read the prompt, click View direction and settings. Check the details and the price before you click Create video.",
+        "When the clip is ready, play it right here.",
+        "Here’s an earlier take of the gift. Listen for her reply. [Roller skates rattle] [She laughs softly] You remembered my size. Now ask Milo to plan the next scene."
+      ],
+      "fr": [
+        "Comment passer d’une idée à une première scène ?",
+        "À gauche, ouvrez Studio. Pour repartir de zéro, cliquez sur Projects, puis New conversation. Pour plusieurs scènes, utilisez Milo Standard ou Max.",
+        "Partez d’une idée simple. Milo peut écrire les prompts. Une histoire d’amour au roller. Propose-moi deux scènes courtes. Cliquez sur la flèche. Voici un découpage possible. D’abord, le cadeau. Puis un dernier tour ensemble.",
+        "Demandez le devis du premier plan avec le son. Ce prix couvre les sept secondes du cadeau. Pour lire le prompt, ouvrez View direction and settings. Vérifiez les détails et le prix avant de cliquer sur Create video.",
+        "Quand le plan est prêt, lisez-le ici.",
+        "Une prise précédente du cadeau. Écoutez sa réponse. [Bruit des roulettes] [Elle rit doucement] Tu te souvenais de ma pointure. Demandez à Milo de prévoir la suite."
+      ],
+      "es": [
+        "¿Cómo pasas de una idea a tu primera escena?",
+        "Abre Studio en el menú izquierdo. Para empezar de cero, selecciona Projects y luego New conversation. Para varias escenas, usa Milo Standard o Max.",
+        "Basta una idea sencilla. Milo puede escribir los prompts. Una historia de amor sobre patines. Dame dos escenas cortas. Haz clic en la flecha. Así podría dividirse la historia. Primero, el regalo. Luego, una última vuelta juntos.",
+        "Pide un presupuesto para la primera escena con audio. Este precio cubre los siete segundos del regalo. Para leer el prompt, selecciona View direction and settings. Revisa los detalles y el precio antes de presionar Create video.",
+        "Reproduce aquí la toma cuando esté lista.",
+        "Una toma anterior del regalo. Escucha su respuesta. [Ruedan los patines] [Se ríe bajito] Te acordaste de mi número. Pídele a Milo que planee lo que sigue."
+      ]
+    },
+    "chapterLabels": {
+      "en": [
+        "Start a film in Studio",
+        "Open a conversation",
+        "Ask for a shot list",
+        "Choose the first shot",
+        "Watch the shot",
+        "Hear her reply in an earlier take"
+      ],
+      "fr": [
+        "Démarrer un film dans Studio",
+        "Ouvrir une conversation",
+        "Demander un découpage",
+        "Choisir le premier plan",
+        "Regarder la prise",
+        "Écouter sa réponse sur une prise antérieure"
+      ],
+      "es": [
+        "Empezar una película en Studio",
+        "Abrir una conversación",
+        "Pedir una lista de planos",
+        "Elegir el plano que vas a producir",
+        "Ver la toma",
+        "Escuchar su respuesta en una toma anterior"
+      ]
+    },
+    "sourceSha256": "74e3f0aee7012d58f970073c207fb24d638df652e86debe5585ddb1c220ffa15"
+  },
+  "33": {
+    "width": 1920,
+    "height": 1080,
+    "duration": 84,
+    "chapters": [
+      0,
+      4,
+      35,
+      67.67,
+      80.17
+    ],
+    "transcripts": {
+      "en": [
+        "How do you turn six pictures into a timed video prompt?",
+        "Open Tools, then Storyboard Maker. Set the length of the scene. We have 10 seconds and six shots. Choose the frame shape and the video model, if you know it. Tell Milo what happens. A courier races for the last train in a flooded station. Click Ask Milo. Here’s one way to break it into shots. Read them, then click Use shots. Check the price and click Create storyboard. One image holds all six shots.",
+        "Press Play to preview the timing. Drag the first cut half a second to the right. Shot 2 starts later. The whole scene still lasts 10 seconds. Need to fix a picture? Select the shot. Use the plus to include another. Open Retouch image. Describe the change and check the price for those two shots. For dialogue, select just one shot. Open Dialogue & sound. Give the courier one word. “Wait!” Add a whistle, then save the script.",
+        "Click Export to Create. Look at shot 2. The line and the whistle now start at 2.5 seconds. Choose Open in Create to take the board, prompt and settings with you.",
+        "Review the video price there before you generate."
+      ],
+      "fr": [
+        "Comment passer de six images à un prompt vidéo minuté ?",
+        "Ouvrez Tools, puis Storyboard Maker. Réglez la durée de la scène. Ici, six plans en dix secondes. Choisissez le format et, si vous le connaissez, le modèle vidéo. Décrivez la scène à Milo. Une coursière court vers le dernier train dans une gare inondée. Cliquez sur Ask Milo. Voici un découpage possible. Relisez les plans et cliquez sur Use shots. Vérifiez le prix et cliquez sur Create storyboard. Une image réunit les six plans.",
+        "Cliquez sur Play pour juger le rythme. Décalez la première coupe de 0,5 s vers la droite. Le plan 2 commence plus tard. La scène dure toujours dix secondes. Une image à corriger ? Sélectionnez le plan. Le plus permet d’en ajouter un autre. Ouvrez Retouch image. Décrivez la retouche et vérifiez le prix pour ces deux plans. Pour une réplique, sélectionnez un seul plan. Ouvrez Dialogue & sound. La coursière crie « Attendez ! ». Ajoutez un coup de sifflet et enregistrez le script.",
+        "Cliquez sur Export to Create. Regardez le plan 2. La réplique et le sifflet commencent à 2,5 secondes. Open in Create transfère la planche, le prompt et les réglages.",
+        "Vérifiez le prix de la vidéo avant de la lancer."
+      ],
+      "es": [
+        "¿Cómo pasas de seis imágenes a un prompt con tiempos?",
+        "Abre Tools y luego Storyboard Maker. Fija la duración. Aquí son seis planos en diez segundos. Elige el formato y, si ya lo sabes, el modelo de video. Cuéntale la escena a Milo. Una mensajera corre al último tren en una estación inundada. Elige Ask Milo. Esta es una forma de dividir la escena. Revisa los planos y elige Use shots. Revisa el precio y elige Create storyboard. Los seis planos quedan en una imagen.",
+        "Usa Play para revisar el ritmo. Mueve el primer corte 0,5 s a la derecha. El plano 2 empieza más tarde. La escena aún dura diez segundos. ¿Quieres corregir una imagen? Elige el plano. Agrega otro con el signo más. Abre Retouch image. Describe el cambio y revisa el precio por los dos planos. Para el diálogo, elige un solo plano. Abre Dialogue & sound. La mensajera grita «¡Espera!». Agrega un silbato y guarda el guion.",
+        "Elige Export to Create. Mira el plano 2. La frase y el silbato empiezan a los 2,5 segundos. Open in Create transfiere el tablero, el prompt y los ajustes.",
+        "Revisa el precio del video antes de generarlo."
+      ]
+    },
+    "chapterLabels": {
+      "en": [
+        "Make a storyboard and a timed video prompt with Milo",
+        "Turn a sentence into six shots",
+        "Move a cut and add a line",
+        "Check the prompt in Create",
+        "Review the video price in Create"
+      ],
+      "fr": [
+        "Créer un storyboard et un prompt vidéo minuté avec Milo",
+        "Passer d’une phrase à six plans",
+        "Déplacer une coupe et ajouter une réplique",
+        "Vérifier le prompt dans Create",
+        "Vérifier le prix de la vidéo dans Create"
+      ],
+      "es": [
+        "Crear un storyboard y definir los tiempos del video con Milo",
+        "Pasa de una frase a seis planos",
+        "Mueve un corte y agrega una frase",
+        "Revisa el prompt en Create",
+        "Revisar el precio del video en Create"
+      ]
+    },
+    "sourceSha256": "489c7455249699d10943f74b68d05853974584541022053ab3622e428bda80c3"
+  },
+  "34": {
+    "width": 1920,
+    "height": 1080,
+    "duration": 73.0,
+    "chapters": [
+      0.0,
+      4.0,
+      34.541666666666664,
+      46.666666666666664,
+      54.666666666666664
+    ],
+    "transcripts": {
+      "en": [
+        "Which photos will Milo get?",
+        "In Studio, click the plus below your message. Check the portrait, the plane, the snow and the beach. Click Add to conversation. Look above the text box. Each name is an attachment. Click a name to find the photo. Click the X on image four. The beach is still here. To attach it again, click the photo, then the check mark below it.",
+        "Tell Milo what to keep. Keep his face. Follow the bag from the plane to the snow, then the beach. Click the arrow. Four references went with that message.",
+        "Ask for a quote and check which photos are in it. The number can change with the model and the settings.",
+        "Here’s an earlier take with these four photos and a separate voice sample. Watch the bag land on the sand. Then I gave the camera one job. Stay with the bag! [He yells] [Thud] Keep talking through the action! [He exhales]"
+      ],
+      "fr": [
+        "Quelles photos recevra Milo ?",
+        "Dans Studio, cliquez sur le + sous le message. Cochez le portrait, l’avion, la neige et la plage. Cliquez sur Add to conversation. Au-dessus du message, chaque nom désigne une pièce jointe. Un clic sur le nom repère la photo. Cliquez sur la croix d’Image 4. La plage reste ici. Pour la joindre à nouveau, cliquez sur la photo, puis sur la coche.",
+        "Précisez quoi garder. Garde son visage. Suis le sac de l’avion à la neige, puis à la plage. Cliquez sur la flèche. Le message inclut quatre références.",
+        "Demandez un devis et vérifiez les photos retenues. Le nombre dépend du modèle et des réglages.",
+        "Une prise précédente avec ces quatre photos et un extrait de voix. Le sac va atterrir sur le sable. Une seule consigne à la caméra. Suis le sac ! [Il crie] [Bruit sourd] Parle pendant l’action ! [Il souffle]"
+      ],
+      "es": [
+        "¿Qué fotos recibirá Milo?",
+        "En Studio, haz clic en el + debajo del mensaje. Marca el retrato, el avión, la nieve y la playa. Selecciona Add to conversation. Encima del mensaje, cada nombre es un archivo adjunto. Haz clic en un nombre para ver la foto. Haz clic en la X de Image 4. La playa sigue aquí. Para volver a adjuntarla, haz clic en la foto y luego la marca de abajo.",
+        "Dile a Milo qué conservar. Conserva su cara. Sigue la bolsa del avión a la nieve y luego a la playa. Haz clic en la flecha. El mensaje lleva cuatro referencias.",
+        "Pide un presupuesto y revisa qué fotos incluye. La cantidad depende del modelo y los ajustes.",
+        "Una toma anterior con estas cuatro fotos y una muestra de voz aparte. Mira cómo cae la bolsa en la arena. Una sola orden para la cámara. ¡Sigue la bolsa! [Grita] [Golpe] ¡Habla durante la acción! [Resopla]"
+      ]
+    },
+    "chapterLabels": {
+      "en": [
+        "Attach photos to a message for Milo in Studio",
+        "Choose the photos",
+        "Explain what each photo is for",
+        "Check the quote for the shot",
+        "Follow the bag in an earlier take"
+      ],
+      "fr": [
+        "Joindre des photos à Milo dans Studio",
+        "Choisir les photos",
+        "Indiquer le rôle des photos",
+        "Contrôler le devis du plan",
+        "Suivre le sac sur une prise antérieure"
+      ],
+      "es": [
+        "Adjuntar fotos a un mensaje para Milo en Studio",
+        "Elegir las fotos",
+        "Explicar para qué sirve cada foto",
+        "Revisar el presupuesto del plano",
+        "Seguir la bolsa en una toma anterior"
+      ]
+    },
+    "sourceSha256": "548d5625f88dfcc488830662792822b6f5b000d31817a70c0e9dfe5a8d16f664"
+  },
+  "35": {
+    "width": 1920,
+    "height": 1080,
+    "duration": 61.0,
+    "chapters": [
+      0.0,
+      4.0,
+      21.041666666666668,
+      30.333333333333332,
+      42.125,
+      50.041666666666664
+    ],
+    "transcripts": {
+      "en": [
+        "How do you trim just one shot in Studio?",
+        "Open your project in Milo Standard or Max. Click Tools below the message, then Show edit. This ad runs nine seconds. The can turns for three seconds before the skater appears. [Birds chirp] [She takes a sip]",
+        "Pause and click the first thumbnail below the player. Check the shot number above your message. Here, shot one is the can.",
+        "Click Shorten by 1 s. That fills in a request to trim the end. To trim the start instead, say so here. Read the message, then click the arrow.",
+        "Play from just before the cut and listen. [Birds chirp] [She takes a sip]",
+        "Now the skater comes in at two seconds. The other shots are still three seconds each. That brings us down to eight seconds."
+      ],
+      "fr": [
+        "Comment raccourcir un seul plan dans Studio ?",
+        "Ouvrez votre projet avec Milo Standard ou Max. Sous le message, cliquez sur Tools, puis Show edit. La pub dure neuf secondes. La canette tourne. À 3 s, la skateuse apparaît. [Chants d’oiseaux] [Elle boit]",
+        "En pause, cliquez sur la première vignette sous le lecteur. Vérifiez le numéro du plan au-dessus du message. Le premier plan montre la canette.",
+        "Cliquez sur Shorten by 1 s. La demande de couper la fin est préremplie. Pour couper au début, précisez-le ici. Relisez le message et cliquez sur la flèche.",
+        "Lancez la lecture juste avant la coupe et écoutez. [Chants d’oiseaux] [Elle boit]",
+        "La skateuse apparaît à deux secondes. Les autres plans durent toujours trois secondes chacun. La pub dure huit secondes."
+      ],
+      "es": [
+        "¿Cómo se acorta un solo plano en Studio?",
+        "Abre tu proyecto con Milo Standard o Max. Debajo del mensaje, selecciona Tools y luego Show edit. El anuncio dura nueve segundos. La lata gira tres segundos y aparece la skater. [Cantan pájaros] [Da un sorbo]",
+        "En pausa, haz clic en la primera miniatura bajo el video. Verifica el número de plano encima del mensaje. El primer plano muestra la lata.",
+        "Selecciona Shorten by 1 s. Aparece una petición para recortar el final. Para recortar el inicio, indícalo aquí. Lee el mensaje y haz clic en la flecha.",
+        "Reproduce desde justo antes del corte y escucha. [Cantan pájaros] [Da un sorbo]",
+        "La skater entra a los dos segundos. Los otros planos siguen durando tres segundos cada uno. El anuncio dura ocho segundos."
+      ]
+    },
+    "chapterLabels": {
+      "en": [
+        "Trim a shot with Milo",
+        "Open the edit",
+        "Select the shot",
+        "Request the trim",
+        "Check the cut",
+        "Check all three shot lengths"
+      ],
+      "fr": [
+        "Raccourcir un plan avec Milo",
+        "Ouvrir le montage",
+        "Sélectionner le plan",
+        "Demander la coupe",
+        "Vérifier le raccord",
+        "Vérifier la durée des trois plans"
+      ],
+      "es": [
+        "Acortar un plano con Milo",
+        "Abrir el montaje",
+        "Seleccionar el plano",
+        "Pedir el corte",
+        "Revisar el corte",
+        "Comprobar la duración de los tres planos"
+      ]
+    },
+    "sourceSha256": "a5ad85cefdc13a32b6c367230e0b50c7e92c837c3002c8c5932e7941f0ad0151"
+  },
+  "36": {
+    "width": 1920,
+    "height": 1080,
+    "duration": 48.0,
+    "chapters": [
+      0.0,
+      4.0,
+      14.625,
+      30.291666666666668,
+      40.416666666666664
+    ],
+    "transcripts": {
+      "en": [
+        "Is ChatGPT using the right MaxVideoAI account?",
+        "In ChatGPT, open Plugins and search for MaxVideoAI. Open the listing. If you see Install plugin or a plus sign, select it. If you see Connect, click it.",
+        "ChatGPT may ask you to connect the first time you use the plugin. Sign in to the MaxVideoAI account that holds your media. Review the permissions before you approve access. If you’re eligible and agree, check the box and click Approve connection.",
+        "Back in ChatGPT, open Settings, then Plugins. Choose MaxVideoAI and check the connected account. You can do this without generating anything.",
+        "On the plugin page, Try in chat opens a conversation. You can also type the at sign and select MaxVideoAI."
+      ],
+      "fr": [
+        "ChatGPT utilise-t-il le bon compte MaxVideoAI ?",
+        "Dans ChatGPT, ouvrez Plugins et recherchez MaxVideoAI. Ouvrez sa fiche. Cliquez sur Install plugin ou sur + selon le cas. Cliquez sur Connect s’il apparaît.",
+        "ChatGPT peut demander la connexion au premier usage du plugin. Connectez le compte MaxVideoAI qui contient vos médias. Lisez les accès demandés avant d’accepter. Majeur et d’accord ? Cochez la case puis cliquez sur Approve connection.",
+        "Dans ChatGPT, ouvrez Settings, puis Plugins. Choisissez MaxVideoAI et vérifiez le compte lié. Rien ne sera généré.",
+        "Sur la fiche, Try in chat ouvre une conversation. Ou tapez @ et sélectionnez MaxVideoAI."
+      ],
+      "es": [
+        "¿Usa ChatGPT la cuenta correcta de MaxVideoAI?",
+        "En ChatGPT, abre Plugins y busca MaxVideoAI. Abre su ficha. Selecciona Install plugin o el signo + si aparece. Si ves Connect, presiónalo.",
+        "ChatGPT puede pedirte la conexión al estrenar el plugin. Entra en la cuenta de MaxVideoAI que guarda tus archivos. Lee los permisos antes de aceptar. Si eres mayor y aceptas, marca la casilla y selecciona Approve connection.",
+        "Vuelve a ChatGPT y abre Settings y luego Plugins. Elige MaxVideoAI y verifica la cuenta vinculada. No necesitas generar nada.",
+        "En la ficha, Try in chat abre una conversación. También puedes escribir @ y elegir MaxVideoAI."
+      ]
+    },
+    "chapterLabels": {
+      "en": [
+        "Connect MaxVideoAI to ChatGPT",
+        "Open the plugin listing",
+        "Authorize the right account",
+        "Check the connection",
+        "Open a chat with the plugin"
+      ],
+      "fr": [
+        "Connecter MaxVideoAI à ChatGPT",
+        "Ouvrir la fiche du plugin",
+        "Autoriser le bon compte",
+        "Vérifier la connexion",
+        "Ouvrir une conversation avec le plugin"
+      ],
+      "es": [
+        "Conectar MaxVideoAI a ChatGPT",
+        "Abrir la ficha del plugin",
+        "Autorizar la cuenta correcta",
+        "Comprobar la conexión",
+        "Abrir un chat con el plugin"
+      ]
+    },
+    "sourceSha256": "4ef9c316b8532514f8f482a2c92f05565d0f39bb1fcbed378608cc2f2f124a96"
+  },
+  "37": {
+    "width": 1920,
+    "height": 1080,
+    "duration": 62.0,
+    "chapters": [
+      0.0,
+      5.541666666666667,
+      20.916666666666668,
+      28.333333333333332,
+      39.791666666666664,
+      46.5
+    ],
+    "transcripts": {
+      "en": [
+        "How do you animate a product photo in ChatGPT?",
+        "Select MaxVideoAI in your chat. Click the plus sign and choose Add photos & files. Attach the photo you want to start with. If you’re asked to import it, check the file before you agree. Importing the photo doesn't start the video.",
+        "Ask for one shot that starts on this exact photo. Describe the movement and say how long it should last.",
+        "Ask for a quote before anything is generated. Check the starting image, the model and the settings. Review the price and currency before approving that one shot.",
+        "Here's a separate example from our archive. We animated this watch with the same plugin in OpenAI Codex.",
+        "Compare the first frame with the original photo. Watch the reflection cross the dial as the camera moves. Pause to check the blue strap and the position of the hands."
+      ],
+      "fr": [
+        "Comment animer une photo de produit dans ChatGPT ?",
+        "Sélectionnez MaxVideoAI dans le chat. Cliquez sur +, puis sur Add photos & files. Joignez la photo de départ. Si un import est demandé, vérifiez le fichier avant d’accepter. L’import ne lance aucune vidéo.",
+        "Demandez un seul plan qui commence sur cette photo. Décrivez le mouvement et précisez sa durée.",
+        "Demandez le devis avant de lancer la vidéo. Vérifiez la première image, le modèle et les réglages. Vérifiez prix et devise avant de confirmer cette prise.",
+        "Voici un autre exemple tiré de nos archives. On a animé cette montre avec le même plugin dans OpenAI Codex.",
+        "Comparez la première image à la photo. Le reflet traverse le cadran à mesure que la caméra bouge. En pause, vérifiez le bracelet bleu et la position des aiguilles."
+      ],
+      "es": [
+        "¿Cómo se anima una foto de producto en ChatGPT?",
+        "Elige MaxVideoAI en el chat. Selecciona + y luego Add photos & files. Adjunta la foto de partida. Si se pide importar la foto, verifica el archivo antes de aceptar. Importar la foto no inicia el video.",
+        "Pide un solo plano que empiece con esa foto exacta. Describe el movimiento y cuánto debe durar.",
+        "Pide un presupuesto antes de generar. Verifica la imagen inicial, el modelo y los ajustes. Verifica el precio y la moneda antes de aprobar esa toma.",
+        "Veamos otro ejemplo de nuestro archivo. Animamos el reloj con el mismo plugin en OpenAI Codex.",
+        "Compara el primer fotograma con la foto. El reflejo cruza la esfera según se mueve la cámara. En pausa, verifica la correa azul y la posición de las agujas."
+      ]
+    },
+    "chapterLabels": {
+      "en": [
+        "Create a product video in ChatGPT",
+        "Attach the photo",
+        "Describe the movement",
+        "Review the quote",
+        "Compare the first frame",
+        "Check the dial and strap"
+      ],
+      "fr": [
+        "Créer une vidéo de produit dans ChatGPT",
+        "Joindre la photo",
+        "Préciser le mouvement",
+        "Contrôler le devis",
+        "Comparer la première image",
+        "Vérifier le cadran et le bracelet"
+      ],
+      "es": [
+        "Crear un video de producto en ChatGPT",
+        "Adjuntar la foto",
+        "Describir el movimiento",
+        "Revisar el presupuesto",
+        "Comparar el primer fotograma",
+        "Revisar la esfera y la correa"
+      ]
+    },
+    "sourceSha256": "ecac6b8ec6039da05f31366b06f48a95684faac4dd13ab0cbc769b3504cea207"
+  },
+  "38": {
+    "width": 1920,
+    "height": 1080,
+    "duration": 61.0,
+    "chapters": [
+      0.0,
+      5.208333333333333,
+      24.25,
+      36.041666666666664,
+      45.791666666666664,
+      52.791666666666664
+    ],
+    "transcripts": {
+      "en": [
+        "How do you connect MaxVideoAI to Claude?",
+        "On the Claude setup page, click Copy server address. Back at the top, click Open Claude connectors. In Claude, choose Add, then Add custom connector. If you see Custom, choose Web. On a team, you may need an owner to add it first.",
+        "Paste the full server address and click Continue. Check the name and choose OAuth. If Claude asks for a client, select Automatic registration. Click Add.",
+        "If you see Connect, click it. Sign in to the MaxVideoAI account that holds your media. Review the permissions before you approve access.",
+        "Back in your chat, click the plus, then Connectors. Turn on MaxVideoAI for this conversation.",
+        "Try asking Claude to list two video models using MaxVideoAI. Check that Claude used the connector. No video needed."
+      ],
+      "fr": [
+        "Comment connecter MaxVideoAI à Claude ?",
+        "Sur la page de Claude, cliquez sur Copy server address. En haut, cliquez sur Open Claude connectors. Dans Claude, ouvrez Add, puis Add custom connector. Si vous voyez Custom, choisissez Web. En équipe, le propriétaire doit parfois l’ajouter d’abord.",
+        "Collez l’adresse complète et cliquez sur Continue. Vérifiez le nom et choisissez OAuth. Si Claude demande un client, choisissez Automatic registration. Cliquez sur Add.",
+        "Si Connect apparaît, cliquez dessus. Connectez le compte MaxVideoAI qui contient vos médias. Lisez les accès demandés avant d’accepter.",
+        "Dans le chat, cliquez sur +, puis Connecteurs. Activez MaxVideoAI pour cette conversation.",
+        "Demandez à Claude de lister deux modèles vidéo avec MaxVideoAI. Vérifiez l’appel au connecteur. Aucune vidéo à créer."
+      ],
+      "es": [
+        "¿Cómo se conecta MaxVideoAI a Claude?",
+        "En la guía de Claude, selecciona Copy server address. Arriba, selecciona Open Claude connectors. En Claude, selecciona Add y después Add custom connector. Si aparece Custom, elige Web. En equipo, quizá deba añadirlo antes el propietario.",
+        "Pega la dirección completa y selecciona Continue. Verifica el nombre y elige OAuth. Si Claude pide un cliente, elige Automatic registration. Selecciona Add.",
+        "Si ves Connect, presiónalo. Entra en la cuenta de MaxVideoAI que guarda tus archivos. Lee los permisos antes de aceptar.",
+        "En el chat, selecciona + y luego Conectores. Activa MaxVideoAI en esta conversación.",
+        "Pide a Claude que enumere dos modelos de video con MaxVideoAI. Verifica que usó el conector. No hace falta crear un video."
+      ]
+    },
+    "chapterLabels": {
+      "en": [
+        "Connect MaxVideoAI to Claude",
+        "Open Connectors",
+        "Enter the server address",
+        "Authorize the account",
+        "Enable and test the connector in a chat",
+        "Test the connector without making a video"
+      ],
+      "fr": [
+        "Connecter MaxVideoAI à Claude",
+        "Ouvrir les connecteurs",
+        "Renseigner le serveur",
+        "Autoriser le compte",
+        "Activer et tester dans la discussion",
+        "Tester le connecteur sans créer de vidéo"
+      ],
+      "es": [
+        "Conectar MaxVideoAI a Claude",
+        "Abrir los conectores",
+        "Introducir los datos del servidor",
+        "Autorizar la cuenta",
+        "Activar y probar el conector en el chat",
+        "Probar el conector sin crear un video"
+      ]
+    },
+    "sourceSha256": "f9bf718274ddc7c24c39b673999d36f45ed4bb428bfabea4e5b4f1397d1861df"
+  },
+  "39": {
+    "width": 1920,
+    "height": 1080,
+    "duration": 53.0,
+    "chapters": [
+      0.0,
+      5.25,
+      15.833333333333334,
+      29.583333333333332,
+      45.625,
+      49.25
+    ],
+    "transcripts": {
+      "en": [
+        "How do you price one video shot in Codex?",
+        "Open the project folder that holds your shot list. Ask Codex to read that file by name. Here, shot three starts four seconds in.",
+        "We want the shadow to appear more slowly. With the plugin installed, name MaxVideoAI in your message. Connect your account if prompted. For this example, start from text alone.",
+        "Ask what one take would cost with two different models. Try 5 seconds, 16:9, with the sound off. Use the same resolution for both. If they differ, ask for settings both models support.",
+        "Choose one model and ask for an exact quote.",
+        "Review the price and currency before approving that one shot."
+      ],
+      "fr": [
+        "Combien coûte un plan vidéo dans Codex ?",
+        "Ouvrez le dossier qui contient le découpage. Indiquez à Codex le nom du fichier à lire. Ici, le plan 3 commence à 4 secondes.",
+        "L’ombre doit apparaître plus lentement. Une fois le plugin installé, citez MaxVideoAI dans votre message. Connectez-vous si nécessaire. Ici, partez du texte seul.",
+        "Demandez le coût d’une prise avec deux modèles différents. Essayez 5 secondes en 16:9, sans son. Gardez la même résolution. En cas d’écart, demandez des réglages communs.",
+        "Choisissez un modèle et demandez le devis exact.",
+        "Vérifiez le prix et la devise avant d’autoriser cette prise."
+      ],
+      "es": [
+        "¿Cuánto cuesta un plano de video en Codex?",
+        "Abre la carpeta que contiene la lista de planos. Dile a Codex qué archivo tiene que leer. El plano 3 empieza a los 4 segundos.",
+        "La sombra debe aparecer más despacio. Con el plugin instalado, menciona a MaxVideoAI en tu mensaje. Conéctate si te lo pide. Aquí, usa solo texto.",
+        "Pregunta cuánto cuesta una toma con dos modelos distintos. Prueba 5 segundos en 16:9, sin sonido. Usa la misma resolución. Si difieren, pide ajustes compatibles con ambos.",
+        "Elige un modelo y pide el presupuesto exacto.",
+        "Verifica precio y moneda antes de aprobar esa toma."
+      ]
+    },
+    "chapterLabels": {
+      "en": [
+        "Estimate the cost of a video shot in Codex",
+        "Point to the right file",
+        "Describe the change",
+        "Compare estimates",
+        "Get the quote",
+        "Check the price and currency"
+      ],
+      "fr": [
+        "Estimer le prix d’un plan vidéo dans Codex",
+        "Indiquer le bon fichier",
+        "Préciser le changement",
+        "Comparer les estimations",
+        "Obtenir le devis",
+        "Vérifier le prix et la devise"
+      ],
+      "es": [
+        "Estimar el precio de un plano de video en Codex",
+        "Indicar el archivo",
+        "Describir el cambio",
+        "Comparar las estimaciones",
+        "Obtener el presupuesto",
+        "Revisar el precio y la moneda"
+      ]
+    },
+    "sourceSha256": "4f0ee56ff54385716c707554ba25059d99152e669551235e1f1025b7fe378547"
+  },
+  "40": {
+    "width": 1920,
+    "height": 1080,
+    "duration": 46.0,
+    "chapters": [
+      0.0,
+      4.166666666666667,
+      14.083333333333334,
+      21.875,
+      36.25
+    ],
+    "transcripts": {
+      "en": [
+        "Lost the chat while your video was rendering?",
+        "Check the existing job before you start another one. After you approve the quote, look for a job ID in the reply. A quote alone doesn’t start a video.",
+        "Ask your assistant to check that job. If you don’t have the ID, ask for your recent videos, including any still in progress.",
+        "You can also check in MaxVideoAI. Open Activity. Under All sources, select Video. Leave All statuses selected. Match the description and date. If it’s still in progress, give it time.",
+        "When you see Completed, click the thumbnail. Play the clip. Okay, last test. Then click Download original below the player."
+      ],
+      "fr": [
+        "Le chat s’est fermé pendant la création ?",
+        "Retrouvez la tâche avant d’en lancer une autre. Après votre accord, cherchez le numéro de tâche dans la réponse. Un devis seul ne lance rien.",
+        "Demandez l’état de cette tâche. Sans ce numéro, demandez vos vidéos récentes, y compris celles en cours.",
+        "Ou vérifiez dans MaxVideoAI. Ouvrez Activity. Dans All sources, choisissez Video. Gardez All statuses. Lisez la description et la date. Si la création continue, patientez.",
+        "À Completed, cliquez sur la miniature. Lisez la vidéo. Bon, dernier test. Cliquez sur Download original sous la vidéo."
+      ],
+      "es": [
+        "¿Se cerró el chat mientras se creaba el video?",
+        "Busca la tarea antes de iniciar otra. Tras aceptar, busca el ID de la tarea en la respuesta. El presupuesto no inicia el video.",
+        "Pregunta por el estado de la tarea. Si no tienes el ID, pide tus videos recientes, incluidos los que siguen en curso.",
+        "También puedes verlo en MaxVideoAI. Abre Activity. En All sources, elige Video. Deja All statuses. Mira la descripción y la fecha. Si sigue en curso, espera.",
+        "Con Completed, haz clic en la miniatura. Reprodúcelo. Bien, última prueba. Selecciona Download original bajo el video."
+      ]
+    },
+    "chapterLabels": {
+      "en": [
+        "Find a video after a chat is interrupted",
+        "Find the job ID",
+        "Check the video’s status",
+        "Open the result in MaxVideoAI",
+        "Play the completed video"
+      ],
+      "fr": [
+        "Retrouver une vidéo après une coupure",
+        "Retrouver le numéro de tâche",
+        "Demander où en est la vidéo",
+        "Ouvrir le résultat dans MaxVideoAI",
+        "Lire la vidéo terminée"
+      ],
+      "es": [
+        "Recuperar un video si se interrumpe el chat",
+        "Buscar el número de la tarea",
+        "Consultar el estado del video",
+        "Abrir el resultado en MaxVideoAI",
+        "Reproducir el video terminado"
+      ]
+    },
+    "sourceSha256": "aa5489283f5db5c790e80e82a15efec6bce1dd52219f8cf305c88eb856510e51"
+  },
+  "41": {
+    "width": 1920,
+    "height": 1080,
+    "duration": 47.0,
+    "chapters": [
+      0.0,
+      4.125,
+      11.083333333333334,
+      22.208333333333332,
+      38.958333333333336,
+      43.125
+    ],
+    "transcripts": {
+      "en": [
+        "Here’s how to top up your wallet.",
+        "Sign in, then click your balance at the top of the app. Check your current balance before adding funds.",
+        "Under Choose wallet credits, pick an amount in US dollars. For a different amount, click Other. Enter the amount you want to add, then click Set amount.",
+        "Under Review payment, choose a currency from the dropdown. Compare the amount before tax with the credits you’ll receive. If the amount isn’t shown yet, check it on the next screen. Click Continue to Stripe. Check the total, including any tax, before you confirm.",
+        "Back in MaxVideoAI, look for the amount added to your wallet.",
+        "If it’s missing, check the existing payment before you try again."
+      ],
+      "fr": [
+        "Comment recharger votre portefeuille ?",
+        "Connectez-vous et cliquez sur le solde en haut de l’écran. Vérifiez d’abord votre solde.",
+        "Dans Choose wallet credits, choisissez un montant en dollars. Pour un autre montant, cliquez sur Other. Saisissez le montant, puis cliquez sur Set amount.",
+        "Dans Review payment, choisissez une devise dans la liste. Comparez le montant hors taxes aux crédits reçus. Si le montant manque, vérifiez-le à l’étape suivante. Cliquez sur Continue to Stripe. Avant de confirmer, vérifiez le total, taxes comprises.",
+        "De retour dans MaxVideoAI, vérifiez la somme ajoutée.",
+        "Si elle manque, vérifiez le paiement avant de réessayer."
+      ],
+      "es": [
+        "Cómo recargar tu billetera.",
+        "Inicia sesión y haz clic en el saldo en la parte superior. Verifica primero tu saldo.",
+        "En Choose wallet credits, elige un monto en dólares. Para otro monto, selecciona Other. Escribe el monto y selecciona Set amount.",
+        "En Review payment, elige una moneda del menú. Compara el monto sin impuestos con los créditos. Si falta el monto, míralo en el siguiente paso. Selecciona Continue to Stripe. Antes de confirmar, revisa el total con los impuestos.",
+        "De vuelta en MaxVideoAI, verifica el monto agregado.",
+        "Si falta, revisa el pago antes de volver a intentarlo."
+      ]
+    },
+    "chapterLabels": {
+      "en": [
+        "Top up your wallet",
+        "Check your balance",
+        "Choose your credits",
+        "Review the payment",
+        "Check the top-up",
+        "Check a missing top-up"
+      ],
+      "fr": [
+        "Recharger le portefeuille",
+        "Vérifier le solde",
+        "Choisir les crédits",
+        "Contrôler le paiement",
+        "Vérifier la recharge",
+        "Vérifier une recharge manquante"
+      ],
+      "es": [
+        "Recargar la billetera",
+        "Comprobar el saldo",
+        "Elegir los créditos",
+        "Revisar el pago",
+        "Comprobar la recarga",
+        "Comprobar una recarga que no aparece"
+      ]
+    },
+    "sourceSha256": "d732fd73f6e51b2d5ed13df2f4bfbb891db0a74ef8c70e685e75ce7961e16b8a"
+  },
+  "42": {
+    "width": 1920,
+    "height": 1080,
+    "duration": 41.0,
+    "chapters": [
+      0.0,
+      4.125,
+      23.666666666666668,
+      30.708333333333332,
+      33.875
+    ],
+    "transcripts": {
+      "en": [
+        "Need to check a charge or a refund?",
+        "Sign in, then click your balance at the top of the app. To see the latest amount, use Refresh balance. Open Receipts and invoices. Select Wallet activity. Click Show to expand the list. Use Load more to find earlier entries.",
+        "Find the charge by date and amount. If you see a job ID, look for a refund with the same ID.",
+        "Open the refund and check Wallet movement.",
+        "A positive amount here means the credit went back to your wallet. This is separate from a refund to your payment method."
+      ],
+      "fr": [
+        "Un débit ou un remboursement à vérifier ?",
+        "Connectez-vous et cliquez sur le solde en haut de l’écran. Pour actualiser le solde, cliquez sur Refresh balance. Ouvrez Receipts & invoices. Choisissez Wallet activity. Cliquez sur Show pour ouvrir la liste. Load more affiche les lignes plus anciennes.",
+        "Repérez le débit par date et montant. Si un ID Job apparaît, cherchez un remboursement avec le même ID.",
+        "Ouvrez le remboursement et lisez Wallet movement.",
+        "Un montant positif indique un retour sur votre portefeuille. Vérifiez séparément le moyen de paiement."
+      ],
+      "es": [
+        "¿Quieres comprobar un cargo o un reembolso?",
+        "Inicia sesión y haz clic en el saldo en la parte superior. Actualiza tu saldo con Refresh balance. Abre Receipts & invoices. Selecciona Wallet activity. Selecciona Show para desplegar la lista. Selecciona Load more para ver más movimientos.",
+        "Busca el cargo por fecha y monto. Si hay un ID de tarea, busca un reembolso con ese ID.",
+        "Abre el reembolso y revisa Wallet movement.",
+        "Una cifra positiva indica un abono en tu billetera. Revisa tu método de pago por separado."
+      ]
+    },
+    "chapterLabels": {
+      "en": [
+        "Check your wallet balance and charges",
+        "Open the transaction history",
+        "Find the generation",
+        "Check for a credit",
+        "Read the wallet movement"
+      ],
+      "fr": [
+        "Vérifier le solde et les débits",
+        "Ouvrir les mouvements",
+        "Retrouver la génération",
+        "Vérifier le recrédit",
+        "Lire le mouvement du portefeuille"
+      ],
+      "es": [
+        "Comprobar el saldo y los cargos",
+        "Abrir los movimientos",
+        "Localizar la generación",
+        "Comprobar la devolución",
+        "Leer el movimiento de la billetera"
+      ]
+    },
+    "sourceSha256": "ff8d7b663079a35aa823b614d33c60b77471424e91b57357b7270711f418a94f"
+  },
+  "43": {
+    "width": 1920,
+    "height": 1080,
+    "duration": 52.0,
+    "chapters": [
+      0.0,
+      10.583333333333334,
+      17.666666666666668,
+      33.083333333333336,
+      48.666666666666664
+    ],
+    "transcripts": {
+      "en": [
+        "What do Milo credits pay for? They cover assistance in Standard and Max. Your wallet pays for video, image and audio generation.",
+        "Sign in and open Milo credits from the guide. Create and Studio share this balance.",
+        "Under Included this month, check how many credits you have left. The reset date is below the bar. Click View Milo modes, then select Lite. Replies in Lite don’t use any Milo credits. Click Continue with Lite to switch.",
+        "To review a pack instead, select Standard or Max. Choose a pack under Add credits, then click Review. Compare the price with the number of credits the pack adds. Confirming the purchase charges your wallet and activates the mode shown.",
+        "Click Back to assistance to leave without buying."
+      ],
+      "fr": [
+        "À quoi servent les crédits Milo ? À l’aide en modes Standard et Max. Le portefeuille paie les vidéos, les images et les sons.",
+        "Connectez-vous et ouvrez Milo credits depuis le guide. Create et Studio partagent ce solde.",
+        "Dans Included this month, vérifiez les crédits restants. La date de remise à zéro est dessous. Cliquez sur View Milo modes, puis sur Lite. Les réponses en Lite n’utilisent aucun crédit Milo. Pour changer, cliquez sur Continue with Lite.",
+        "Pour examiner un pack, choisissez Standard ou Max. Dans Add credits, choisissez un pack puis cliquez sur Review. Comparez le prix aux crédits ajoutés par le pack. Confirmer l’achat débite le portefeuille et active le mode indiqué.",
+        "Pour sortir sans achat, cliquez sur Back to assistance."
+      ],
+      "es": [
+        "¿Para qué sirven los créditos de Milo? Para usar la asistencia en Standard y Max. Los videos, las imágenes y el audio se pagan con el saldo de tu billetera.",
+        "Inicia sesión y abre Milo credits desde la guía. Create y Studio comparten el saldo.",
+        "En Included this month, consulta los créditos que te quedan. La fecha de reinicio está debajo. Selecciona View Milo modes y luego Lite. Las respuestas de Lite no usan créditos de Milo. Actívalo con Continue with Lite.",
+        "Para ver los paquetes, selecciona Standard o Max. En Add credits, elige un paquete y selecciona Review. Compara el precio y los créditos que incluye. Cuando confirmes, se descontará el monto de tu billetera y se activará el modo indicado.",
+        "Selecciona Back to assistance para salir sin comprar."
+      ]
+    },
+    "chapterLabels": {
+      "en": [
+        "Understand Milo credits and wallet credits",
+        "Open Milo credits",
+        "Check your assistance balance",
+        "Check the cost of a pack",
+        "Go back without buying a pack"
+      ],
+      "fr": [
+        "Distinguer crédits Milo et portefeuille",
+        "Ouvrir les crédits Milo",
+        "Lire le solde d’assistance",
+        "Vérifier le coût d’un pack",
+        "Revenir sans acheter de pack"
+      ],
+      "es": [
+        "Distinguir entre los créditos de Milo y la billetera",
+        "Abrir el panel de créditos de Milo",
+        "Consultar el saldo de asistencia",
+        "Revisar el precio de un paquete",
+        "Volver sin comprar un paquete"
+      ]
+    },
+    "sourceSha256": "49d08c856e64e40c2525e78ad00f193ff0caee0d93f89c739718777c613af5d6"
+  },
+  "44": {
+    "width": 1920,
+    "height": 1080,
+    "duration": 43.0,
+    "chapters": [
+      0.0,
+      4.125,
+      19.75,
+      29.083333333333332,
+      35.75
+    ],
+    "transcripts": {
+      "en": [
+        "Here’s where to find the receipt for your top-up.",
+        "Sign in, then click your balance at the top of the app. Open Receipts and invoices. Choose Documents. Find the top-up by date and amount. Use Load more to find earlier entries.",
+        "Click the row to open the details. To see the credit added, check Wallet movement. If you see Amount paid, it includes tax.",
+        "Under Document, click View receipt or View invoice. The link opens in a new tab.",
+        "To save a copy, open the print menu and look for the PDF option. If the link is missing, use Contact support."
+      ],
+      "fr": [
+        "Où trouver le reçu de votre recharge ?",
+        "Connectez-vous et cliquez sur le solde en haut de l’écran. Ouvrez Receipts & invoices. Choisissez Documents. Repérez la recharge par date et montant. Load more affiche les lignes plus anciennes.",
+        "Cliquez sur la ligne pour voir le détail. Pour le crédit ajouté, lisez Wallet movement. Si Amount paid apparaît, les taxes sont incluses.",
+        "Dans Document, cliquez sur View receipt ou View invoice. Un nouvel onglet s’ouvre.",
+        "Pour garder une copie, cherchez PDF dans le menu d’impression. Sans lien, cliquez sur Contact support."
+      ],
+      "es": [
+        "¿Dónde está el recibo de tu recarga?",
+        "Inicia sesión y haz clic en el saldo en la parte superior. Abre Receipts & invoices. Elige Documents. Busca la recarga por fecha y monto. Selecciona Load more para ver más movimientos.",
+        "Haz clic en la línea para ver los detalles. Consulta el abono en Wallet movement. Si ves Amount paid, incluye impuestos.",
+        "En Document, selecciona View receipt o View invoice. Se abre otra pestaña.",
+        "Para guardar una copia, busca PDF en el menú de impresión. Si falta el enlace, selecciona Contact support."
+      ]
+    },
+    "chapterLabels": {
+      "en": [
+        "Find a receipt or invoice",
+        "Find the top-up",
+        "Check the payment",
+        "Open the document",
+        "How to keep a PDF copy"
+      ],
+      "fr": [
+        "Retrouver un reçu ou une facture",
+        "Retrouver la recharge",
+        "Vérifier le paiement",
+        "Ouvrir le justificatif",
+        "Comment garder une copie PDF"
+      ],
+      "es": [
+        "Encontrar un recibo o una factura",
+        "Localizar la recarga",
+        "Comprobar el pago",
+        "Abrir el comprobante",
+        "Cómo guardar una copia en PDF"
+      ]
+    },
+    "sourceSha256": "30fb560749d8c99defe68b6c15831f633413d8e92cf55690307bc2188d5ea190"
+  },
+  "45": {
+    "width": 1920,
+    "height": 1080,
+    "duration": 44.0,
+    "chapters": [
+      0.0,
+      4.125,
+      17.208333333333332,
+      27.333333333333332,
+      39.833333333333336
+    ],
+    "transcripts": {
+      "en": [
+        "Paid for a top-up, but the balance hasn’t changed?",
+        "Check the same payment before you try again. Make sure you’re signed in to the account you used to pay. If you see Verifying your payment, give it a moment. Payment returned alone doesn’t confirm that credits were added.",
+        "If Check again appears, click it to verify the same payment. Use New top-up only for a separate payment. To see the latest amount, use Refresh balance.",
+        "Open Receipts and invoices. Look for the payment under Documents. Then open Wallet activity and find the top-up. If it’s there, check for charges that came after it.",
+        "If it’s still missing, contact support before paying again."
+      ],
+      "fr": [
+        "Recharge payée, mais solde inchangé ?",
+        "Vérifiez ce paiement avant de réessayer. Vérifiez que vous utilisez le compte du paiement. Si vous voyez Verifying your payment, patientez. Payment returned seul ne confirme pas le crédit.",
+        "Cliquez sur Check again s’il apparaît pour vérifier ce paiement. New top-up rouvre le formulaire. Pour actualiser le solde, cliquez sur Refresh balance.",
+        "Ouvrez Receipts & invoices. Cherchez le paiement dans Documents. Cherchez la recharge dans Wallet activity. Si elle apparaît, examinez les débits suivants.",
+        "Si elle manque encore, contactez l’aide avant de repayer."
+      ],
+      "es": [
+        "¿Has pagado y el saldo sigue igual?",
+        "Revisa ese pago antes de repetirlo. Usa la cuenta con la que pagaste. Si ves Verifying your payment, espera. Payment returned no confirma por sí solo el abono.",
+        "Si ves Check again, haz clic para volver a comprobar el pago. New top-up vuelve a abrir el formulario. Actualiza tu saldo con Refresh balance.",
+        "Abre Receipts & invoices. Busca el pago en Documents. Busca la recarga en Wallet activity. Si aparece, revisa los cargos posteriores.",
+        "Si aún falta, contacta con soporte antes de volver a pagar."
+      ]
+    },
+    "chapterLabels": {
+      "en": [
+        "Check a pending wallet top-up",
+        "Read the message when you return",
+        "Check the same top-up",
+        "Find the transaction",
+        "Get help with a missing top-up"
+      ],
+      "fr": [
+        "Vérifier une recharge en attente",
+        "Lire le message de retour",
+        "Vérifier la même recharge",
+        "Retrouver l’opération",
+        "Demander de l’aide si la recharge manque"
+      ],
+      "es": [
+        "Comprobar una recarga pendiente",
+        "Leer el mensaje al volver",
+        "Comprobar la misma recarga",
+        "Localizar la operación",
+        "Pedir ayuda si la recarga no aparece"
+      ]
+    },
+    "sourceSha256": "1a5bdd2541df1e66c35e72a0d470ee58ce3ded86c3f44a665eae0cd788e0cb43"
+  },
+  "46": {
+    "width": 1920,
+    "height": 1080,
+    "duration": 48.0,
+    "chapters": [
+      0.0,
+      4.166666666666667,
+      13.75,
+      24.083333333333332,
+      33.25,
+      43.375
+    ],
+    "transcripts": {
+      "en": [
+        "We're writing an ad for a photo editor.",
+        "First, check that the product page opens without signing in. Copy the link. Open Studio and click the message box.",
+        "Paste that one link and tell Milo who the ad is for. Write a ten second ad for shop owners. Use one benefit from the page. Send it with the arrow.",
+        "Check the script against the original page. Here, the editor lets you change the lighting on a product photo. The photos stay on the page.",
+        "To use this shoe, click the plus sign in the next message. Select your photo and click Add to conversation.",
+        "Ask for a quote for shot one. Check the image and price before you confirm."
+      ],
+      "fr": [
+        "Écrivons une publicité pour un éditeur photo.",
+        "Ouvrez d’abord la fiche produit sans vous connecter. Copiez le lien. Ouvrez Studio et cliquez dans le champ du message.",
+        "Collez un seul lien et précisez le public à Milo. Écris une pub de 10 s pour des commerçants. Cite un atout de la fiche. Envoyez avec la flèche.",
+        "Comparez le scénario à la fiche. Ici, l’éditeur change l’éclairage d’une photo de produit. Les photos restent sur la page.",
+        "Pour utiliser cette chaussure, cliquez sur + dans le message suivant. Sélectionnez la photo et cliquez sur Add to conversation.",
+        "Demandez un devis pour le premier plan. Vérifiez l’image et le prix avant de confirmer."
+      ],
+      "es": [
+        "Vamos a escribir un anuncio para un editor de fotos.",
+        "Verifica que la ficha abre sin iniciar sesión. Copia el enlace. Abre Studio y selecciona en el campo del mensaje.",
+        "Pega un solo enlace y dile a Milo a quién va dirigido el anuncio. Escribe un anuncio de 10 s para tiendas. Cita una ventaja de la ficha. Haz clic en la flecha para enviar.",
+        "Compara el guion con la ficha. Aquí puedes cambiar la iluminación de una foto de producto. Las fotos se quedan en la web.",
+        "Para usar esta zapatilla, selecciona + en el mensaje siguiente. Elige la foto y selecciona Add to conversation.",
+        "Pide un presupuesto para el primer plano. Revisa la imagen y el precio antes de confirmar."
+      ]
+    },
+    "chapterLabels": {
+      "en": [
+        "Plan a video ad from a product page",
+        "Check the page before sharing",
+        "Ask for a short script",
+        "Verify the claim",
+        "Attach your photo to the shot",
+        "Draft a quote request for shot one"
+      ],
+      "fr": [
+        "Préparer une publicité à partir d’une fiche produit",
+        "Vérifier la fiche à partager",
+        "Demander un scénario court",
+        "Vérifier la promesse",
+        "Joindre votre photo au plan",
+        "Préparer la demande de devis du premier plan"
+      ],
+      "es": [
+        "Preparar un anuncio a partir de una ficha de producto",
+        "Comprobar la ficha que vas a compartir",
+        "Pedir un guion breve",
+        "Comprobar lo que promete el anuncio",
+        "Adjuntar la foto al plano",
+        "Preparar la solicitud de presupuesto del primer plano"
+      ]
+    },
+    "sourceSha256": "c6b2b3e0a1d989e27991fbbe00731dc80a26e613f4068431995175fd9d830996"
+  },
+  "47": {
+    "width": 1920,
+    "height": 1080,
+    "duration": 61.0,
+    "chapters": [
+      0.0,
+      9.0,
+      19.958333333333332,
+      29.916666666666668,
+      39.291666666666664,
+      52.875
+    ],
+    "transcripts": {
+      "en": [
+        "Watch when the shot goes wide. Face on the front of the disc. Keep the frame wide. Leave the edges in.",
+        "In Studio, use Milo Standard or Max. Click the plus sign. Switch the library to Audio. Select your song and click Add to conversation.",
+        "Ask Milo to start the music under shot one and mute both clips. Once the shots are in place, open Tools and choose Show edit.",
+        "Zoom in. Play the song and pause on the first word of the chorus. Here, that word is Keep. The clock shows three seconds.",
+        "Selecting the second shot takes you to its start. Clear the selection so Milo can adjust both shots. Ask for the wide shot on Keep, just past three seconds. Leave the music in place.",
+        "Listen again. Face on the front of the disc. Keep the frame wide. Leave the edges in."
+      ],
+      "fr": [
+        "Guettez le passage au plan large. Visage sur la pochette. Garde le cadre large. Garde les bords.",
+        "Dans Studio, utilisez Milo Standard ou Max. Cliquez sur +. Ouvrez Audio dans la bibliothèque. Choisissez le titre, puis Add to conversation.",
+        "Demandez à Milo de lancer le morceau dès le début et de couper le son des plans. Une fois les plans en place, ouvrez Tools, puis Show edit.",
+        "Zoomez. Lancez la lecture et arrêtez-vous au premier mot du refrain. Ici, c’est « Keep ». Le compteur affiche trois secondes.",
+        "Cliquez sur le deuxième plan pour aller au début. Désélectionnez-le pour agir sur les deux plans avec Milo. Demandez le plan large sur « Keep », juste après trois secondes. Laissez la musique en place.",
+        "Réécoutez. Visage sur la pochette. Garde le cadre large. Garde les bords."
+      ],
+      "es": [
+        "Fíjate en cuándo entra el plano general. Cara en la portada. Deja el plano abierto. No cortes los bordes.",
+        "En Studio, usa Milo Standard o Max. Selecciona +. Ve a Audio en la biblioteca. Elige la canción y selecciona Add to conversation.",
+        "Pide a Milo que inicie la canción al principio y silencie los dos videos. Con los planos en su sitio, abre Tools y elige Show edit.",
+        "Acerca la vista. Reproduce y pausa en la primera palabra del estribillo. Aquí es «Keep». El contador marca tres segundos.",
+        "Al elegir el segundo plano, vas a su inicio. Quita la selección para que Milo ajuste ambos planos. Pide el plano general en «Keep», pasados los tres segundos. Deja la canción en su sitio.",
+        "Escucha de nuevo. Cara en la portada. Deja el plano abierto. No cortes los bordes."
+      ]
+    },
+    "chapterLabels": {
+      "en": [
+        "Time a video cut to a song",
+        "Attach the song",
+        "Place the song under the footage",
+        "Find the start of the chorus",
+        "Move the cut and listen again",
+        "Listen to the cut on the chorus"
+      ],
+      "fr": [
+        "Caler un montage sur une chanson",
+        "Joindre la chanson",
+        "Placer la chanson sous les images",
+        "Repérer le début du refrain",
+        "Déplacer la coupe et réécouter",
+        "Écouter le raccord sur le refrain"
+      ],
+      "es": [
+        "Sincronizar un montaje con una canción",
+        "Adjuntar la canción",
+        "Colocar la canción debajo de las imágenes",
+        "Localizar el inicio del estribillo",
+        "Mover el corte y volver a escuchar",
+        "Escuchar el corte en el estribillo"
+      ]
+    },
+    "sourceSha256": "33b8bbf479c50f42d97c71065ba80a523016617de6ea2ada6ca2a3db36986d01"
+  },
+  "48": {
+    "width": 1920,
+    "height": 1080,
+    "duration": 51.0,
+    "chapters": [
+      0.0,
+      4.208333333333333,
+      21.458333333333332,
+      42.458333333333336,
+      46.875
+    ],
+    "transcripts": {
+      "en": [
+        "A minute of music. Seven seconds of pictures.",
+        "In Studio, open Tools and choose Show edit. Look below the tracks for the two end times. When the picture stops, the song keeps playing. Leave the edges in. That’s my dad’s nose.",
+        "Open the shot calculator in this guide. Enter sixty for Final length and seven for Already edited. That leaves 53 seconds to cover. For Usable per shot, enter the length you keep after trimming. At 4 seconds each, 13 shots leave 1 second uncovered. Plan for 14.",
+        "Keep 3.5 seconds instead, and you’ll need 16 shots.",
+        "Ask Milo for a shot list, chapter by chapter."
+      ],
+      "fr": [
+        "Une minute de musique. Sept secondes d’images.",
+        "Dans Studio, ouvrez Tools, puis Show edit. Repérez les deux durées sous les pistes. Quand l’image s’arrête, la chanson continue. Garde les bords. C’est le nez de mon père.",
+        "Ouvrez le calculateur de ce guide. Entrez 60 dans Final length et 7 dans Already edited. Il reste 53 secondes à couvrir. Dans Usable per shot, entrez la durée retenue par plan. À 4 s par plan, il manque une seconde avec 13 plans. Prévoyez-en 14.",
+        "À 3,5 secondes utiles par plan, prévoyez 16 plans.",
+        "Demandez à Milo la liste des plans par chapitre."
+      ],
+      "es": [
+        "Un minuto de música. Siete segundos de imagen.",
+        "En Studio, abre Tools y elige Show edit. Busca las dos duraciones bajo las pistas. Al terminar la imagen, la canción sigue. No cortes los bordes. Es la nariz de mi padre.",
+        "Abre la calculadora de esta guía. Pon 60 en Final length y 7 en Already edited. Faltan 53 segundos por cubrir. En Usable per shot, indica la duración tras el recorte. Con 13 planos de 4 s aún falta un segundo. Necesitas 14.",
+        "Con 3,5 segundos por plano, necesitas 16 planos.",
+        "Pide a Milo una lista de planos por capítulo."
+      ]
+    },
+    "chapterLabels": {
+      "en": [
+        "Estimate how many more shots you need",
+        "Measure the footage in your edit",
+        "Calculate how many shots to add",
+        "Adjust the shot list",
+        "Request a shot list for each chapter"
+      ],
+      "fr": [
+        "Estimer le nombre de plans à créer",
+        "Mesurer les images déjà montées",
+        "Calculer les plans manquants",
+        "Ajuster le découpage",
+        "Demander un découpage par chapitre"
+      ],
+      "es": [
+        "Calcular cuántos planos faltan",
+        "Medir la duración de las imágenes ya montadas",
+        "Calcular los planos que faltan",
+        "Ajustar la lista de planos",
+        "Pedir una lista de planos por capítulo"
+      ]
+    },
+    "sourceSha256": "6675da22f6ba646a5947a32f9d94f3705fcd306a870b16d4fb8bcda282a9cb77"
+  }
+}

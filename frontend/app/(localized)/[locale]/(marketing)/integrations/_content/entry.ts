@@ -75,7 +75,7 @@ const copy: Record<AppLocale, Record<'claude' | 'codex', EntryCopy>> = {
   es: {
     claude: {
       eyebrow: 'Tu primer clip en Claude', title: 'Conecta. Revisa. Crea.',
-      cost: 'Los medios de pago usan tu monedero Keyvo. Revisa el modelo, los ajustes y el precio exacto antes de aprobar. Claude admite conectores personalizados en Free (uno), Pro / Max y cuentas Team / Enterprise administradas. No necesitas otra suscripción a Keyvo.',
+      cost: 'Los medios de pago usan tu billetera de Keyvo. Revisa el modelo, los ajustes y el precio exacto antes de aprobar. Claude admite conectores personalizados en Free (uno), Pro / Max y cuentas Team / Enterprise administradas. No necesitas otra suscripción a Keyvo.',
       scope: 'La prueba Claude Web Free del 19 de octubre de 2026 cubre conexión, modelos, precios y recuperación de un resultado existente; no se probó nueva generación de pago. El resultado de Claude Desktop procede de otra prueba en staging. Claude Code tiene una guía propia y sigue sin verificar en el registro de clientes.',
       steps: [
         { title: 'Conecta y autoriza', body: 'Añade el conector personalizado en Claude Web. Inicia sesión o crea una cuenta Keyvo, revisa el acceso y vuelve a tu conversación.' },
@@ -85,7 +85,7 @@ const copy: Record<AppLocale, Record<'claude' | 'codex', EntryCopy>> = {
     },
     codex: {
       eyebrow: 'Un recurso de lanzamiento para tu proyecto', title: 'El brief acompaña tu proyecto.',
-      cost: 'La generación de medios se paga desde tu monedero Keyvo tras aprobar el precio exacto. El acceso a Codex tiene sus propias condiciones; no necesitas otra suscripción a Keyvo.',
+      cost: 'La generación de medios se paga desde tu billetera de Keyvo tras aprobar el precio exacto. El acceso a Codex tiene sus propias condiciones; no necesitas otra suscripción a Keyvo.',
       scope: 'Las pruebas de producción publicadas cubren Codex CLI. No demuestran el mismo comportamiento en todas las interfaces o versiones de Codex.',
       steps: [
         { title: 'Abre el brief del proyecto', body: 'Abre el proyecto que contiene el brief del producto y selecciona Keyvo en la tarea donde prepararás el clip.' },

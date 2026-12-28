@@ -17,6 +17,7 @@ function formatDate(value: string, locale: AppLocale): string {
     day: 'numeric',
     month: 'short',
     year: 'numeric',
+    timeZone: 'UTC',
   }).format(new Date(value));
 }
 
@@ -58,15 +59,15 @@ export function BenchmarkScoreTable({ copy, locale, rows }: BenchmarkScoreTableP
             <tr className="border-b border-hairline bg-surface-2/70">
               <th
                 scope="col"
-                className="sticky left-0 z-10 w-[210px] border-r border-hairline bg-surface-2 px-5 py-4 text-[11px] font-semibold uppercase tracking-[0.16em] text-text-muted"
+                className="sticky left-0 z-10 w-[210px] border-r border-hairline bg-surface-2 px-5 py-4 text-[11px] font-semibold uppercase tracking-[0.16em] text-text-secondary"
               >
                 {copy.scores.model}
               </th>
-              <th scope="col" className="w-[104px] px-4 py-4 text-[11px] font-semibold uppercase tracking-[0.16em] text-text-muted">
+              <th scope="col" className="w-[104px] px-4 py-4 text-[11px] font-semibold uppercase tracking-[0.16em] text-text-secondary">
                 {copy.scores.overall}
               </th>
               {copy.scoreLabels.map((metric) => (
-                <th key={metric.id} scope="col" className="min-w-[88px] px-3 py-4 text-[11px] font-semibold uppercase tracking-[0.12em] text-text-muted">
+                <th key={metric.id} scope="col" className="min-w-[88px] px-3 py-4 text-[11px] font-semibold uppercase tracking-[0.12em] text-text-secondary">
                   {metric.label}
                 </th>
               ))}
@@ -74,7 +75,7 @@ export function BenchmarkScoreTable({ copy, locale, rows }: BenchmarkScoreTableP
           </thead>
           <tbody className="divide-y divide-hairline">
             {rows.map((row) => (
-              <tr key={row.modelSlug} className="group transition-colors hover:bg-surface-2/45">
+              <tr key={row.modelSlug} id={`score-${row.modelSlug}`} className="group scroll-mt-[calc(var(--header-height)+76px)] transition-colors hover:bg-surface-2/45 target:bg-surface-2">
                 <th
                   scope="row"
                   className="sticky left-0 z-10 w-[210px] border-r border-hairline bg-surface px-5 py-4 align-top group-hover:bg-surface-2"
@@ -94,7 +95,7 @@ export function BenchmarkScoreTable({ copy, locale, rows }: BenchmarkScoreTableP
                     </a>
                   ) : row.review?.status === 'editorial-estimated' ? (
                     <a href={`#review-${row.modelSlug}`} className="block text-xs font-medium text-brand underline underline-offset-2">
-                      {reviewCopy.label}
+                      {row.review.assigned ? launchCopy.label : reviewCopy.label}
                     </a>
                   ) : null}
                   {row.updatedAt ? (
@@ -108,8 +109,8 @@ export function BenchmarkScoreTable({ copy, locale, rows }: BenchmarkScoreTableP
                     <span className="text-text-muted">—</span>
                   ) : (
                     <span className="inline-flex min-w-12 justify-center rounded-full bg-brand px-2.5 py-1.5 text-sm font-bold tabular-nums text-on-brand shadow-sm">
-                      {row.review?.status === 'editorial-estimated' ? '≈' : ''}
-                      {row.launchReview ? formatBenchmarkLaunchScore(row.overall, locale) : row.overall.toFixed(1)}
+                      {row.review?.status === 'editorial-estimated' && !row.review.assigned ? '≈' : ''}
+                      {row.launchReview || row.review?.assigned ? formatBenchmarkLaunchScore(row.overall, locale) : row.overall.toFixed(1)}
                     </span>
                   )}
                 </td>
@@ -125,7 +126,7 @@ export function BenchmarkScoreTable({ copy, locale, rows }: BenchmarkScoreTableP
                         {launchCopy.pricing}
                       </Link>
                     ) : (
-                      <ScoreValue value={row.metrics[metric.id as keyof BenchmarkScoreRow['metrics']]} estimated={row.review?.status === 'editorial-estimated'} locale={row.launchReview ? locale : undefined} />
+                      <ScoreValue value={row.metrics[metric.id as keyof BenchmarkScoreRow['metrics']]} estimated={row.review?.status === 'editorial-estimated'} locale={row.launchReview || row.review?.assigned ? locale : undefined} />
                     )}
                   </td>
                 ))}
@@ -137,28 +138,31 @@ export function BenchmarkScoreTable({ copy, locale, rows }: BenchmarkScoreTableP
       {isLaunchTable ? (
         <div className="space-y-4 border-t border-hairline px-5 py-4">
           {launchRows.map(({ modelSlug, modelName, launchReview: review }) => review && (
-            <aside key={modelSlug} id={`review-${modelSlug}`} data-score-review="launch-editorial" className="scroll-mt-[calc(var(--header-height)+76px)] text-sm leading-6 text-text-secondary">
+            <div role="note" key={modelSlug} id={`review-${modelSlug}`} data-score-review="launch-editorial" className="scroll-mt-[calc(var(--header-height)+76px)] text-sm leading-6 text-text-secondary">
               <h3 className="font-semibold text-text-primary">{modelName} · {launchCopy.label}</h3>
               <p className="mt-1">{localizeLaunchReviewText(review.summary, locale)}</p>
               <p className="mt-1">{localizeLaunchReviewText(review.criteria.speed_stability.notes, locale)}</p>
               <Link href={{ pathname: '/ai-video-engines/[slug]', params: { slug: review.comparisonSlugs[0] }, query: { order: modelSlug }, hash: 'scores' }} className="mt-2 inline-block font-medium text-brand underline underline-offset-2">
                 {launchCopy.evidence}
               </Link>
-            </aside>
+            </div>
           ))}
         </div>
       ) : null}
       {estimatedRows.length ? (
         <div className="space-y-4 border-t border-hairline px-5 py-4">
           {estimatedRows.map((row) => (
-            <aside key={row.modelSlug} id={`review-${row.modelSlug}`} data-score-review="editorial-estimated" className="scroll-mt-[calc(var(--header-height)+76px)] text-sm leading-6 text-text-secondary">
-              <h3 className="font-semibold text-text-primary">{row.modelName} · {reviewCopy.label}</h3>
+            <div role="note" key={row.modelSlug} id={`review-${row.modelSlug}`} data-score-review="editorial-estimated" className="scroll-mt-[calc(var(--header-height)+76px)] text-sm leading-6 text-text-secondary">
+              <h3 className="font-semibold text-text-primary">{row.modelName} · {row.review?.assigned ? launchCopy.label : reviewCopy.label}</h3>
               <p className="mt-1">{row.review?.disclosure[locale]}</p>
               <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1">
-                {row.review?.sourceUrl ? <a href={row.review.sourceUrl} target="_blank" rel="noreferrer noopener" className="font-medium text-brand underline underline-offset-2">{reviewCopy.source}</a> : null}
+                {row.review?.sourceUrl === `https://maxvideoai.com/models/${row.modelSlug}#scorecard` ? (
+                  <Link href={{ pathname: '/models/[slug]', params: { slug: row.modelSlug }, hash: 'scorecard' }} prefetch={false}
+                    className="font-medium text-brand underline underline-offset-2">{reviewCopy.source}</Link>
+                ) : row.review?.sourceUrl ? <a href={row.review.sourceUrl} target="_blank" rel="noreferrer noopener" className="font-medium text-brand underline underline-offset-2">{reviewCopy.source}</a> : null}
                 <a href="#methodology" className="font-medium text-brand underline underline-offset-2">{reviewCopy.method}</a>
               </div>
-            </aside>
+            </div>
           ))}
         </div>
       ) : null}

@@ -1,3 +1,4 @@
+import './helpers/keyvo-unfiltered-catalog';
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

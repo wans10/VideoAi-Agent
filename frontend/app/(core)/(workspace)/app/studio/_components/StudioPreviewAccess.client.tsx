@@ -57,7 +57,7 @@ const FRENCH_COPY = {
 const SPANISH_COPY = {
   eyebrow: 'Keyvo Studio',
   title: 'Tu historia empieza con una conversación.',
-  body: 'Crea imágenes, vídeos y audio con tus referencias, revisa los presupuestos de generación y edita tus medios en la línea de tiempo.',
+  body: 'Crea imágenes, videos y audio con tus referencias, revisa los presupuestos de generación y edita tus medios en la línea de tiempo.',
   note: 'Inicia sesión o crea una cuenta de Keyvo para abrir Studio. Descarga tus creaciones individuales.',
   previewNote: 'Abre Studio para continuar con tu cuenta y descarga tus creaciones individuales.',
   unavailableTitle: 'Studio no está disponible ahora mismo.',
@@ -74,7 +74,7 @@ const SPANISH_COPY = {
   create: 'Generar',
   createBody: 'Crea con los modelos de Keyvo.',
   edit: 'Editar',
-  editBody: 'Combina imagen, vídeo y sonido.',
+  editBody: 'Combina imagen, video y sonido.',
 };
 
 const CHINESE_COPY: typeof ENGLISH_COPY = {

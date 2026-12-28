@@ -1,11 +1,13 @@
+import { isSeedance26EngineId } from '@/lib/seedance-model-variants';
+import { getRuntimeModelByCanonicalSlug, isRuntimeModelPublicCurrent } from '@/config/model-runtime';
 import type { AppLocale } from '@/i18n/locales';
 import type { FalEngineEntry } from '@/config/falEngines';
 import { getMcpInternalLink } from '@/lib/mcp-internal-links';
-import { isCompareRouteHref, isKeyvoCompareHidden } from '@/config/keyvo-model-visibility';
+import { isCompareRouteHref, isKeyvoCompareHidden, isKeyvoHiddenModel } from '@/config/keyvo-model-visibility';
 import { isComparisonLinkable } from '@/lib/compare-hub/data';
 
 import { buildDecisionPricingScenarios, type ModelDecisionPricingScenario } from './model-page-decision-pricing';
-import { parseModelDecisionContent } from './model-page-decision-content';
+import { parseModelDecisionContent, type ModelDecisionContent } from './model-page-decision-content';
 import { getModelPageTemplateConfig } from './model-page-template-registry';
 import type { ModelPagePricingPreset } from './model-page-template-types';
 
@@ -56,6 +58,7 @@ export type ModelDecisionData = {
     title: string;
     subtitle: string;
     footnote: string;
+    takeComparison?: ModelDecisionContent['pricingCopy']['takeComparison'];
     providerSource?: ModelDecisionLink;
     cta: ModelDecisionLink;
     scenarios: ModelDecisionPricingScenario[];
@@ -87,6 +90,8 @@ function isPublishedDecisionHref(
   if (/^\/(?:fr\/|es\/)?mcp#/.test(href)) return mcpCreationAvailable;
   // Keyvo publishes no comparison hub, pair, best-for or benchmarks route: never offer a link to one.
   if (isKeyvoCompareHidden() && isCompareRouteHref(href)) return false;
+  const model = href.match(/^\/(?:models|zh\/models|fr\/modeles|es\/modelos)\/([a-z0-9-]+)$/);
+  if (model && isSeedance26EngineId(model[1])) return !isKeyvoHiddenModel(model[1]) && isRuntimeModelPublicCurrent(getRuntimeModelByCanonicalSlug(model[1]));
   const comparisonSlug = comparisonSlugFromHref(href);
   return comparisonSlug === null || isComparisonPublished(comparisonSlug);
 }
@@ -146,6 +151,7 @@ export function buildModelDecisionData({
       title: copy.pricingCopy.title,
       subtitle: copy.pricingCopy.subtitle,
       footnote: copy.pricingCopy.footnote,
+      ...(copy.pricingCopy.takeComparison ? { takeComparison: copy.pricingCopy.takeComparison } : {}),
       ...(copy.pricingCopy.providerSource ? { providerSource: copy.pricingCopy.providerSource } : {}),
       cta: publishedLinkOrFallback(
         { label: copy.pricingCopy.ctaLabel, href: copy.pricingCopy.ctaHref },

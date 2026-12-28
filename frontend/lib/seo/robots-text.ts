@@ -49,19 +49,19 @@ const PRIVATE_PATH_RULES = [
   'Disallow: /private/',
 ];
 
-const SITEMAP_RULES = [
-  `Sitemap: ${SITE_ORIGIN}/sitemap.xml`,
-  ...publishedLocales.map(locale => `Sitemap: ${SITE_ORIGIN}/sitemap-${locale}.xml`),
-  `Sitemap: ${SITE_ORIGIN}/sitemap-models.xml`,
-  `Sitemap: ${SITE_ORIGIN}/sitemap-video-pages.xml`,
-  `Sitemap: ${SITE_ORIGIN}/sitemap-video.xml`,
+const PUBLIC_SITEMAP_PATHS = [
+  '/sitemap.xml',
+  ...publishedLocales.map(locale => `/sitemap-${locale}.xml`),
+  '/sitemap-models.xml',
+  '/sitemap-video-pages.xml',
+  '/sitemap-video.xml',
 ];
 
 function group(agents: string[], rules: string[]) {
   return [...agents.map((agent) => `User-agent: ${agent}`), ...rules].join('\n');
 }
 
-export function buildRobotsText(surface: RobotsSurface): string {
+export function buildRobotsText(surface: RobotsSurface, watchCanonicals: readonly string[] = []): string {
   if (surface === 'protocol') {
     return '# Keyvo protocol host\n\nUser-agent: *\nDisallow: /\n';
   }
@@ -69,9 +69,11 @@ export function buildRobotsText(surface: RobotsSurface): string {
   const blocks = [
     '# robots.txt - Keyvo public site',
     [
-      '# Approved training access is limited to qualified public pages and rendering resources.',
-      group(['GPTBot', 'ClaudeBot'], [
-        ...buildTrainingPublicRules(),
+      '# Approved training access is limited to qualified public pages, sitemaps and rendering resources.',
+      group(['GPTBot', 'ClaudeBot', 'anthropic-ai', 'Claude-Web', 'CCBot', 'cohere-ai'], [
+        ...buildTrainingPublicRules(undefined, watchCanonicals),
+        // A Sitemap declaration advertises a file but does not grant access under Disallow: /.
+        ...PUBLIC_SITEMAP_PATHS.map(path => `Allow: ${path}$`),
         ...PRIVATE_PATH_RULES,
         'Disallow: /auth',
         'Disallow: /login',
@@ -84,13 +86,6 @@ export function buildRobotsText(surface: RobotsSurface): string {
         'Disallow: /fr/docs/private',
         'Disallow: /es/docs/private',
       ]),
-    ].join('\n'),
-    [
-      '# Other training-only crawlers remain blocked.',
-      group(
-        ['anthropic-ai', 'Claude-Web', 'CCBot', 'cohere-ai'],
-        ['Disallow: /'],
-      ),
     ].join('\n'),
     [
       '# Keyvo (mainland China): Bytespider feeds Toutiao and Douyin search, so public pages are allowed.',
@@ -121,7 +116,7 @@ export function buildRobotsText(surface: RobotsSurface): string {
       '# Sensitive, authenticated, protocol, upload, and private-documentation areas.',
       ...PRIVATE_PATH_RULES,
     ].join('\n'),
-    ['# Sitemaps', ...SITEMAP_RULES].join('\n'),
+    ['# Sitemaps', ...PUBLIC_SITEMAP_PATHS.map(path => `Sitemap: ${SITE_ORIGIN}${path}`)].join('\n'),
   ];
 
   return `${blocks.join('\n\n')}\n`;

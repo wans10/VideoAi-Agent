@@ -732,3 +732,39 @@ A live crawl of the production zh pages found English or wrong customer text. Fi
 - **Upstream:** `computeConfiguredPreflight` silently priced a requested resolution the engine does not offer at the default resolution (kling-v4 + `4k` returned the 720p price), and `/api/generate` only refused it later in `validateRequest`; the only early refusal was the BytePlus/Seedance one (`BYTEPLUS_RESOLUTION_UNSUPPORTED`).
 - **Keyvo:** `checkRequestedResolutionSupported` (`src/server/video-generation/runtime-resolution.ts`) refuses an explicit resolution outside the engine's mode-specific list (schema enum for schema-driven engines, otherwise the mode capability; schema-driven engines keep ENGINE_CONSTRAINT from validateRuntimeRequestSettings in preflight) with `RESOLUTION_UNSUPPORTED` and the zh message `该模型不支持所选分辨率，请选择 720p / 1080p。`. It is applied in `computeConfiguredPreflight` (every quote path), early in `resolveAdmittedMediaAwarePreflight`, and in `buildGenerateRequestOptions` (before `executeVideoGeneration` and any wallet reservation). Absent or `auto` resolutions, engines/modes with `supportsResolution=false` and Luma Ray 2 keep their previous behaviour; BytePlus engines keep their own code.
 - **Tests:** `tests/keyvo-resolution-gate-contract.test.ts` (all offered video engines x modes, plus exact pinned totals).
+
+## Upstream sync 2026-12-29 (`24b6e64` and `c5e53b0`)
+
+Both upstream snapshots were merged together. New pages, tools and models follow upstream unless listed here. The V3 redesign stays off: none of the `MAXVIDEOAI_*` flags is set on Keyvo.
+
+**Models**
+
+- **Hidden:** MAGI-2 (no mainland route), Seedance 2.6 and 2.6 Flash, and Kling 4.5 Preview are not in the offer allowlist, so they appear only as registry rows. Seedance 2.6 (Volcengine Ark) and Kling 4.5 Preview (Bailian) are planned as separate changes. The comparison matrix (228 slugs, 684 URLs) and the generated catalogues are built with `KEYVO_MODEL_VISIBILITY=off`.
+- **GPT Image 2.5** uses upstream's direct OpenAI path; the engines stay administrator-only.
+- **Studio default image model** is `seedream-5-0-pro` (`frontend/lib/studio/image-defaults.ts`). Upstream uses `gpt-image-2-6-flare`, which Keyvo customers cannot run.
+- **Seedance 2.5 Flash and Seedream 5.5** are offered in the app while their model pages stay unpublished, so they are absent from menus, footer and comparison lists.
+
+**Pages and tools closed on Keyvo** (each answers 404 and is absent from navigation, sitemap and `llms.txt`)
+
+- **Academy** (`KEYVO_ACADEMY_HIDDEN`): upstream has no Chinese lessons and many lessons use MCP, hidden models or hidden tools. Test switch `KEYVO_ACADEMY_FULL_UI=1`.
+- **Recast** (`/tools/recast`) and **video restoration** (`/tools/video-restoration`), with photo background removal: no mainland provider.
+- **Storyboard guide** (`/tools/storyboard`): closed by `isKeyvoStoryboardGuideHidden()` while the tool's image engine (`gpt-image-2-6-sunburst`) is administrator-only. It opens by itself when that engine becomes public. The workspace tool `/app/tools/storyboard` keeps its earlier state: customers can open it but its image engine refuses them. This needs an owner decision.
+- **Storyboard video targets** list only offered models (`frontend/lib/storyboard-destinations.ts`); the old `seedance` key opens Seedance 2.5. Guard: `tests/keyvo-storyboard-destinations.test.ts`.
+- **Blog:** two new English articles have no Chinese edition. The blog is closed; translate them before opening it (`tests/zh-content-coverage.test.ts`).
+
+**Services**
+
+- **Contact form without Turnstile:** Turnstile does not load reliably from mainland China, so the form works without it when no key is set (`tests/keyvo-contact-without-turnstile.test.ts`).
+- **Milo:** the Studio trial view (`STUDIO_MILO_TRIAL`) and public web sources stay off by default. `studio_source_settings` and `studio_source_reads` (migration 112) hold user data and are covered by account deletion.
+- **Voice over:** the mainland MiniMax voice list is exempt from upstream's new voice checks, and requests go through `frontend/src/server/audio/speech-rate-limit.ts`.
+
+**Discovery**
+
+- `llms.txt` lists only pages that open on Keyvo (`availableSources` in `frontend/lib/seo/llms-text.ts`).
+- Training crawlers follow upstream's new public-page policy; watch pages are matched on Keyvo's origin. Chinese marketing pages are not opened to training crawlers: that is an owner decision.
+- `scripts/seo/check-public-pages.mjs` and `gallery-links.mjs` audit `app.keyvo.cn`, not the upstream site.
+- Score disclosures without a Chinese text show the localized estimate notice.
+
+**Back office:** upstream rewrote the administration in French. Keyvo keeps CNY amounts and masked phone numbers in it; job prices use the wallet currency.
+
+**Repository presentation:** the six README captures approved on 2026-10-09 no longer match the site (compared on 2026-12-29), so they are `retired` in `docs/marketing/github-asset-manifest.json` and removed from the README. The files and the approval record are unchanged. New captures need the owner's approval. This replaces the earlier note that they are published. The archived upstream README files and manifest under `docs/marketing/upstream-maxvideoai/` were refreshed to `c5e53b0`.

@@ -7,6 +7,7 @@ import { fetchEngineAverageDurations } from '@/server/generate-metrics';
 import { loadAppEngineScoreMap, loadAppEngineScoreReviewMap } from '@/server/engine-scores';
 import { customerEngineCatalogEntry } from '@/lib/customer-engine-catalog';
 import { getBaseEnginesByCategory } from '@/lib/engines';
+import { projectSandAiAvailability } from '@/server/engine-configuration-projection';
 import { resolveLaunchCanaryRequestContext } from '@/server/model-launch-canary-request';
 import { createAgentGenerationExecutabilityEnvironment, resolveAgentGenerationModeExecutability } from '@/server/agent-runtime/model-executability';
 import {
@@ -16,7 +17,7 @@ import {
   type WorkspaceModeExecutability,
 } from '@/server/workspace-engine-availability';
 import { narrowToLlmhubMinimax } from '@/server/llmhub-minimax-capabilities';
-import { projectSeedance25ModeAvailability } from '@/server/engine-mode-availability';
+import { projectSeedanceModeAvailability } from '@/server/engine-mode-availability';
 import { isMinimaxH3MaxEngineId, isMinimaxH3MaxRuntimeModeAvailable } from '@/lib/minimax-h3-max';
 import { isKling3TurboEngineId } from '@/lib/kling-3-turbo';
 import type { EngineCaps, Mode } from '@/types/engines';
@@ -61,7 +62,7 @@ function workspaceModeProjection(engine: EngineCaps, modes: readonly Mode[]): En
   };
 }
 
-// Seedance 2.5 reports availability per mode (projectSeedance25ModeAvailability), so its modes stay listed.
+// Seedance 2.5 reports availability per mode (projectSeedanceModeAvailability), so its modes stay listed.
 const keepsOwnModeAvailability = (engine: EngineCaps) => engine.id === 'seedance-2-5';
 
 export function createEnginesGetHandler(
@@ -115,7 +116,7 @@ export function createEnginesGetHandler(
         keepAllModes: keepsOwnModeAvailability,
       });
       reportHiddenWorkspaceEngines(category, availability, Date.now(), viewer);
-      const publicWorkspaceEngines = availability.engines.map((engine) => narrowToLlmhubMinimax(engine)).map((engine) => projectSeedance25ModeAvailability(
+      const publicWorkspaceEngines = availability.engines.map((engine) => narrowToLlmhubMinimax(engine)).map((engine) => projectSeedanceModeAvailability(
         isMinimaxH3MaxEngineId(engine.id)
           ? workspaceModeProjection(engine, engine.modes.filter(isMinimaxH3MaxRuntimeModeAvailable) as Mode[])
           : isKling3TurboEngineId(engine.id)
@@ -141,7 +142,7 @@ export function createEnginesGetHandler(
     } catch (error) {
       console.error('[api/engines] failed to load configured engines, falling back to base registry', error);
       const fallbackEnvironment = dependencies.getGenerationEnvironment();
-      const fallbackAvailability = filterExecutableWorkspaceEngines(getBaseEnginesByCategory(category, { isAdmin }), {
+      const fallbackAvailability = filterExecutableWorkspaceEngines(getBaseEnginesByCategory(category, { isAdmin }).map(projectSandAiAvailability), {
         environment: fallbackEnvironment,
         resolve: dependencies.resolveModeExecutability,
         isAdmin,
@@ -150,7 +151,7 @@ export function createEnginesGetHandler(
       });
       reportHiddenWorkspaceEngines(category, fallbackAvailability, Date.now(), viewer);
       const payload = fallbackAvailability.engines.map((engine) => narrowToLlmhubMinimax(engine)).map((engine) => ({
-        ...customerEngineCatalogEntry(projectSeedance25ModeAvailability(isMinimaxH3MaxEngineId(engine.id)
+        ...customerEngineCatalogEntry(projectSeedanceModeAvailability(isMinimaxH3MaxEngineId(engine.id)
           ? workspaceModeProjection(engine, engine.modes.filter(isMinimaxH3MaxRuntimeModeAvailable) as Mode[])
           : isKling3TurboEngineId(engine.id)
             ? workspaceModeProjection(engine, engine.modes)

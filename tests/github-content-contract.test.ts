@@ -76,6 +76,16 @@ test('Codex installation uses the public release tag and links to its checksum',
   }
 });
 
+test('product installation links follow the site and release commands use the distribution repository', () => {
+  // Keyvo's own README offers no plugin installation; the retained upstream README carries this contract.
+  const product = readFileSync(path.join(repositoryRoot, 'docs/marketing/upstream-maxvideoai/ROOT-README.md'), 'utf8');
+  const template = readFileSync(path.join(repositoryRoot, 'docs/marketing/github-release-template.md'), 'utf8');
+  assert.match(product, /\[Codex setup and first request\]\(https:\/\/maxvideoai\.com\/integrations\/codex\)/);
+  assert.doesNotMatch(product, /maxvideoai-plugin\/blob\/v[\d.]+\/docs\/codex\.md/);
+  assert.match(template, /^codex plugin marketplace add camgraphe\/maxvideoai-plugin --ref <reviewed-release-tag>$/m);
+  assert.doesNotMatch(template, /codex plugin marketplace add camgraphe\/MaxVideoAi --ref/);
+});
+
 test('the ChatGPT guide prioritizes the published listing and preserves custom MCP and recovery', () => {
   const guide = readFileSync(path.join(repositoryRoot, 'plugins/maxvideoai/docs/chatgpt.md'), 'utf8');
   const listing = guide.indexOf('https://chatgpt.com/plugins/plugin_asdk_app_6af7c45d28c48191982cf5be6eb7e058');

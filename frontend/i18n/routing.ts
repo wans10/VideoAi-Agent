@@ -1,3 +1,4 @@
+import { toolPathnames } from './tool-pathnames';
 import { defineRouting } from 'next-intl/routing';
 import { defaultLocale, locales } from '@/i18n/locales';
 
@@ -62,66 +63,7 @@ export const routing = defineRouting({
       es: '/herramientas',
       zh: '/tools',
     },
-    '/tools/subtitles': {
-      en: '/tools/subtitles',
-      fr: '/outils/subtitles',
-      es: '/herramientas/subtitles',
-      zh: '/tools/subtitles',
-    },
-    '/tools/lip-sync': {
-      en: '/tools/lip-sync',
-      fr: '/outils/lip-sync',
-      es: '/herramientas/lip-sync',
-      zh: '/tools/lip-sync',
-    },
-    '/tools/product-photo-editor': {
-      en: '/tools/product-photo-editor',
-      fr: '/outils/product-photo-editor',
-      es: '/herramientas/product-photo-editor',
-      zh: '/tools/product-photo-editor',
-    },
-    '/tools/product-video-editor': {
-      en: '/tools/product-video-editor',
-      fr: '/outils/product-video-editor',
-      es: '/herramientas/product-video-editor',
-      zh: '/tools/product-video-editor',
-    },
-    '/tools/motion-transfer': {
-      en: '/tools/motion-transfer',
-      fr: '/outils/motion-transfer',
-      es: '/herramientas/motion-transfer',
-      zh: '/tools/motion-transfer',
-    },
-    '/tools/video-focus-fix': {
-      en: '/tools/video-focus-fix',
-      fr: '/outils/corriger-flou-video',
-      es: '/herramientas/corregir-desenfoque-video',
-      zh: '/tools/video-focus-fix',
-    },
-    '/tools/angle': {
-      en: '/tools/angle',
-      fr: '/outils/angle',
-      es: '/herramientas/angle',
-      zh: '/tools/angle',
-    },
-    '/tools/upscale': {
-      en: '/tools/upscale',
-      fr: '/outils/upscale',
-      es: '/herramientas/upscale',
-      zh: '/tools/upscale',
-    },
-    '/tools/background-removal': {
-      en: '/tools/background-removal',
-      fr: '/outils/background-removal',
-      es: '/herramientas/background-removal',
-      zh: '/tools/background-removal',
-    },
-    '/tools/character-builder': {
-      en: '/tools/character-builder',
-      fr: '/outils/character-builder',
-      es: '/herramientas/character-builder',
-      zh: '/tools/character-builder',
-    },
+    ...toolPathnames,
     '/examples': {
       en: '/examples',
       fr: '/galerie',
@@ -249,6 +191,8 @@ export const routing = defineRouting({
       es: '/legal/cookies-list',
       zh: '/legal/cookies-list',
     },
+    '/academy': { en: '/academy', fr: '/academy', es: '/academy', zh: '/academy' },
+    '/academy/[slug]': { en: '/academy/[slug]', fr: '/academy/[slug]', es: '/academy/[slug]', zh: '/academy/[slug]' },
     '/docs': {
       en: '/docs',
       fr: '/docs',

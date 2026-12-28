@@ -31,6 +31,9 @@ const MARKETING_CDN_CACHE_PATHS = [
   '/pricing',
   '/models/:path*',
   '/zh/models/:path*',
+  '/academy/:lesson([a-z0-9-]+)?',
+  '/fr/academy/:lesson([a-z0-9-]+)?',
+  '/es/academy/:lesson([a-z0-9-]+)?',
 ];
 const CONTENT_GLOBS = [
   '../content/en/blog/**/*',
@@ -103,6 +106,11 @@ const withNextIntl = require('next-intl/plugin')('./i18n/request.ts');
 const imageOptimizer = require('./config/image-optimizer.json');
 
 /** @type {import('next').NextConfig} */
+// A full cinema build drops the classic homepage stylesheet. Bind the two
+// server choices to that build so a runtime override cannot load unstyled HTML.
+const fullCinema = process.env.NODE_ENV === 'production' &&
+  process.env.MAXVIDEOAI_HOME_HERO === 'v3' && process.env.MAXVIDEOAI_HOME_SECTIONS === 'v3';
+
 const nextConfig = {
   // Docker enables this to copy only traced runtime files into its runner image.
   // Other hosts retain the existing Next.js output behavior.
@@ -110,6 +118,7 @@ const nextConfig = {
   reactStrictMode: true,
   env: {
     SITEMAP_BUILD_DATE,
+    ...(fullCinema ? { MAXVIDEOAI_HOME_HERO: 'v3', MAXVIDEOAI_HOME_SECTIONS: 'v3' } : {}),
     NEXT_PUBLIC_SONIOX_DICTATION: process.env.SONIOX_API_KEY?.trim() ? '1' : '0',
   },
   // Keep loopback auth redirects on the browser's cookie origin in local dev.
@@ -118,6 +127,15 @@ const nextConfig = {
   compress: true,
   trailingSlash: false,
   transpilePackages: ['@maxvideoai/pricing'],
+  webpack(config, { dev, nextRuntime }) {
+    // The Node compiler runs once per build in its own worker. Persisting its
+    // large module graph adds a serialization peak on the 8 GB build machine.
+    // Keep the normal incremental caches for development, Edge and the client.
+    if (!dev && nextRuntime === 'nodejs' && config.cache?.type === 'filesystem') {
+      config.cache = { type: 'memory' };
+    }
+    return config;
+  },
   experimental: {
     // next-intl's Webpack hook disables Next's automatic build worker.
     // Keep compilation in a worker as a build-memory mitigation.
@@ -131,6 +149,8 @@ const nextConfig = {
     minimumCacheTTL: 604800,
     localPatterns: [
       { pathname: '/assets/**' },
+      { pathname: '/academy-media/*/poster.webp', search: '' },
+      { pathname: '/academy-media/*/reference.png', search: '' },
       { pathname: '/brand/**' },
       { pathname: '/examples/**' },
       { pathname: '/hero/**' },
@@ -168,6 +188,8 @@ const nextConfig = {
   },
   outputFileTracingRoot: repoRoot,
   outputFileTracingIncludes: {
+    '/api/prompt-assistance': ['./public/assets/tools/atelier-v1/high-tide-*.webp'],
+    '/api/cron/prompt-assistance': ['./public/assets/tools/atelier-v1/high-tide-*.webp'],
     '*': [...CONTENT_GLOBS, ...SITEMAP_RUNTIME_GLOBS],
   },
   async redirects() {

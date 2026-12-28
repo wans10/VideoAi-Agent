@@ -1,11 +1,12 @@
 import { jobMediaReadAccessFields } from '@/lib/library-media-access';
-import { isKlingV4FalQueueEngineId } from '@/lib/kling-v4-family';
 import { useWorkspaceActiveDraft } from './useWorkspaceActiveDraft';
 import { useWorkspaceRequestedPrompt } from './useWorkspaceRequestedPrompt';
 import { useWorkspaceEntryKind } from './useWorkspaceEntryKind';
 import { shouldRestoreStoredPrompt } from '../_lib/workspace-prompt-entry';
 import type { WorkspaceModelSetup } from '../_lib/workspace-model-candidate';
+import { isKlingV4SubjectEngineId } from '@/lib/kling-v4-family';
 import { useCallback, useEffect, useMemo, useRef } from 'react';
+
 import type { Dispatch, MutableRefObject, SetStateAction } from 'react';
 import type { MultiPromptScene } from '@/components/Composer';
 import type { SelectedVideoPreview } from '@/lib/video-preview-group';
@@ -287,7 +288,7 @@ export function useWorkspaceDraftHydration({
           readStorage(STORAGE_KEYS.multiPromptScenes),
           createLocalId,
           createMultiPromptScene,
-          isKlingV4FalQueueEngineId(initialForm.form?.engineId),
+          isKlingV4SubjectEngineId(initialForm.form?.engineId),
         ),
       );
       preserveStoredDraftRef.current = initialForm.preserveStoredDraft;

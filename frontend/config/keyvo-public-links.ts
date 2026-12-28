@@ -1,5 +1,5 @@
 import { isKeyvoHiddenFeaturePath } from './keyvo-disabled-features';
-import { KEYVO_BLOG_HIDDEN, isCompareRouteHref, isKeyvoCompareHidden } from './keyvo-model-visibility';
+import { KEYVO_BLOG_HIDDEN, isCompareRouteHref, isKeyvoCompareHidden, isKeyvoStoryboardGuideHidden } from './keyvo-model-visibility';
 import { isRuntimeModelPagePublished, resolveRuntimePublicSlug } from './model-runtime';
 
 type PublicHref = string | { pathname?: string | null } | null | undefined;
@@ -11,7 +11,7 @@ function hrefPath(href: PublicHref): string | null {
 }
 
 /**
- * True when an internal marketing href leads to a route Keyvo answers with 404: a hidden tool or the audio workspace,
+ * True when an internal marketing href leads to a route Keyvo answers with 404: a hidden tool, the Storyboard guide, the audio workspace,
  * the comparison and benchmark routes, the upstream blog, the competitor alternative pages, or the page of a registry model Keyvo does not publish.
  * Browser-safe; watch pages (`/video/...`) need the server snapshot and are judged by `server/keyvo-watch-links.ts`.
  * Unknown paths (sub-hubs such as `/models/image`) are never treated as unavailable.
@@ -22,6 +22,7 @@ export function isKeyvoUnavailablePublicHref(href: PublicHref): boolean {
   if (isKeyvoHiddenFeaturePath(path)) return true;
   if (isKeyvoCompareHidden() && isCompareRouteHref(path)) return true;
   const unlocalized = path.replace(/^\/(?:zh|fr|es)(?=\/|$)/, '') || '/';
+  if (unlocalized === '/tools/storyboard' && isKeyvoStoryboardGuideHidden()) return true;
   if (KEYVO_BLOG_HIDDEN && /^\/blog(?:\/|$)/.test(unlocalized)) return true;
   // Competitor pages are not published in zh (their routes call notFound for Keyvo's only public locale).
   if (/^\/(?:higgsfield|openart)-alternative(?:\/|$)/.test(unlocalized)) return true;

@@ -1,3 +1,4 @@
+import { CopyPromptButton } from '@/components/CopyPromptButton';
 import { getMcpInternalLink } from '@/lib/mcp-internal-links';
 import type { ContentEntry } from '@/lib/content/markdown';
 import '@/components/marketing/public-prose.css';
@@ -106,9 +107,29 @@ export function BestForContent({ content, contentComing, locale, mcpPublication 
         <a href={content.mcpCreation.href}>{content.mcpCreation.label} →</a>
       </section>
     ) : null}
-    {rows.map((row, index) => row.heading ? <details key={index}>
-    <summary><h3 dangerouslySetInnerHTML={{ __html: row.heading }} /></summary>
-    <div className="public-prose prose" dangerouslySetInnerHTML={{ __html: row.body }} />
-  </details> : <div key={index} className="public-prose prose" dangerouslySetInnerHTML={{ __html: row.body }} />)}</div>;
-
+    {rows.map((row, index) => {
+      if (!row.heading) return <div key={index} className="public-prose prose" dangerouslySetInnerHTML={{ __html: row.body }} />;
+      // Each guide's test shot is the only blockquote. Keep the preparation and
+      // review instructions outside the text sent to the clipboard.
+      const id = 'guide-prompt-' + index;
+      const isShot = row.body.includes('<blockquote>');
+      const isReferenceExercise = isShot && content.slug === 'reference-to-video';
+      const prose = isReferenceExercise
+        ? row.body.replace(/<blockquote>\s*<p>([\s\S]*?)<\/p>\s*<\/blockquote>/, '<blockquote><p>$1</p></blockquote>')
+        : row.body;
+      const body = isShot ? prose.replace('<blockquote>', '<blockquote id="' + id + '">') : prose;
+      return (
+        <details key={index} className={isShot ? 'bf-shot' : undefined}
+          open={isReferenceExercise || undefined}>
+          <summary><h3 dangerouslySetInnerHTML={{ __html: row.heading }} /></summary>
+          <div className="public-prose prose" dangerouslySetInnerHTML={{ __html: body }} />
+          {isShot && <CopyPromptButton
+            promptElementId={id}
+            copyLabel={{ en: 'Copy prompt', fr: 'Copier le prompt', es: 'Copiar el prompt', zh: '复制提示词' }[locale]}
+            copiedLabel={{ en: 'Copied', fr: 'Copié', es: 'Copiado', zh: '已复制' }[locale]}
+          />}
+        </details>
+      );
+    })}
+  </div>;
 }

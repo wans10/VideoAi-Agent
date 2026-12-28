@@ -38,20 +38,20 @@
     "safety": "Recommendation only; no sitemap, robots, canonical, or noindex change is applied."
   },
   "summary": {
-    "publishedSlugs": 216,
-    "totalUrls": 648,
+    "publishedSlugs": 228,
+    "totalUrls": 684,
     "withGscRows": 423,
-    "withoutGscRows": 225,
+    "withoutGscRows": 261,
     "withClicks": 93,
     "gscRowsOutsidePublishedSet": 237,
     "gscRowsOutsidePublishedSetWithClicks": 53,
     "byLocale": {
-      "en": 216,
-      "fr": 216,
-      "es": 216
+      "en": 228,
+      "fr": 228,
+      "es": 228
     },
     "byClassification": {
-      "keep": 279,
+      "keep": 315,
       "enrich": 17,
       "review": 225,
       "noindex_candidate": 127
@@ -668,7 +668,53 @@
       "gscSourceUrls": [],
       "hasLocalizedOverride": true,
       "strategicSignals": [
+        "best_for_related",
         "related_graph"
+      ],
+      "classification": "keep",
+      "rationale": [
+        "localized_editorial_override",
+        "english_strategic_surface"
+      ]
+    },
+    {
+      "url": "https://maxvideoai.com/ai-video-engines/happywan-vs-kling-v4-5-preview",
+      "locale": "en",
+      "slug": "happywan-vs-kling-v4-5-preview",
+      "clicks": 0,
+      "impressions": 0,
+      "ctr": 0,
+      "position": 0,
+      "hasGscRow": false,
+      "gscSourceUrls": [],
+      "hasLocalizedOverride": true,
+      "strategicSignals": [
+        "popular",
+        "related_graph",
+        "scoreboard"
+      ],
+      "classification": "keep",
+      "rationale": [
+        "localized_editorial_override",
+        "english_strategic_surface"
+      ]
+    },
+    {
+      "url": "https://maxvideoai.com/ai-video-engines/happywan-vs-magi-2",
+      "locale": "en",
+      "slug": "happywan-vs-magi-2",
+      "clicks": 0,
+      "impressions": 0,
+      "ctr": 0,
+      "position": 0,
+      "hasGscRow": false,
+      "gscSourceUrls": [],
+      "hasLocalizedOverride": true,
+      "strategicSignals": [
+        "best_for_related",
+        "popular",
+        "related_graph",
+        "scoreboard"
       ],
       "classification": "keep",
       "rationale": [
@@ -688,10 +734,34 @@
       "gscSourceUrls": [],
       "hasLocalizedOverride": true,
       "strategicSignals": [
+        "best_for_related",
         "popular",
         "related_graph",
         "scoreboard",
         "use_case_bucket"
+      ],
+      "classification": "keep",
+      "rationale": [
+        "localized_editorial_override",
+        "english_strategic_surface"
+      ]
+    },
+    {
+      "url": "https://maxvideoai.com/ai-video-engines/happywan-vs-seedance-2-6",
+      "locale": "en",
+      "slug": "happywan-vs-seedance-2-6",
+      "clicks": 0,
+      "impressions": 0,
+      "ctr": 0,
+      "position": 0,
+      "hasGscRow": false,
+      "gscSourceUrls": [],
+      "hasLocalizedOverride": true,
+      "strategicSignals": [
+        "best_for_related",
+        "popular",
+        "related_graph",
+        "scoreboard"
       ],
       "classification": "keep",
       "rationale": [
@@ -711,6 +781,7 @@
       "gscSourceUrls": [],
       "hasLocalizedOverride": true,
       "strategicSignals": [
+        "best_for_related",
         "popular",
         "related_graph",
         "scoreboard"
@@ -2007,6 +2078,72 @@
       ]
     },
     {
+      "url": "https://maxvideoai.com/ai-video-engines/kling-v4-5-preview-vs-seedance-2-6",
+      "locale": "en",
+      "slug": "kling-v4-5-preview-vs-seedance-2-6",
+      "clicks": 0,
+      "impressions": 0,
+      "ctr": 0,
+      "position": 0,
+      "hasGscRow": false,
+      "gscSourceUrls": [],
+      "hasLocalizedOverride": true,
+      "strategicSignals": [
+        "popular",
+        "related_graph",
+        "scoreboard"
+      ],
+      "classification": "keep",
+      "rationale": [
+        "localized_editorial_override",
+        "english_strategic_surface"
+      ]
+    },
+    {
+      "url": "https://maxvideoai.com/ai-video-engines/kling-v4-5-preview-vs-wan-3",
+      "locale": "en",
+      "slug": "kling-v4-5-preview-vs-wan-3",
+      "clicks": 0,
+      "impressions": 0,
+      "ctr": 0,
+      "position": 0,
+      "hasGscRow": false,
+      "gscSourceUrls": [],
+      "hasLocalizedOverride": true,
+      "strategicSignals": [
+        "popular",
+        "related_graph",
+        "scoreboard"
+      ],
+      "classification": "keep",
+      "rationale": [
+        "localized_editorial_override",
+        "english_strategic_surface"
+      ]
+    },
+    {
+      "url": "https://maxvideoai.com/ai-video-engines/kling-v4-vs-kling-v4-5-preview",
+      "locale": "en",
+      "slug": "kling-v4-vs-kling-v4-5-preview",
+      "clicks": 0,
+      "impressions": 0,
+      "ctr": 0,
+      "position": 0,
+      "hasGscRow": false,
+      "gscSourceUrls": [],
+      "hasLocalizedOverride": true,
+      "strategicSignals": [
+        "popular",
+        "related_graph",
+        "scoreboard"
+      ],
+      "classification": "keep",
+      "rationale": [
+        "localized_editorial_override",
+        "english_strategic_surface"
+      ]
+    },
+    {
       "url": "https://maxvideoai.com/ai-video-engines/kling-v4-vs-kling-v4-flash",
       "locale": "en",
       "slug": "kling-v4-vs-kling-v4-flash",
@@ -2039,7 +2176,53 @@
       "gscSourceUrls": [],
       "hasLocalizedOverride": true,
       "strategicSignals": [
+        "best_for_related",
         "related_graph"
+      ],
+      "classification": "keep",
+      "rationale": [
+        "localized_editorial_override",
+        "english_strategic_surface"
+      ]
+    },
+    {
+      "url": "https://maxvideoai.com/ai-video-engines/kling-v4-vs-seedance-2-6",
+      "locale": "en",
+      "slug": "kling-v4-vs-seedance-2-6",
+      "clicks": 0,
+      "impressions": 0,
+      "ctr": 0,
+      "position": 0,
+      "hasGscRow": false,
+      "gscSourceUrls": [],
+      "hasLocalizedOverride": true,
+      "strategicSignals": [
+        "best_for_related",
+        "popular",
+        "related_graph",
+        "scoreboard"
+      ],
+      "classification": "keep",
+      "rationale": [
+        "localized_editorial_override",
+        "english_strategic_surface"
+      ]
+    },
+    {
+      "url": "https://maxvideoai.com/ai-video-engines/kling-v4-vs-wan-3",
+      "locale": "en",
+      "slug": "kling-v4-vs-wan-3",
+      "clicks": 0,
+      "impressions": 0,
+      "ctr": 0,
+      "position": 0,
+      "hasGscRow": false,
+      "gscSourceUrls": [],
+      "hasLocalizedOverride": true,
+      "strategicSignals": [
+        "popular",
+        "related_graph",
+        "scoreboard"
       ],
       "classification": "keep",
       "rationale": [
@@ -2230,12 +2413,15 @@
         "https://maxvideoai.com/ai-video-engines/ltx-2-3-fast-vs-seedance-2-0"
       ],
       "hasLocalizedOverride": true,
-      "strategicSignals": [],
+      "strategicSignals": [
+        "related_graph"
+      ],
       "classification": "keep",
       "rationale": [
         "gsc_clicks",
         "gsc_high_impressions",
-        "localized_editorial_override"
+        "localized_editorial_override",
+        "english_strategic_surface"
       ]
     },
     {
@@ -3594,6 +3780,51 @@
       ]
     },
     {
+      "url": "https://maxvideoai.com/ai-video-engines/magi-2-vs-seedance-2-5",
+      "locale": "en",
+      "slug": "magi-2-vs-seedance-2-5",
+      "clicks": 0,
+      "impressions": 0,
+      "ctr": 0,
+      "position": 0,
+      "hasGscRow": false,
+      "gscSourceUrls": [],
+      "hasLocalizedOverride": true,
+      "strategicSignals": [
+        "best_for_related",
+        "popular",
+        "related_graph",
+        "scoreboard"
+      ],
+      "classification": "keep",
+      "rationale": [
+        "localized_editorial_override",
+        "english_strategic_surface"
+      ]
+    },
+    {
+      "url": "https://maxvideoai.com/ai-video-engines/magi-2-vs-seedance-2-6",
+      "locale": "en",
+      "slug": "magi-2-vs-seedance-2-6",
+      "clicks": 0,
+      "impressions": 0,
+      "ctr": 0,
+      "position": 0,
+      "hasGscRow": false,
+      "gscSourceUrls": [],
+      "hasLocalizedOverride": true,
+      "strategicSignals": [
+        "popular",
+        "related_graph",
+        "scoreboard"
+      ],
+      "classification": "keep",
+      "rationale": [
+        "localized_editorial_override",
+        "english_strategic_surface"
+      ]
+    },
+    {
       "url": "https://maxvideoai.com/ai-video-engines/minimax-h3-max-vs-seedance-2-5",
       "locale": "en",
       "slug": "minimax-h3-max-vs-seedance-2-5",
@@ -4251,6 +4482,29 @@
       ]
     },
     {
+      "url": "https://maxvideoai.com/ai-video-engines/seedance-2-5-vs-seedance-2-6",
+      "locale": "en",
+      "slug": "seedance-2-5-vs-seedance-2-6",
+      "clicks": 0,
+      "impressions": 0,
+      "ctr": 0,
+      "position": 0,
+      "hasGscRow": false,
+      "gscSourceUrls": [],
+      "hasLocalizedOverride": true,
+      "strategicSignals": [
+        "best_for_related",
+        "popular",
+        "related_graph",
+        "scoreboard"
+      ],
+      "classification": "keep",
+      "rationale": [
+        "localized_editorial_override",
+        "english_strategic_surface"
+      ]
+    },
+    {
       "url": "https://maxvideoai.com/ai-video-engines/seedance-2-5-vs-veo-3-1",
       "locale": "en",
       "slug": "seedance-2-5-vs-veo-3-1",
@@ -4292,6 +4546,28 @@
         "scoreboard",
         "trophy",
         "use_case_bucket"
+      ],
+      "classification": "keep",
+      "rationale": [
+        "localized_editorial_override",
+        "english_strategic_surface"
+      ]
+    },
+    {
+      "url": "https://maxvideoai.com/ai-video-engines/seedance-2-6-vs-wan-3",
+      "locale": "en",
+      "slug": "seedance-2-6-vs-wan-3",
+      "clicks": 0,
+      "impressions": 0,
+      "ctr": 0,
+      "position": 0,
+      "hasGscRow": false,
+      "gscSourceUrls": [],
+      "hasLocalizedOverride": true,
+      "strategicSignals": [
+        "popular",
+        "related_graph",
+        "scoreboard"
       ],
       "classification": "keep",
       "rationale": [
@@ -5122,7 +5398,51 @@
       "gscSourceUrls": [],
       "hasLocalizedOverride": true,
       "strategicSignals": [
+        "best_for_related",
         "related_graph"
+      ],
+      "classification": "keep",
+      "rationale": [
+        "localized_editorial_override"
+      ]
+    },
+    {
+      "url": "https://maxvideoai.com/fr/comparatif/happywan-vs-kling-v4-5-preview",
+      "locale": "fr",
+      "slug": "happywan-vs-kling-v4-5-preview",
+      "clicks": 0,
+      "impressions": 0,
+      "ctr": 0,
+      "position": 0,
+      "hasGscRow": false,
+      "gscSourceUrls": [],
+      "hasLocalizedOverride": true,
+      "strategicSignals": [
+        "popular",
+        "related_graph",
+        "scoreboard"
+      ],
+      "classification": "keep",
+      "rationale": [
+        "localized_editorial_override"
+      ]
+    },
+    {
+      "url": "https://maxvideoai.com/fr/comparatif/happywan-vs-magi-2",
+      "locale": "fr",
+      "slug": "happywan-vs-magi-2",
+      "clicks": 0,
+      "impressions": 0,
+      "ctr": 0,
+      "position": 0,
+      "hasGscRow": false,
+      "gscSourceUrls": [],
+      "hasLocalizedOverride": true,
+      "strategicSignals": [
+        "best_for_related",
+        "popular",
+        "related_graph",
+        "scoreboard"
       ],
       "classification": "keep",
       "rationale": [
@@ -5141,10 +5461,33 @@
       "gscSourceUrls": [],
       "hasLocalizedOverride": true,
       "strategicSignals": [
+        "best_for_related",
         "popular",
         "related_graph",
         "scoreboard",
         "use_case_bucket"
+      ],
+      "classification": "keep",
+      "rationale": [
+        "localized_editorial_override"
+      ]
+    },
+    {
+      "url": "https://maxvideoai.com/fr/comparatif/happywan-vs-seedance-2-6",
+      "locale": "fr",
+      "slug": "happywan-vs-seedance-2-6",
+      "clicks": 0,
+      "impressions": 0,
+      "ctr": 0,
+      "position": 0,
+      "hasGscRow": false,
+      "gscSourceUrls": [],
+      "hasLocalizedOverride": true,
+      "strategicSignals": [
+        "best_for_related",
+        "popular",
+        "related_graph",
+        "scoreboard"
       ],
       "classification": "keep",
       "rationale": [
@@ -5163,6 +5506,7 @@
       "gscSourceUrls": [],
       "hasLocalizedOverride": true,
       "strategicSignals": [
+        "best_for_related",
         "popular",
         "related_graph",
         "scoreboard"
@@ -6402,6 +6746,69 @@
       ]
     },
     {
+      "url": "https://maxvideoai.com/fr/comparatif/kling-v4-5-preview-vs-seedance-2-6",
+      "locale": "fr",
+      "slug": "kling-v4-5-preview-vs-seedance-2-6",
+      "clicks": 0,
+      "impressions": 0,
+      "ctr": 0,
+      "position": 0,
+      "hasGscRow": false,
+      "gscSourceUrls": [],
+      "hasLocalizedOverride": true,
+      "strategicSignals": [
+        "popular",
+        "related_graph",
+        "scoreboard"
+      ],
+      "classification": "keep",
+      "rationale": [
+        "localized_editorial_override"
+      ]
+    },
+    {
+      "url": "https://maxvideoai.com/fr/comparatif/kling-v4-5-preview-vs-wan-3",
+      "locale": "fr",
+      "slug": "kling-v4-5-preview-vs-wan-3",
+      "clicks": 0,
+      "impressions": 0,
+      "ctr": 0,
+      "position": 0,
+      "hasGscRow": false,
+      "gscSourceUrls": [],
+      "hasLocalizedOverride": true,
+      "strategicSignals": [
+        "popular",
+        "related_graph",
+        "scoreboard"
+      ],
+      "classification": "keep",
+      "rationale": [
+        "localized_editorial_override"
+      ]
+    },
+    {
+      "url": "https://maxvideoai.com/fr/comparatif/kling-v4-vs-kling-v4-5-preview",
+      "locale": "fr",
+      "slug": "kling-v4-vs-kling-v4-5-preview",
+      "clicks": 0,
+      "impressions": 0,
+      "ctr": 0,
+      "position": 0,
+      "hasGscRow": false,
+      "gscSourceUrls": [],
+      "hasLocalizedOverride": true,
+      "strategicSignals": [
+        "popular",
+        "related_graph",
+        "scoreboard"
+      ],
+      "classification": "keep",
+      "rationale": [
+        "localized_editorial_override"
+      ]
+    },
+    {
       "url": "https://maxvideoai.com/fr/comparatif/kling-v4-vs-kling-v4-flash",
       "locale": "fr",
       "slug": "kling-v4-vs-kling-v4-flash",
@@ -6433,7 +6840,51 @@
       "gscSourceUrls": [],
       "hasLocalizedOverride": true,
       "strategicSignals": [
+        "best_for_related",
         "related_graph"
+      ],
+      "classification": "keep",
+      "rationale": [
+        "localized_editorial_override"
+      ]
+    },
+    {
+      "url": "https://maxvideoai.com/fr/comparatif/kling-v4-vs-seedance-2-6",
+      "locale": "fr",
+      "slug": "kling-v4-vs-seedance-2-6",
+      "clicks": 0,
+      "impressions": 0,
+      "ctr": 0,
+      "position": 0,
+      "hasGscRow": false,
+      "gscSourceUrls": [],
+      "hasLocalizedOverride": true,
+      "strategicSignals": [
+        "best_for_related",
+        "popular",
+        "related_graph",
+        "scoreboard"
+      ],
+      "classification": "keep",
+      "rationale": [
+        "localized_editorial_override"
+      ]
+    },
+    {
+      "url": "https://maxvideoai.com/fr/comparatif/kling-v4-vs-wan-3",
+      "locale": "fr",
+      "slug": "kling-v4-vs-wan-3",
+      "clicks": 0,
+      "impressions": 0,
+      "ctr": 0,
+      "position": 0,
+      "hasGscRow": false,
+      "gscSourceUrls": [],
+      "hasLocalizedOverride": true,
+      "strategicSignals": [
+        "popular",
+        "related_graph",
+        "scoreboard"
       ],
       "classification": "keep",
       "rationale": [
@@ -6610,7 +7061,9 @@
       "hasGscRow": false,
       "gscSourceUrls": [],
       "hasLocalizedOverride": true,
-      "strategicSignals": [],
+      "strategicSignals": [
+        "related_graph"
+      ],
       "classification": "keep",
       "rationale": [
         "localized_editorial_override"
@@ -7896,6 +8349,49 @@
       ]
     },
     {
+      "url": "https://maxvideoai.com/fr/comparatif/magi-2-vs-seedance-2-5",
+      "locale": "fr",
+      "slug": "magi-2-vs-seedance-2-5",
+      "clicks": 0,
+      "impressions": 0,
+      "ctr": 0,
+      "position": 0,
+      "hasGscRow": false,
+      "gscSourceUrls": [],
+      "hasLocalizedOverride": true,
+      "strategicSignals": [
+        "best_for_related",
+        "popular",
+        "related_graph",
+        "scoreboard"
+      ],
+      "classification": "keep",
+      "rationale": [
+        "localized_editorial_override"
+      ]
+    },
+    {
+      "url": "https://maxvideoai.com/fr/comparatif/magi-2-vs-seedance-2-6",
+      "locale": "fr",
+      "slug": "magi-2-vs-seedance-2-6",
+      "clicks": 0,
+      "impressions": 0,
+      "ctr": 0,
+      "position": 0,
+      "hasGscRow": false,
+      "gscSourceUrls": [],
+      "hasLocalizedOverride": true,
+      "strategicSignals": [
+        "popular",
+        "related_graph",
+        "scoreboard"
+      ],
+      "classification": "keep",
+      "rationale": [
+        "localized_editorial_override"
+      ]
+    },
+    {
       "url": "https://maxvideoai.com/fr/comparatif/minimax-h3-max-vs-seedance-2-5",
       "locale": "fr",
       "slug": "minimax-h3-max-vs-seedance-2-5",
@@ -8511,6 +9007,28 @@
       ]
     },
     {
+      "url": "https://maxvideoai.com/fr/comparatif/seedance-2-5-vs-seedance-2-6",
+      "locale": "fr",
+      "slug": "seedance-2-5-vs-seedance-2-6",
+      "clicks": 0,
+      "impressions": 0,
+      "ctr": 0,
+      "position": 0,
+      "hasGscRow": false,
+      "gscSourceUrls": [],
+      "hasLocalizedOverride": true,
+      "strategicSignals": [
+        "best_for_related",
+        "popular",
+        "related_graph",
+        "scoreboard"
+      ],
+      "classification": "keep",
+      "rationale": [
+        "localized_editorial_override"
+      ]
+    },
+    {
       "url": "https://maxvideoai.com/fr/comparatif/seedance-2-5-vs-veo-3-1",
       "locale": "fr",
       "slug": "seedance-2-5-vs-veo-3-1",
@@ -8551,6 +9069,27 @@
         "scoreboard",
         "trophy",
         "use_case_bucket"
+      ],
+      "classification": "keep",
+      "rationale": [
+        "localized_editorial_override"
+      ]
+    },
+    {
+      "url": "https://maxvideoai.com/fr/comparatif/seedance-2-6-vs-wan-3",
+      "locale": "fr",
+      "slug": "seedance-2-6-vs-wan-3",
+      "clicks": 0,
+      "impressions": 0,
+      "ctr": 0,
+      "position": 0,
+      "hasGscRow": false,
+      "gscSourceUrls": [],
+      "hasLocalizedOverride": true,
+      "strategicSignals": [
+        "popular",
+        "related_graph",
+        "scoreboard"
       ],
       "classification": "keep",
       "rationale": [
@@ -9372,7 +9911,51 @@
       "gscSourceUrls": [],
       "hasLocalizedOverride": true,
       "strategicSignals": [
+        "best_for_related",
         "related_graph"
+      ],
+      "classification": "keep",
+      "rationale": [
+        "localized_editorial_override"
+      ]
+    },
+    {
+      "url": "https://maxvideoai.com/es/comparativa/happywan-vs-kling-v4-5-preview",
+      "locale": "es",
+      "slug": "happywan-vs-kling-v4-5-preview",
+      "clicks": 0,
+      "impressions": 0,
+      "ctr": 0,
+      "position": 0,
+      "hasGscRow": false,
+      "gscSourceUrls": [],
+      "hasLocalizedOverride": true,
+      "strategicSignals": [
+        "popular",
+        "related_graph",
+        "scoreboard"
+      ],
+      "classification": "keep",
+      "rationale": [
+        "localized_editorial_override"
+      ]
+    },
+    {
+      "url": "https://maxvideoai.com/es/comparativa/happywan-vs-magi-2",
+      "locale": "es",
+      "slug": "happywan-vs-magi-2",
+      "clicks": 0,
+      "impressions": 0,
+      "ctr": 0,
+      "position": 0,
+      "hasGscRow": false,
+      "gscSourceUrls": [],
+      "hasLocalizedOverride": true,
+      "strategicSignals": [
+        "best_for_related",
+        "popular",
+        "related_graph",
+        "scoreboard"
       ],
       "classification": "keep",
       "rationale": [
@@ -9391,10 +9974,33 @@
       "gscSourceUrls": [],
       "hasLocalizedOverride": true,
       "strategicSignals": [
+        "best_for_related",
         "popular",
         "related_graph",
         "scoreboard",
         "use_case_bucket"
+      ],
+      "classification": "keep",
+      "rationale": [
+        "localized_editorial_override"
+      ]
+    },
+    {
+      "url": "https://maxvideoai.com/es/comparativa/happywan-vs-seedance-2-6",
+      "locale": "es",
+      "slug": "happywan-vs-seedance-2-6",
+      "clicks": 0,
+      "impressions": 0,
+      "ctr": 0,
+      "position": 0,
+      "hasGscRow": false,
+      "gscSourceUrls": [],
+      "hasLocalizedOverride": true,
+      "strategicSignals": [
+        "best_for_related",
+        "popular",
+        "related_graph",
+        "scoreboard"
       ],
       "classification": "keep",
       "rationale": [
@@ -9413,6 +10019,7 @@
       "gscSourceUrls": [],
       "hasLocalizedOverride": true,
       "strategicSignals": [
+        "best_for_related",
         "popular",
         "related_graph",
         "scoreboard"
@@ -10692,6 +11299,69 @@
       ]
     },
     {
+      "url": "https://maxvideoai.com/es/comparativa/kling-v4-5-preview-vs-seedance-2-6",
+      "locale": "es",
+      "slug": "kling-v4-5-preview-vs-seedance-2-6",
+      "clicks": 0,
+      "impressions": 0,
+      "ctr": 0,
+      "position": 0,
+      "hasGscRow": false,
+      "gscSourceUrls": [],
+      "hasLocalizedOverride": true,
+      "strategicSignals": [
+        "popular",
+        "related_graph",
+        "scoreboard"
+      ],
+      "classification": "keep",
+      "rationale": [
+        "localized_editorial_override"
+      ]
+    },
+    {
+      "url": "https://maxvideoai.com/es/comparativa/kling-v4-5-preview-vs-wan-3",
+      "locale": "es",
+      "slug": "kling-v4-5-preview-vs-wan-3",
+      "clicks": 0,
+      "impressions": 0,
+      "ctr": 0,
+      "position": 0,
+      "hasGscRow": false,
+      "gscSourceUrls": [],
+      "hasLocalizedOverride": true,
+      "strategicSignals": [
+        "popular",
+        "related_graph",
+        "scoreboard"
+      ],
+      "classification": "keep",
+      "rationale": [
+        "localized_editorial_override"
+      ]
+    },
+    {
+      "url": "https://maxvideoai.com/es/comparativa/kling-v4-vs-kling-v4-5-preview",
+      "locale": "es",
+      "slug": "kling-v4-vs-kling-v4-5-preview",
+      "clicks": 0,
+      "impressions": 0,
+      "ctr": 0,
+      "position": 0,
+      "hasGscRow": false,
+      "gscSourceUrls": [],
+      "hasLocalizedOverride": true,
+      "strategicSignals": [
+        "popular",
+        "related_graph",
+        "scoreboard"
+      ],
+      "classification": "keep",
+      "rationale": [
+        "localized_editorial_override"
+      ]
+    },
+    {
       "url": "https://maxvideoai.com/es/comparativa/kling-v4-vs-kling-v4-flash",
       "locale": "es",
       "slug": "kling-v4-vs-kling-v4-flash",
@@ -10723,7 +11393,51 @@
       "gscSourceUrls": [],
       "hasLocalizedOverride": true,
       "strategicSignals": [
+        "best_for_related",
         "related_graph"
+      ],
+      "classification": "keep",
+      "rationale": [
+        "localized_editorial_override"
+      ]
+    },
+    {
+      "url": "https://maxvideoai.com/es/comparativa/kling-v4-vs-seedance-2-6",
+      "locale": "es",
+      "slug": "kling-v4-vs-seedance-2-6",
+      "clicks": 0,
+      "impressions": 0,
+      "ctr": 0,
+      "position": 0,
+      "hasGscRow": false,
+      "gscSourceUrls": [],
+      "hasLocalizedOverride": true,
+      "strategicSignals": [
+        "best_for_related",
+        "popular",
+        "related_graph",
+        "scoreboard"
+      ],
+      "classification": "keep",
+      "rationale": [
+        "localized_editorial_override"
+      ]
+    },
+    {
+      "url": "https://maxvideoai.com/es/comparativa/kling-v4-vs-wan-3",
+      "locale": "es",
+      "slug": "kling-v4-vs-wan-3",
+      "clicks": 0,
+      "impressions": 0,
+      "ctr": 0,
+      "position": 0,
+      "hasGscRow": false,
+      "gscSourceUrls": [],
+      "hasLocalizedOverride": true,
+      "strategicSignals": [
+        "popular",
+        "related_graph",
+        "scoreboard"
       ],
       "classification": "keep",
       "rationale": [
@@ -10910,7 +11624,9 @@
         "https://maxvideoai.com/es/comparativa/ltx-2-3-fast-vs-seedance-2-0"
       ],
       "hasLocalizedOverride": true,
-      "strategicSignals": [],
+      "strategicSignals": [
+        "related_graph"
+      ],
       "classification": "keep",
       "rationale": [
         "localized_editorial_override"
@@ -12230,6 +12946,49 @@
       ]
     },
     {
+      "url": "https://maxvideoai.com/es/comparativa/magi-2-vs-seedance-2-5",
+      "locale": "es",
+      "slug": "magi-2-vs-seedance-2-5",
+      "clicks": 0,
+      "impressions": 0,
+      "ctr": 0,
+      "position": 0,
+      "hasGscRow": false,
+      "gscSourceUrls": [],
+      "hasLocalizedOverride": true,
+      "strategicSignals": [
+        "best_for_related",
+        "popular",
+        "related_graph",
+        "scoreboard"
+      ],
+      "classification": "keep",
+      "rationale": [
+        "localized_editorial_override"
+      ]
+    },
+    {
+      "url": "https://maxvideoai.com/es/comparativa/magi-2-vs-seedance-2-6",
+      "locale": "es",
+      "slug": "magi-2-vs-seedance-2-6",
+      "clicks": 0,
+      "impressions": 0,
+      "ctr": 0,
+      "position": 0,
+      "hasGscRow": false,
+      "gscSourceUrls": [],
+      "hasLocalizedOverride": true,
+      "strategicSignals": [
+        "popular",
+        "related_graph",
+        "scoreboard"
+      ],
+      "classification": "keep",
+      "rationale": [
+        "localized_editorial_override"
+      ]
+    },
+    {
       "url": "https://maxvideoai.com/es/comparativa/minimax-h3-max-vs-seedance-2-5",
       "locale": "es",
       "slug": "minimax-h3-max-vs-seedance-2-5",
@@ -12873,6 +13632,28 @@
       ]
     },
     {
+      "url": "https://maxvideoai.com/es/comparativa/seedance-2-5-vs-seedance-2-6",
+      "locale": "es",
+      "slug": "seedance-2-5-vs-seedance-2-6",
+      "clicks": 0,
+      "impressions": 0,
+      "ctr": 0,
+      "position": 0,
+      "hasGscRow": false,
+      "gscSourceUrls": [],
+      "hasLocalizedOverride": true,
+      "strategicSignals": [
+        "best_for_related",
+        "popular",
+        "related_graph",
+        "scoreboard"
+      ],
+      "classification": "keep",
+      "rationale": [
+        "localized_editorial_override"
+      ]
+    },
+    {
       "url": "https://maxvideoai.com/es/comparativa/seedance-2-5-vs-veo-3-1",
       "locale": "es",
       "slug": "seedance-2-5-vs-veo-3-1",
@@ -12913,6 +13694,27 @@
         "scoreboard",
         "trophy",
         "use_case_bucket"
+      ],
+      "classification": "keep",
+      "rationale": [
+        "localized_editorial_override"
+      ]
+    },
+    {
+      "url": "https://maxvideoai.com/es/comparativa/seedance-2-6-vs-wan-3",
+      "locale": "es",
+      "slug": "seedance-2-6-vs-wan-3",
+      "clicks": 0,
+      "impressions": 0,
+      "ctr": 0,
+      "position": 0,
+      "hasGscRow": false,
+      "gscSourceUrls": [],
+      "hasLocalizedOverride": true,
+      "strategicSignals": [
+        "popular",
+        "related_graph",
+        "scoreboard"
       ],
       "classification": "keep",
       "rationale": [

@@ -93,7 +93,7 @@ export function VideoExcerptSelector({
     : locale.startsWith('es') ? `Copia a 24 fps: selección ${number(range.endSec-range.startSec)} s, duración real ${number(copyPlan.durationSec)} s (${copyPlan.frameCount} fotogramas). Se eliminan ${number(copyPlan.removedEndSec)} s del final. Se conservan el original, el encuadre y el audio.`
     : `24 fps copy: selected ${number(range.endSec-range.startSec)} s, actual ${number(copyPlan.durationSec)} s (${copyPlan.frameCount} frames). Removes ${number(copyPlan.removedEndSec)} s from the end. Original, framing and audio are retained.`)
     : operation === 'flux-fast-edit' ? (locale.startsWith('fr') ? 'Préparer une copie MP4 compatible, même pour la vidéo entière. L’original, le cadrage et l’audio sont conservés.'
-      : locale.startsWith('es') ? 'Preparar una copia MP4 compatible, incluso del vídeo completo. Se conservan el original, el encuadre y el audio.'
+      : locale.startsWith('es') ? 'Preparar una copia MP4 compatible, incluso del video completo. Se conservan el original, el encuadre y el audio.'
       : 'Prepare a compatible MP4 copy, including when the whole video is selected. Original, framing and audio are retained.') : null;
   let valid = !previewPending && !previewError && (operation !== 'h3-relight' || Boolean(copyPlan))
     && (operation !== 'flux-fast-edit' || range.endSec - range.startSec < 15);
@@ -109,6 +109,13 @@ export function VideoExcerptSelector({
     : previewRange && durationIssue
       ? videoExcerptDurationMessage(durationIssue, limits, locale, mediaKind, true)
       : copy.invalid;
+  // A second seek before the first frame decodes can stall Chromium at HAVE_METADATA.
+  // Keep the latest intent, including precision edits and the return to the start on Play.
+  const seekMedia = (node: HTMLMediaElement, target = pendingSeek.current) => {
+    if (target === null) return;
+    pendingSeek.current = node.seeking || node.readyState === 0 ? target : null;
+    if (!node.seeking && node.currentTime !== target) node.currentTime = target;
+  };
   const seek = (seconds: number) => {
     if (!previewUrl || busy || !Number.isFinite(seconds)) return;
     const next = Math.max(0, Math.min(durationSec, seconds));
@@ -118,11 +125,8 @@ export function VideoExcerptSelector({
     const node = video.current;
     if (!node) return;
     node.pause();
-    pendingSeek.current = next;
-    node.currentTime = next;
-    if (node.readyState === 0) {
-      if (!previewRequested.current) { previewRequested.current = true; node.load(); }
-    } else pendingSeek.current = null;
+    seekMedia(node, next);
+    if (node.readyState === 0 && !previewRequested.current) { previewRequested.current = true; node.load(); }
   };
   const change = (which: 'start' | 'end', value: string) => {
     video.current?.pause();
@@ -176,16 +180,15 @@ export function VideoExcerptSelector({
           src={previewUrl}
           playsInline
           preload="none"
-          onLoadedMetadata={(event) => {
-            if (pendingSeek.current !== null) { event.currentTarget.currentTime = pendingSeek.current; pendingSeek.current = null; }
-          }}
+          onLoadedMetadata={(event) => seekMedia(event.currentTarget)}
           onPlay={(event) => {
             const node = event.currentTarget;
             if (busy) { node.pause(); return; }
             setPreviewIntent(true);
             previewRequested.current = true;
             setPlaying(true);
-            if (previewRange && (node.currentTime < previewRange.startSec || node.currentTime >= previewRange.endSec)) node.currentTime = previewRange.startSec;
+            const position = pendingSeek.current ?? node.currentTime;
+            if (previewRange && (position < previewRange.startSec || position >= previewRange.endSec)) seekMedia(node, previewRange.startSec);
           }}
           onPause={() => setPlaying(false)}
           onEnded={(event) => {
@@ -195,10 +198,13 @@ export function VideoExcerptSelector({
           }}
           onTimeUpdate={(event) => {
             const node = event.currentTarget;
-            if (!node.paused && previewRange && (node.currentTime >= previewRange.endSec || node.currentTime < previewRange.startSec)) node.currentTime = previewRange.startSec;
+            if (!node.seeking && !node.paused && previewRange && (node.currentTime >= previewRange.endSec || node.currentTime < previewRange.startSec)) node.currentTime = previewRange.startSec;
             setCurrentTime(node.currentTime);
           }}
-          onSeeked={(event) => setCurrentTime(event.currentTarget.currentTime)}
+          onSeeked={(event) => {
+            seekMedia(event.currentTarget);
+            setCurrentTime(event.currentTarget.currentTime);
+          }}
         /> : null}
         {mediaKind === 'video' && !previewIntent && !previewPending ? <span className="video-excerpt-stage-mark" aria-hidden="true"><Play size={27} strokeWidth={1.5}/></span> : null}
         </div>

@@ -1,6 +1,6 @@
 import { PRODUCT_BRAND_NAME } from '@/lib/product-brand';
 import type Stripe from 'stripe';
-import { TOPUP_TIERS } from '@/config/topupTiers';
+import { MAX_STORABLE_TOPUP_CENTS, TOPUP_TIERS } from '../config/topupTiers';
 
 type CheckoutUiMode = 'hosted' | 'elements';
 type WalletTopUpCheckoutSessionParams = Omit<
@@ -70,8 +70,9 @@ function normalizeOptionalStripeId(value: string | null | undefined): string | n
 export function normalizeWalletTopUpAmountCents(value: unknown): number | null {
   if (value == null || value === '') return WALLET_TOPUP_MIN_AMOUNT_CENTS;
   const parsed = typeof value === 'number' ? value : Number(value);
-  if (!Number.isFinite(parsed)) return null;
-  return Math.max(WALLET_TOPUP_MIN_AMOUNT_CENTS, Math.round(parsed));
+  const cents = Math.round(parsed);
+  if (!Number.isSafeInteger(cents) || parsed < 0 || cents > MAX_STORABLE_TOPUP_CENTS) return null;
+  return Math.max(WALLET_TOPUP_MIN_AMOUNT_CENTS, cents);
 }
 
 export function buildWalletTopUpCheckoutSessionParams({

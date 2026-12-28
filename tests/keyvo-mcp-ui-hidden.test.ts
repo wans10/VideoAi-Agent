@@ -35,14 +35,18 @@ test('the MCP constant is on, and only the test-only env switch reopens the rule
   await withEnv('0', () => assert.equal(isKeyvoMcpUiHidden(), true));
 });
 
-test('the Studio Milo dialog footer offers no MCP, ChatGPT, Claude or Codex link', () => {
-  const dialog = source('app/(core)/(workspace)/app/studio/conversation/[projectId]/_components/StudioAssistanceCredits.client.tsx');
-  const footer = dialog.slice(dialog.indexOf('<footer'), dialog.indexOf('</footer>'));
-  assert.match(footer, /priced and confirmed separately/, 'the credits sentence stays');
-  const guarded = footer.slice(footer.indexOf('isKeyvoMcpUiHidden()'));
-  assert.match(footer, /\{isKeyvoMcpUiHidden\(\)\?null:<>/, 'the MCP row and note sit behind the rule');
-  assert.ok(guarded.includes('styles.mcp') && guarded.includes('styles.mcpNote'), 'both the link row and the plan note are guarded');
-  assert.equal(footer.slice(0, footer.indexOf('isKeyvoMcpUiHidden()')).match(/MCP|ChatGPT|Claude|Codex|mcpHref|setupLinks/i), null, 'nothing MCP precedes the guard');
+test('the Milo credits dialog offers no MCP, ChatGPT, Claude or Codex link', () => {
+  const folder = 'app/(core)/(workspace)/app/studio/conversation/[projectId]/_components/';
+  const dialog = source(folder + 'StudioAssistanceCredits.client.tsx');
+  assert.match(dialog, /You approve the price before each generation or paid analysis\./, 'the credits sentence stays');
+  assert.doesNotMatch(dialog, /MCP|ChatGPT|Claude|Codex|mcpHref|setupLinks/, 'the dialog itself names no connector');
+  // Upstream moved the MCP row into the terms panel; the row, its guides and the plan note sit behind the rule.
+  const terms = source(folder + 'MiloCreditTerms.tsx');
+  const panel = terms.slice(terms.indexOf('return <details'));
+  const guard = panel.indexOf('{isKeyvoMcpUiHidden() ? null : (');
+  assert.ok(guard > 0);
+  assert.doesNotMatch(panel.slice(0, guard), /MCP|ChatGPT|Claude|Codex|guides\.map/, 'nothing MCP precedes the guard');
+  assert.match(panel.slice(guard), /href\('\/mcp'\)[\s\S]*guides\.map[\s\S]*plan and usage limits apply[\s\S]*<\/div>\s*\)\}\s*<\/details>/);
 });
 
 test('publication for customer-facing surfaces is closed whatever the publication JSON says', () => {

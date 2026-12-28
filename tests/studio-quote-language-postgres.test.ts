@@ -26,7 +26,7 @@ const response = (quote: boolean): StudioDirectorResponse => ({
 
 // Keyvo sells gpt-image-2-5-flare at 100% of its provider cost (official-list-100, official-list-pricing.ts), so the
 // 1024x1024 quote is 0.05 instead of upstream's margin-inclusive 0.07.
-const localePrice = { fr: /Devis de génération.*0,05/, es: /Presupuesto de generación.*0,05/, en: /Generation quote.*\$0\.05/ };
+const localePrice = { fr: /Devis de génération.*0,05/, es: /Presupuesto de generación.*USD\s*0\.05/, en: /Generation quote.*\$0\.05/ };
 const authoredTurn = (message: string, requestId = randomUUID(), locale?: 'fr' | 'es' | 'en') =>
   ({ requestId, message, references: [], referenceMentions: [], ...(locale ? { locale } : {}) });
 

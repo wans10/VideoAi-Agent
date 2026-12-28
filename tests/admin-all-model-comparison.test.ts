@@ -11,8 +11,9 @@ import { filterProviderComparisonRows } from '../frontend/app/(core)/admin/prici
 test('admin comparison includes published models and the closed launch tariff candidates once', () => {
   const expected = listRuntimeModels().filter((model) => model.publication.app.published);
   const rows = buildAllModelComparisonScenarios();
-  // Keyvo published set: upstream roster (incl. Kling Image V4, HappyWan and Nano Banana 3) minus Wan 2.6, Kling 2.5 Turbo and Kling 2.6 Pro (offline 2026-11-13), plus qwen-image.
-  assert.equal(expected.length, 59);
+  // Keyvo published set: upstream roster (incl. Kling Image V4, HappyWan, Nano Banana 3, MAGI-2, Seedance 2.6 and Kling 4.5 Preview) minus Wan 2.6, Kling 2.5 Turbo and Kling 2.6 Pro (offline 2026-11-13), plus qwen-image.
+  assert.equal(expected.length, 62);
+  for (const id of ['magi-2', 'seedance-2-6', 'kling-v4-5-preview']) assert.ok(expected.some(model => model.id === id), id);
   assert.ok(expected.some(model=>model.id==='qwen-image-3-0'));
   assert.ok(expected.some(model=>model.id==='qwen-image-3-0-pro'));
   assert.equal(rows.filter(({ entry }) => entry.id === 'seedance-2-5-flash').length, 1);
@@ -50,12 +51,20 @@ test('admin comparison includes published models and the closed launch tariff ca
 
   assert.ok(rows.some(({ entry }) => entry.id === 'lumaRay2'));
   assert.ok(rows.some(({ entry }) => entry.id === 'lumaRay2_flash'));
-  assert.equal(new Set(expected.map((model) => model.family)).size, 16);
+  assert.equal(new Set(expected.map((model) => model.family)).size, 17);
   assert.ok(rows.every(({ scenario }) => scenario.durationSec && scenario.resolution && scenario.mode));
   const quotes = quoteCanonicalAdminScenarios({ databaseRules: [], scenarios: rows.filter(({entry})=>entry.id!=='kling-v4').map(({ scenario }) => scenario) });
   // Keyvo 2026-11-13: three offline models leave, Kling 4.0 now quotes on the official-list rule.
   // 2026-11-22: seedream-5-0-flash quotes on Keyvo's official-list CNY tariff (+1); seedream-5-5 stays unsupported.
   assert.equal(quotes.filter((quote) => quote.status === 'quoted').length, 48);
+  const preview = rows.find(({ entry }) => entry.id === 'kling-v4-5-preview');
+  assert.equal(preview?.entry.family, 'kling');
+  assert.equal(preview?.scenario.input.audio, true);
+  assert.equal(preview?.scenario.resolution, '480p');
+  const magi = rows.find(({ entry }) => entry.id === 'magi-2');
+  assert.equal(magi?.entry.family, 'magi');
+  const [magiQuote] = quoteCanonicalAdminScenarios({ databaseRules: [], scenarios: [magi!.scenario] });
+  assert.equal(magiQuote.status, 'unsupported');
   const [v4] = quoteCanonicalAdminScenarios({databaseRules:[],scenarios:[rows.find(({entry})=>entry.id==='kling-v4')!.scenario]});
   assert.equal(v4.status,'unsupported','V4 cannot acquire an old percentage-policy price');
   if(v4.status==='unsupported') {

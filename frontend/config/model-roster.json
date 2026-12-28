@@ -190,6 +190,25 @@
     }
   },
   {
+    "engineId": "seedance-2-6",
+    "marketingName": "Seedance 2.6",
+    "brandId": "bytedance",
+    "modelSlug": "seedance-2-6",
+    "family": "seedance",
+    "lifecycle": "current",
+    "successorId": null,
+    "successorSlug": null,
+    "versionLabel": "2.6",
+    "availability": "available",
+    "logoPolicy": "logoAllowed",
+    "surfaces": {
+      "modelPage": {
+        "indexable": true,
+        "includeInSitemap": true
+      }
+    }
+  },
+  {
     "engineId": "seedream-5-0-pro",
     "marketingName": "Seedream 5.0 Pro",
     "brandId": "bytedance",
@@ -589,6 +608,25 @@
     }
   },
   {
+    "engineId": "kling-v4-5-preview",
+    "marketingName": "Kling 4.5 Preview",
+    "brandId": "kling",
+    "modelSlug": "kling-v4-5-preview",
+    "family": "kling",
+    "lifecycle": "current",
+    "successorId": null,
+    "successorSlug": null,
+    "versionLabel": "4.5 Preview",
+    "availability": "available",
+    "logoPolicy": "logoAllowed",
+    "surfaces": {
+      "modelPage": {
+        "indexable": true,
+        "includeInSitemap": true
+      }
+    }
+  },
+  {
     "engineId": "kling-image-v4",
     "marketingName": "Kling Image 4.0",
     "brandId": "kling",
@@ -807,6 +845,25 @@
     "successorId": null,
     "successorSlug": null,
     "versionLabel": "Uni-1 Max",
+    "availability": "available",
+    "logoPolicy": "logoAllowed",
+    "surfaces": {
+      "modelPage": {
+        "indexable": true,
+        "includeInSitemap": true
+      }
+    }
+  },
+  {
+    "engineId": "magi-2",
+    "marketingName": "MAGI-2",
+    "brandId": "magi",
+    "modelSlug": "magi-2",
+    "family": "magi",
+    "lifecycle": "current",
+    "successorId": null,
+    "successorSlug": null,
+    "versionLabel": "1",
     "availability": "available",
     "logoPolicy": "logoAllowed",
     "surfaces": {

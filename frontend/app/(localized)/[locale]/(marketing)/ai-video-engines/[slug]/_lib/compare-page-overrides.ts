@@ -44,6 +44,7 @@ const primaryLinkSchema = z.object({
 const faqItemSchema = z.object({
   question: nonEmptyString,
   answer: z.union([nonEmptyString, z.array(nonEmptyString).min(1)]),
+  referencePromptLabel: nonEmptyString.optional(),
 }).strict();
 
 const faqSchema = z.object({
@@ -63,6 +64,7 @@ const comparePageOverrideSchema: z.ZodType<ComparePageOverride> = z.object({
     href: z.literal('/pay-as-you-go-ai-video-generator'),
   }).strict().optional(),
   quickVerdict: quickVerdictSchema.optional(),
+  scoreExample: z.object({ videoId: nonEmptyString.regex(/^[a-zA-Z0-9_-]+$/), title: nonEmptyString }).strict().optional(),
   topCards: z.array(topCardSchema).optional(),
   primaryLinksTitle: nonEmptyString.optional(),
   primaryLinks: z.array(primaryLinkSchema).optional(),

@@ -9,13 +9,14 @@ import demo from './subtitle-demo.json';
 const copy = {
   en: { title: 'One scene. Three styles.', intro: 'Play the dialogue and compare three caption styles.', original: 'Without captions', download: 'Download this version', note: 'Original Wan 3 scene · English dialogue', error: 'This video cannot play here. You can download the selected version.' },
   fr: { title: 'Une scène. Trois styles.', intro: 'Écoutez la scène, puis comparez les trois styles de sous-titres.', original: 'Sans sous-titres', download: 'Télécharger cette version', note: 'Scène originale Wan 3 · Dialogue en anglais', error: 'La vidéo ne peut pas être lue ici. Vous pouvez télécharger la version sélectionnée.' },
-  es: { title: 'Una escena. Tres estilos.', intro: 'Escucha la escena y compara los tres estilos de subtítulos.', original: 'Sin subtítulos', download: 'Descargar esta versión', note: 'Escena original Wan 3 · Diálogo en inglés', error: 'Este vídeo no se puede reproducir aquí. Puedes descargar la versión seleccionada.' },
+  es: { title: 'Una escena. Tres estilos.', intro: 'Escucha la escena y compara los tres estilos de subtítulos.', original: 'Sin subtítulos', download: 'Descargar esta versión', note: 'Escena original Wan 3 · Diálogo en inglés', error: 'Este video no se puede reproducir aquí. Puedes descargar la versión seleccionada.' },
+  zh: { title: '一个场景，三种样式', intro: '播放对白，对比三种字幕样式。', original: '无字幕', download: '下载此版本', note: '原创 Wan 3 场景 · 英语对白', error: '此视频无法在此播放，您可以下载所选版本。' },
 };
 
 /** Plays real rendered files. Changing style never starts a generation or an export. */
 export function SubtitleResultDemo({ locale }: { locale: string }) {
-  const labels = copy[locale === 'fr' ? 'fr' : locale === 'es' ? 'es' : 'en'];
-  const controls = locale === 'fr' ? {play:'Lire la scène',pause:'Pause',seek:'Position de lecture',mute:'Couper le son',sound:'Activer le son',fullscreen:'Plein écran'} : locale === 'es' ? {play:'Reproducir la escena',pause:'Pausa',seek:'Posición de reproducción',mute:'Silenciar',sound:'Activar sonido',fullscreen:'Pantalla completa'} : {play:'Play the scene',pause:'Pause',seek:'Playback position',mute:'Mute',sound:'Turn sound on',fullscreen:'Full screen'};
+  const labels = copy[locale === 'fr' ? 'fr' : locale === 'es' ? 'es' : locale === 'zh' ? 'zh' : 'en'];
+  const controls = locale === 'fr' ? {play:'Lire la scène',pause:'Pause',seek:'Position de lecture',mute:'Couper le son',sound:'Activer le son',fullscreen:'Plein écran'} : locale === 'es' ? {play:'Reproducir la escena',pause:'Pausa',seek:'Posición de reproducción',mute:'Silenciar',sound:'Activar sonido',fullscreen:'Pantalla completa'} : locale === 'zh' ? {play:'播放场景',pause:'暂停',seek:'播放进度',mute:'静音',sound:'开启声音',fullscreen:'全屏'} : {play:'Play the scene',pause:'Pause',seek:'Playback position',mute:'Mute',sound:'Turn sound on',fullscreen:'Full screen'};
   const [preset, setPreset] = useState<SubtitleStyle['preset']>('active-word');
   const [original, setOriginal] = useState(false);
   const src = original ? demo.source : demo.renders[preset];

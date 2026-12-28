@@ -3,6 +3,7 @@
 // unpublished on Keyvo, so the legacy-model contract uses ltx-2-3.
 import './helpers/keyvo-unfiltered-catalog';
 import assert from 'node:assert/strict';
+import { getRuntimeModelById } from '../frontend/config/model-runtime';
 import test from 'node:test';
 import { getBaseEnginesByCategory } from '../frontend/src/lib/engines';
 import { readMobileModels } from '../frontend/src/server/mobile/catalog';
@@ -12,6 +13,27 @@ import { normalizeGenerationRequest } from '../frontend/src/server/agent-api/gen
 import { createPrepareGenerationForActorService } from '../frontend/src/server/agent-api/prepare-generation';
 import type { GenerationActor } from '../frontend/src/server/agent-api/generation-actor';
 import { resolveVideoOperationEngine } from '../frontend/lib/video-operation';
+import { selectedMobileSettings } from '../frontend/lib/mobile-model-settings';
+
+test('new phone video briefs start at an available preview tier without downgrading an explicit delivery or edit', async () => {
+  const catalog = { listEngines: async () => getBaseEnginesByCategory('video'), surfaceByEngineId: () => 'video' as const };
+  const models = await readMobileModels({ surface: 'video', mediaReferences: true, modelSettings: true, videoOperations: true }, catalog);
+  const preset = (id: string, mode = 't2v') => models.find(model => model.id === id)?.modes.find(control => control.mode === mode);
+  for (const [id, entry] of [
+    ['happywan', '480p'], ['happywan-prime', '480p'], ['seedance-2-5', '480p'], ['wan-3', '480p'],
+    // MiniMax's own API has no 480P tier for H3 (768P or 2K), so 768P is its preview tier on Keyvo.
+    ['minimax-h3', '768P'], ['kling-v4', '720p'], ['ltx-2-3', '1080p'],
+  ]) {
+    const control = preset(id);
+    assert.ok(control,id);
+    assert.equal(control.defaults.resolution,entry,id);
+    for (const resolution of control.resolutions)
+      assert.equal(selectedMobileSettings(control,{resolution}).resolution,resolution);
+  }
+  assert.equal(preset('happywan','i2v')?.defaults.resolution,'480p');
+  assert.equal(preset('happywan','extend')?.defaults.resolution,'1080p');
+  assert.equal(preset('luma-ray-3-2')?.defaults.resolution,'720p','540p would hide HDR');
+});
 
 test('every projected native preset passes canonical capability validation before pricing', async () => {
   const errors: string[] = [];
@@ -92,6 +114,24 @@ test('phone video operations follow the source requirements and duration policy 
   assert.equal(seedanceExtend?.sourceVideo?.fieldId, 'extension_source_videos');
   assert.equal(seedanceExtend?.sourceVideo?.inheritsDuration, false);
   assert.ok(seedanceExtend?.durations.length);
+  for (const id of ['seedance-2-6', 'seedance-2-6-flash']) {
+    const current = modes(id);
+    if (!getRuntimeModelById(id)?.publication.app.published) {
+      assert.deepEqual(current, []);
+      continue;
+    }
+    assert.deepEqual(current.map(item => item.mode), ['t2v', 'i2v', 'ref2v', 'v2v', 'extend']);
+    assert.equal(current.find(item => item.mode === 'i2v')?.optionalLastFrame?.fieldId, 'end_image_url');
+    const edit = current.find(item => item.mode === 'v2v');
+    assert.equal(edit?.sourceVideo?.fieldId, 'video_url');
+    assert.equal(edit?.sourceVideo?.inheritsDuration, true);
+    assert.deepEqual(edit?.durations, []);
+    const extension = current.find(item => item.mode === 'extend');
+    assert.equal(extension?.sourceVideo?.fieldId, 'extension_source_videos');
+    assert.equal(extension?.sourceVideo?.inheritsDuration, false);
+    assert.equal(extension?.durations.length, 27);
+    assert.ok(current.every(item => !item.seedanceDraft));
+  }
   assert.equal(
     modes('minimax-h3-max').some((entry) => entry.mode === 'v2v'),
     false,

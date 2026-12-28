@@ -39,6 +39,58 @@ test('reader keeps the same dialog frame while delayed content replaces loading 
   } finally { await browser.close(); }
 });
 
+test('portrait watch pages give the film the available height and keep actions compact', async () => {
+  const fixture = await createPlaybackFixture('fr');
+  const browser = await chromium.launch({ headless: true });
+  try {
+    fixture.detail.aspectRatio = '9:16';
+    fixture.detail.hasAudio = true;
+    const page = await browser.newPage();
+    await page.goto(fixture.url + '/watch');
+    const frame = page.locator('.video-reader-frame');
+    await frame.waitFor();
+    // Mirror the public shell's navigation, breadcrumb and responsive gutters.
+    await page.locator('#root').evaluate(root => root.classList.add('video-reader-watchPage'));
+    await page.addStyleTag({ content: `
+      #opener{display:block;height:112px}
+      @media(min-width:640px){#root{padding-inline:24px;margin:auto}}
+    ` });
+    for (const [width, height] of [[1554, 1081], [1366, 768], [1063, 900], [1062, 900], [1024, 768], [1024, 1366], [430, 932], [390, 844], [320, 640]]) {
+      await page.setViewportSize({ width, height });
+      const film = (await frame.boundingBox())!;
+      const controls = (await page.locator('.video-reader-controls').boundingBox())!;
+      const title = (await page.locator('h1').boundingBox())!;
+      assert.ok(Math.abs(film.width / film.height - 9 / 16) < 0.001);
+      assert.ok(controls.y >= film.y + film.height - 1 && controls.y + controls.height <= height);
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+      if (width > 1062) {
+        assert.ok(film.height >= height - 250, 'use the viewport height even on tall desktops');
+        assert.ok(title.x >= film.x + film.width && Math.abs(title.y - film.y) < 8);
+        for (const link of await page.locator('.video-reader-creationActions a').all()) {
+          const box = (await link.boundingBox())!;
+          assert.ok(box.width <= 320 && box.height >= 44, 'compact actions keep their hit area');
+        }
+      } else {
+        assert.ok(title.y >= controls.y + controls.height, 'stacked layouts keep the title below the film');
+        const originalWidth = width <= 600
+          ? Math.min(280, 0.52 * height * 9 / 16)
+          : Math.min(358, 0.64 * height * 9 / 16);
+        assert.ok(Math.abs(film.width - originalWidth) < 1, `keep the original stacked size at ${width} × ${height}`);
+      }
+    }
+    const viewport = { width: 1554, height: 1081 };
+    await page.setViewportSize(viewport);
+    const toggle = page.getByRole('button', { name: 'Plein écran' });
+    await toggle.click();
+    await page.waitForSelector('.video-reader-stage:fullscreen', { timeout: 3000 });
+    const controls = (await page.locator('.video-reader-controls').boundingBox())!;
+    assert.ok(controls.width <= 700 && Math.abs(controls.x + controls.width / 2 - viewport.width / 2) <= 1);
+    assert.ok((await frame.boundingBox())!.height >= viewport.height - controls.height - 1);
+    await toggle.click();
+    await page.waitForSelector(':fullscreen', { state: 'detached', timeout: 3000 });
+  } finally { await browser.close(); await fixture.close(); }
+});
+
 // Bundle the real reader and its controls, as the existing component browser
 // fixtures do. Only the API and media bytes are supplied by a local HTTP server.
 async function createPlaybackFixture(locale = 'en') {
@@ -75,7 +127,7 @@ async function createPlaybackFixture(locale = 'en') {
     id: 'one', title: 'Local reader playback fixture', prompt: 'A local patterned video.', videoUrl: '/fixture.mp4', posterUrl: null,
     engineLabel: 'Kling 3 Pro', watchHref: '/video/one', modelHref: '/models/kling-3-pro', recreateHref: '/app?from=one', aspectRatio: '16:9', durationSec: 6,
     hasAudio: false, historicalCost: null, scenario: { durationSec: 6, resolution: '1080p', aspectRatio: '16:9', audio: false, mode: 't2v' }, quotes: [], references: [],
-    context: { intro: 'Reader playback fixture', visualContext: null, negativePrompt: null, createdAt: '', details: [], controls: [],
+    context: { intro: 'Reader playback fixture', promptBreakdown: 'Follow the skater through the turn and hold the final frame.', visualContext: null, negativePrompt: null, createdAt: '', details: [], controls: [],
       highlights: [], notes: [], engineDescription: '', engineBadges: [], compareLinks: [], keyframes: null },
   };
   const server = createServer((request, response) => {
@@ -210,6 +262,16 @@ test('continuation CTAs preserve context, real logos and clipboard recovery acro
             if ((event.target as Element).closest('a[target="_blank"]')) event.preventDefault();
           }));
           await page.setViewportSize({ width, height: 1000 });
+          // Reproduce the light marketing shell surrounding the public watch page.
+          await page.locator('body').evaluate(el => el.classList.add('marketing-site'));
+          await page.addStyleTag({ content: '.marketing-site{--surface:white}.marketing-site details[open]{background:var(--surface)}' });
+          const guide = page.locator('.video-reader-promptGuide');
+          assert.equal(await guide.locator('p').isVisible(), false);
+          await guide.locator('summary').click();
+          assert.equal(await guide.locator('p').isVisible(), true);
+          assert.match(await guide.innerText(), /Follow the skater/);
+          assert.equal(await guide.evaluate(el => getComputedStyle(el).backgroundColor), 'rgba(0, 0, 0, 0)',
+            'the open guide must keep the dark prompt background in the light marketing theme');
           assert.equal(await page.locator('.video-reader-primary').getAttribute('href'), fixture.detail.recreateHref);
           const studio = page.getByRole('link', { name: copy.studio, exact: true });
           assert.equal(new URL((await studio.getAttribute('href'))!, fixture.url).searchParams.get('example'), 'one');

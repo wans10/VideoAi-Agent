@@ -1,3 +1,5 @@
+import { getStoryboardVideoTarget, storyboardDurationRange } from '@/lib/storyboard-destinations';
+import { STORYBOARD_IMAGE_ENGINE_ID } from '@/lib/storyboard-pricing';
 import {promptAssistanceRequestSchema,type PromptAssistanceRequest} from '@/lib/prompt-assistance/contract';
 import {listPublicAgentCatalogEngines,type AgentModelCatalogDeps} from '@/server/agent-api/model-catalog';
 import {projectAgentModelModeDetails} from '@/server/agent-api/model-details';
@@ -17,18 +19,38 @@ import {projectSeedance25ModeAvailability} from '@/server/engine-mode-availabili
 
 export async function buildPromptAssistanceContext(userId:string,raw:PromptAssistanceRequest,deps:{catalog?:AgentModelCatalogDeps;resolveMedia?:typeof resolveStudioMedia;audio?:typeof listAudioCapabilities}={}) {
   const {draft}=promptAssistanceRequestSchema.parse(raw);
+  if (draft.workflow === 'storyboard') {
+    const target = getStoryboardVideoTarget(draft.engineId);
+    if (draft.surface === 'image' ? draft.engineId !== STORYBOARD_IMAGE_ENGINE_ID || draft.mode !== 'i2i'
+      : !target || target.id !== draft.engineId || draft.mode !== target.mode) throw new Error('MODEL_UNAVAILABLE');
+  }
+  const editor = draft.storyboard?.editor;
+  if (editor?.linkedBoards?.some(row => row.slot !== undefined &&
+      !draft.references.some(ref => ref.fieldId === 'image_urls' && ref.slot === row.slot && ref.ref?.kind === 'image'))) {
+    throw new Error('REFERENCE_INVALID');
+  }
+  const exportTarget = getStoryboardVideoTarget(editor?.videoTarget);
+  const storyboardExport = editor && {
+    target:exportTarget?.label ?? 'undecided',
+    input:!exportTarget ? 'undecided' : exportTarget.mode === 'i2v' ? 'first shot' : 'whole storyboard',
+    seconds:storyboardDurationRange(exportTarget?.id ?? 'universal'),
+  };
   let model:{id:string;label:string},capabilities:unknown,maxChars:number,mode=draft.mode;
   let engine:EngineCaps|undefined,fields:EngineInputField[]=[],operation:string|undefined,selectedMode:Mode|undefined,videoCapabilities:AgentModelModeDetails|undefined;
   if(draft.surface==='audio') {
     const entry=(deps.audio??listAudioCapabilities)().modes.find(item=>item.mode===mode&&item.engineId===draft.engineId);
-    const variant=entry?.variants.find(item=>item.available&&Object.entries(item.settings).every(([key,value])=>draft.settings[key]===value));
+    const variant=entry?.variants.find(item=>item.available&&item.settings.soundModel===draft.settings.soundModel
+      && (item.settings.musicModel === 'lyria-3.5') === (draft.settings.musicModel === 'lyria-3.5')
+      && Object.entries(item.settings).every(([key,value])=>draft.settings[key]===value));
     if(!entry||!variant)throw new Error('MODEL_UNAVAILABLE');
-    const expected=mode==='voice_only'?'script':'prompt';
+    const script = mode === 'voice_only' || (mode === 'cinematic_voice' && draft.workflow === 'soundtrack-voice');
+    const expected = script ? 'script' : mode === 'song' && draft.workflow === 'song-lyrics' ? 'lyrics' : 'prompt';
     if(draft.target!==expected)throw new Error('TARGET_UNSUPPORTED');
-    maxChars=draft.target==='script'?entry.narration!.maxChars:entry.prompt.maxChars;
+    maxChars=draft.target==='script'?entry.narration!.maxChars:draft.target==='lyrics'?entry.lyrics!.maxChars:entry.prompt.maxChars;
     model={id:entry.engineId,label:variant.models.map(item=>item.name).join(' · ')};
-    capabilities={mode,variant:variant.settings,settings:projectAudioVariantSettings(entry.mode,variant),references:entry.references};
-    if(draft.references.length>1||draft.references.some(ref=>ref.fieldId!=='voice_sample'||ref.slot!==0||ref.ref?.kind!=='audio'||variant.settings.voiceModel!=='seed'||entry.references.voiceSample==='unsupported'))throw new Error('REFERENCE_INVALID');
+    const withSample = draft.references.length > 0 || draft.settings.hasVoiceSample === true || draft.settings.awaitingVoiceSample === true;
+    capabilities={mode,variant:variant.settings,settings:projectAudioVariantSettings(entry.mode,variant,withSample),references:entry.references};
+    if(draft.references.length>1||draft.references.some(ref=>ref.fieldId!=='voice_sample'||ref.slot!==0||ref.ref?.kind!=='audio'||variant.voiceSample!=='optional'||entry.references.voiceSample==='unsupported'))throw new Error('REFERENCE_INVALID');
   } else {
     if(draft.target!=='prompt')throw new Error('TARGET_UNSUPPORTED');
     const entry=(await listPublicAgentCatalogEngines(deps.catalog,{exactId:draft.engineId,includeExecutableLegacy:true})).find(item=>item.engine.id===draft.engineId&&item.surface===draft.surface);
@@ -56,6 +78,7 @@ export async function buildPromptAssistanceContext(userId:string,raw:PromptAssis
     }
   }
   if(new Set(draft.references.map(item=>`${item.fieldId}:${item.slot}`)).size!==draft.references.length)throw new Error('REFERENCE_INVALID');
+  if (draft.workflow === 'storyboard') maxChars = Math.min(maxChars, draft.storyboard?.voice ? 240 : draft.surface === 'image' && !draft.storyboard?.editor ? 1600 : 2400);
   if(maxChars===0)throw new Error('TARGET_UNSUPPORTED');
   if(draft.text.length>maxChars)throw new Error('DRAFT_TOO_LONG');
   const resolved=await Promise.all(draft.references.map(async reference=>{
@@ -71,8 +94,14 @@ export async function buildPromptAssistanceContext(userId:string,raw:PromptAssis
     const field=fields.find(item=>item.id===reference.fieldId);
     const role=engine&&field?assistanceReferenceRole(engine,field,selectedMode):'reference';
     const label=role==='start'?'Start image':role==='end'?'End image':role==='mask'?'Mask':engine&&field?selectedReferenceLabel(engine,field,media.kind,sequence,'en',role==='source'):'Audio 1';
-    return {field:reference.fieldId,slot:reference.slot,label,role,token:mention?.token??null,kind:media.kind,width:media.width??null,height:media.height??null,durationSec:media.durationSec??null};
+    // The native provider token still belongs to the engine. Explain the
+    // director's role separately, without trusting arbitrary attachment labels.
+    const linked = editor?.linkedBoards?.find(row => row.slot === reference.slot);
+    const purpose = !editor ? undefined : reference.slot === 0 && editor.state === 'saved' ? 'current board'
+      : reference.slot === 0 && draft.storyboard?.preceding ? 'previous board'
+      : linked ? `board ${linked.number} for continuity` : 'visual reference';
+    return {field:reference.fieldId,slot:reference.slot,label,role,...(purpose && {purpose}),token:mention?.token??null,kind:media.kind,width:media.width??null,height:media.height??null,durationSec:media.durationSec??null};
   });
   const settings=selectedPromptSettings(draft.settings,engine,selectedMode??mode as Mode,videoCapabilities,references);
-  return {version:'2026-10-30-v4',surface:draft.surface,workflow:draft.workflow??null,model,mode,operation:operation??null,target:draft.target,maxChars,settings,capabilities,guide:getPromptAssistanceProfile(model.id,mode),references,referencePerception:'metadata_only' as const};
+  return {version:'2026-10-30-v4',...(storyboardExport && { storyboardExport }),surface:draft.surface,workflow:draft.workflow??null,model,mode,operation:operation??null,target:draft.target,maxChars,settings,capabilities,guide:getPromptAssistanceProfile(model.id,mode),references,referencePerception:'metadata_only' as const};
 }

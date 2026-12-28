@@ -1,4 +1,4 @@
-import { KEYVO_COMPARE_HIDDEN } from '@/config/keyvo-model-visibility';
+import { isKeyvoCompareHidden } from '@/config/keyvo-model-visibility';
 import type { AppLocale } from '@/i18n/locales';
 import { isComparisonLinkable } from '@/lib/compare-hub/data';
 import { buildCompareHref, buildModelHref } from './examples-route-utils';
@@ -25,6 +25,25 @@ export function getExamplesEditorialSections(
     title: replacementTitles?.[index] ?? section.title,
     body: section.body,
   }));
+}
+
+const guidanceLabels = {
+  en: ['Prompt tips by mode', 'Model limits', 'Comparing quotes'],
+  fr: ['Conseils par mode', 'Limites du modèle', 'Comparer les devis'],
+  es: ['Consejos por modo', 'Límites del modelo', 'Comparar presupuestos'],
+  zh: ['各模式提示词技巧', '模型限制', '报价对比'],
+};
+
+// Keep the complete advice in the server HTML. Only the long guides in these
+// galleries need a disclosure. A version such as "Kling 3.0" stays intact.
+export function getGalleryGuidance(family: string | null, locale: AppLocale, index: number, body: string) {
+  const label = guidanceLabels[locale][index];
+  if (!label || (family !== 'kling' && family !== 'grok') || body.length <= 350) {
+    return { lead: body };
+  }
+  const split = body.indexOf('. ');
+  if (split < 0) return { lead: body };
+  return { lead: body.slice(0, split + 1), label, more: body.slice(split + 2) };
 }
 
 export function getExamplesBrowseByModelLabel(locale: AppLocale) {
@@ -79,25 +98,25 @@ export function getExamplesGalleryUiCopy(locale: AppLocale, pagination: Paginati
 
 export function getExamplesLongDescription(locale: AppLocale) {
   if (locale === 'fr') {
-    return 'Parcourez des exemples vidéo IA par famille de modèles. Ouvrez un exemple pour consulter son prompt, ses réglages, sa durée et le tarif actuel du modèle, puis recréez-le dans votre studio.';
+    return 'Ouvrez une vidéo pour retrouver son prompt, sa durée et ses réglages. Si le tarif actuel du modèle est disponible, vous verrez aussi une estimation pour votre propre version.';
   }
   if (locale === 'es') {
-    return 'Explora ejemplos de video IA por modelo. Abre un ejemplo para consultar su prompt, ajustes, duración y precio actual del modelo, y después recréalo en tu espacio de trabajo.';
+    return 'Abre un video para ver el prompt, la duración y los ajustes que se usaron. Si el precio actual del modelo está disponible, también verás cuánto podría costar tu versión.';
   }
-  if (locale === 'zh') return '按模型浏览 AI 视频案例。打开案例查看提示词、设置、时长和当前模型报价，再到工作台复用创作。';
-  return 'Browse AI video examples by model. Open any example to inspect its prompt, settings, duration, and current model price, then recreate it in your workspace.';
+  if (locale === 'zh') return '打开 AI 视频案例，查看提示词、时长和设置。当前模型有可用价格时，还会显示制作你自己版本的预估费用。';
+  return 'Open an AI video example to see its prompt, duration and settings. When a current model price is available, you’ll also see an estimate for your own version.';
 }
 
 export function getKlingExamplesSectionTitles(locale: AppLocale, isKlingLanding: boolean) {
   if (!isKlingLanding) return null;
   if (locale === 'fr') {
-    return ['Prompts Kling AI à réutiliser', 'Schémas image-vers-vidéo', 'Réglages et choix du modèle'];
+    return ['Prompts Kling AI à réutiliser', 'Animer une image de départ', 'Réglages et choix du modèle'];
   }
   if (locale === 'es') {
-    return ['Prompts de Kling AI para reutilizar', 'Patrones de imagen a video', 'Ajustes y elección del modelo'];
+    return ['Prompts de Kling AI para reutilizar', 'Cómo animar una imagen', 'Ajustes y elección del modelo'];
   }
-  if (locale === 'zh') return ['可复用的 Kling AI 提示词', '图生视频提示词模式', '设置与模型选择'];
-  return ['Kling AI prompts to reuse', 'Image-to-video prompt patterns', 'Settings and model fit'];
+  if (locale === 'zh') return ['可复用的 Kling AI 提示词', '如何让静态图片动起来', '选择模型与设置'];
+  return ['Kling AI prompts to reuse', 'How to animate a still image', 'Choosing a model and settings'];
 }
 
 export function getExamplesModelPageLabels({
@@ -113,10 +132,10 @@ export function getExamplesModelPageLabels({
 }) {
   const modelPagesLabel =
     locale === 'fr'
-      ? 'Pages modèles concernées'
+      ? 'Fiches des modèles'
       : locale === 'es'
-        ? 'Páginas de modelo relacionadas'
-        : locale === 'zh' ? '相关模型页面' : 'Related model pages';
+        ? 'Detalles de los modelos'
+        : locale === 'zh' ? '相关模型页面' : 'Model details';
   const currentModelPagesLabel =
     isKlingLanding
       ? locale === 'fr'
@@ -137,13 +156,13 @@ export function getExamplesModelPageLabels({
             ? 'Elige tu modelo Seedance'
             : locale === 'zh' ? '选择您的 Seedance 模型' : 'Choose your Seedance model'
         : locale === 'fr'
-          ? 'Pages modèles actuelles'
+          ? 'Modèles actuels'
           : locale === 'es'
-            ? 'Páginas de modelo actuales'
-            : locale === 'zh' ? '当前模型页面' : 'Current model pages';
+            ? 'Modelos actuales'
+            : locale === 'zh' ? '当前模型页面' : 'Current models';
   const supportedOlderVersionLabel = locale === 'fr' ? 'Versions historiques' : locale === 'es' ? 'Versiones anteriores' : locale === 'zh' ? '更早版本' : 'Earlier versions';
   const pricingLinkLabel =
-    locale === 'fr' ? 'Comparer les tarifs' : locale === 'es' ? 'Comparar precios' : locale === 'zh' ? '比较价格' : 'Compare pricing';
+    locale === 'fr' ? 'Comparer les tarifs' : locale === 'es' ? 'Comparar precios' : locale === 'zh' ? '比较价格' : 'Compare prices';
 
   return {
     currentModelPagesLabel,
@@ -173,12 +192,13 @@ export function buildExamplesNextStepLinks({
   pricingPath: string;
 }): ExamplesNextStepLink[] {
   const compareLabel = locale === 'fr' ? 'Comparer' : locale === 'es' ? 'Comparar' : locale === 'zh' ? '对比' : 'Compare';
+  const conjunction = locale === 'fr' ? ' et ' : locale === 'es' ? ' con ' : ' and ';
   const hiddenComparisonLinks = new Set<ExamplesNextStepLink>();
   const comparisonLink = (slug: string, label: string): ExamplesNextStepLink => {
     const separator = slug.indexOf('-vs-');
     const link: ExamplesNextStepLink = {
       href: buildCompareHref(appLocale, slug),
-      label: locale === 'zh' ? label.replace(/ vs /g, ' 对比 ') : `${compareLabel} ${label}`,
+      label: locale === 'zh' ? label.replace(/ vs /g, ' 对比 ') : `${compareLabel} ${label.replace(' vs ', conjunction)}`,
       comparison: separator > 0 ? [slug.slice(0, separator), slug.slice(separator + 4)] : undefined,
     };
     hiddenComparisonLinks.add(link);
@@ -195,27 +215,30 @@ export function buildExamplesNextStepLinks({
       ['ltx-2-3-fast-vs-ltx-2-3-pro', 'LTX 2.3 Fast vs Pro'],
     ],
     kling: [
+      ['kling-v4-vs-kling-v4-5-preview', 'Kling 4.0 vs Kling 4.5 Preview'],
+      ['kling-v4-5-preview-vs-seedance-2-6', 'Kling 4.5 Preview vs Seedance 2.6'],
       ['kling-v4-vs-seedance-2-5', 'Kling 4.0 vs Seedance 2.5'],
-      ['kling-v4-vs-wan-3-prime', 'Kling 4.0 vs Wan 3 Prime'],
       ['kling-3-pro-vs-kling-3-standard', 'Kling 3 Pro vs Standard'],
+      ['kling-v4-vs-wan-3-prime', 'Kling 4.0 vs Wan 3 Prime'],
       ['kling-o3-pro-vs-kling-v4', 'Kling 3.0 Omni Pro vs Kling 4.0'],
       ['kling-3-pro-vs-seedance-2-5', 'Kling 3 Pro vs Seedance 2.5'],
       ['kling-3-pro-vs-minimax-h3', 'Kling 3 Pro vs MiniMax H3'],
       ['kling-3-pro-vs-veo-3-1', 'Kling 3 Pro vs Veo 3.1'],
     ],
     seedance: [
+      ['kling-v4-5-preview-vs-seedance-2-6', 'Kling 4.5 Preview vs Seedance 2.6'],
       ['seedance-2-5-vs-seedance-2-5-flash', 'Seedance 2.5 vs Flash'],
       ['kling-v4-vs-seedance-2-5', 'Kling 4.0 vs Seedance 2.5'],
-      ['seedance-2-5-vs-minimax-h3', 'Seedance 2.5 vs MiniMax H3'],
-      ['seedance-2-5-vs-kling-3-pro', 'Seedance 2.5 vs Kling 3 Pro'],
+      ['minimax-h3-vs-seedance-2-5', 'MiniMax H3 vs Seedance 2.5'],
+      ['kling-3-pro-vs-seedance-2-5', 'Kling 3 Pro vs Seedance 2.5'],
       ['seedance-2-0-vs-seedance-2-0-fast', 'Seedance 2.0 vs Fast'],
       ['seedance-2-5-vs-veo-3-1', 'Seedance 2.5 vs Veo 3.1'],
     ],
     veo: [
       ['seedance-2-5-flash-vs-veo-3-1-fast', 'Seedance 2.5 Flash vs Veo 3.1 Fast'],
       ['gemini-omni-flash-vs-veo-3-1', 'Gemini Omni Flash 1.2 vs Veo 3.1'],
-      ['veo-3-1-vs-seedance-2-5', 'Veo 3.1 vs Seedance 2.5'],
-      ['veo-3-1-vs-minimax-h3', 'Veo 3.1 vs MiniMax H3'],
+      ['seedance-2-5-vs-veo-3-1', 'Seedance 2.5 vs Veo 3.1'],
+      ['minimax-h3-vs-veo-3-1', 'MiniMax H3 vs Veo 3.1'],
       ['veo-3-1-vs-veo-3-1-fast', 'Veo 3.1 vs Fast'],
     ],
     hailuo: [
@@ -246,11 +269,13 @@ export function buildExamplesNextStepLinks({
   const links = selected
     ? selected
         .filter(([slug]) => isComparisonLinkable(slug))
-    .slice(0, 4 + Number(selected.some(([slug]) => slug.includes('seedance-2-5-flash') && isComparisonLinkable(slug))))
+        .slice(0, 4
+          + Number(selected.some(([slug]) => slug.includes('seedance-2-5-flash') && isComparisonLinkable(slug)))
+          + Number(family === 'seedance' && isComparisonLinkable('kling-v4-5-preview-vs-seedance-2-6')))
         .map(([slug, label]) => comparisonLink(slug, label))
     : buildDefaultLinks();
   // Keyvo hides comparison pages, so their links must not be offered.
-  const visibleLinks = KEYVO_COMPARE_HIDDEN ? links.filter((link) => !hiddenComparisonLinks.has(link)) : links;
+  const visibleLinks = isKeyvoCompareHidden() ? links.filter((link) => !hiddenComparisonLinks.has(link)) : links;
   return visibleLinks.length > 0 ? visibleLinks : buildDefaultLinks().filter((link) => !hiddenComparisonLinks.has(link));
 
   function buildDefaultLinks(): ExamplesNextStepLink[] {

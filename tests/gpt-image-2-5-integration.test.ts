@@ -35,10 +35,12 @@ const expectedMarketingImages = {
 } as const;
 
 for (const [engineId, endpoints] of Object.entries(expectedEndpoints)) {
-  test(`${engineId} exposes its exact provider model IDs`, () => {
+  test(`${engineId} publishes only the direct OpenAI model for both modes`, () => {
     const entry = listFalEngines().find((candidate) => candidate.id === engineId);
 
     assert.ok(entry);
+    assert.equal(entry.engine.providerMeta?.provider, 'openai_images');
+    assert.equal(entry.engine.providerMeta.modelSlug, endpoints.t2i);
     assert.equal(entry.modes.find((mode) => mode.mode === 't2i')?.falModelId, endpoints.t2i);
     assert.equal(entry.modes.find((mode) => mode.mode === 'i2i')?.falModelId, endpoints.i2i);
   });

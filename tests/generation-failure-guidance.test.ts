@@ -9,7 +9,7 @@ const safety = 'This request was blocked by safety checks. Review the prompt and
 for (const [locale, reference, remedy, wallet] of [
   ['en', /reference video/i, /shorten|trim|replace/i, /returned to your wallet/i],
   ['fr', /vidéo.*référence/i, /raccourcissez|remplacez/i, /recrédit/i],
-  ['es', /vídeo.*referencia/i, /recorta|sustituye/i, /monedero/i],
+  ['es', /video.*referencia/i, /recorta|sustituye/i, /billetera/i],
 ] as const) {
   test(`MiniMax reference duration guidance is safe and localized in ${locale}`, () => {
     const message = getWorkspaceGenerationFailureMessage({ message: duration, paymentStatus: 'refunded_wallet', finalPriceCents: 315, currency: 'USD' }, copy, { locale })!;
@@ -23,10 +23,25 @@ for (const [locale, reference, remedy, wallet] of [
     const message = getWorkspaceGenerationFailureMessage({ message: safety, paymentStatus: 'paid_wallet' }, copy, { locale })!;
     assert.match(message, /prompt/i);
     assert.match(message, /images|imágenes/i);
-    assert.match(message, /video|vidéo|vídeo/i);
+    assert.match(message, /video|vidéo/i);
     assert.match(message, /audio/i);
     assert.doesNotMatch(message, wallet);
     if (locale !== 'en') assert.doesNotMatch(message, /This request|Review the prompt/);
+  });
+  test(`verified refusal fields and confirmed refund are localized in ${locale}`, () => {
+    for (const [failureCode, field] of [
+      ['prompt_blocked', /prompt/i], ['reference_image_blocked', /image|imagen/i],
+      ['reference_video_blocked', reference], ['reference_audio_blocked', /audio/i],
+    ] as const) {
+      const status = { status: 'failed', failureCode, message: 'SECRET https://private.test', finalPriceCents: 315, currency: 'USD' };
+      const show = (paymentStatus: string) => getWorkspaceGenerationFailureMessage({ ...status, paymentStatus }, copy, { locale })!;
+      const unconfirmed = show('paid_wallet');
+      assert.match(unconfirmed, field);
+      assert.doesNotMatch(unconfirmed, /SECRET|private|https/);
+      assert.doesNotMatch(unconfirmed, wallet);
+      assert.match(show('refunded_wallet'), wallet);
+      if (locale !== 'en') assert.doesNotMatch(unconfirmed, /was blocked|before trying again/);
+    }
   });
   test(`MiniMax unmeasured input is explicit before debit in ${locale}`, () => {
     const message = getWorkspaceGenerationRequestFailureMessage({ error: 'MEDIA_DURATION_UNVERIFIED', field: 'reference_video_urls' }, 'Fallback', copy, { locale, engineId: 'minimax-h3' });
@@ -35,6 +50,27 @@ for (const [locale, reference, remedy, wallet] of [
     assert.doesNotMatch(message, /exceeds|dépasse|supera|recrédit|returned to your wallet|Fallback/i);
   });
 }
+
+test('typed refusals outrank unrelated text and distinguish a service failure from an unspecified failure', () => {
+  for (const [locale, unspecified, service, unknown] of [
+    ['en', /did not specify/i, /service error/i, /no specific reason/i],
+    ['fr', /sans préciser/i, /erreur du service/i, /aucun motif précis/i],
+    ['es', /sin indicar/i, /error del servicio/i, /ningún motivo concreto/i],
+  ] as const) {
+    const show = (failureCode: string | null, message: string) => getWorkspaceGenerationFailureMessage(
+      { status: 'failed', failureCode, message, paymentStatus: 'paid_wallet' }, copy, { locale })!;
+    const unsafe = 'The prompt was blocked by safety checks. SECRET https://private.test';
+    for (const message of [show('content_policy_violation', unsafe), show(null, safety)]) {
+      assert.match(message, unspecified);
+      assert.doesNotMatch(message, /SECRET|https|recrédit|wallet|monedero|billetera/);
+    }
+    assert.match(show('generation_service_error', unsafe), service);
+    assert.match(show(null, 'Safety service unavailable'), service);
+    assert.match(show(null, 'Moderation service timed out'), service);
+    assert.match(show(null, 'MAGI-2 could not complete this generation.'), unknown);
+    assert.match(show(null, 'Unavailable'), unknown);
+  }
+});
 
 test('known guidance confirms only an established wallet refund', () => {
   for (const paymentStatus of [undefined, 'paid_wallet', 'refunded', 'included_mcp_trial', 'pending_payment']) {

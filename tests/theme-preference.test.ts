@@ -19,14 +19,22 @@ function createThemeWindow(initialDark = false) {
   return { window: dom.window as unknown as Window, setDark(value: boolean) { dark = value; listeners.forEach((listener) => listener()); }, listenerCount: () => listeners.size };
 }
 
-test('absence defaults to light and explicit system follows the OS', () => {
+test('new visitors start in light, even when the OS switches to dark', () => {
+  const browser = createThemeWindow(false);
+  assert.deepEqual(readThemeSnapshot(browser.window), { preference: 'light', resolvedTheme: 'light' });
+  browser.setDark(true);
+  assert.deepEqual(readThemeSnapshot(browser.window), { preference: 'light', resolvedTheme: 'light' });
+  assert.equal(browser.window.localStorage.getItem('mv-app-theme'), null);
+});
+
+test('an explicit system preference follows the OS', () => {
   const browser = createThemeWindow(true);
   assert.deepEqual(readThemeSnapshot(browser.window), { preference: 'light', resolvedTheme: 'light' });
   browser.window.localStorage.setItem('mv-app-theme', 'system');
   assert.deepEqual(readThemeSnapshot(browser.window), { preference: 'system', resolvedTheme: 'dark' });
 });
 
-test('saved light and dark preferences remain authoritative over the system default', () => {
+test('saved light and dark preferences remain authoritative over the OS', () => {
   const browser = createThemeWindow(true);
   browser.window.localStorage.setItem('mv-app-theme', 'light');
   assert.deepEqual(readThemeSnapshot(browser.window), { preference: 'light', resolvedTheme: 'light' });
@@ -47,9 +55,9 @@ test('theme preference publishes same-tab changes and applies the resolved root 
   assert.equal(browser.window.document.documentElement.getAttribute('data-theme'), 'dark');
 });
 
-test('system changes notify subscribers and cleanup removes every listener', () => {
+test('an explicit system preference follows OS changes and cleanup removes every listener', () => {
   const browser = createThemeWindow(false);
-  browser.window.localStorage.setItem('mv-app-theme','system');
+  persistThemePreference(browser.window, 'system');
   const snapshots: string[] = [];
   const cleanup = subscribeToThemePreference(browser.window, (snapshot) => snapshots.push(snapshot.resolvedTheme));
   browser.setDark(true);
@@ -82,8 +90,8 @@ test('the old marketing preference does not set the new app default', () => {
 });
 
 
-test('invalid app values fall back to the OS without persisting an implicit choice', () => {
-  const browser = createThemeWindow(false);
+test('invalid app values fall back to light without persisting an implicit choice', () => {
+  const browser = createThemeWindow(true);
   browser.window.localStorage.setItem('mv-app-theme', 'invalid');
   assert.deepEqual(readThemeSnapshot(browser.window), { preference: 'light', resolvedTheme: 'light' });
   assert.equal(browser.window.localStorage.getItem('mv-app-theme'), 'invalid');

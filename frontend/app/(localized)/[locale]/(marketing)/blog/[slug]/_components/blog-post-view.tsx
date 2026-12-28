@@ -1,5 +1,11 @@
+import { AcademyGuides } from '@/components/marketing/AcademyGuides';
 import Image from 'next/image';
 import '@/components/editorial/editorial-article.css';
+import '@/components/editorial/storyboard/study.css';
+import '@/components/editorial/storyboard/continuity.css';
+import '@/components/editorial/storyboard/prompt.css';
+import '@/components/editorial/storyboard/edits.css';
+import '@/components/editorial/storyboard/planner.css';
 import { PublicEditorialArticleView } from '@/components/editorial/PublicEditorialArticleView';
 import { Link } from '@/i18n/navigation';
 import { TextLink } from '@/components/ui/TextLink';
@@ -21,6 +27,13 @@ import { BlogCharacterStudioActions, BlogCharacterStudioPortraits, BlogCharacter
 import { BlogProjectBudget } from './blog-project-budget';
 import { BlogPlatformGuide } from './blog-platform-guide';
 import acquisitionStyles from './blog-acquisition-shell.module.css';
+
+const budgetCoverAlt = {
+  en: 'Three camera angles on the same red car along the coast.',
+  fr: 'Trois angles de vue sur la même voiture rouge au bord de la mer.',
+  es: 'Tres ángulos del mismo auto rojo en una carretera costera.',
+  zh: '同一辆红色汽车沿海岸行驶的三个机位。',
+};
 
 type BlogPostViewProps = {
   articleCopy: BlogArticleCopy;
@@ -53,15 +66,16 @@ export function BlogPostView({
 }: BlogPostViewProps) {
   const characterArticle = isCharacterStudioArticle(getCanonicalBlogSlug(post));
   const canonicalSlug = getCanonicalBlogSlug(post);
+  const budgetCover = process.env.MAXVIDEOAI_PUBLIC_PAGES === 'v3' && canonicalSlug === 'ai-video-project-cost' && post.image;
   const acquisitionArticle = ['compare-ai-video-platforms', 'ai-video-project-cost'].includes(canonicalSlug);
   return (
-    <div className={post.editorial ? 'editorial-blog-page section' : `container-page section ${acquisitionArticle ? acquisitionStyles.shell : 'max-w-5xl'}${characterArticle ? ' !pt-6 sm:!pt-10' : ''}`}>
+    <div className={post.editorial ? (canonicalSlug === 'storyboard-to-video-ai' ? 'editorial-blog-page section storyboard-edition' : 'editorial-blog-page section') : `container-page section ${acquisitionArticle ? acquisitionStyles.shell : 'max-w-5xl'}${characterArticle ? ' !pt-6 sm:!pt-10' : ''}`}>
       <div className="stack-gap-lg">
         <TextLink href="/blog" className="text-sm" linkComponent={Link}>
           {articleCopy.backLink}
         </TextLink>
 
-        {post.editorial ? <PublicEditorialArticleView article={post.editorial} byline={<BlogAuthorByline copy={editorialCopy} locale={locale} modifiedLabel={modifiedLabel} profile={editorialProfile} publishedLabel={publishedLabel} />} /> : <article className={acquisitionArticle ? acquisitionStyles.article : 'blog-editorial-article overflow-hidden rounded-[28px] border border-hairline bg-surface/90 shadow-card backdrop-blur'}>
+        {post.editorial ? <PublicEditorialArticleView article={post.editorial} byline={<BlogAuthorByline publishedAt={post.date} updatedAt={post.updatedAt} copy={editorialCopy} locale={locale} modifiedLabel={modifiedLabel} profile={editorialProfile} publishedLabel={publishedLabel} />} /> : <article className={acquisitionArticle ? acquisitionStyles.article : 'blog-editorial-article overflow-hidden rounded-[28px] border border-hairline bg-surface/90 shadow-card backdrop-blur'}>
           <header className={acquisitionArticle ? acquisitionStyles.header : 'relative border-b border-hairline bg-gradient-to-br from-surface to-bg/60'}>
             {post.walkthrough || acquisitionArticle ? null : post.image ? (
               <div className="relative h-64 w-full overflow-hidden bg-bg sm:h-80">
@@ -90,12 +104,14 @@ export function BlogPostView({
                   ))}
                 </div>
               </div>
-              <div className={characterArticle ? 'grid items-center gap-6 lg:grid-cols-[minmax(0,1.6fr)_minmax(260px,1fr)]' : ''}>
+              <div className={budgetCover ? acquisitionStyles.lead : characterArticle ? 'grid items-center gap-6 lg:grid-cols-[minmax(0,1.6fr)_minmax(260px,1fr)]' : ''}>
               <div className="max-w-3xl stack-gap-sm">
                 <h1 className="text-3xl font-semibold tracking-tight text-text-primary sm:text-5xl">{post.title}</h1>
                 <p className="text-base leading-relaxed text-text-secondary sm:text-lg">{post.lead ?? post.description}</p>
                 <BlogCharacterStudioActions canonicalSlug={getCanonicalBlogSlug(post)} locale={locale} />
                 <BlogAuthorByline
+                  publishedAt={post.date}
+                  updatedAt={post.updatedAt}
                   copy={editorialCopy}
                   locale={locale}
                   modifiedLabel={modifiedLabel}
@@ -103,6 +119,17 @@ export function BlogPostView({
                   publishedLabel={publishedLabel}
                 />
               </div>
+              {budgetCover ? (
+                <Image
+                  src={budgetCover}
+                  width={1440}
+                  height={810}
+                  alt={budgetCoverAlt[locale]}
+                  sizes="(min-width: 1336px) 530px, (min-width: 960px) 40vw, 92vw"
+                  fetchPriority="high"
+                  priority
+                />
+              ) : null}
               {characterArticle ? <BlogCharacterStudioPortraits locale={locale} /> : null}
               </div>
             </div>
@@ -115,6 +142,8 @@ export function BlogPostView({
 
           <div className={acquisitionArticle ? `blog-prose ${acquisitionStyles.prose}` : 'blog-prose px-6 py-10 sm:px-10'} dangerouslySetInnerHTML={{ __html: demotedContent }} />
         </article>}
+
+        <AcademyGuides source="article" slug={canonicalSlug} locale={locale} />
 
         <BlogAuthorCard copy={editorialCopy} locale={locale} profile={editorialProfile} />
 
@@ -187,6 +216,7 @@ function RelatedPostsSection({
                   month: 'short',
                   day: 'numeric',
                   year: 'numeric',
+                  timeZone: 'UTC',
                 })}
               </p>
               <h3 className="mt-2 text-base font-semibold text-text-primary">{related.title}</h3>

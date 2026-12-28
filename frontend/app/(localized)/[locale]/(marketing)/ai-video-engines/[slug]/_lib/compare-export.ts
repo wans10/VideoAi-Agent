@@ -1,9 +1,9 @@
 import { SITE_ORIGIN } from '@/lib/siteOrigin';
 import type { AppLocale } from '@/i18n/locales';
 import type { BenchmarkScoreReview } from '@/lib/benchmark-score-review';
-import { buildVideoWatchPath } from '@/lib/video-seo-canonical';
+import { galleryWatchPath } from '@/lib/examples/gallery-watch-path';
 import type { CompareSpecRow } from './compare-page-spec-rows';
-import type { CompareMetric } from './compare-page-scorecard';
+import type { CompareMetric, ComparisonTiming } from './compare-page-scorecard';
 import type { ComparePricingDisplay } from './compare-page-types';
 import { localizeSpecDetailValue } from './compare-page-spec-values';
 import { comparePriceLines } from './compare-pricing-copy';
@@ -37,12 +37,18 @@ export function buildComparisonExport(input: {
     zh: { scores: '编辑评分（0–10）', specs: 'Keyvo 中的能力', pricing: '预估价格 · 人民币', snapshot: '价格快照生成于', source: '能力来源', caveat: '这些是配置限制，并非输出质量保证。此处不记录服务商的验证日期；请参阅相关模型文档。', criterion: '评测指标' },
   }[locale];
   const specCell = (value: string, lines?: string[], line?: string | null) => escapeCell([localizeSpecDetailValue(value, locale, labels), ...(lines ?? (line ? [line] : []))].join('; '));
-  const metricCell = (value: number | null, estimated?: boolean, evidence?: string) => {
+  const metricCell = (value: number | null, estimated?: boolean, evidence?: string, timing?: ComparisonTiming, qualifier?: string) => {
+    if (qualifier && value == null) return escapeCell(qualifier);
+    if (timing && value == null) return escapeCell([`${timing.value} (${timing.label})`, evidence].filter(Boolean).join(' — '));
     const score = formatCompareScoreValue(value, evidence ? text.notEvaluated : labels.na, locale);
     return escapeCell(`${estimated && value != null ? '≈' : ''}${score}${evidence ? ` — ${evidence}` : ''}`);
   };
   const hasLaunchReviews = editorialReviews.length > 0;
   const example = input.samePromptCase;
+  const datedScores = [
+    input.leftUpdated && `${leftName}: ${input.leftUpdated}`,
+    input.rightUpdated && `${rightName}: ${input.rightUpdated}`,
+  ].filter(Boolean);
   const proof = samePromptText[locale];
   const note = example && samePromptExampleNote(example, locale);
   return [
@@ -54,12 +60,12 @@ export function buildComparisonExport(input: {
       '',
     ] : []),
     `## ${hasLaunchReviews ? text.benchmarkDetails : headings.scores}`, text.subtitle,
-    hasLaunchReviews ? text.benchmarkFormula : text.formula,
+    input.scoreReviews?.some(({ review }) => review?.assigned) ? text.assignedFormula : hasLaunchReviews ? text.benchmarkFormula : text.formula,
     ...(hasLaunchReviews ? [text.launchCriteria] : []),
-    `${text.updated}: ${leftName}: ${input.leftUpdated ?? text.missingDate}; ${rightName}: ${input.rightUpdated ?? text.missingDate}.`,
+    ...(datedScores.length ? [`${text.updated}: ${datedScores.join(' · ')}.`] : []),
     ...(input.scoreReviews ?? []).flatMap(({ name, review }) => review ? [`${name}: ${review.disclosure[locale]}`, review.sourceUrl ?? ''] : []),
     `| ${headings.criterion} | ${leftName} | ${rightName} |`, '| --- | --- | --- |',
-    ...orderCompareMetrics(input.metrics).map(metric => `| ${escapeCell(labelCompareMetric(metric, locale))} — ${escapeCell(describeCompareMetric(metric, locale))} | ${metricCell(metric.leftValue, metric.leftEstimated, metric.leftEvidence)} | ${metricCell(metric.rightValue, metric.rightEstimated, metric.rightEvidence)} |`),
+    ...orderCompareMetrics(input.metrics).map(metric => `| ${escapeCell(labelCompareMetric(metric, locale))} — ${escapeCell(describeCompareMetric(metric, locale))} | ${metricCell(metric.leftValue, metric.leftEstimated, metric.leftEvidence, metric.leftTiming, metric.leftQualifier)} | ${metricCell(metric.rightValue, metric.rightEstimated, metric.rightEvidence, metric.rightTiming, metric.rightQualifier)} |`),
     text.pricing, `${text.source} ${SITE_ORIGIN}/benchmarks`, '',
     ...(example ? [
       `## ${proof.heading}`, proof.intro, publicComparisonUrl(input.path, samePromptAnchor(example.promptHash)), '',
@@ -68,11 +74,13 @@ export function buildComparisonExport(input: {
         `### ${clip.model}`,
         samePromptClipFacts(clip, locale).join(' · '),
         clip.createdAt ? `${proof.generated} ${clip.createdAt.slice(0, 10)}` : '',
-        `${SITE_ORIGIN}${buildVideoWatchPath(clip.id)}`,
+        `${SITE_ORIGIN}${galleryWatchPath(clip.id)}`,
       ]),
       '', `### ${proof.prompt}`, ...example.prompt.split('\n').map(line => `> ${line}`), '',
     ] : []),
-    `## ${headings.specs}`, `| ${headings.criterion} | ${leftName} | ${rightName} |`, '| --- | --- | --- |',
+    `## ${headings.specs}`,
+    ...(!hasLaunchReviews && input.editorialReviewNote ? [input.editorialReviewNote, ''] : []),
+    `| ${headings.criterion} | ${leftName} | ${rightName} |`, '| --- | --- | --- |',
     ...input.specRows.map(row => `| ${escapeCell(row.label)} | ${specCell(row.left, row.sublines, row.subline)} | ${specCell(row.right, row.rightSublines, row.rightSubline)} |`),
     headings.caveat, '', `## ${headings.pricing}`, `${headings.snapshot}: ${input.priceSnapshotAt}.`,
     ...[{ name: leftName, pricing: input.leftPricing }, { name: rightName, pricing: input.rightPricing }].flatMap(({ name, pricing }) => [`### ${name}`, ...comparePriceLines(pricing, locale).map(line => `- ${line}`)]),

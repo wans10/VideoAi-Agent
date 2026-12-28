@@ -124,10 +124,10 @@ export type CompareDetailLabels = {
 
 export function buildCompareDetailLabels(compareCopy: ComparePageCopy): CompareDetailLabels {
   return {
-    pending: compareCopy.labels?.pending ?? 'Data pending',
+    pending: '—',
     supported: compareCopy.labels?.supported ?? 'Supported',
     notSupported: compareCopy.labels?.notSupported ?? 'Not supported',
-    na: compareCopy.labels?.na ?? 'N/A',
+    na: '—',
     prompt: compareCopy.labels?.prompt ?? 'Prompt',
     tryPrompt: compareCopy.labels?.tryPrompt ?? 'Try this prompt:',
     tryPromptPrelaunch: compareCopy.labels?.tryPromptPrelaunch ?? 'Prompt actions:',
@@ -174,10 +174,15 @@ export function buildCompareDetailPageText({
       : activeLocale === 'es'
         ? `Compara {left} y {right} por especificaciones clave, precios, controles y una puntuación de ${criteriaCount} criterios.`
         : `Compare {left} and {right} by key specs, pricing, controls, and a scorecard across ${criteriaCount} criteria.`;
+  const native4kIntro = {
+    en: `Compare {left} and {right} on native 4K output, the cost of each attempt and ${criteriaCount} scoring criteria. Check which shots need 4K before generating the final version.`,
+    fr: `Comparez {left} et {right} sur la sortie en 4K native, le prix de chaque essai et ${criteriaCount} critères de notation. Vérifiez quels plans justifient un rendu final en 4K.`,
+    es: `Compara {left} y {right} por la salida en 4K nativo, el costo de cada intento y ${criteriaCount} criterios de evaluación. Revisa qué tomas necesitan 4K antes de generar la versión final.`,
+    zh: `对比 {left} 与 {right} 的原生 4K 输出、每次尝试的费用和 ${criteriaCount} 项评分标准。生成最终版前，先确认哪些镜头真正需要 4K。`,
+  }[activeLocale];
   const heroIntroTemplate = replaceCriteriaCount(
     pairHasKling3Native4k
-      ? (pageHeroIntro ??
-        `This page compares {left} vs {right} on Keyvo across native 4K delivery, iteration cost, key specs, and a scorecard across ${criteriaCount} criteria. Use it to decide when 4K is worth the premium before opening each engine profile for full specs.`)
+      ? (pageHeroIntro ?? native4kIntro)
       : hasPrelaunchEngine
         ? (compareCopy.hero?.introPrelaunch ??
           `This page compares {left} vs {right} on Keyvo using the same prompts, side-by-side prompts and renders (when available), key specs, and a scorecard across ${criteriaCount} criteria. Use it to shortlist the best fit — then open each engine profile for full specs and prompt examples.`)

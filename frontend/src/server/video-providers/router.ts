@@ -1,3 +1,4 @@
+import { MAGI_2_ID, isMagi2Mode } from '@/lib/magi-2';
 import { videoOperationEndpoint } from '@/lib/video-operation';
 import type { Mode } from '@/types/engines';
 import { isAlibabaDirectEngine, isAlibabaDirectModeSupported, isAlibabaFalFallbackCompatible } from './alibaba-model-studio/model-map';
@@ -69,7 +70,9 @@ export type VideoProviderRoutingEnv = Readonly<Partial<Record<
   | 'KLING_ROUTE_ORDER'
   | 'MINIMAX_H3_ROUTE_ORDER'
   | 'FAL_API_KEY'
-  | 'FAL_KEY',
+  | 'FAL_KEY'
+  | 'SAND_API_KEY'
+  | 'SAND_AI_ENABLED',
   string | undefined
 >>>;
 
@@ -167,7 +170,9 @@ export type VideoProviderRoutingPlan =
       fallbackProvider: 'fal';
       fallbackEnabled: boolean;
       advancedDirectOnlyEnabled: boolean;
-    };
+    }
+  | { kind: 'sand_ai_primary'; primaryProvider: 'sand_ai_direct' }
+  | { kind: 'sand_ai_unavailable' };
 
 function flagEnabled(value: string | undefined): boolean {
   return ['1', 'true', 'yes', 'on'].includes((value ?? '').trim().toLowerCase());
@@ -344,6 +349,12 @@ export function resolveVideoProviderRoutingPlan(params: VideoProviderRoutingPara
 
 function resolveVendorVideoProviderRoutingPlan(params: VideoProviderRoutingParams): VideoProviderRoutingPlan {
   const falOnly: VideoProviderRoutingPlan = { kind: 'fal_only', primaryProvider: 'fal', fallbackEnabled: false };
+  if (params.engineId === MAGI_2_ID) {
+    const ready = isMagi2Mode(params.mode) && !params.operation
+      && flagEnabled(readEnv(params.env, 'SAND_AI_ENABLED'))
+      && Boolean(readEnv(params.env, 'SAND_API_KEY')?.trim());
+    return ready ? { kind: 'sand_ai_primary', primaryProvider: 'sand_ai_direct' } : { kind: 'sand_ai_unavailable' };
+  }
   if (videoOperationEndpoint(params.engineId, params.mode, params.operation)) return falOnly;
   const minimaxEnv = minimaxOfficialEnv(params.env);
   const llmhubModel = resolveLlmhubVideoModel(params.engineId, params.mode, minimaxEnv);

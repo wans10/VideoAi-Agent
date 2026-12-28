@@ -54,7 +54,7 @@ test('admin user surfaces normalize empty emails and show the masked phone, neve
     assert.match(source, /email: normalizeAccountEmail\(user\.email\),/);
     assert.match(source, /phone: maskAccountPhone\(user\.phone\),/);
   }
-  assert.match(readFileSync('frontend/app/(core)/admin/users/_components/AdminUsersView.tsx', 'utf8'), /user\.email \?\? user\.phone \?\? 'No email attached'/);
+  assert.match(readFileSync('frontend/app/(core)/admin/users/_components/AdminUsersView.tsx', 'utf8'), /user\.email \?\? user\.phone \?\? user\.id\}<\/Link>/);
   // Impersonation needs an email magic link: phone-only accounts stay disabled instead of failing late.
   assert.match(readFileSync('frontend/app/(core)/admin/users/[userId]/_components/AdminUserSupportActionsSection.tsx', 'utf8'), /!profile\?\.email/);
   assert.match(readFileSync('frontend/app/api/admin/impersonate/route.ts', 'utf8'), /if \(!targetEmail\) \{/);

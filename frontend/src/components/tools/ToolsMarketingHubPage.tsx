@@ -12,7 +12,10 @@ import { getToolProductionCopy } from './production/tool-production-copy';
 import styles from './production/ProductionDepartments.module.css';
 
 // The route still owns metadata from content; the department view has its own editorial copy.
-export function ToolsMarketingHubPage({ locale }: { locale: AppLocale }) {
+export function ToolsMarketingHubPage({ locale, backgroundGuide }: {
+  locale: AppLocale;
+  backgroundGuide?: { href: string; label: string } | null;
+}) {
   const c = getToolProductionCopy(locale);
   const labels = toolboxCopy(locale);
   const departments = [
@@ -37,6 +40,7 @@ export function ToolsMarketingHubPage({ locale }: { locale: AppLocale }) {
       </article>; })}
     </div></section>
     <CreatorToolsCollection locale={locale} />
+    {backgroundGuide ? <div className="container-page"><a href={backgroundGuide.href} className="my-6 inline-flex items-center gap-2 text-sm font-medium underline underline-offset-4">{backgroundGuide.label}<ArrowUpRight size={16} aria-hidden="true" /></a></div> : null}
     {quickTools.length ? <section className={styles.finishing}><div className="container-page"><header><h2>{c.finishing}</h2><p>{c.finishingBody}</p></header><div className={styles.repairs}>
       {quickTools.map(([id, src]) => { const tool = labels.tools[id as keyof typeof labels.tools]; const href = id.startsWith('upscale') ? '/tools/upscale' : id === 'background-removal' ? '/tools/background-removal' : id === 'video-focus-fix' || (id === 'fix-blur' && blurPagePublished) ? '/tools/video-focus-fix' : getToolDefinition(id)!.href; return <Link key={id} href={href} prefetch={false} className={styles.repair}><Image unoptimized src={src} width={176} height={132} alt="" loading="lazy"/><div><h3>{tool.title}</h3><p>{tool.body}</p></div><ArrowUpRight size={18}/></Link>; })}
     </div></div></section> : null}

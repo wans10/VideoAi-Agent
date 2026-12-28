@@ -4,7 +4,7 @@ const B = PRODUCT_BRAND_NAME;
 
 function baseCopy(locale: string) {
   return locale === 'fr' ? {
-    studio: 'Adapter dans Studio', continueWith: 'Continuer avec', ready: 'Votre exemple est prêt à adapter. Le prompt et les réglages sont dans votre demande ci-dessous.',
+    studio: 'Adapter avec Milo dans Studio', continueWith: 'Continuer avec', ready: 'Votre exemple est prêt à adapter. Le prompt et les réglages sont dans votre demande ci-dessous.',
     copy: 'Copier la demande', copied: 'Demande copiée',
     copyError: 'Copie indisponible. Sélectionnez la demande ci-dessous.', manualCopy: 'Demande à copier manuellement',
     hint: 'Prompt, réglages et lien inclus. Si la demande n’apparaît pas, copiez-la ici.',
@@ -16,19 +16,19 @@ function baseCopy(locale: string) {
     approval: 'Vérifie les réglages actuellement acceptés par ce modèle, signale toute adaptation nécessaire et présente le devis exact avant toute génération. Ne lance rien sans mon accord sur ce devis.',
     connector: `Utilise les outils ${B} si la connexion est disponible. Sinon, guide-moi pour connecter ${B} ; ne prétends pas être connecté.`,
   } : locale === 'es' ? {
-    studio: 'Adaptar en Studio', continueWith: 'Continuar con', ready: 'Tu ejemplo está listo para adaptar. El prompt y los ajustes están en tu solicitud a continuación.',
+    studio: 'Adaptar con Milo en Studio', continueWith: 'Continuar con', ready: 'Tu ejemplo está listo para adaptar. El prompt y los ajustes están en tu solicitud a continuación.',
     copy: 'Copiar la solicitud', copied: 'Solicitud copiada',
     copyError: 'No se pudo copiar. Selecciona la solicitud a continuación.', manualCopy: 'Solicitud para copiar manualmente',
     hint: 'Incluye prompt, ajustes y enlace. Si no aparece la solicitud, cópiala aquí.',
     connection: `Conectar ${B}`, newTab: 'pestaña nueva',
     intro: `Ayúdame a adaptar este ejemplo de ${B}. Conserva su modelo y los ajustes conocidos como punto de partida y pregúntame qué quiero cambiar.`,
-    source: 'Ejemplo', video: 'Vídeo original', prompt: 'Prompt original', settings: 'Ajustes conocidos', model: 'Modelo', mode: 'Modo', duration: 'Duración', resolution: 'Resolución', recordedResolution: 'Resolución registrada', aspect: 'Formato', audio: 'Audio', on: 'activado', off: 'desactivado', negative: 'Prompt negativo', references: 'Referencias públicas disponibles',
+    source: 'Ejemplo', video: 'Video original', prompt: 'Prompt original', settings: 'Ajustes conocidos', model: 'Modelo', mode: 'Modo', duration: 'Duración', resolution: 'Resolución', recordedResolution: 'Resolución registrada', aspect: 'Formato', audio: 'Audio', on: 'activado', off: 'desactivado', negative: 'Prompt negativo', references: 'Referencias públicas disponibles',
     missing: 'Los ajustes originales están incompletos. Confirma conmigo los valores que faltan antes de preparar la generación.',
-    inputs: 'No se transfieren archivos de referencia privados. Si este modo necesita referencias que faltan, pídeme que las proporcione. El enlace del vídeo es un ejemplo, no una referencia importada automáticamente.',
+    inputs: 'No se transfieren archivos de referencia privados. Si este modo necesita referencias que faltan, pídeme que las proporcione. El enlace del video es un ejemplo, no una referencia importada automáticamente.',
     approval: 'Comprueba los ajustes que admite actualmente este modelo, explica cualquier adaptación necesaria y presenta el precio exacto antes de generar. No generes nada hasta que apruebe ese precio.',
     connector: `Usa las herramientas de ${B} si la conexión está disponible. Si no, guíame para conectar ${B}; no afirmes que ya está conectado.`,
   } : {
-    studio: 'Adapt in Studio', continueWith: 'Continue with', ready: 'Your example is ready to adapt. Its prompt and settings are in your request below.',
+    studio: 'Adapt with Milo in Studio', continueWith: 'Continue with', ready: 'Your example is ready to adapt. Its prompt and settings are in your request below.',
     copy: 'Copy request', copied: 'Request copied',
     copyError: 'Copy unavailable. Select the request below.', manualCopy: 'Request for manual copying',
     hint: 'Prompt, settings and link included. If the request is missing, copy it here.',

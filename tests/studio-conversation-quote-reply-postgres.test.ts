@@ -60,7 +60,7 @@ test('Studio web and mobile show the stored generation quote and keep creative r
   };
   // Keyvo sells gpt-image-2-5-flare at 100% of its provider cost (official-list-100), so the stored quote is 5 cents
   // (upstream: 7). The model-authored claims above stay different from it so a surviving claim cannot pass as the quote.
-  const amounts = { en: /\$0\.05/, fr: /0,05\s*\$US/, es: /0,05\s*US\$/ };
+  const amounts = { en: /\$0\.05/, fr: /0,05\s*\$US/, es: /USD\s*0\.05/ };
   for (const [index, scenario] of cases.entries()) {
     const projectId = 'quote-reply-' + index;
     const reply = 'reply' in scenario ? scenario.reply : [scenario.claim, scenario.brief].filter(Boolean).join(' ');

@@ -1,5 +1,5 @@
 import { mcpUiPublication as mcpPublication } from '@/config/mcp-ui-publication';
-import { KEYVO_FAL_FEATURES_HIDDEN, isKeyvoAudioVoiceOnly, isKeyvoToolDisabled } from '@/config/keyvo-disabled-features';
+import { KEYVO_FAL_FEATURES_HIDDEN, isKeyvoAudioVoiceOnly, isKeyvoRecastHidden, isKeyvoToolDisabled } from '@/config/keyvo-disabled-features';
 import { FEATURES } from '@/content/feature-flags';
 import { getReleasedCreatorToolIds, type CreatorToolId } from '@/lib/toolbox/creator-availability';
 import type { AppGlyphName } from './AppGlyph';
@@ -47,7 +47,8 @@ const PRIMARY_ITEMS: readonly (AppNavItem & { id: AppPrimary })[] = [
   { id: 'account', label: 'Account', href: '/settings', glyph: 'settings' },
 ];
 const TOOL_ITEMS: readonly AppNavItem[] = [
-  { id: 'character-builder', label: 'Character Builder', href: '/app/tools/character-builder', glyph: 'reference' },
+  { id: 'character-builder', label: 'Character Studio', href: '/app/tools/character-builder', glyph: 'reference' },
+  { id: 'recast', label: 'Recast', href: '/app/tools/character-builder?mode=recast', glyph: 'video' },
   { id: 'storyboard', label: 'Storyboard', href: '/app/tools/storyboard', glyph: 'image' },
   { id: 'angle', label: 'Angle / Perspective', href: '/app/tools/angle', glyph: 'image' },
   { id: 'upscale', label: 'Upscale', href: '/app/tools/upscale', glyph: 'image' },
@@ -57,7 +58,8 @@ const TOOL_ITEMS: readonly AppNavItem[] = [
   { id: 'fix-blur', label: 'Fix Motion Blur', href: '/app/tools/fix-blur', glyph: 'video' },
   { id: 'smooth-motion', label: 'Smooth Motion', href: '/app/tools/smooth-motion', glyph: 'video' },
 ];
-const VISIBLE_TOOL_ITEMS: readonly AppNavItem[] = TOOL_ITEMS.filter((item) => !isKeyvoToolDisabled(item.id));
+const VISIBLE_TOOL_ITEMS: readonly AppNavItem[] = TOOL_ITEMS.filter((item) => !isKeyvoToolDisabled(item.id)
+  && !(item.id === 'recast' && isKeyvoRecastHidden()));
 const CREATOR_TOOL_ITEMS: Record<CreatorToolId, AppNavItem> = {
   subtitles: { id: 'subtitles', label: 'Subtitles', href: '/app/tools/subtitles', glyph: 'tools' },
   'lip-sync': { id: 'lip-sync', label: 'Lip Sync', href: '/app/tools/lip-sync', glyph: 'video' },
@@ -114,13 +116,13 @@ export function getAppNavigationSelection(
 
 const LOCAL_LABELS: Record<string, [string, string, string]> = {
   subtitles: ['Sous-titres', 'Subtítulos', '字幕'], 'lip-sync': ['Lip Sync', 'Lip Sync', '口型同步'],
-  'product-photo-editor': ['Photo produit', 'Foto de producto', '产品图编辑'], 'product-video-editor': ['Vidéo produit', 'Vídeo de producto', '产品视频编辑'], 'motion-transfer': ['Motion Transfer', 'Transferencia de movimiento', '动作迁移'],
+  'product-photo-editor': ['Photo produit', 'Foto de producto', '产品图编辑'], 'product-video-editor': ['Vidéo produit', 'Video de producto', '产品视频编辑'], 'motion-transfer': ['Motion Transfer', 'Transferencia de movimiento', '动作迁移'],
   'video-focus-fix': ['Corriger la mise au point', 'Corregir el enfoque', '修复视频对焦'],
   create: ['Créer', 'Crear', '创作'], media: ['Médias', 'Medios', '媒体库'], tools: ['Outils', 'Herramientas', '工具'], activity: ['Activité', 'Actividad', '生成历史'], account: ['Compte', 'Cuenta', '账户'],
   studio: ['Studio', 'Studio', '工作台'],
-  video: ['Vidéo', 'Vídeo', '视频'], image: ['Image', 'Imagen', '图像'], audio: ['Audio', 'Audio', '音频'], library: ['Médias', 'Medios', '媒体库'], jobs: ['Activité', 'Actividad', '生成历史'], billing: ['Facturation', 'Facturación', '充值账单'], settings: ['Paramètres', 'Ajustes', '设置'], connections: ['Connexions', 'Conexiones', 'AI 助手连接'],
-  'character-builder': ['Créateur de personnages', 'Creador de personajes', '角色构建器'], storyboard: ['Storyboard', 'Guion gráfico', '分镜脚本'], angle: ['Angle / Perspective', 'Ángulo / Perspectiva', '视角变换'], upscale: ['Améliorer la résolution', 'Mejorar resolución', '超分辨率增强'], 'background-removal': ['Supprimer le fond', 'Eliminar fondo', '背景移除'],
-  'restore-video': ['Restaurer une vidéo', 'Restaurar vídeo', '视频修复'], denoise: ['Débruiter une vidéo', 'Reducir ruido', '视频降噪'], 'fix-blur': ['Corriger le flou de mouvement', 'Corregir el desenfoque de movimiento', '修复运动模糊'], 'smooth-motion': ['Fluidifier une vidéo', 'Suavizar movimiento', '动态平滑'],
+  video: ['Vidéo', 'Video', '视频'], image: ['Image', 'Imagen', '图像'], audio: ['Audio', 'Audio', '音频'], library: ['Médias', 'Medios', '媒体库'], jobs: ['Activité', 'Actividad', '生成历史'], billing: ['Facturation', 'Facturación', '充值账单'], settings: ['Paramètres', 'Ajustes', '设置'], connections: ['Connexions', 'Conexiones', 'AI 助手连接'],
+  'character-builder': ['Character Studio', 'Character Studio', '角色构建器'], storyboard: ['Storyboard', 'Storyboard', '分镜脚本'], angle: ['Angle / Perspective', 'Ángulo / Perspectiva', '视角变换'], upscale: ['Améliorer la résolution', 'Mejorar resolución', '超分辨率增强'], 'background-removal': ['Supprimer le fond', 'Eliminar fondo', '背景移除'],
+  'restore-video': ['Restaurer une vidéo', 'Restaurar video', '视频修复'], denoise: ['Débruiter une vidéo', 'Reducir ruido', '视频降噪'], 'fix-blur': ['Corriger le flou de mouvement', 'Corregir el desenfoque de movimiento', '修复运动模糊'], 'smooth-motion': ['Fluidifier une vidéo', 'Suavizar el movimiento', '动态平滑'],
 };
 export function appNavLabel(item: Pick<AppNavItem, 'id' | 'label'>, locale: string): string {
   return (locale === 'fr' ? LOCAL_LABELS[item.id]?.[0] : locale === 'es' ? LOCAL_LABELS[item.id]?.[1] : locale === 'zh' ? LOCAL_LABELS[item.id]?.[2] : undefined) ?? item.label;

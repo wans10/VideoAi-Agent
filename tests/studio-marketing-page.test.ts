@@ -2,6 +2,8 @@
 import './helpers/keyvo-mcp-full-ui';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { readImageDimensions } from '../scripts/register-github-asset.mjs';
+import { STUDIO_ANALYSIS_LIMITS } from '../frontend/lib/studio/media-analysis-contract';
 import test from 'node:test';
 import { NextRequest } from 'next/server';
 import { routing } from '../frontend/i18n/routing';
@@ -19,6 +21,22 @@ for (const locale of ['en', 'fr', 'es'] as const) {
     const path = locale === 'en' ? '/studio' : `/${locale}/studio`;
     const urls = buildMetadataUrls(locale, undefined, { englishPath: '/studio' });
     const metadata = buildSeoMetadata({ locale, ...copy.meta, englishPath: '/studio' });
+    const topics = {
+      en: [/long AI videos/i, /music video/i, /product page/i, /miniseries|across episodes/i],
+      fr: [/vidéo longue/i, /clip musical/i, /fiche produit/i, /mini-série/i],
+      es: [/videos largos/i, /videoclip/i, /página de producto/i, /miniserie/i],
+    } as const;
+    assert.match(copy.meta.title,topics[locale][0]);
+    assert.match(copy.meta.description,topics[locale][1]);
+    assert.equal(metadata.description,copy.meta.description,'Descriptions must survive the site formatter intact');
+    const qa = copy.faq.items.map(q => q.question + ' ' + q.answer).join(' ');
+    for (const topic of topics[locale].slice(2)) assert.match(qa,topic);
+    assert.ok(copy.faq.items.some(q => q.answer.includes(String(STUDIO_ANALYSIS_LIMITS.audioSeconds) + ' se') && /audio|musique/i.test(q.answer)));
+    assert.match(qa,/180.*30.*120.*20/);
+    const image = readFileSync('frontend/public' + copy.meta.image);
+    assert.deepEqual(readImageDimensions(image),{width:1200,height:630,format:'jpeg'});
+    assert.ok(JSON.stringify(metadata.openGraph?.images).includes(copy.meta.image));
+    assert.ok(JSON.stringify(metadata.twitter?.images).includes(copy.meta.image));
     assert.equal(new URL(urls.canonical).pathname, path);
     assert.equal(metadata.alternates?.canonical, urls.canonical);
     assert.deepEqual(urls.languages, { zh: 'https://app.keyvo.cn/zh/studio', 'x-default': 'https://app.keyvo.cn/zh/studio' });
@@ -35,11 +53,13 @@ for (const locale of ['en', 'fr', 'es'] as const) {
   });
 }
 
-test('Studio is discoverable as a public page while app access keeps its existing entry handler', () => {
+test('Tools opens Studio directly and the public Studio page keeps its own localized entry handler', () => {
   assert.equal(STUDIO_NAV_DROPDOWNS.production.items.find(item => item.key === 'studio')?.href, '/studio');
   assert.equal(MARKETING_SITE_NAV_LINKS.some(item => item.key === 'studio'), false);
-  assert.equal(MARKETING_NAV_DROPDOWNS.tools?.items[0].href, '/studio');
-  assert.equal(MARKETING_NAV_DROPDOWNS.tools?.items[0].emphasized, true);
+  const tools = MARKETING_NAV_DROPDOWNS.tools!;
+  // Keyvo keeps audio (and the Storyboard guide) out of public navigation.
+  assert.deepEqual(tools.items.slice(0, 3).map(item => item.href), ['/app', '/app/image', '/app/studio']);
+  assert.equal(tools.items[2].emphasized, true);
   assert.equal(MARKETING_NAV_DROPDOWNS.tools?.mobileAllLinkAfterItems, true);
   const view = readFileSync('frontend/app/(localized)/[locale]/(marketing)/studio/_components/StudioMarketingPage.tsx', 'utf8');
   assert.match(view, /\/api\/studio\/marketing-entry\?lang=\$\{locale\}/);
@@ -59,7 +79,7 @@ test('Studio copy describes available creation, editing and individual downloads
   const expectations = {
     en: { access: /Sign in or create.*account/, cta: 'Open Studio', capture: 'Studio with example media.', downloads: /Download each image, video or audio creation/, timeline: /timeline.*adjust the cut/ },
     fr: { access: /Connectez-vous ou créez.*compte/, cta: 'Ouvrir Studio', capture: 'Studio avec des médias d’exemple.', downloads: /Téléchargez chaque image, vidéo ou création audio/, timeline: /timeline.*ajustez le montage/ },
-    es: { access: /Inicia sesión o crea.*cuenta/, cta: 'Abrir Studio', capture: 'Studio con medios de ejemplo.', downloads: /Descarga cada imagen, vídeo o creación de audio/, timeline: /línea de tiempo.*ajusta el montaje/ },
+    es: { access: /Inicia sesión o crea.*cuenta/, cta: 'Abrir Studio', capture: 'Studio con medios de ejemplo.', downloads: /Descarga cada imagen, video o creación de audio/, timeline: /línea de tiempo.*ajusta el montaje/ },
   };
   for (const locale of ['en', 'fr', 'es'] as const) {
     const copy = getStudioMarketingCopy(locale);
@@ -83,17 +103,21 @@ test('Studio copy describes available creation, editing and individual downloads
 
 test('public Studio assistance copy follows activated credits with bounded Lite availability and separate confirmed media pricing', () => {
   const expectations = {
-    en: { credits: /monthly included credits.*first.*purchased credits/, purchase: /confirm each pack purchase.*Keyvo balance.*cumulative/, account: /account.*new projects do not reset/, refill: /no automatic refill/i, luna: /choose Milo Lite.*no extra assistance fee.*without a monthly quota.*request limits.*service availability/, quote: /Media generation is charged separately.*current exact quote.*explicitly confirm/ },
-    fr: { credits: /crédits mensuels inclus.*avant.*crédits achetés/, purchase: /confirmez chaque achat de pack.*solde Keyvo.*cumulables/, account: /compte.*nouveaux projets ne les réinitialisent/, refill: /aucune recharge automatique/i, luna: /choisir Milo Lite.*sans frais d’assistance supplémentaires.*sans quota mensuel.*limites de requête.*disponibilité du service/, quote: /génération de médias est facturée séparément.*devis exact actuel.*confirmez explicitement/ },
-    es: { credits: /créditos mensuales incluidos.*antes.*créditos comprados/, purchase: /confirmas cada compra de pack.*saldo Keyvo.*acumulables/i, account: /cuenta.*proyectos nuevos no los restablecen/, refill: /ninguna recarga automática/i, luna: /elegir Milo Lite.*sin coste adicional de asistencia.*sin cuota mensual.*límites de solicitud.*disponibilidad del servicio/, quote: /generación de medios se cobra por separado.*presupuesto exacto actual.*confirma expresamente/ },
+    en: { credits: /monthly included credits.*first.*purchased credits/, purchase: /confirm each pack purchase.*Keyvo balance.*cumulative/i, account: /account.*new projects do not reset/i, refill: /no automatic refill/i, luna: /choose Milo Lite.*no extra assistance fee.*without a monthly quota.*request limits.*service availability/i, quote: /Media generation is charged separately.*exact price for each generation.*confirm it before/ },
+    fr: { credits: /crédits mensuels inclus.*avant.*crédits achetés/, purchase: /confirmez chaque achat de pack.*solde Keyvo.*cumulables/, account: /compte.*nouveaux projets ne les réinitialisent/i, refill: /aucune recharge automatique/i, luna: /choisir Milo Lite.*sans frais d’assistance supplémentaires.*sans quota mensuel.*limites de requête.*disponibilité du service/, quote: /génération de médias est facturée séparément.*prix exact de chaque génération.*confirmez avant/ },
+    es: { credits: /créditos mensuales incluidos.*antes.*créditos comprados/, purchase: /confirmas cada compra de pack.*saldo Keyvo.*acumulables/i, account: /cuenta.*proyectos nuevos no los restablecen/i, refill: /ninguna recarga automática/i, luna: /elegir Milo Lite.*sin costo adicional de asistencia.*sin cuota mensual.*límites de solicitud.*disponibilidad del servicio/, quote: /generación de medios se cobra por separado.*precio exacto de cada generación.*confirmas antes/ },
   };
   for (const locale of ['en', 'fr', 'es'] as const) {
     const copy = getStudioMarketingCopy(locale);
-    const assistance = copy.faq.items.find(item => item.answer.includes('Milo Max'))?.answer ?? '';
+    const assistance = copy.faq.items.map(item => item.answer).join(' ');
+    assert.ok(copy.faq.items.some(item => /Milo Standard.*Milo Max/.test(item.answer)));
+    assert.ok(copy.faq.items.some(item => /YouTube/.test(item.question) && /storyboard/i.test(item.answer)));
+    assert.ok(copy.faq.items.some(item => /YouTube/.test(item.answer) && /public YouTube|YouTube publique|público de YouTube/.test(item.answer)));
+    assert.equal(new Set(copy.faq.items.map(item => item.question)).size, copy.faq.items.length);
     for (const contract of Object.values(expectations[locale])) assert.match(assistance, contract, locale);
     assert.match(copy.costNote, /Milo Standard.*Max.*cr[eé]dit/);
     assert.doesNotMatch(`${copy.costNote} ${assistance}`, /allowance|pourcentage restant|porcentaje restante|quota inclus|cuota incluida|budget you authorize|budget que vous autorisez|presupuesto que autorizas/i);
-    assert.doesNotMatch(assistance, /GPT|Luna|Terra|Sol/);
+    assert.doesNotMatch(assistance, /\b(?:GPT|Luna|Terra|Sol|Astra)\b/i);
     assert.doesNotMatch(assistance, /unlimited|illimité|ilimitad|\$\d|€\d/i);
   }
 });

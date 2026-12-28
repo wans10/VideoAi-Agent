@@ -1,4 +1,5 @@
 import {PRODUCT_BRAND_NAME} from '@/lib/product-brand';
+import { VERTEX_IMAGE_UNCERTAIN, imageQueueCopy } from '@/lib/image-queue-messages';
 import { isKlingImageV4EngineId } from '@/lib/image/kling-image-v4';
 import { audioDispatchObservation } from '@/lib/audio-dispatch-observation';
 import { getKnownGenerationFailureMessage } from '@/lib/generation-failure-messages';
@@ -11,6 +12,8 @@ import {
   SEEDANCE_CONTENT_BLOCKED,
   SEEDANCE_OUTPUT_AUDIO_BLOCKED,
   SEEDANCE_PROMPT_BLOCKED,
+  CONTENT_POLICY_VIOLATION,
+  GENERATION_SERVICE_ERROR,
   getVideoFailureCodeFromSettingsSnapshot,
   SEEDANCE_I2V_RATIO_REJECTED,
   SEEDANCE_INPUT_VIDEO_TOO_SMALL,
@@ -85,6 +88,11 @@ const FAILED_ATTEMPT_BOUNDARY =
   'No new generation was started after this failure. A refund or recredit does not restore the previous authorization. To try again, prepare a fresh exact quote and wait for explicit user approval.';
 
 const SAFE_AGENT_FAILURE_CODES = new Set([
+  CONTENT_POLICY_VIOLATION,
+  GENERATION_SERVICE_ERROR,
+  'voice_request_rejected',
+  'voice_content_blocked',
+  'voice_violence_flagged',
   'reference_link_unsupported',
   'prompt_blocked',
   'reference_image_blocked',
@@ -365,13 +373,22 @@ function buildAgentMessage(
   return null;
 }
 
+/** Confirmation replay uses the same safe reason and approval boundary as status recovery. */
+export function audioConfirmationFailure(settings: unknown, paymentStatus: string | null) {
+  const code = safeAgentFailureCode(settings);
+  return code ? buildAgentMessage('failed', null, 'failed', code, paymentStatus) : null;
+}
+
 export function mapGenerationStatusRecordToAgent(
   record: GenerationStatusRecord
 ): AgentGenerationStatus | null {
   const surface = normalizeAgentSurface(record);
   if (!surface) return null;
   const status = normalizeAgentStatus(record.status);
-  const dispatch = surface === 'audio' ? audioDispatchObservation(record.settings_snapshot, status) : { needsAttention: false, message: null };
+  const dispatch = surface === 'audio' ? audioDispatchObservation(record.settings_snapshot, status)
+    : surface === 'image' && status === 'running' && record.message === VERTEX_IMAGE_UNCERTAIN
+      ? { needsAttention: true, message: imageQueueCopy().uncertain }
+      : { needsAttention: false, message: null };
   const settings = record.settings_snapshot as { seedanceWorkflow?: { step?: string; draftJobId?: string } } | null;
   const workflow = record.engine_id === 'seedance-2-5' ? settings?.seedanceWorkflow : undefined;
   const workflowStep = workflow?.step;

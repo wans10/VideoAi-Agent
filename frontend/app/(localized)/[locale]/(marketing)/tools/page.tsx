@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import type { AppLocale } from '@/i18n/locales';
 import { resolveDictionary } from '@/lib/i18n/server';
 import { buildSeoMetadata } from '@/lib/seo/metadata';
+import { getVideoBackgroundGuide } from '@/app/tools/video-background-changer/_lib/page-data';
 import { ToolsMarketingHubPage } from '@/components/tools/ToolsMarketingHubPage';
 
 const AVAILABLE_LOCALES: AppLocale[] = ['en', 'fr', 'es', 'zh'];
@@ -23,5 +24,5 @@ export async function generateMetadata(props: { params: Promise<{ locale: AppLoc
 
 export default async function ToolsPage(props: { params: Promise<{ locale: AppLocale }> }) {
   const params = await props.params;
-  return <ToolsMarketingHubPage locale={params.locale} />;
+  return <ToolsMarketingHubPage locale={params.locale} backgroundGuide={getVideoBackgroundGuide(params.locale)} />;
 }

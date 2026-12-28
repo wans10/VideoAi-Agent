@@ -43,7 +43,9 @@ export function applyMarketingEdgeCacheHeaders(res: NextResponse, pathname: stri
     pathname.startsWith('/fr/modeles/') ||
     pathname.startsWith('/es/modelos/') ||
     pathname.startsWith('/zh/models/');
-  if (!CACHEABLE_MARKETING_PATHS.has(pathname) && !isCacheableModelPath) {
+  // The directory and one public lesson only. Downloads own their response headers.
+  const isAcademyPage = /^\/(?:(?:fr|es)\/)?academy(?:\/[a-z0-9-]+)?$/.test(pathname);
+  if (!CACHEABLE_MARKETING_PATHS.has(pathname) && !isCacheableModelPath && !isAcademyPage) {
     return res;
   }
 

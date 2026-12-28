@@ -10,8 +10,22 @@ import { isKeyvoHiddenModel } from '../frontend/config/keyvo-model-visibility.ts
 const comparisonPaths = getHubComparisonSlugsForSitemap().map(
   (slug) => `/ai-video-engines/${slug}`,
 );
-const modelPaths = modelRoster.map(({ modelSlug }) => `/models/${modelSlug}`);
+const modelPaths = modelRoster
+  .filter(({ surfaces }) => surfaces.modelPage.indexable && surfaces.modelPage.includeInSitemap)
+  .map(({ modelSlug }) => `/models/${modelSlug}`);
 const dynamicPaths = new Set([...modelPaths, ...comparisonPaths]);
+const newComparisons = [
+  'kling-v4-vs-kling-v4-5-preview',
+  'kling-v4-5-preview-vs-seedance-2-6',
+  'happywan-vs-kling-v4-5-preview',
+  'kling-v4-5-preview-vs-wan-3',
+  'happywan-vs-seedance-2-6',
+  'kling-v4-vs-seedance-2-6',
+  'kling-v4-vs-wan-3',
+  'magi-2-vs-seedance-2-6',
+  'seedance-2-5-vs-seedance-2-6',
+  'seedance-2-6-vs-wan-3',
+];
 
 // Keyvo hides comparison pages that involve non-Chinese-vendor models (see config/keyvo-model-visibility.ts).
 // Owner allowlist (2026-11-14): a comparison is published only when every model in it is offered.
@@ -24,7 +38,7 @@ const KEYVO_OFFLINE_MODEL_SLUGS = [
 const HIDDEN_KEYVO_MODEL_SLUGS = new Set<string>(KEYVO_OFFLINE_MODEL_SLUGS);
 const isVisiblePath = (path: string) => !path.replace(/^\/ai-video-engines\//, '').split('-vs-').some((slug) => HIDDEN_KEYVO_MODEL_SLUGS.has(slug) || isKeyvoHiddenModel(slug));
 
-test('P1 and subsequent candidates add eight net model routes while Keyvo publishes only visible comparison routes', () => {
+test('P1 and subsequent candidates add eleven net model routes while Keyvo publishes only visible comparison routes', () => {
   // 2026-12 upstream roster additions HappyWan, HappyWan Prime and Nano Banana 3 raise the net delta from five to eight (their pages are
   // roster rows only; Keyvo's navigation and comparison routes keep hiding them).
   // Twelve upstream additions (including Kling Image 4.0) minus the seven model pages Keyvo took offline (Wan 2.5, Happy Horse 1.0,
@@ -32,9 +46,15 @@ test('P1 and subsequent candidates add eight net model routes while Keyvo publis
   // which leave the published roster. It was eight net routes before 2026-11-13.
   // The 2026-11-22 owner decision offers Seedance 2.5 Flash and Seedream 5.5 in the app, but Keyvo keeps their model pages
   // unpublished (no zh content), so they are not sitemap routes; they are excluded from this upstream-roster delta (5 -> 7 before exclusion).
+  // 2026-12 (upstream 041285ed4): MAGI-2, Seedance 2.6 and Kling 4.5 Preview join the roster (8 -> 11). They are roster rows
+  // only: isKeyvoHiddenModel keeps them out of the sitemap Keyvo serves.
+  for (const slug of ['magi-2', 'seedance-2-6', 'kling-v4-5-preview']) {
+    assert.ok(modelPaths.includes(`/models/${slug}`), slug);
+    assert.equal(isKeyvoHiddenModel(slug), true, slug);
+  }
   const UNPUBLISHED_UPSTREAM_MODEL_PATHS = ['/models/seedance-2-5-flash', '/models/seedream-5-5'];
   for (const path of UNPUBLISHED_UPSTREAM_MODEL_PATHS) assert.equal(dynamicPaths.has(path), false, path);
-  assert.equal(modelPaths.filter((path) => !UNPUBLISHED_UPSTREAM_MODEL_PATHS.includes(path)).length - fixture.publishedModelCount, 8);
+  assert.equal(modelPaths.filter((path) => !UNPUBLISHED_UPSTREAM_MODEL_PATHS.includes(path)).length - fixture.publishedModelCount, 11);
   for (const slug of KEYVO_OFFLINE_MODEL_SLUGS) {
     assert.equal(dynamicPaths.has(`/models/${slug}`), false, slug);
   }
@@ -84,7 +104,9 @@ test('P1 route delta: models stay in the roster while Keyvo hides non-Chinese-ve
   }
 });
 
-test('aliases and excluded products add no canonical route', () => {
+test('aliases, previews and excluded products add no sitemap route', () => {
+  const magi = modelRoster.find(model => model.modelSlug === 'magi-2');
+  assert.deepEqual(magi?.surfaces.modelPage, { indexable: true, includeInSitemap: true });
   for (const path of [
     '/models/gemini-omni-flash-1-1',
     '/models/gemini-omni-1-1-flash',

@@ -1,12 +1,24 @@
+import type { ExampleGalleryVideo } from '@/components/examples/examples-gallery-types';
 import { z } from 'zod';
 import { getFalEngineBySlug } from '@/config/falEngines';
+import { KLING_V45_ID } from '@/config/fal-engines/kling-v4-5-preview';
 import type { AppLocale } from '@/i18n/locales';
 import fluxVisuals from '@/config/model-flux-workflow-visuals.json';
 import klingVisuals from '@/config/model-kling-v4-workflow-visuals.json';
 import illustrations from '@/config/model-capability-illustrations.json';
 import { getCapabilityDemoMedia } from './model-page-capability-demo-media';
+import { getSeedanceScene } from '@/lib/video/seedance-26-recipes';
+import { getCinematicIllustration } from './model-page-cinematic-illustrations';
 
 const text = z.string().trim().min(1);
+const illustrationCopy = z.object({
+  layout: z.enum(['stills', 'references', 'reveal', 'sequence']),
+  frames: z.array(z.object({ id: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/), alt: text }).strict()).min(1).max(3),
+  credit: text,
+}).strict()
+  .refine(value => !['reveal', 'sequence'].includes(value.layout) || value.frames.length === 2, 'An image comparison needs two frames')
+  .refine(value => value.layout !== 'references' || value.frames.length === 3, 'A reference scene needs two inputs and an intended frame')
+  .refine(value => new Set(value.frames.map(frame => frame.id)).size === value.frames.length, 'Each frame needs its own illustration');
 const visualCopy = z.object({
   labels: z.array(text).min(1).max(10),
   caption: text,
@@ -14,9 +26,11 @@ const visualCopy = z.object({
   promptNote: text.optional(),
   filmLinkLabel: text.optional(),
   storyboard: z.object({ title: text, frameLabel: text, workflowLink: text, promptNote: text }).strict().optional(),
-}).strict();
+  illustration: illustrationCopy.optional(),
+}).strict().refine(value => !value.illustration || value.illustration.frames.length === value.labels.length,
+  'Each illustration needs a localized label');
 type Still = { url: string; width: number; height: number };
-type CapabilityVisual = z.infer<typeof visualCopy> & {
+export type CapabilityVisual = z.infer<typeof visualCopy> & {
   images: string[];
   video?: string;
   poster?: string;
@@ -39,20 +53,24 @@ export const cinematicCapabilitiesSchema = z.object({
       labels: z.tuple([text, text]), detailsLabel: text, previewLabel: text, resetLabel: text,
     }).strict().optional(),
     demonstration: z.object({
-      caption: text, sourceLabels: z.array(text).min(1).max(3), resultLabel: text, textExampleLabel: text.optional(),
+      caption: text, sourceLabels: z.array(text).max(3), resultLabel: text, textExampleLabel: text.optional(),
       continuation: z.object({ previewLabel: text, resetLabel: text }).strict().optional(),
+      copy: z.object({ title: text, body: text, note: text.optional(), uses: z.array(text).length(3).optional() }).strict().optional(),
     }).strict().optional(),
-  }).strict()).min(3).max(4),
+  }).strict()).min(3).max(6),
   controls: z.object({ title: text, body: text }).strict(),
   handoff: z.object({ title: text, body: text, actions: z.array(action).length(2) }).strict().optional(),
 }).strict()
   .refine(copy => new Set(copy.items.map(item => item.id)).size === copy.items.length, 'Unique workflow sections')
-  .refine(copy => copy.items.every(item => Boolean(item.demonstration) === Boolean(copy.items[0].demonstration)), 'Every demonstrated mode needs reviewed media')
+  .refine(copy => !copy.items.some(item => item.demonstration) || copy.items.every(item => item.demonstration || item.visual?.illustration),
+    'Every demonstrated mode needs reviewed media or an illustration')
+  .refine(copy => copy.items.every(item => !item.demonstration || item.demonstration.sourceLabels.length > 0
+    || item.actions[0].mode === 't2v'), 'Only text-to-video may show a result without media inputs')
   .refine(copy => copy.items.every(item => !item.demonstration || (item.id === 'extend') === Boolean(item.demonstration.continuation)),
     'Only the continuation demonstration has filmstrip controls');
 
 /** Editorial modes must exist in Create. A neighbouring model is always named in the UI. */
-export function buildCinematicCapabilities(copy: z.infer<typeof cinematicCapabilitiesSchema> | undefined, model: string, locale: AppLocale) {
+export function buildCinematicCapabilities(copy: z.infer<typeof cinematicCapabilitiesSchema> | undefined, model: string, locale: AppLocale, publicGallery: readonly ExampleGalleryVideo[] = []) {
   if (!copy) return undefined;
   function destination(value: z.infer<typeof action>) {
     const target = value.model ?? model;
@@ -60,10 +78,11 @@ export function buildCinematicCapabilities(copy: z.infer<typeof cinematicCapabil
     if (!engine?.engine.modes.includes(value.mode)) throw new Error(`Unsupported cinematic workflow: ${target}/${value.mode}`);
     if (target !== model && !value.label.includes(engine.marketingName)) throw new Error('Cross-model actions must name the destination');
     const params = new URLSearchParams({ engine: engine.id, mode: value.mode, lang: locale });
+    if (engine.id === KLING_V45_ID) params.set('resolution', '480p');
     return { ...value, href: `/app?${params}` };
   }
   return { ...copy, locale, items: copy.items.map(item => {
-    const demo = item.demonstration ? getCapabilityDemoMedia(model, item.id) : undefined;
+    const demo = item.demonstration ? getCapabilityDemoMedia(model, item.id, publicGallery) : undefined;
     if (item.demonstration && demo !== null && item.demonstration.sourceLabels.length !== demo?.sources.length) {
       throw new Error(`Missing exact workflow media or source label: ${model}/${item.id}`);
     }
@@ -71,6 +90,16 @@ export function buildCinematicCapabilities(copy: z.infer<typeof cinematicCapabil
     const mode = item.proof?.kind === 'create' ? 'ref2v' : item.proof?.kind === 'modify' ? 'v2v' : 'extend';
     const href = item.proof ? destination({ label: item.label, mode }).href + `&videoPrompt=capability-${item.id}` : undefined;
     let visual: CapabilityVisual | undefined;
+    if (item.visual?.illustration) {
+      const { frames, layout } = item.visual.illustration;
+      const stills = frames.map(({ id }) => getCinematicIllustration(model, id));
+      const [before, after] = stills;
+      if ((layout === 'reveal' || layout === 'sequence') && (before.width !== after.width || before.height !== after.height)) {
+        throw new Error(`Comparison images must share a frame size: ${model}/${item.id}`);
+      }
+      visual = { ...item.visual, images: stills.map(still => still.url),
+        stillSize: { width: before.width, height: before.height }, reveal: layout === 'reveal' ? { before, after } : undefined };
+    }
     if (item.visual && model === fluxVisuals.modelSlug) {
       const source = item.id === 'text' || item.id === 'image' || item.id === 'endpoints' || item.id === 'keyframes'
         ? fluxVisuals[item.id] : undefined;
@@ -94,13 +123,26 @@ export function buildCinematicCapabilities(copy: z.infer<typeof cinematicCapabil
     }
     const board = item.id === 'keyframes' && visual?.storyboard ? fluxVisuals.keyframes.recipe : undefined;
     const film = visual?.video && (item.id === 'image' || item.id === 'endpoints') ? fluxVisuals[item.id].recipe : undefined;
-    const recipe = board ?? film;
-    const recipeMode = board ? 'ref2v' : item.id === 'image' ? 'i2v' : 'fl2v';
+    const scene = getSeedanceScene(model, item.id);
+    // Never attach an old example to a replacement film, or borrow another mode’s inputs.
+    const plan = scene && !demo ? scene : undefined;
+    const reviewedHref = demo && 'jobId' in demo && (scene || 'reuseOriginal' in demo)
+      ? destination(item.actions[0]).href + '&from=' + encodeURIComponent(demo.jobId) : undefined;
+    const recipe = board ?? film ?? plan;
+    const recipeMode = plan ? item.actions[0].mode : board ? 'ref2v' : item.id === 'image' ? 'i2v' : 'fl2v';
+    if (plan && (plan.mode !== recipeMode || plan.frames.some((frame, i) => frame.id !== item.visual?.illustration?.frames[i]?.id))) {
+      throw new Error('Public recipe does not match the illustrated mode');
+    }
     const recipeHref = recipe ? destination({ label: item.label, mode: recipeMode }).href + `&videoPrompt=${recipe.id}` : undefined;
     const recipeTitle = visual?.storyboard?.title ?? visual?.resultLabel;
     const recipeNote = visual?.storyboard?.promptNote ?? visual?.promptNote;
-    return { ...item, visual, actions: item.actions.map(destination),
-      demonstration: item.demonstration && demo ? { ...item.demonstration, ...demo } : undefined,
+    return { ...item, ...(demo ? item.demonstration?.copy : undefined), visual: demo ? undefined : visual,
+      actions: item.actions.map((action, index) => {
+        const link = destination(action);
+        return index === 0 && (reviewedHref || (plan && recipeHref)) ? { ...link, href: reviewedHref ?? recipeHref! } : link;
+      }),
+      demonstration: item.demonstration && demo ? { ...item.demonstration, ...demo,
+        creation: reviewedHref ? { href: reviewedHref, refineHref: reviewedHref + '&assistant=milo&refine=example' } : undefined } : undefined,
       videoRecipe: recipe && recipeHref && recipeTitle && recipeNote ? { title: recipeTitle, note: recipeNote, prompt: recipe.prompt,
         creation: { href: recipeHref, refineHref: `${recipeHref}&assistant=milo&refine=example` } } : undefined,
       proof: item.proof && href ? {

@@ -78,7 +78,7 @@ export async function submitImageGeneration(
   if (!response.ok || !data.ok) {
     notifyCustomerPricingRefresh(data.error?.code);
     const error = new Error(data.error?.message ?? `Image generation failed (${response.status})`);
-    Object.assign(error, { code: data.error?.code ?? 'image_generation_failed', detail: data.error?.detail, status: response.status });
+    Object.assign(error, { code: data.error?.code ?? 'image_generation_failed', jobId: data.jobId, detail: data.error?.detail, status: response.status });
     throw error;
   }
   if (!Array.isArray(data.images) || !data.images.length || data.images.some(image => !image || typeof image.url !== 'string')) {

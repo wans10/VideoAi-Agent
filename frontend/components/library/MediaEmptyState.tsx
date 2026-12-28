@@ -12,7 +12,7 @@ export function MediaEmptyState({ kind, locale, saved, onShowRenders }: Props) {
   } : locale === 'es' ? {
     title: 'Espacio para tu próxima creación',
     body: saved ? 'No hay medios guardados en esta categoría. Importa un archivo o consulta tus resultados.' : 'Los resultados completados de esta categoría aparecerán aquí.',
-    create: { video: 'Crear un vídeo', image: 'Crear una imagen', audio: 'Crear audio' }, renders: 'Ver resultados',
+    create: { video: 'Crear un video', image: 'Crear una imagen', audio: 'Crear audio' }, renders: 'Ver resultados',
   } : locale === 'zh' ? {
     title: '等待您的下一次创作',
     body: saved ? '此分类暂无已保存素材。您可以导入文件或查看已完成的生成结果。' : '此分类已完成的生成结果将显示在这里。',

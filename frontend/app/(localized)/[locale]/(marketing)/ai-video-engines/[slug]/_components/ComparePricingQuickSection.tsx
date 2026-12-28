@@ -1,14 +1,11 @@
+import { Fragment } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
-import { EngineIcon } from '@/components/ui/EngineIcon';
+import { CompareSideHeading } from './CompareSideHeading';
 import { getCompareEditorialCopy, getCompareDetailActions } from '../_lib/compare-editorial-copy';
 import type { AppLocale } from '@/i18n/locales';
-import { formatEngineName } from '../_lib/compare-page-helpers';
-import {
-  compareScenarioChips,
-  getComparePerVideoLabel,
-  getCompareQuoteUnavailableLabel,
-} from '../_lib/compare-pricing-copy';
+import { formatEngineName, parseResolutionLabel } from '../_lib/compare-page-helpers';
+import { compareScenarioChips, getComparePerVideoLabel } from '../_lib/compare-pricing-copy';
 import type { ComparePricingDisplay, EngineCatalogEntry } from '../_lib/compare-page-types';
 import type { ComparePageOverride } from '../_lib/compare-page-overrides-types';
 
@@ -38,37 +35,80 @@ export function ComparePricingQuickSection({
   const pricingCopy = getCompareEditorialCopy(activeLocale);
   const actions = getCompareDetailActions(activeLocale);
   const copy = { title: pricingCopy.pricing, subtitle: pricingCopy.priceNote };
-  const leftLines = getPricingLines(leftPricingDisplay);
-  const rightLines = getPricingLines(rightPricingDisplay);
+  const sides = [
+    { entry: left, display: leftPricingDisplay },
+    { entry: right, display: rightPricingDisplay },
+  ];
+  const rows = sides.map(({ display }) => display.quoteUnavailable ? [] : display.priceRows ?? []);
+  const resolutions = [...new Set(rows.flat().map(row => row.resolution))]
+    .sort((a, b) => (parseResolutionLabel(a) ?? Infinity) - (parseResolutionLabel(b) ?? Infinity));
   const perVideo = getComparePerVideoLabel(activeLocale);
-  const scenarioChips = (display: ComparePricingDisplay) => compareScenarioChips(display, activeLocale);
+  const resolutionLabel = { en: 'Resolution', fr: 'Résolution', es: 'Resolución', zh: '分辨率' }[activeLocale];
+  const missing = { en: 'Outside this quote', fr: 'Hors de ce devis', es: 'Fuera de este presupuesto', zh: '不在此报价范围内' }[activeLocale];
 
   return (
     <section id="pricing" className="compare-price-panel">
-      <div className="flex flex-col gap-1 text-center">
-        <h2 className="text-lg font-semibold text-text-primary">{copy.title}</h2>
-        <p className="text-sm text-text-secondary">{copy.subtitle}</p>
+      <div className="compare-price-intro">
+        <h2 className="compare-chapter">{copy.title}</h2>
+        <p className="compare-summary">{copy.subtitle}</p>
+        {resolutions.length > 0 && (
+          <fieldset className="compare-price-unit">
+            <legend className="sr-only">{{ fr: 'Unité de prix', es: 'Unidad de precio', en: 'Price unit', zh: '价格单位' }[activeLocale]}</legend>
+            <label>
+              <input className="sr-only" type="radio" name="compare-price-unit" value="clip" defaultChecked />
+              {{ fr: 'Par vidéo', es: 'Por video', en: 'Per video', zh: '按视频' }[activeLocale]}
+            </label>
+            <label>
+              <input className="sr-only" type="radio" name="compare-price-unit" value="second" />
+              {{ fr: 'Par seconde', es: 'Por segundo', en: 'Per second', zh: '按秒' }[activeLocale]}
+            </label>
+          </fieldset>
+        )}
       </div>
-      <div className="compare-price-tickets">
-        {[
-          { entry: left, lines: leftLines, display: leftPricingDisplay, side: 'left' },
-          { entry: right, lines: rightLines, display: rightPricingDisplay, side: 'right' },
-        ].map(({ entry, lines, display, side }) => (
-          <article key={entry.modelSlug} className={`compare-price-ticket compare-price-ticket--${side}`}>
-            <h3><EngineIcon engine={{ id: entry.engineId, label: formatEngineName(entry), brandId: entry.brandId }} size={28} framed={false} />{formatEngineName(entry)}</h3>
-            {scenarioChips(display).length ? <div className="compare-price-scenario" aria-label={scenarioChips(display).join(', ')}>{scenarioChips(display).map(chip => <span key={chip}>{chip}</span>)}</div> : null}
-            {display.priceRows?.length ? <dl>{display.priceRows.map(row => (
-              <div key={row.resolution} className="compare-price-row"><dt><span>{row.resolution}</span></dt><dd><strong>{row.totalPrice}</strong><small>{perVideo} · <span className="compare-price-unit">{row.unitPrice}</span></small></dd></div>
-            ))}</dl> : <dl>{lines.map(line => {
-              const separator = line.indexOf(':');
-              return <div key={line}>{separator > -1 ? <><dt>{line.slice(0, separator)}</dt><dd>{line.slice(separator + 1).trim()}</dd></> : <dd>{line}</dd>}</div>;
-            })}</dl>}
-            {display.quoteUnavailable ? <p className="compare-price-scenario">{getCompareQuoteUnavailableLabel(activeLocale)}</p> : null}
-          </article>
-        ))}
-      </div>
+      <table className="compare-prices">
+        <thead>
+          <tr>
+            {sides.map(({ entry, display }, side) => (
+              <Fragment key={entry.modelSlug}>
+                {side === 1 && <th scope="col" className="compare-resolution">{resolutionLabel}</th>}
+                <th scope="col">
+                  <CompareSideHeading entry={entry} name={formatEngineName(entry)} />
+                  <span className="compare-settings">{compareScenarioChips(display, activeLocale).join(' · ')}</span>
+                </th>
+              </Fragment>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {(resolutions.length ? resolutions : ['—']).map((resolution, index) => (
+            <tr key={resolution}>
+              {sides.map(({ entry, display }, side) => {
+                const price = rows[side].find(row => row.resolution === resolution);
+                return (
+                  <Fragment key={entry.modelSlug}>
+                    {side === 1 && <th scope="row">{resolution}</th>}
+                    {rows[side].length ? (
+                      <td>
+                        {price ? <div className="compare-quote">
+                          <strong>{price.totalPrice}</strong>
+                          <small>{perVideo}</small>
+                          <span>{price.unitPrice}</span>
+                        </div> : <span title={missing}>—<span className="sr-only">{missing}</span></span>}
+                      </td>
+                    ) : index === 0 && (
+                      <td rowSpan={resolutions.length || 1} className="compare-price-note">
+                        {getPricingLines(display).map(line => <p key={line}>{line}</p>)}
+                      </td>
+                    )}
+                  </Fragment>
+                );
+              })}
+            </tr>
+          ))}
+        </tbody>
+      </table>
       <div className="compare-price-next">
-        <p>{actions.pricingNote}<br /><span>{activeLocale === 'fr' ? 'Estimation en USD · relevé généré le' : activeLocale === 'es' ? 'Estimación en USD · instantánea generada el' : activeLocale === 'zh' ? '人民币估算 · 价格快照生成于' : 'USD estimate · snapshot generated'} <time dateTime={priceSnapshotAt}>{new Intl.DateTimeFormat(activeLocale, { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date(priceSnapshotAt))}</time></span></p>
+        <p><span>{activeLocale === 'fr' ? 'Estimation en USD · relevé généré le' : activeLocale === 'es' ? 'Estimación en USD · instantánea generada el' : activeLocale === 'zh' ? '人民币估算 · 价格快照生成于' : 'USD estimate · snapshot generated'} <time dateTime={priceSnapshotAt}>{new Intl.DateTimeFormat(activeLocale, { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date(priceSnapshotAt))}</time></span></p>
         <div className="flex shrink-0 flex-wrap items-center gap-x-6 gap-y-2">
           {pricingCreditLink ? <Link href={pricingCreditLink.href}>{pricingCreditLink.label}<ArrowRight size={16} aria-hidden="true" /></Link> : null}
           <Link href="/pricing">{actions.priceLink}<ArrowRight size={16} aria-hidden="true" /></Link>

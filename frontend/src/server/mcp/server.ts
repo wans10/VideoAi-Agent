@@ -57,6 +57,7 @@ import {
   type PrepareGenerationInput,
   type TrialRiskRequestContext,
 } from '@/server/agent-api/prepare-generation';
+import { readOwnedVoiceSettings } from '@/server/agent-api/audio-voice-reuse';
 import { listAudioCapabilities, listMcpAudioCapabilities } from '@/server/agent-api/audio-capabilities';
 import {
   createPrepareAudioGenerationService,
@@ -198,6 +199,7 @@ export type MaxVideoAiMcpServices = {
     input: PrepareMontageInput,
     principal: AgentPrincipal,
   ): Promise<MontageEditPlan>;
+  readOwnedVoiceSettings?: typeof readOwnedVoiceSettings;
   listAudioCapabilities?(principal: AgentPrincipal): Promise<ReturnType<typeof listAudioCapabilities>>;
   prepareAudioGeneration?(
     input: PrepareAudioGenerationInput,
@@ -217,6 +219,8 @@ export type MaxVideoAiMcpServices = {
   confirmStudioExport?(input: ConfirmAgentStudioExportInput,principal: AgentPrincipal): Promise<AgentStudioExportConfirmation>;
   getStudioExport?(input: GetAgentStudioExportInput,principal: AgentPrincipal): Promise<AgentStudioExportObservation>;
 };
+
+export type { FrameCapabilities } from './frame-recovery';
 
 export type MaxVideoAiMcpServerOptions = {
   accountUrl?: string;
@@ -342,6 +346,7 @@ export function createDefaultMaxVideoAiMcpServices(
     createReferenceUploadLink: createDefaultReferenceUploadLinkService(config.accountUrl),
     importReferenceFiles: createDefaultReferenceFileImportService(config.accountUrl),
     prepareMontage: createPrepareMontageService(),
+    readOwnedVoiceSettings,
     listAudioCapabilities: async () => listMcpAudioCapabilities(runtimeEnv),
     prepareAudioGeneration: (input, principal) => createPrepareAudioGenerationService(
       config.accountUrl,
@@ -369,6 +374,9 @@ export function createDefaultMaxVideoAiMcpServices(
   };
 }
 
+// Preserve large subtitle edits while bounding array items and object members before schema validation.
+export const MCP_MAX_TOOL_INPUT_ELEMENTS = 32_768;
+
 export function createMaxVideoAiMcpServer(
   principal: AgentPrincipal,
   services: MaxVideoAiMcpServices,
@@ -392,6 +400,7 @@ export function createMaxVideoAiMcpServer(
     },
     {
       instructions: buildMaxVideoAiMcpInstructions({
+        directory: distributionProfile === 'openai-directory',
         paidGeneration,
         referenceUploads,
         montagePreparation,
@@ -403,6 +412,7 @@ export function createMaxVideoAiMcpServer(
         characterStudio,
       }),
       capabilities: { tools: {} },
+      maxToolInputElements: MCP_MAX_TOOL_INPUT_ELEMENTS,
     }
   );
 
@@ -414,7 +424,8 @@ export function createMaxVideoAiMcpServer(
   registerGetModelDetailsTool(server, principal, services, distributionProfile);
   registerRecommendModelsTool(server, principal, services, distributionProfile);
   registerCalculateProjectBudgetTool(server, principal, services, distributionProfile);
-  registerCompareGenerationPricesTool(server,principal,services, distributionProfile);
+  const frameCapabilities = distributionProfile === 'openai-directory' ? { paidGeneration, referenceUploads } : undefined;
+  registerCompareGenerationPricesTool(server, principal, services, distributionProfile, frameCapabilities);
   if (referenceUploads) {
     registerReferenceUploadApp(server, distributionProfile);
     registerListMediaTool(server, principal, services, distributionProfile);
@@ -452,7 +463,7 @@ export function createMaxVideoAiMcpServer(
   }
   if (paidGeneration) {
     registerGenerationResultApp(server, distributionProfile);
-    registerPrepareGenerationTool(server, principal, services, distributionProfile);
+    registerPrepareGenerationTool(server, principal, services, distributionProfile, frameCapabilities);
     registerConfirmGenerationTool(server, principal, services, distributionProfile);
     registerGetGenerationStatusTool(server, principal, services, distributionProfile);
     registerListRecentGenerationsTool(server, principal, services, distributionProfile);

@@ -18,7 +18,7 @@ test('real webhook persists the same content refusal in job, output, refund and 
     '@/config/falEngines': 'export const getFalEngineById = () => ({ category: "video" });',
     './fal-webhook-engine': 'export const inferEngineFromPayload = async () => ({}); export const getUpscaleToolMediaType = () => null;',
     '@/server/thumbnails': 'export const ensureJobThumbnail = async () => null; export const isPlaceholderThumbnail = () => true;',
-    '@/server/owned-private-video-output': 'export const requiresPrivateHappyWanOutput = () => false; export const isOwnedPrivateVideoOutput = () => false;',
+    '@/server/owned-private-video-output': 'export const requiresOwnedPrivateFalOutput = () => false; export const isOwnedPrivateVideoOutput = () => false;',
     '@/server/video-faststart': 'export const ensureFastStartVideo = async () => null;',
     '@/server/video-keyframes': 'export const generateAndPersistJobKeyframes = async () => {};',
     '@/server/video-preview': 'export const generateAndPersistJobPreviewVideo = async () => {};',
@@ -65,6 +65,7 @@ test('real webhook persists the same content refusal in job, output, refund and 
     assert.equal(updates.length, 1);
     assert.equal(updates[0][1], 'failed');
     const message = updates[0][6] as string;
+    assert.deepEqual(JSON.parse(updates[0][23] as string), { failureCode: 'reference_image_blocked' });
     assert.match(message, /blocked by safety checks/);
     assert.match(message, /replace the reference image/i);
     assert.doesNotMatch(message, /422|PRIVATE_REFERENCE/);

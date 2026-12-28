@@ -1,5 +1,10 @@
 import { KEYVO_COMPARE_HIDDEN } from '@/config/keyvo-model-visibility';
+import { publicPageDate } from '@/lib/seo/public-dates';
+import { compareDecision, compareGenerationNotice } from './_lib/compare-decision';
+import { comparisonEvidenceSchema, comparisonReferences } from './_lib/compare-references';
 import '@/styles/marketing-compare.css';
+import './_components/compare-duel.css';
+import './_components/compare-report.css';
 import type { Metadata } from 'next';
 import { notFound, permanentRedirect, redirect } from 'next/navigation';
 import { localePathnames, locales } from '@/i18n/locales';
@@ -168,6 +173,10 @@ export default async function CompareDetailPage(
 
   const relatedLinks = buildRelatedComparisonLinks(canonicalSlug, activeLocale);
 
+  const generationNotice = compareGenerationNotice(activeLocale, left, right);
+  const decisionSummary = generationNotice ?? pageOverride?.decisionSummary
+    ?? compareDecision(activeLocale, left, right, leftSpecs, rightSpecs);
+  const presentation = decisionSummary ? { ...pageOverride, generationNotice, decisionSummary } : pageOverride;
   const faqItems = buildCompareFaqItems({
     activeLocale,
     compareCopy,
@@ -178,7 +187,7 @@ export default async function CompareDetailPage(
     rightPricingDisplay,
     leftSpecs,
     rightSpecs,
-    pageOverride,
+    pageOverride: presentation,
     pairHasKling3Native4k,
     pairHasNativeAudio,
     specLabels,
@@ -195,18 +204,25 @@ export default async function CompareDetailPage(
   });
 
   const webPageJsonLd = buildCompareWebPageJsonLd({
+    dateModified: publicPageDate(`/ai-video-engines/${canonicalSlug}`, activeLocale),
+    authored: authoredOverride,
+    compareHubCanonicalUrl,
+    evidence: comparisonEvidenceSchema(activeLocale, comparisonReferences(activeLocale, left, right, routeData.specSources)),
     compareCopy,
     comparisonCanonicalUrl,
     pairHasNativeAudio,
     left,
     metaOverride,
-    pairHasKling3Native4k,
     right,
   });
 
   const leftLaunchReview = getComparisonLaunchReview(left.modelSlug, right.modelSlug, left.modelSlug);
   const rightLaunchReview = getComparisonLaunchReview(left.modelSlug, right.modelSlug, right.modelSlug);
   const comparisonMetrics = buildComparisonMetrics({
+    leftHasAudio: left.engine?.audio,
+    rightHasAudio: right.engine?.audio,
+    leftLatency: routeData.leftLatency,
+    rightLatency: routeData.rightLatency,
     activeLocale,
     compareCopy,
     leftLaunchReview,
@@ -242,7 +258,7 @@ export default async function CompareDetailPage(
       leftScoreUpdated={leftLaunchReview?.criteriaReviewedAt ?? leftScore?.last_updated ?? null}
       leftOverall={leftOverall}
       leftPricingDisplay={leftPricingDisplay}
-      pageOverride={pageOverride}
+      pageOverride={presentation}
       pairHasNativeAudio={pairHasNativeAudio}
       prelaunchNotice={prelaunchNotice}
       relatedLinks={relatedLinks}

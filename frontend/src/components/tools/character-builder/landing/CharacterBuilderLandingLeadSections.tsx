@@ -9,13 +9,13 @@ import styles from './CharacterStudioLanding.module.css';
 
 export type CharacterBuilderJourneyCopy = Awaited<ReturnType<typeof resolveDictionary>>['dictionary']['toolMarketing']['journey'];
 
-export function CharacterBuilderHeroSection({ content, journey: c }: { content: CharacterBuilderLandingContent; journey: CharacterBuilderJourneyCopy }) {
+export function CharacterBuilderHeroSection({ content, journey: c, locale = 'en' }: { content: CharacterBuilderLandingContent; journey: CharacterBuilderJourneyCopy; locale?: string }) {
   return <header className={production.characterOpening}><div className="container-page">
     <div className={production.characterHeading}><p className={production.kicker}>{content.hero.badge}</p><h1>{content.hero.title}</h1></div>
     <div className={production.characterDesk}>
       <div className="character-hero-visual"><CharacterReferenceShowcase sheet={c.sheet} portrait={c.portrait} note={c.proof} views={c.views} /></div>
       <div className={production.characterBrief}><p>{content.hero.body}</p>
-        <ButtonLink href="/app/tools/character-builder" linkComponent={Link} size="lg"
+        <ButtonLink href={`/app/tools/character-builder?lang=${locale}`} linkComponent={Link} size="lg"
           data-analytics-event="tool_cta_click" data-analytics-cta-name="character_builder_try_tool_hero"
           data-analytics-cta-location="tool_character_builder_hero" data-analytics-tool-name="character_builder"
           data-analytics-tool-surface="public" data-analytics-target-family="app_tools">

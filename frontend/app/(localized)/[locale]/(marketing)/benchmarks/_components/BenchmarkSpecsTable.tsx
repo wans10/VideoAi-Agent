@@ -37,7 +37,7 @@ export function BenchmarkSpecsTable({ copy, locale, rows }: BenchmarkSpecsTableP
                 <th
                   key={label}
                   scope="col"
-                  className={`${index === 0 ? 'sticky left-0 z-10 w-[210px] border-r border-hairline bg-surface-2' : ''} px-5 py-4 text-[11px] font-semibold uppercase tracking-[0.14em] text-text-muted`}
+                  className={`${index === 0 ? 'sticky left-0 z-10 w-[210px] border-r border-hairline bg-surface-2' : ''} px-5 py-4 text-[11px] font-semibold uppercase tracking-[0.14em] text-text-secondary`}
                 >
                   {label}
                 </th>
@@ -56,7 +56,9 @@ export function BenchmarkSpecsTable({ copy, locale, rows }: BenchmarkSpecsTableP
                   </Link>
                 </th>
                 <td className="px-5 py-4 text-sm font-medium text-text-primary">{row.maxDuration}</td>
-                <td className="px-5 py-4 text-sm font-medium text-text-primary">{row.maxResolution}</td>
+                <td className="px-5 py-4 text-sm font-medium text-text-primary">
+                  {row.nativeDraft ? `Draft ${row.nativeDraft}` : row.maxResolution}
+                </td>
                 <td className="px-5 py-4 text-sm font-medium text-text-primary">{row.releaseDate}</td>
                 <td className="px-5 py-4">
                   <div className="flex max-w-[230px] flex-wrap gap-1.5">

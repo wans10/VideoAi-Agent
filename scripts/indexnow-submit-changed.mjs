@@ -2,12 +2,14 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { execSync } from 'node:child_process';
+import { execFileSync, execSync } from 'node:child_process';
+import { waitForPublishedSitemap } from './indexnow-release.mjs';
 import {
   addComparisonHubUrls,
   addComparisonUrls,
   getPublishedComparisonSlugs,
   getPublishedComparisonSlugsForModels,
+  getRevisedGuideSlugs,
 } from './indexnow-url-selection.mjs';
 
 const SITE = (process.env.SITE || 'https://app.keyvo.cn').replace(/\/+$/, '');
@@ -22,6 +24,7 @@ const MODEL_ROSTER_PATH = path.join(REPO_ROOT, 'frontend/config/model-roster.jso
 const HIDDEN_MODEL_IDS_PATH = path.join(REPO_ROOT, 'frontend/config/keyvo-hidden-model-ids.json');
 const VISIBLE_FAMILIES_PATH = path.join(REPO_ROOT, 'frontend/config/keyvo-visible-families.json');
 const MODEL_ALLOWLIST_PATH = path.join(REPO_ROOT, 'frontend/config/keyvo-model-allowlist.json');
+const SITE_EXPERIENCE_PATH = path.join(REPO_ROOT, 'frontend/config/site-experience.json');
 
 // Keyvo hides comparison/best-for pages and non-Chinese-vendor models, so IndexNow must not submit them.
 const COMPARISON_PAGES_HIDDEN = true;
@@ -60,6 +63,17 @@ const isVisibleEntry = (entry) => {
     (value) => typeof value === 'string' && HIDDEN_MODEL_IDS.has(value.trim().toLowerCase()),
   );
 };
+
+function comparisonConfigAt(ref) {
+  if (!/^(?:HEAD|[0-9a-f]{40})$/i.test(ref) || /^0+$/.test(ref)) return null;
+  try {
+    return JSON.parse(execFileSync('git', ['show', ref + ':frontend/config/compare-config.json'], {
+      encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'],
+    }));
+  } catch {
+    return null;
+  }
+}
 
 function safeGitChangedFiles(before, after) {
   if (!before || /^0+$/.test(before)) {
@@ -111,17 +125,17 @@ function addBestForUrl(urls, locale, slug) {
   if (locale === 'es') urls.add(toAbsoluteUrl(`/es/comparativa/best-for/${slug}`));
 }
 
+// Keyvo's sitemap index lists only the published locales (zh).
+const PUBLISHED_LOCALES = readJson(SITE_EXPERIENCE_PATH, {}).publishedLocales ?? ['zh'];
+const CHILD_SITEMAPS = [
+  toAbsoluteUrl('/sitemap-video-pages.xml'),
+  toAbsoluteUrl('/sitemap-video.xml'),
+  ...PUBLISHED_LOCALES.map((locale) => toAbsoluteUrl(`/sitemap-${locale}.xml`)),
+  toAbsoluteUrl('/sitemap-models.xml'),
+];
+
 function collectUrlsFromChangedFiles(changedFiles) {
-  const urls = new Set([
-    toAbsoluteUrl('/sitemap.xml'),
-    toAbsoluteUrl('/sitemap-video-pages.xml'),
-    toAbsoluteUrl('/sitemap-video.xml'),
-    toAbsoluteUrl('/sitemap-en.xml'),
-    toAbsoluteUrl('/sitemap-fr.xml'),
-    toAbsoluteUrl('/sitemap-es.xml'),
-    toAbsoluteUrl('/sitemap-zh.xml'),
-    toAbsoluteUrl('/sitemap-models.xml'),
-  ]);
+  const urls = new Set([toAbsoluteUrl('/sitemap.xml'), ...CHILD_SITEMAPS]);
 
   const changedModelSlugs = new Set();
   const indexableModelSlugs = new Set(
@@ -171,17 +185,24 @@ function collectUrlsFromChangedFiles(changedFiles) {
       return;
     }
 
+    if (filePath === 'frontend/config/compare-config.json') {
+      const guides = getRevisedGuideSlugs(comparisonConfigAt(BEFORE), comparisonConfigAt(AFTER));
+      if (guides === null) {
+        comparisonPublicationTouched = true;
+      } else {
+        addBestForHubUrls(urls);
+        for (const slug of guides) {
+          for (const locale of ['en', 'fr', 'es']) addBestForUrl(urls, locale, slug);
+        }
+      }
+    }
+
     if (
       filePath === 'frontend/config/engine-catalog.json' ||
-      filePath === 'frontend/config/compare-config.json' ||
       filePath === 'frontend/config/compare-hub.json' ||
       filePath === 'frontend/config/comparison-indexation.json'
     ) {
       comparisonPublicationTouched = true;
-    }
-
-    if (!COMPARISON_PAGES_HIDDEN && filePath.startsWith('frontend/app/(localized)/[locale]/(marketing)/ai-video-engines/')) {
-      addComparisonHubUrls(urls, SITE);
     }
 
     if (
@@ -189,6 +210,8 @@ function collectUrlsFromChangedFiles(changedFiles) {
       filePath.startsWith('frontend/app/ai-video-engines/best-for/')
     ) {
       addBestForHubUrls(urls);
+    } else if (!COMPARISON_PAGES_HIDDEN && filePath.startsWith('frontend/app/(localized)/[locale]/(marketing)/ai-video-engines/')) {
+      addComparisonHubUrls(urls, SITE);
     }
 
     if (filePath.startsWith('frontend/app/(localized)/[locale]/(marketing)/models/')) {
@@ -249,6 +272,13 @@ async function main() {
     return;
   }
 
+  // Keyvo's self-hosted production sends no X-Sitemap-Release header (it comes from VERCEL_GIT_COMMIT_SHA),
+  // so waiting for it there would always time out.
+  if (process.env.GITHUB_ACTIONS === 'true' && SITE !== 'https://app.keyvo.cn') {
+    process.stdout.write('[indexnow] waiting for the published sitemap index\n');
+    await waitForPublishedSitemap({ site: SITE, sha: process.env.GITHUB_SHA, sitemaps: CHILD_SITEMAPS });
+    process.stdout.write('[indexnow] published sitemap matches the push\n');
+  }
   await submitUrls(urls);
 }
 

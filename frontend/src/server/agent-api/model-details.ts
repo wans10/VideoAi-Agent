@@ -24,6 +24,7 @@ import {
   getResolutionOptions,
 } from '@/lib/image/inputSchema';
 
+import { supportsImageOnlyReferenceBudget } from './project-budget-references';
 import { AgentApiError } from './errors';
 import { getAgentModelGuidance, getAgentModelEditorialGuidance, type AgentModelGuidance } from './model-guidance';
 import { isAgentModelRecommendationEligible } from './model-editorial-policy';
@@ -158,6 +159,9 @@ function projectReferences(
   return Object.freeze(fields.flatMap(({ field, required }) => {
     if (!isReferenceField(field) || !applicableToMode(field, mode, engine.id)) return [];
     const roles = canonicalRolesForReferenceField(field.id, mode);
+    const description = mode === 'fl2v' && roles.includes('last_frame')
+      ? [field.description, 'Use a different image from first_frame.'].filter(Boolean).join(' ')
+      : field.description;
     const assetRequiredWhen = conditionalOwnedReferenceAsset(roles, mode, engine.id);
     const durationSec = projectReferenceDuration(engine, field, mode);
     const mediaConstraint = resolveEngineMediaFieldConstraint({ engine, field });
@@ -171,7 +175,7 @@ function projectReferences(
     const minImageSidePx = field.type === 'image' ? engine.inputSchema?.constraints?.minImageSidePx : undefined;
     return [Object.freeze({
       type: field.type,
-      ...(field.description ? {description: field.description} : {}),
+      ...(description ? { description } : {}),
       roles: Object.freeze([...roles]),
       assetRequired: (field.type === 'image' && isWan3EngineId(engine.id))
         || requiresOwnedReferenceAsset(roles, mode, engine.id, engine) || durationSec !== null || Boolean(field.imageAspectRatio),
@@ -440,6 +444,7 @@ export function projectAgentModelModeDetails(
       ? candidate.engine.resolutions.filter((value) => value !== 'auto').slice(0, 1)
       : [];
   const referenceRequirement = projectReferenceRequirement(candidate.engine, mode);
+  const inheritsSourceFraming = videoInheritsSourceFraming(candidate.engine, mode as import('@/types/engines').Mode);
   const baseControls = {
     durationPolicy: isImage ? 'requested' : videoDurationPolicy(candidate.engine,mode as import('@/types/engines').Mode,caps),
     duration: projectDuration(caps, candidate.engine),
@@ -460,6 +465,7 @@ export function projectAgentModelModeDetails(
         ...projectAgentModelModeDetails({ ...candidate, engine, modeCaps: { ...candidate.modeCaps, ...engine.modeCaps } }, mode, false) };
     }) } : {}),
     ...baseControls,
+    ...(inheritsSourceFraming ? { inheritsSourceFraming: true as const } : {}),
     ...(candidate.engine.id==='flux-3-draft' && mode==='v2v' ? {sourceGeneration:{required:true as const,requestField:'sourceJobId' as const,outputField:'sourceOutputId' as const,studioReferenceRole:'source' as const,outputAssembly:'unverified' as const,description:'Select an owned completed native FLUX Draft with its paired cache. No cache URL is accepted. Missing cache, invalidated cache and unqualified Draft Extend are unavailable for Enhance; the Draft remains usable. Unknown cache expiry alone is allowed. Exact measured duration up to 21 seconds is the application customer quantity; 1080p with audio, earlier Draft charge separate.'}} : {}),
     ...(candidate.engine.id === 'luma-ray-3-2' && mode === 'extend' ? { sourceGeneration: {
       required: true as const, requestField: 'sourceJobId' as const, outputField: 'sourceOutputId' as const,
@@ -476,13 +482,14 @@ export function projectAgentModelModeDetails(
       ...(isKlingImageV4EngineId(candidate.engine.id)
         ? { description: 'One output makes a single image. Choose 2–10 for one related Image Set returned in order.' } : {}),
     }),
-    settings: Object.freeze([...projectBaseSettings(baseControls).filter(setting=>!(videoInheritsSourceFraming(candidate.engine,mode as import('@/types/engines').Mode) && setting.key==='aspectRatio')), ...projectSettings(candidate.engine, mode),
+    settings: Object.freeze([...projectBaseSettings(baseControls).filter(setting => !(inheritsSourceFraming && setting.key === 'aspectRatio')), ...projectSettings(candidate.engine, mode),
       ...(candidate.engine.id.startsWith('seedance-2-') && caps.duration && 'options' in caps.duration && caps.duration.options.includes('auto')
         ? [{key: 'durationOption', type: 'enum' as const, required: false, values: Object.freeze(['auto']), min: null, max: null, default: null}]
         : []),
     ]),
     ...(imageSize ? { imageSize } : {}),
     references: projectReferences(candidate.engine, mode),
+    ...(supportsImageOnlyReferenceBudget(candidate.engine.id, mode) ? { imageOnlyBudgetRole: 'reference_image' as const } : {}),
     ...((candidate.engine.id === 'kling-v4' && ['ref2v','v2v'].includes(mode)) || (candidate.engine.id === 'kling-v4-flash' && mode === 'ref2v') ? {subjects:{max:7 as const,maxVideo:mode==='ref2v'?3 as const:0 as const,maxVoiced:candidate.engine.id === 'kling-v4' && mode==='ref2v'?3 as const:0 as const,voiceBinding:'unavailable' as const,identity:'owned_reference_slots' as const,imageViews:{min:1 as const,max:3 as const}}} : {}),
     ...(referenceRequirement ? { referenceRequirement } : {}),
   });

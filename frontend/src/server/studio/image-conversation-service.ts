@@ -105,6 +105,7 @@ export function createImageConversationService(
     assistancePolicy?: import('./assistance-policy').StudioAssistancePolicy;
     countInputTokens?: (params: import('openai/resources/responses/responses').ResponseCreateParamsNonStreaming) => Promise<number>;
     createActionResponse?: StudioResponseCreator;
+    sourceReader?: import('./public-sources/types').SourceReader;
     mediaEnabled?: boolean;
     characterEnabled?: boolean;
     characterFactory?: StudioCharacterFactory;
@@ -185,6 +186,9 @@ export function createImageConversationService(
     return {
       requestId: turn.request_id,
       message: turn.input_json.message,
+      ...(turn.draft_json?.savedEdit?{savedEdit:turn.draft_json.savedEdit}:{}),
+      ...((turn.input_json.timelineFocus||turn.draft_json?.savedEdit) && turn.draft_json?.clipChange?{clipChange:turn.draft_json.clipChange}:{}),
+      ...(turn.input_json.timelineFocus?{timelineFocus:turn.input_json.timelineFocus}:{}),
       ...(turn.input_json.shotPlanRevision?{shotPlanRevision:turn.input_json.shotPlanRevision}:{}),
       references: turn.input_json.references,
       ...(turn.input_json.attachments ? {attachments: turn.input_json.attachments} : {}),
@@ -337,7 +341,7 @@ export function createImageConversationService(
           turn.draft_json ??
           (useActions ? await runStudioImageActions({
             actor, turn, input, references: refs, referenceFingerprint, responseReplayOnly, selectedModelId: recall.selectedModelId, revision:recall.revision,
-            historyFacts,
+            historyFacts, sourceReader:dependencies.sourceReader,
             history: history.map(saved => ({message: saved.input_json.message, reply: projectTurnReply(saved),
               ...(saved.input_json.referenceMentions ? {referenceMentions: saved.input_json.referenceMentions} : {})})),
             taskExecution:dependencies.taskExecution, enabled: dependencies.enabled, factory, createResponse: dependencies.createActionResponse,assistancePolicy: dependencies.assistancePolicy,countInputTokens: dependencies.countInputTokens,

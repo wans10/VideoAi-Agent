@@ -14,8 +14,8 @@ import { quoteCurrentExamplePrices, type CurrentExamplePrice } from '@/server/cu
 import { formatCurrentExamplePrice } from '@/lib/current-example-price-display';
 import { resolveRuntimeEngineInput } from '@/config/model-runtime';
 import { isKeyvoHiddenModel, isKeyvoVisibleOrOpenedFamily } from '@/config/keyvo-model-visibility';
-import { getHappyWanPublicWatchIdentity } from '@/lib/happywan-public-watch-identities';
-import { buildVideoWatchPath } from '@/lib/video-seo-canonical';
+import { galleryCaptionTitle } from '@/lib/public-watch-identities';
+import { galleryWatchPath } from '@/lib/examples/gallery-watch-path';
 
 export const dynamic = 'force-dynamic';
 
@@ -131,19 +131,20 @@ function toExampleCard(video: GalleryVideo, locale: AppLocale, currentPrice?: Cu
   const engineMeta = engineKey ? ENGINE_META.get(engineKey) ?? null : null;
   const descriptor = canonicalEngineId ? resolveFilterDescriptor(canonicalEngineId, engineMeta) : null;
   const priceLabel = formatCurrentExamplePrice(currentPrice, locale);
+  const sourcePromptExcerpt = formatPromptExcerpt(video.promptExcerpt?.trim() || video.prompt?.trim() || '') || null;
   const promptDisplay = formatPromptExcerpt(video.promptExcerpt || video.prompt || 'Keyvo render');
   const modelSlug = engineMeta?.modelSlug ?? (descriptor ? getExampleFamilyPrimaryModelSlug(descriptor.id) : null);
   const modelHref = modelSlug ? buildModelHref(locale, modelSlug) : null;
   return {
     id: video.id,
-    href: video.previewReviewHref ?? buildVideoWatchPath(video.id),
-    title: getHappyWanPublicWatchIdentity(video.id)?.title,
+    href: video.previewReviewHref ?? galleryWatchPath(video.id),
+    title: galleryCaptionTitle(video.id, sourcePromptExcerpt),
     engineLabel: (video.engineLabel || engineMeta?.label) ?? 'Engine',
     engineIconId: engineMeta?.id ?? canonicalEngineId ?? video.engineId ?? 'engine',
     engineBrandId: engineMeta?.brandId,
     priceLabel,
     prompt: promptDisplay,
-    sourcePromptExcerpt: formatPromptExcerpt(video.promptExcerpt?.trim() || video.prompt?.trim() || '') || null,
+    sourcePromptExcerpt,
     promptFull: video.prompt ?? null,
     aspectRatio: video.aspectRatio ?? null,
     durationSec: video.durationSec,

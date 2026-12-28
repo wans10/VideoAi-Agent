@@ -5,7 +5,7 @@ import { type SeoWatchVideoConfig, VIDEO_SEO_WATCHLIST } from '@/config/video-se
 const requestCache = typeof cache === 'function' ? cache : (<T extends (...args: any[]) => any>(fn: T): T => fn);
 import type { VideoSeoEditorialEntry, VideoSeoIntent } from '@/config/video-seo-editorial';
 import { normalizeEngineId } from '@/lib/engine-alias';
-import { resolveHappyWanPublicWatchAlias } from '@/lib/happywan-public-watch-identities';
+import { resolvePublicWatchAlias } from '@/lib/public-watch-identities';
 import { resolveExampleCanonicalSlug } from '@/lib/examples-links';
 import { normalizeVideoSeoCanonicalSlug } from '@/lib/video-seo-canonical';
 import { getDuplicateVideoObjectNames } from '@/lib/video-seo-editorial-qa';
@@ -89,6 +89,7 @@ function toWatchPrimaryIntent(intent?: VideoSeoIntent | null): SeoWatchVideoConf
 }
 
 type EditorialMetaSource = VideoSeoEditorialEntry & {
+  publicUpdatedAt?: string | null;
   updatedAt?: string | null;
 };
 
@@ -124,7 +125,7 @@ function buildMetaFromEditorial(options: {
         : `Editorial SEO status: ${editorial?.seoStatus ?? 'candidate'}.`,
     priority: base?.priority ?? 0,
     publishedAt: base?.publishedAt ?? video?.createdAt ?? FALLBACK_PUBLISHED_AT,
-    modifiedAt: editorial?.updatedAt ?? base?.modifiedAt ?? base?.publishedAt ?? video?.createdAt ?? FALLBACK_PUBLISHED_AT,
+    modifiedAt: editorial?.publicUpdatedAt ?? editorial?.updatedAt ?? base?.modifiedAt ?? base?.publishedAt ?? video?.createdAt ?? FALLBACK_PUBLISHED_AT,
     watchPageEligible: base?.watchPageEligible,
     videoPrimaryIntent: toWatchPrimaryIntent(editorial?.intent) ?? base?.videoPrimaryIntent,
     exampleFamily: examplesSlug || base?.exampleFamily,
@@ -243,9 +244,9 @@ async function getPrimaryVideoWatchPageData(id: string): Promise<VideoWatchPageD
     entry.id === id || (requestedSlug && entry.canonicalSlug === requestedSlug)) ?? null;
   const excludedEditorial = editorialCandidate?.rolloutExcluded ? editorialCandidate : null;
   const resolvedEditorial = selectedId ? editorialMap.get(selectedId) ?? null : editorialCandidate;
-  // A HappyWan alias is a canonical redirect target: it never becomes an indexable selected page.
-  const happyWanAlias = selectedId || excludedEditorial ? null : resolveHappyWanPublicWatchAlias(decodedId);
-  const resolvedId = selectedId ?? resolvedEditorial?.id ?? happyWanAlias ?? id;
+  // A public watch alias is a canonical redirect target: it never becomes an indexable selected page.
+  const publicWatchAlias = selectedId || excludedEditorial ? null : resolvePublicWatchAlias(decodedId);
+  const resolvedId = selectedId ?? resolvedEditorial?.id ?? publicWatchAlias ?? id;
   const video = await getSeoVideoById(resolvedId);
   if (!video) return null;
   const isSelected = ids.includes(resolvedId);
@@ -261,7 +262,7 @@ async function getPrimaryVideoWatchPageData(id: string): Promise<VideoWatchPageD
   return { entry, video, signals, related: [], isSelected,
     isEligible: isSelected
       ? Boolean(isEligibleSeoWatchVideo(video) && signals.indexable)
-      : isEligibleSeoWatchVideo(video) && Boolean(signals.indexable) && !excludedEditorial && !happyWanAlias };
+      : isEligibleSeoWatchVideo(video) && Boolean(signals.indexable) && !excludedEditorial && !publicWatchAlias };
 }
 
 export async function getVideoWatchRelatedPages(page: VideoWatchPageData): Promise<WatchPageRelatedLink[]> {
@@ -278,7 +279,7 @@ export async function getVideoWatchPageDataById(id: string, options: { includeRe
     return video ? { entry: null, video, signals: deriveWatchPageSignals({ video }), related: [], isSelected: false, isEligible: false } : null;
   }
   if (options.includeRelated === false) return getPrimaryVideoWatchPageData(id);
-  if (resolveHappyWanPublicWatchAlias(decodeIdentifier(id))) {
+  if (resolvePublicWatchAlias(decodeIdentifier(id))) {
     const page = await getPrimaryVideoWatchPageData(id);
     return page ? { ...page, related: await getVideoWatchRelatedPages(page) } : null;
   }

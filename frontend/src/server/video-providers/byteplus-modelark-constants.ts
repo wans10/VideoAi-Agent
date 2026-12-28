@@ -16,6 +16,10 @@ export const BYTEPLUS_SEEDANCE_MINI_DEFAULT_MODEL_ID = 'doubao-seedance-2-0-mini
 export const BYTEPLUS_SEEDANCE_2_5_DEFAULT_MODEL_ID = 'doubao-seedance-2-5-260628';
 // LAS (Seedance 2.5 edit transport) is a BytePlus-only operator service; it has no mainland node.
 export const SEEDANCE_2_5_FLASH_ENGINE_ID = 'seedance-2-5-flash';
+export const SEEDANCE_2_6_ENGINE_ID = 'seedance-2-6';
+export const SEEDANCE_2_6_FLASH_ENGINE_ID = 'seedance-2-6-flash';
+export const BYTEPLUS_SEEDANCE_2_6_DEFAULT_MODEL_ID = 'dreamina-seedance-2-6-261215';
+export const BYTEPLUS_SEEDANCE_2_6_FLASH_DEFAULT_MODEL_ID = 'dreamina-seedance-2-6-flash-261215';
 export const BYTEPLUS_SEEDANCE_2_5_FLASH_DEFAULT_MODEL_ID = 'doubao-seedance-2-5-flash-261115';
 export const BYTEPLUS_SEEDANCE_2_5_FLASH_RESOLUTIONS: Resolution[] = ['480p', '720p'];
 export const BYTEPLUS_SEEDANCE_2_5_DEFAULT_BASE_URL = 'https://operator.las.ap-southeast-1.bytepluses.com/api/v1';

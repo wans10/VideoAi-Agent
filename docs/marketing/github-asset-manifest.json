@@ -153,8 +153,8 @@
       "alt": "MaxVideoAI white monogram on a dark rounded square",
       "reviewTrigger": "Refresh after an approved MaxVideoAI identity or plugin-icon change.",
       "approvedBy": "MaxVideoAI owner",
-      "lastReviewedAt": "2026-11-25T11:14:30Z",
-      "lastReviewedRevision": "00c43a34870ed06f8052ef60324a84627f73c2ff",
+      "lastReviewedAt": "2026-12-25T23:29:51Z",
+      "lastReviewedRevision": "ef72eedc063881b729fa5ad3042c7a09aa119761",
       "freshnessStatus": "current",
       "historicalPublication": {
         "state": "publishable_proof",
@@ -172,23 +172,23 @@
       "path": "plugins/maxvideoai/assets/screenshots/maxvideoai-workspace-production.jpg",
       "kind": "product_proof",
       "state": "reference_only",
-      "capturedAt": "2026-09-16T00:07:39Z",
+      "capturedAt": "2026-12-15T00:35:54.558Z",
       "sourceEnvironment": "production",
       "host": "MaxVideoAI website",
       "hostVersion": null,
-      "maxvideoaiRevision": "5423599b472ae6d6e31beb3e8a5c59e23d3a1a83",
+      "maxvideoaiRevision": "e8734e79268203d9114a6d246814d22b11741fa8",
       "width": 1450,
       "height": 525,
-      "sha256": "148e174affcabdcb69e5a575bfaf4654c59118a4824ded6c96f279e324ca30b6",
-      "claim": "Historical MaxVideoAI source asset retained for attribution; not current Keyvo publication proof. Original claim: Public MaxVideoAI home page captured on 16 September 2026 showing the light pay-as-you-go hero, creation and examples actions, and a MiniMax H3 Max frame. Retained as a dated composite source; it does not certify the current default featured model or navigation.",
+      "sha256": "ae684e304870fdc96f5ccfcf10f691e563d8d7caee6bf7500a138ff98c8efdcf",
+      "claim": "Historical MaxVideoAI source asset retained for attribution; not current Keyvo publication proof. Original claim: Public MaxVideoAI home page captured on 15 December 2026 showing the pay-as-you-go hero, the Create a video and Explore examples actions, and the Sunrise Selfie poster from Sunny Side Up.",
       "placements": [
         "upstream_historical_reference"
       ],
-      "alt": "Dated September 2026 MaxVideoAI home page with pay-as-you-go creation actions and a MiniMax H3 Max frame",
+      "alt": "MaxVideoAI home page in December 2026 with the Sunrise Selfie poster and actions to create a video or explore examples",
       "reviewTrigger": "Refresh after a material home-page, primary-action, or featured-video change, or within 30 days of publication review.",
       "approvedBy": "MaxVideoAI owner",
-      "lastReviewedAt": "2026-11-15T18:40:36.194Z",
-      "lastReviewedRevision": "3d49f113fbebb2471395fc42e4a1fcaffec2e616",
+      "lastReviewedAt": "2026-12-15T00:37:54.861Z",
+      "lastReviewedRevision": "e8734e79268203d9114a6d246814d22b11741fa8",
       "freshnessStatus": "current",
       "historicalPublication": {
         "state": "publishable_proof",
@@ -196,7 +196,7 @@
           "plugin_readme",
           "root_readme"
         ],
-        "claim": "Public MaxVideoAI home page captured on 16 September 2026 showing the light pay-as-you-go hero, creation and examples actions, and a MiniMax H3 Max frame. Retained as a dated composite source; it does not certify the current default featured model or navigation.",
+        "claim": "Public MaxVideoAI home page captured on 15 December 2026 showing the pay-as-you-go hero, the Create a video and Explore examples actions, and the Sunrise Selfie poster from Sunny Side Up.",
         "origin": "MaxVideoAI upstream; not current Keyvo proof"
       }
     },
@@ -239,23 +239,23 @@
       "path": "plugins/maxvideoai/assets/screenshots/maxvideoai-library-continuity-production.jpg",
       "kind": "product_proof",
       "state": "reference_only",
-      "capturedAt": "2026-09-16T00:07:39Z",
+      "capturedAt": "2026-12-15T00:36:20.341Z",
       "sourceEnvironment": "production",
       "host": "MaxVideoAI website",
       "hostVersion": null,
-      "maxvideoaiRevision": "5423599b472ae6d6e31beb3e8a5c59e23d3a1a83",
+      "maxvideoaiRevision": "e8734e79268203d9114a6d246814d22b11741fa8",
       "width": 1010,
       "height": 595,
-      "sha256": "78178525675e1f0622123531d986a0a635a6f081e2129a54a1c7ea3e5844a168",
-      "claim": "Historical MaxVideoAI source asset retained for attribution; not current Keyvo publication proof. Original claim: Public MaxVideoAI MCP result section captured on 16 September 2026, showing a completed video, saved-to-Library label and first-party action from the Claude Desktop controlled staging test dated 26 August 2026. The live public page still discloses that historical result; this is not current native-host certification or a current price quote.",
+      "sha256": "743bb7d0145a715df5b6725ca90aacdf2032ca5ea3243526e652ceca258ce23a",
+      "claim": "Historical MaxVideoAI source asset retained for attribution; not current Keyvo publication proof. Original claim: Public MaxVideoAI MCP result section captured on 15 December 2026 showing the completed video, saved-to-Library label and first-party action from the Claude Desktop controlled staging test dated 26 August 2026. The public page explicitly dates this test and identifies its historical price.",
       "placements": [
         "upstream_historical_reference"
       ],
       "alt": "Dated public MaxVideoAI MCP section showing the August 2026 controlled Claude Desktop result saved to the Library",
       "reviewTrigger": "Refresh after a material MCP result-section, Claude evidence, or Library-continuity claim change, or within 30 days of publication review.",
       "approvedBy": "MaxVideoAI owner",
-      "lastReviewedAt": "2026-11-15T18:40:36.194Z",
-      "lastReviewedRevision": "3d49f113fbebb2471395fc42e4a1fcaffec2e616",
+      "lastReviewedAt": "2026-12-15T00:37:54.861Z",
+      "lastReviewedRevision": "e8734e79268203d9114a6d246814d22b11741fa8",
       "freshnessStatus": "current",
       "historicalPublication": {
         "state": "publishable_proof",
@@ -263,7 +263,7 @@
           "plugin_readme",
           "root_readme"
         ],
-        "claim": "Public MaxVideoAI MCP result section captured on 16 September 2026, showing a completed video, saved-to-Library label and first-party action from the Claude Desktop controlled staging test dated 26 August 2026. The live public page still discloses that historical result; this is not current native-host certification or a current price quote.",
+        "claim": "Public MaxVideoAI MCP result section captured on 15 December 2026 showing the completed video, saved-to-Library label and first-party action from the Claude Desktop controlled staging test dated 26 August 2026. The public page explicitly dates this test and identifies its historical price.",
         "origin": "MaxVideoAI upstream; not current Keyvo proof"
       }
     },
@@ -305,23 +305,23 @@
       "path": "plugins/maxvideoai/assets/screenshots/maxvideoai-examples-gallery-live.webp",
       "kind": "product_proof",
       "state": "reference_only",
-      "capturedAt": "2026-11-15T18:39:00.922Z",
+      "capturedAt": "2026-12-15T21:31:35.271Z",
       "sourceEnvironment": "production",
       "host": "MaxVideoAI website",
       "hostVersion": null,
-      "maxvideoaiRevision": "3d49f113fbebb2471395fc42e4a1fcaffec2e616",
+      "maxvideoaiRevision": "bf1d75937000845d9e832f2b5ce1e1d497b9a2f1",
       "width": 1268,
       "height": 713,
-      "sha256": "6985623659109a3d38d91584056dfec4a787cf5282fa093f99097d3972d8de17",
-      "claim": "Historical MaxVideoAI source asset retained for attribution; not current Keyvo publication proof. Original claim: Public MaxVideoAI examples gallery captured on 15 November 2026, showing brand filters and four opening cards for Wan 3 Prime, Seedance 2.0 Fast and Kling 4.0 with prompt excerpts and current-price cues.",
+      "sha256": "430d5d0262a58dc25cb41465e157d6f6b802e03e21bb9cd83e02898a4a7857ea",
+      "claim": "Historical MaxVideoAI source asset retained for attribution; not current Keyvo publication proof. Original claim: Public MaxVideoAI examples gallery captured on 15 December 2026 showing brand filters and four opening cards, one Wan 3 Prime and three HappyWan videos, with prompt excerpts and current-price cues.",
       "placements": [
         "upstream_historical_reference"
       ],
-      "alt": "MaxVideoAI examples gallery with brand filters and four opening video cards for Wan, Seedance and Kling",
+      "alt": "MaxVideoAI examples gallery with brand filters and four opening videos from Wan 3 Prime and HappyWan",
       "reviewTrigger": "Refresh after a material gallery hero, brand filters, featured previews, or model labels change, or within 30 days of publication review.",
       "approvedBy": "MaxVideoAI owner",
-      "lastReviewedAt": "2026-11-15T18:40:36.194Z",
-      "lastReviewedRevision": "3d49f113fbebb2471395fc42e4a1fcaffec2e616",
+      "lastReviewedAt": "2026-12-15T21:32:21.808Z",
+      "lastReviewedRevision": "bf1d75937000845d9e832f2b5ce1e1d497b9a2f1",
       "freshnessStatus": "current",
       "historicalPublication": {
         "state": "publishable_proof",
@@ -329,7 +329,7 @@
           "plugin_readme",
           "root_readme"
         ],
-        "claim": "Public MaxVideoAI examples gallery captured on 15 November 2026, showing brand filters and four opening cards for Wan 3 Prime, Seedance 2.0 Fast and Kling 4.0 with prompt excerpts and current-price cues.",
+        "claim": "Public MaxVideoAI examples gallery captured on 15 December 2026 showing brand filters and four opening cards, one Wan 3 Prime and three HappyWan videos, with prompt excerpts and current-price cues.",
         "origin": "MaxVideoAI upstream; not current Keyvo proof"
       }
     },
@@ -338,23 +338,23 @@
       "path": "plugins/maxvideoai/assets/screenshots/maxvideoai-engine-scoreboard-live.webp",
       "kind": "product_proof",
       "state": "reference_only",
-      "capturedAt": "2026-11-15T18:39:05.907Z",
+      "capturedAt": "2026-12-15T21:31:37.633Z",
       "sourceEnvironment": "production",
       "host": "MaxVideoAI website",
       "hostVersion": null,
-      "maxvideoaiRevision": "3d49f113fbebb2471395fc42e4a1fcaffec2e616",
+      "maxvideoaiRevision": "bf1d75937000845d9e832f2b5ce1e1d497b9a2f1",
       "width": 1268,
       "height": 713,
-      "sha256": "0c197cee50923d8e7d5c36700dc7258d88cb0ce9bb0782e34007e792539759b1",
-      "claim": "Historical MaxVideoAI source asset retained for attribution; not current Keyvo publication proof. Original claim: Public MiniMax H3 versus Seedance 2.5 comparison captured on 15 November 2026, showing editorial scores of 8.5 and 9.1, higher-rated areas and independent examples made with different prompts and settings; it is not an identical-prompt benchmark.",
+      "sha256": "fcbfc9e70a1ca617e4bde8f87d6c9e63dda127d9a59b98fca275694525bd5912",
+      "claim": "Historical MaxVideoAI source asset retained for attribution; not current Keyvo publication proof. Original claim: Public MiniMax H3 versus Seedance 2.5 comparison captured on 15 December 2026, showing editorial scores of 8.5 and 9.1, higher-rated areas and independent examples made with different prompts and settings. This is not an identical-prompt benchmark.",
       "placements": [
         "upstream_historical_reference"
       ],
       "alt": "MaxVideoAI comparison of MiniMax H3 and Seedance 2.5 editorial scores, higher-rated areas and independent video examples",
       "reviewTrigger": "Refresh after a material comparison-hub, benchmark-presentation, engine, or score change, or within 30 days of publication review.",
       "approvedBy": "MaxVideoAI owner",
-      "lastReviewedAt": "2026-11-15T18:40:36.194Z",
-      "lastReviewedRevision": "3d49f113fbebb2471395fc42e4a1fcaffec2e616",
+      "lastReviewedAt": "2026-12-15T21:32:21.808Z",
+      "lastReviewedRevision": "bf1d75937000845d9e832f2b5ce1e1d497b9a2f1",
       "freshnessStatus": "current",
       "historicalPublication": {
         "state": "publishable_proof",
@@ -362,7 +362,7 @@
           "plugin_readme",
           "root_readme"
         ],
-        "claim": "Public MiniMax H3 versus Seedance 2.5 comparison captured on 15 November 2026, showing editorial scores of 8.5 and 9.1, higher-rated areas and independent examples made with different prompts and settings; it is not an identical-prompt benchmark.",
+        "claim": "Public MiniMax H3 versus Seedance 2.5 comparison captured on 15 December 2026, showing editorial scores of 8.5 and 9.1, higher-rated areas and independent examples made with different prompts and settings. This is not an identical-prompt benchmark.",
         "origin": "MaxVideoAI upstream; not current Keyvo proof"
       }
     },
@@ -404,23 +404,23 @@
       "path": "plugins/maxvideoai/assets/screenshots/maxvideoai-pricing-comparison-live.webp",
       "kind": "product_proof",
       "state": "reference_only",
-      "capturedAt": "2026-11-15T18:39:10.284Z",
+      "capturedAt": "2026-12-15T21:31:39.522Z",
       "sourceEnvironment": "production",
       "host": "MaxVideoAI website",
       "hostVersion": null,
-      "maxvideoaiRevision": "3d49f113fbebb2471395fc42e4a1fcaffec2e616",
+      "maxvideoaiRevision": "bf1d75937000845d9e832f2b5ce1e1d497b9a2f1",
       "width": 1268,
       "height": 713,
-      "sha256": "265e8cdedf8f7fdb0c05ba34d752241af8da03d89ec77087ea6e78a2b8595b0a",
-      "claim": "Historical MaxVideoAI source asset retained for attribution; not current Keyvo publication proof. Original claim: Public MaxVideoAI pricing page captured on 15 November 2026 showing three pay-as-you-go video starting points at $0.39, $1.10 and $1.64, plus Image, Audio and Tools & Upscale navigation. These are dated preset display prices; the exact live request quote remains authoritative.",
+      "sha256": "f95e348f78bb0217f6f33db358b0edb4b15368c12248f9d30812b93cbec17090",
+      "claim": "Historical MaxVideoAI source asset retained for attribution; not current Keyvo publication proof. Original claim: Public MaxVideoAI pricing page captured on 15 December 2026 showing three pay-as-you-go video starting points at $0.39, $1.10 and $1.28 for FLUX 3 Draft, Kling 3 Standard and MAGI-2, plus Image, Audio and Tools & Upscale navigation. These are dated preset display prices. The exact live request quote remains authoritative.",
       "placements": [
         "upstream_historical_reference"
       ],
-      "alt": "MaxVideoAI pricing captured in November 2026 with three video starting points and video, image, audio and tools navigation",
+      "alt": "MaxVideoAI pricing captured in December 2026 with three video starting points and video, image, audio and tools navigation",
       "reviewTrigger": "Refresh after a material pricing, scenario-card, or pricing-navigation change, or within 30 days of publication review.",
       "approvedBy": "MaxVideoAI owner",
-      "lastReviewedAt": "2026-11-15T18:40:36.194Z",
-      "lastReviewedRevision": "3d49f113fbebb2471395fc42e4a1fcaffec2e616",
+      "lastReviewedAt": "2026-12-15T21:32:21.808Z",
+      "lastReviewedRevision": "bf1d75937000845d9e832f2b5ce1e1d497b9a2f1",
       "freshnessStatus": "current",
       "historicalPublication": {
         "state": "publishable_proof",
@@ -428,7 +428,7 @@
           "plugin_readme",
           "root_readme"
         ],
-        "claim": "Public MaxVideoAI pricing page captured on 15 November 2026 showing three pay-as-you-go video starting points at $0.39, $1.10 and $1.64, plus Image, Audio and Tools & Upscale navigation. These are dated preset display prices; the exact live request quote remains authoritative.",
+        "claim": "Public MaxVideoAI pricing page captured on 15 December 2026 showing three pay-as-you-go video starting points at $0.39, $1.10 and $1.28 for FLUX 3 Draft, Kling 3 Standard and MAGI-2, plus Image, Audio and Tools & Upscale navigation. These are dated preset display prices. The exact live request quote remains authoritative.",
         "origin": "MaxVideoAI upstream; not current Keyvo proof"
       }
     },
@@ -437,23 +437,23 @@
       "path": "plugins/maxvideoai/assets/screenshots/maxvideoai-tools-workflow-live.webp",
       "kind": "product_proof",
       "state": "reference_only",
-      "capturedAt": "2026-11-15T18:39:14.999Z",
+      "capturedAt": "2026-12-15T21:31:41.482Z",
       "sourceEnvironment": "production",
       "host": "MaxVideoAI website",
       "hostVersion": null,
-      "maxvideoaiRevision": "3d49f113fbebb2471395fc42e4a1fcaffec2e616",
+      "maxvideoaiRevision": "bf1d75937000845d9e832f2b5ce1e1d497b9a2f1",
       "width": 1268,
       "height": 713,
-      "sha256": "91b5771417a07b67195fcca42590b4eba0abd46f8e61ace2ac3468e45226dfcc",
-      "claim": "Historical MaxVideoAI source asset retained for attribution; not current Keyvo publication proof. Original claim: Public MaxVideoAI tools hero captured on 15 November 2026, showing Character Studio, camera-angle and upscale presentation examples and links to preparation workflows; it does not certify a run or output from every listed tool.",
+      "sha256": "654f3bf96460ca06db24ee59b5943755817c58767564eb07443ff595c586a9f8",
+      "claim": "Historical MaxVideoAI source asset retained for attribution; not current Keyvo publication proof. Original claim: Public MaxVideoAI tools hero captured on 15 December 2026 with a camera-angle example, Product photo and Video edit tabs and links to the tools. This view does not certify a tool run.",
       "placements": [
         "upstream_historical_reference"
       ],
-      "alt": "MaxVideoAI tools page with a Character Studio portrait and camera-angle and upscale presentation examples",
+      "alt": "MaxVideoAI tools page showing the original coastal portrait beside a change of camera angle, with Product photo and Video edit tabs",
       "reviewTrigger": "Refresh after a material tools-directory, featured-tool, or workflow-presentation change, or within 30 days of publication review.",
       "approvedBy": "MaxVideoAI owner",
-      "lastReviewedAt": "2026-11-15T18:40:36.194Z",
-      "lastReviewedRevision": "3d49f113fbebb2471395fc42e4a1fcaffec2e616",
+      "lastReviewedAt": "2026-12-15T21:32:21.808Z",
+      "lastReviewedRevision": "bf1d75937000845d9e832f2b5ce1e1d497b9a2f1",
       "freshnessStatus": "current",
       "historicalPublication": {
         "state": "publishable_proof",
@@ -461,7 +461,7 @@
           "plugin_readme",
           "root_readme"
         ],
-        "claim": "Public MaxVideoAI tools hero captured on 15 November 2026, showing Character Studio, camera-angle and upscale presentation examples and links to preparation workflows; it does not certify a run or output from every listed tool.",
+        "claim": "Public MaxVideoAI tools hero captured on 15 December 2026 with a camera-angle example, Product photo and Video edit tabs and links to the tools. This view does not certify a tool run.",
         "origin": "MaxVideoAI upstream; not current Keyvo proof"
       }
     },
@@ -470,23 +470,23 @@
       "path": "plugins/maxvideoai/assets/screenshots/maxvideoai-assistant-workflow-live.webp",
       "kind": "product_proof",
       "state": "reference_only",
-      "capturedAt": "2026-11-15T18:39:19.698Z",
+      "capturedAt": "2026-12-15T21:31:43.598Z",
       "sourceEnvironment": "production",
       "host": "MaxVideoAI website",
       "hostVersion": null,
-      "maxvideoaiRevision": "3d49f113fbebb2471395fc42e4a1fcaffec2e616",
+      "maxvideoaiRevision": "bf1d75937000845d9e832f2b5ce1e1d497b9a2f1",
       "width": 1268,
       "height": 713,
-      "sha256": "9f0db96693053b383885db14f2d50fbe407919ac45b6a2760af326a490290c48",
-      "claim": "Historical MaxVideoAI source asset retained for attribution; not current Keyvo publication proof. Original claim: Public MaxVideoAI MCP integration grid captured on 15 November 2026 showing Claude, ChatGPT, Codex, OpenClaw and n8n as public paths, plus Cursor, GitHub Copilot, Gemini CLI and Microsoft Copilot in preparation. The displayed host-plan labels are public-page copy, not independent native-host requalification.",
+      "sha256": "e21f6a6655af4644590894f3b663f825fee2782a096aebe78d422ebcc2496ef2",
+      "claim": "Historical MaxVideoAI source asset retained for attribution; not current Keyvo publication proof. Original claim: Public MaxVideoAI integrations page captured on 15 December 2026 showing ChatGPT, Claude, Codex, OpenClaw, n8n and the Glama MCP directory alongside a first request for a Reel. These public labels do not establish native host compatibility or approval.",
       "placements": [
         "upstream_historical_reference"
       ],
-      "alt": "MaxVideoAI MCP integration grid captured in November 2026 with five public paths and four clients in preparation",
+      "alt": "MaxVideoAI integration links for ChatGPT, Claude, Codex, OpenClaw, n8n and the Glama directory above a sample Reel request",
       "reviewTrigger": "Refresh after a material assistant-entry, integration, conversation, or MCP marketing change, or within 30 days of publication review.",
       "approvedBy": "MaxVideoAI owner",
-      "lastReviewedAt": "2026-11-15T18:40:36.194Z",
-      "lastReviewedRevision": "3d49f113fbebb2471395fc42e4a1fcaffec2e616",
+      "lastReviewedAt": "2026-12-15T21:32:21.808Z",
+      "lastReviewedRevision": "bf1d75937000845d9e832f2b5ce1e1d497b9a2f1",
       "freshnessStatus": "current",
       "historicalPublication": {
         "state": "publishable_proof",
@@ -494,7 +494,7 @@
           "plugin_readme",
           "root_readme"
         ],
-        "claim": "Public MaxVideoAI MCP integration grid captured on 15 November 2026 showing Claude, ChatGPT, Codex, OpenClaw and n8n as public paths, plus Cursor, GitHub Copilot, Gemini CLI and Microsoft Copilot in preparation. The displayed host-plan labels are public-page copy, not independent native-host requalification.",
+        "claim": "Public MaxVideoAI integrations page captured on 15 December 2026 showing ChatGPT, Claude, Codex, OpenClaw, n8n and the Glama MCP directory alongside a first request for a Reel. These public labels do not establish native host compatibility or approval.",
         "origin": "MaxVideoAI upstream; not current Keyvo proof"
       }
     },
@@ -539,23 +539,23 @@
       "path": "plugins/maxvideoai/assets/demos/readme-proof-hero.webp",
       "kind": "product_proof",
       "state": "reference_only",
-      "capturedAt": "2026-09-16T00:07:39Z",
+      "capturedAt": "2026-12-15T00:36:59.377Z",
       "sourceEnvironment": "production",
       "host": "MaxVideoAI web app",
       "hostVersion": null,
-      "maxvideoaiRevision": "5423599b472ae6d6e31beb3e8a5c59e23d3a1a83",
+      "maxvideoaiRevision": "e8734e79268203d9114a6d246814d22b11741fa8",
       "width": 1600,
       "height": 900,
-      "sha256": "89ac4da5122bd4d1a9f5ad4af99b39089006f89368f0dde16e9f3e7299f7d2a1",
-      "claim": "Historical MaxVideoAI source asset retained for attribution; not current Keyvo publication proof. Original claim: Proof-led light composite pairing the MaxVideoAI home page captured on 16 September 2026 with the public MCP Claude-result section; the editorial layer is decorative and the composite does not extend Claude-specific evidence to other clients. The embedded interfaces are dated captures, not a current-interface certification.",
+      "sha256": "c572c034271c48045e5a0cba8f906bc8b3a30672087fa107b2c9522ab90d85c9",
+      "claim": "Historical MaxVideoAI source asset retained for attribution; not current Keyvo publication proof. Original claim: Proof-led light composite pairing the MaxVideoAI home page captured on 15 December 2026 with the public MCP Claude-result section; the editorial layer is decorative and the composite does not extend Claude-specific evidence to other clients. The embedded interfaces are dated captures, not a current-interface certification.",
       "placements": [
         "upstream_historical_reference"
       ],
-      "alt": "Dated September 2026 MaxVideoAI home page paired with the public MCP section showing a completed video result in Claude",
+      "alt": "Dated December 2026 MaxVideoAI home page paired with the public MCP section showing a completed video result in Claude",
       "reviewTrigger": "Refresh after a material home-page or MCP result-section change, when either source proof expires, or within 30 days of publication review.",
       "approvedBy": "MaxVideoAI owner",
-      "lastReviewedAt": "2026-11-15T18:40:36.194Z",
-      "lastReviewedRevision": "3d49f113fbebb2471395fc42e4a1fcaffec2e616",
+      "lastReviewedAt": "2026-12-15T00:37:54.861Z",
+      "lastReviewedRevision": "e8734e79268203d9114a6d246814d22b11741fa8",
       "freshnessStatus": "current",
       "sourceProofIds": [
         "maxvideoai-workspace-production",
@@ -569,7 +569,7 @@
           "plugin_readme",
           "root_readme"
         ],
-        "claim": "Proof-led light composite pairing the MaxVideoAI home page captured on 16 September 2026 with the public MCP Claude-result section; the editorial layer is decorative and the composite does not extend Claude-specific evidence to other clients. The embedded interfaces are dated captures, not a current-interface certification.",
+        "claim": "Proof-led light composite pairing the MaxVideoAI home page captured on 15 December 2026 with the public MCP Claude-result section; the editorial layer is decorative and the composite does not extend Claude-specific evidence to other clients. The embedded interfaces are dated captures, not a current-interface certification.",
         "origin": "MaxVideoAI upstream; not current Keyvo proof"
       }
     },
@@ -578,23 +578,23 @@
       "path": "plugins/maxvideoai/assets/demos/brief-to-video-workflow.webp",
       "kind": "product_proof",
       "state": "reference_only",
-      "capturedAt": "2026-09-16T00:07:39Z",
+      "capturedAt": "2026-12-15T00:36:59.377Z",
       "sourceEnvironment": "production",
       "host": "MaxVideoAI website",
       "hostVersion": null,
-      "maxvideoaiRevision": "5423599b472ae6d6e31beb3e8a5c59e23d3a1a83",
+      "maxvideoaiRevision": "e8734e79268203d9114a6d246814d22b11741fa8",
       "width": 1600,
       "height": 900,
-      "sha256": "feafd6def0995f10dffed1a0f2ee25dde128c82d113fd61809f748e6cb96a7a4",
-      "claim": "Historical MaxVideoAI source asset retained for attribution; not current Keyvo publication proof. Original claim: Proof-led light composite showing the MaxVideoAI home page captured on 16 September 2026 beside the public MCP Claude-result section; it does not depict a verified brief, quote, approval, or execution in every listed client. The embedded interfaces are dated captures, not a current-interface certification.",
+      "sha256": "c451ab11c17e5978affc0d0708b2d2275dbf08161bdc7e82058c5621cee193da",
+      "claim": "Historical MaxVideoAI source asset retained for attribution; not current Keyvo publication proof. Original claim: Proof-led light composite showing the MaxVideoAI home page captured on 15 December 2026 beside the public MCP Claude-result section; it does not depict a verified brief, quote, approval, or execution in every listed client. The embedded interfaces are dated captures, not a current-interface certification.",
       "placements": [
         "upstream_historical_reference"
       ],
-      "alt": "Dated September 2026 MaxVideoAI home page paired with the public MCP result section for Claude",
+      "alt": "Dated December 2026 MaxVideoAI home page paired with the public MCP result section for Claude",
       "reviewTrigger": "Refresh when the home-page or MCP result-section source proof changes, when either proof expires, or within 30 days of publication review.",
       "approvedBy": "MaxVideoAI owner",
-      "lastReviewedAt": "2026-11-15T18:40:36.194Z",
-      "lastReviewedRevision": "3d49f113fbebb2471395fc42e4a1fcaffec2e616",
+      "lastReviewedAt": "2026-12-15T00:37:54.861Z",
+      "lastReviewedRevision": "e8734e79268203d9114a6d246814d22b11741fa8",
       "freshnessStatus": "current",
       "sourceProofIds": [
         "maxvideoai-workspace-production",
@@ -608,7 +608,7 @@
           "plugin_readme",
           "root_readme"
         ],
-        "claim": "Proof-led light composite showing the MaxVideoAI home page captured on 16 September 2026 beside the public MCP Claude-result section; it does not depict a verified brief, quote, approval, or execution in every listed client. The embedded interfaces are dated captures, not a current-interface certification.",
+        "claim": "Proof-led light composite showing the MaxVideoAI home page captured on 15 December 2026 beside the public MCP Claude-result section; it does not depict a verified brief, quote, approval, or execution in every listed client. The embedded interfaces are dated captures, not a current-interface certification.",
         "origin": "MaxVideoAI upstream; not current Keyvo proof"
       }
     },
@@ -617,23 +617,23 @@
       "path": "plugins/maxvideoai/assets/demos/model-choice-and-budget.webp",
       "kind": "product_proof",
       "state": "reference_only",
-      "capturedAt": "2026-09-16T00:07:39Z",
+      "capturedAt": "2026-12-15T00:36:59.377Z",
       "sourceEnvironment": "production",
       "host": "MaxVideoAI website",
       "hostVersion": null,
-      "maxvideoaiRevision": "5423599b472ae6d6e31beb3e8a5c59e23d3a1a83",
+      "maxvideoaiRevision": "e8734e79268203d9114a6d246814d22b11741fa8",
       "width": 480,
       "height": 640,
-      "sha256": "1a801ed2e7e03397074550f8daba1d66c39f9f95611988f7fd5b8ae4349d9c0c",
-      "claim": "Historical MaxVideoAI source asset retained for attribution; not current Keyvo publication proof. Original claim: Proof-led narrow composite pairing the MaxVideoAI home page captured on 16 September 2026 with the public MCP Claude-result section; it does not prove a current budget, quote, price, approval, or native host execution. The embedded interfaces are dated captures, not a current-interface certification.",
+      "sha256": "6c7c7be412e611cbe43dbfdfa893d38d4fbbe29507a3a49db741162d43a265eb",
+      "claim": "Historical MaxVideoAI source asset retained for attribution; not current Keyvo publication proof. Original claim: Proof-led narrow composite pairing the MaxVideoAI home page captured on 15 December 2026 with the public MCP Claude-result section; it does not prove a current budget, quote, price, approval, or native host execution. The embedded interfaces are dated captures, not a current-interface certification.",
       "placements": [
         "upstream_historical_reference"
       ],
-      "alt": "Narrow composite of the dated September 2026 MaxVideoAI home page and public MCP Claude-result section",
+      "alt": "Narrow composite of the dated December 2026 MaxVideoAI home page and public MCP Claude-result section",
       "reviewTrigger": "Refresh after a material home-page or MCP result-section change, when source proof expires, or within 30 days of publication review.",
       "approvedBy": "MaxVideoAI owner",
-      "lastReviewedAt": "2026-11-15T18:40:36.194Z",
-      "lastReviewedRevision": "3d49f113fbebb2471395fc42e4a1fcaffec2e616",
+      "lastReviewedAt": "2026-12-15T00:37:54.861Z",
+      "lastReviewedRevision": "e8734e79268203d9114a6d246814d22b11741fa8",
       "freshnessStatus": "current",
       "sourceProofIds": [
         "maxvideoai-workspace-production",
@@ -647,7 +647,7 @@
           "plugin_readme",
           "root_readme"
         ],
-        "claim": "Proof-led narrow composite pairing the MaxVideoAI home page captured on 16 September 2026 with the public MCP Claude-result section; it does not prove a current budget, quote, price, approval, or native host execution. The embedded interfaces are dated captures, not a current-interface certification.",
+        "claim": "Proof-led narrow composite pairing the MaxVideoAI home page captured on 15 December 2026 with the public MCP Claude-result section; it does not prove a current budget, quote, price, approval, or native host execution. The embedded interfaces are dated captures, not a current-interface certification.",
         "origin": "MaxVideoAI upstream; not current Keyvo proof"
       }
     },
@@ -656,23 +656,23 @@
       "path": "plugins/maxvideoai/assets/demos/library-continuity.webp",
       "kind": "product_proof",
       "state": "reference_only",
-      "capturedAt": "2026-09-16T00:07:39Z",
+      "capturedAt": "2026-12-15T00:36:59.377Z",
       "sourceEnvironment": "production",
       "host": "MaxVideoAI website",
       "hostVersion": null,
-      "maxvideoaiRevision": "5423599b472ae6d6e31beb3e8a5c59e23d3a1a83",
+      "maxvideoaiRevision": "e8734e79268203d9114a6d246814d22b11741fa8",
       "width": 1600,
       "height": 900,
-      "sha256": "d9cf166c867bbe6c71062f4b168f1d5883535669477f946608d12cd08df1d422",
-      "claim": "Historical MaxVideoAI source asset retained for attribution; not current Keyvo publication proof. Original claim: Proof-led light composite pairing the public MCP Claude-result section with the MaxVideoAI home page captured on 16 September 2026; it supports Claude-specific result and saved-to-Library continuity only. The embedded interfaces are dated captures, not a current-interface certification.",
+      "sha256": "aea5f1cea394c9c9b1919375173c8b46337e9819af9acc095492d6150ef51993",
+      "claim": "Historical MaxVideoAI source asset retained for attribution; not current Keyvo publication proof. Original claim: Proof-led light composite pairing the public MCP Claude-result section with the MaxVideoAI home page captured on 15 December 2026; it supports Claude-specific result and saved-to-Library continuity only. The embedded interfaces are dated captures, not a current-interface certification.",
       "placements": [
         "upstream_historical_reference"
       ],
-      "alt": "Public MaxVideoAI MCP Claude-result section paired with the dated September 2026 MaxVideoAI home page",
+      "alt": "Public MaxVideoAI MCP Claude-result section paired with the dated December 2026 MaxVideoAI home page",
       "reviewTrigger": "Refresh after a material home-page, MCP result-section, or Claude continuity claim change, when either proof expires, or within 30 days of publication review.",
       "approvedBy": "MaxVideoAI owner",
-      "lastReviewedAt": "2026-11-15T18:40:36.194Z",
-      "lastReviewedRevision": "3d49f113fbebb2471395fc42e4a1fcaffec2e616",
+      "lastReviewedAt": "2026-12-15T00:37:54.861Z",
+      "lastReviewedRevision": "e8734e79268203d9114a6d246814d22b11741fa8",
       "freshnessStatus": "current",
       "sourceProofIds": [
         "maxvideoai-workspace-production",
@@ -686,7 +686,7 @@
           "plugin_readme",
           "root_readme"
         ],
-        "claim": "Proof-led light composite pairing the public MCP Claude-result section with the MaxVideoAI home page captured on 16 September 2026; it supports Claude-specific result and saved-to-Library continuity only. The embedded interfaces are dated captures, not a current-interface certification.",
+        "claim": "Proof-led light composite pairing the public MCP Claude-result section with the MaxVideoAI home page captured on 15 December 2026; it supports Claude-specific result and saved-to-Library continuity only. The embedded interfaces are dated captures, not a current-interface certification.",
         "origin": "MaxVideoAI upstream; not current Keyvo proof"
       }
     },
@@ -695,23 +695,23 @@
       "path": "plugins/maxvideoai/assets/social/github-social-preview.png",
       "kind": "product_proof",
       "state": "reference_only",
-      "capturedAt": "2026-09-16T00:07:39Z",
+      "capturedAt": "2026-12-15T00:36:59.377Z",
       "sourceEnvironment": "production",
       "host": "MaxVideoAI website",
       "hostVersion": null,
-      "maxvideoaiRevision": "5423599b472ae6d6e31beb3e8a5c59e23d3a1a83",
+      "maxvideoaiRevision": "e8734e79268203d9114a6d246814d22b11741fa8",
       "width": 1280,
       "height": 640,
-      "sha256": "35ffaa3802032ff3e740e565b6159556731516595c8a14bc05e184365999064b",
-      "claim": "Historical MaxVideoAI source asset retained for attribution; not current Keyvo publication proof. Original claim: Repository social card using the MaxVideoAI home page captured on 16 September 2026 and MCP Claude-result section; client names describe documented public paths and the image contains no native ChatGPT, Claude, or Codex host proof beyond the embedded Claude-specific public evidence. The embedded interfaces are dated captures, not a current-interface certification.",
+      "sha256": "3ee6d334269b29be14a32210480b83810088262854030e4fef715a89b7612825",
+      "claim": "Historical MaxVideoAI source asset retained for attribution; not current Keyvo publication proof. Original claim: Repository social card using the MaxVideoAI home page captured on 15 December 2026 and MCP Claude-result section; client names describe documented public paths and the image contains no native ChatGPT, Claude, or Codex host proof beyond the embedded Claude-specific public evidence. The embedded interfaces are dated captures, not a current-interface certification.",
       "placements": [
         "upstream_historical_reference"
       ],
-      "alt": "Light MaxVideoAI GitHub social card for assistants and automations with dated September 2026 public product captures",
+      "alt": "Light MaxVideoAI GitHub social card for assistants and automations with dated December 2026 public product captures",
       "reviewTrigger": "Refresh after a material public-page change, integration wording change, source-proof expiry, or repository social update.",
       "approvedBy": "MaxVideoAI owner",
-      "lastReviewedAt": "2026-11-15T18:40:36.194Z",
-      "lastReviewedRevision": "3d49f113fbebb2471395fc42e4a1fcaffec2e616",
+      "lastReviewedAt": "2026-12-15T00:37:54.861Z",
+      "lastReviewedRevision": "e8734e79268203d9114a6d246814d22b11741fa8",
       "freshnessStatus": "current",
       "sourceProofIds": [
         "maxvideoai-workspace-production",
@@ -724,7 +724,7 @@
         "placements": [
           "repository_social"
         ],
-        "claim": "Repository social card using the MaxVideoAI home page captured on 16 September 2026 and MCP Claude-result section; client names describe documented public paths and the image contains no native ChatGPT, Claude, or Codex host proof beyond the embedded Claude-specific public evidence. The embedded interfaces are dated captures, not a current-interface certification.",
+        "claim": "Repository social card using the MaxVideoAI home page captured on 15 December 2026 and MCP Claude-result section; client names describe documented public paths and the image contains no native ChatGPT, Claude, or Codex host proof beyond the embedded Claude-specific public evidence. The embedded interfaces are dated captures, not a current-interface certification.",
         "origin": "MaxVideoAI upstream; not current Keyvo proof"
       }
     },
@@ -850,23 +850,23 @@
       "path": "plugins/maxvideoai/assets/social/directory-thumbnail.png",
       "kind": "product_proof",
       "state": "reference_only",
-      "capturedAt": "2026-09-16T00:07:39Z",
+      "capturedAt": "2026-12-15T00:36:59.377Z",
       "sourceEnvironment": "production",
       "host": "MaxVideoAI website",
       "hostVersion": null,
-      "maxvideoaiRevision": "5423599b472ae6d6e31beb3e8a5c59e23d3a1a83",
+      "maxvideoaiRevision": "e8734e79268203d9114a6d246814d22b11741fa8",
       "width": 1200,
       "height": 675,
-      "sha256": "dc70c17da2541172fd07747abe3a4af115928be89da6bdab0a3b1bfaa02b658e",
-      "claim": "Historical MaxVideoAI source asset retained for attribution; not current Keyvo publication proof. Original claim: Directory thumbnail using the MaxVideoAI home page captured on 16 September 2026 and MCP Claude-result section; client names describe documented public paths and it contains no native ChatGPT, Claude, or Codex host proof beyond the embedded Claude-specific public evidence. The embedded interfaces are dated captures, not a current-interface certification.",
+      "sha256": "86d0ae38d2e917532a06fab92c6dcfc52d9ed3f57ff7178e7fd841c2e9d6e524",
+      "claim": "Historical MaxVideoAI source asset retained for attribution; not current Keyvo publication proof. Original claim: Directory thumbnail using the MaxVideoAI home page captured on 15 December 2026 and MCP Claude-result section; client names describe documented public paths and it contains no native ChatGPT, Claude, or Codex host proof beyond the embedded Claude-specific public evidence. The embedded interfaces are dated captures, not a current-interface certification.",
       "placements": [
         "upstream_historical_reference"
       ],
-      "alt": "Light MaxVideoAI directory thumbnail for assistants and automations with dated September 2026 public product captures",
+      "alt": "Light MaxVideoAI directory thumbnail for assistants and automations with dated December 2026 public product captures",
       "reviewTrigger": "Refresh before directory submission if dimensions, copy, compatibility status, or either source proof changes.",
       "approvedBy": "MaxVideoAI owner",
-      "lastReviewedAt": "2026-11-15T18:40:36.194Z",
-      "lastReviewedRevision": "3d49f113fbebb2471395fc42e4a1fcaffec2e616",
+      "lastReviewedAt": "2026-12-15T00:37:54.861Z",
+      "lastReviewedRevision": "e8734e79268203d9114a6d246814d22b11741fa8",
       "freshnessStatus": "current",
       "sourceProofIds": [
         "maxvideoai-workspace-production",
@@ -880,7 +880,7 @@
           "mcp_directories",
           "marketplace_directory"
         ],
-        "claim": "Directory thumbnail using the MaxVideoAI home page captured on 16 September 2026 and MCP Claude-result section; client names describe documented public paths and it contains no native ChatGPT, Claude, or Codex host proof beyond the embedded Claude-specific public evidence. The embedded interfaces are dated captures, not a current-interface certification.",
+        "claim": "Directory thumbnail using the MaxVideoAI home page captured on 15 December 2026 and MCP Claude-result section; client names describe documented public paths and it contains no native ChatGPT, Claude, or Codex host proof beyond the embedded Claude-specific public evidence. The embedded interfaces are dated captures, not a current-interface certification.",
         "origin": "MaxVideoAI upstream; not current Keyvo proof"
       }
     },
@@ -1008,7 +1008,7 @@
       "id": "keyvo-home-production",
       "path": "docs/marketing/keyvo-review/assets/keyvo-home.png",
       "kind": "product_proof",
-      "state": "publishable_proof",
+      "state": "retired",
       "capturedAt": "2026-10-09T12:31:43.383Z",
       "sourceEnvironment": "production",
       "host": "app.keyvo.cn",
@@ -1019,23 +1019,28 @@
       "sha256": "e731ecb8508cdbcc5d62ffba6efe6028192fbc45ba2cdef19eff28ff2a587cba",
       "claim": "Actual Keyvo public home page display; does not establish paid provider coverage or native assistant host execution.",
       "placements": [
-        "root_readme",
-        "plugin_readme"
+        "keyvo_historical_reference"
       ],
       "alt": "Actual Keyvo production home page with navigation and visible public content",
       "reviewTrigger": "Recapture and seek owner review when the page layout, brand or visible capabilities change.",
       "approvedBy": "Keyvo repository owner (explicit approval in this session)",
       "lastReviewedAt": "2026-11-11T12:24:52Z",
       "lastReviewedRevision": "5bb13f751cf7ef70a4fcdc8cf80be62a6bc7b791",
-      "freshnessStatus": "current",
+      "freshnessStatus": "stale",
       "approvalRecord": "docs/marketing/keyvo-review/approval.json",
-      "containerIdentityIndependentlyVerified": false
+      "containerIdentityIndependentlyVerified": false,
+      "retiredPlacements": [
+        "root_readme",
+        "plugin_readme"
+      ],
+      "retiredAt": "2026-12-29",
+      "retiredReason": "Compared with app.keyvo.cn on 2026-12-29: the home page was redesigned."
     },
     {
       "id": "keyvo-models-production",
       "path": "docs/marketing/keyvo-review/assets/keyvo-models.png",
       "kind": "product_proof",
-      "state": "publishable_proof",
+      "state": "retired",
       "capturedAt": "2026-10-09T12:32:09.793Z",
       "sourceEnvironment": "production",
       "host": "app.keyvo.cn",
@@ -1046,22 +1051,27 @@
       "sha256": "a96ece1acede5e71500a1940da9952fe140d3edfbbb35b3af128cc45b7dfd670",
       "claim": "Actual Keyvo public models page display; does not establish paid provider coverage or native assistant host execution.",
       "placements": [
-        "root_readme"
+        "keyvo_historical_reference"
       ],
       "alt": "Actual Keyvo production models page with navigation and visible public content",
       "reviewTrigger": "Recapture and seek owner review when the page layout, brand or visible capabilities change.",
       "approvedBy": "Keyvo repository owner (explicit approval in this session)",
       "lastReviewedAt": "2026-11-11T12:24:52Z",
       "lastReviewedRevision": "5bb13f751cf7ef70a4fcdc8cf80be62a6bc7b791",
-      "freshnessStatus": "current",
+      "freshnessStatus": "stale",
       "approvalRecord": "docs/marketing/keyvo-review/approval.json",
-      "containerIdentityIndependentlyVerified": false
+      "containerIdentityIndependentlyVerified": false,
+      "retiredPlacements": [
+        "root_readme"
+      ],
+      "retiredAt": "2026-12-29",
+      "retiredReason": "Compared with app.keyvo.cn on 2026-12-29: recommendations, scores and the comparison button changed."
     },
     {
       "id": "keyvo-comparison-production",
       "path": "docs/marketing/keyvo-review/assets/keyvo-comparison.png",
       "kind": "product_proof",
-      "state": "publishable_proof",
+      "state": "retired",
       "capturedAt": "2026-10-09T12:32:56.834Z",
       "sourceEnvironment": "production",
       "host": "app.keyvo.cn",
@@ -1072,22 +1082,27 @@
       "sha256": "ee27cde3d8ecbd99ba7e619e64dcac7876732eb6a4a3599e1f4f05e40309d8b1",
       "claim": "Actual Keyvo public comparison page display; does not establish paid provider coverage or native assistant host execution.",
       "placements": [
-        "root_readme"
+        "keyvo_historical_reference"
       ],
       "alt": "Actual Keyvo production comparison page with navigation and visible public content",
       "reviewTrigger": "Recapture and seek owner review when the page layout, brand or visible capabilities change.",
       "approvedBy": "Keyvo repository owner (explicit approval in this session)",
       "lastReviewedAt": "2026-11-11T12:24:52Z",
       "lastReviewedRevision": "5bb13f751cf7ef70a4fcdc8cf80be62a6bc7b791",
-      "freshnessStatus": "current",
+      "freshnessStatus": "stale",
       "approvalRecord": "docs/marketing/keyvo-review/approval.json",
-      "containerIdentityIndependentlyVerified": false
+      "containerIdentityIndependentlyVerified": false,
+      "retiredPlacements": [
+        "root_readme"
+      ],
+      "retiredAt": "2026-12-29",
+      "retiredReason": "Compared with app.keyvo.cn on 2026-12-29: the comparison page answers 404."
     },
     {
       "id": "keyvo-tools-production",
       "path": "docs/marketing/keyvo-review/assets/keyvo-tools.png",
       "kind": "product_proof",
-      "state": "publishable_proof",
+      "state": "retired",
       "capturedAt": "2026-10-09T12:33:02.154Z",
       "sourceEnvironment": "production",
       "host": "app.keyvo.cn",
@@ -1098,22 +1113,27 @@
       "sha256": "cabd6b739d89c7c8108b5cfded2b44f9d1141d8539303c643defb13e05e39b62",
       "claim": "Actual Keyvo public tools page display; does not establish paid provider coverage or native assistant host execution.",
       "placements": [
-        "root_readme"
+        "keyvo_historical_reference"
       ],
       "alt": "Actual Keyvo production tools page with navigation and visible public content",
       "reviewTrigger": "Recapture and seek owner review when the page layout, brand or visible capabilities change.",
       "approvedBy": "Keyvo repository owner (explicit approval in this session)",
       "lastReviewedAt": "2026-11-11T12:24:52Z",
       "lastReviewedRevision": "5bb13f751cf7ef70a4fcdc8cf80be62a6bc7b791",
-      "freshnessStatus": "current",
+      "freshnessStatus": "stale",
       "approvalRecord": "docs/marketing/keyvo-review/approval.json",
-      "containerIdentityIndependentlyVerified": false
+      "containerIdentityIndependentlyVerified": false,
+      "retiredPlacements": [
+        "root_readme"
+      ],
+      "retiredAt": "2026-12-29",
+      "retiredReason": "Compared with app.keyvo.cn on 2026-12-29: the workshop illustrations changed."
     },
     {
       "id": "keyvo-examples-wan-production",
       "path": "docs/marketing/keyvo-review/assets/keyvo-examples-wan.png",
       "kind": "product_proof",
-      "state": "publishable_proof",
+      "state": "retired",
       "capturedAt": "2026-10-09T13:12:20.501Z",
       "sourceEnvironment": "production",
       "host": "app.keyvo.cn",
@@ -1124,22 +1144,27 @@
       "sha256": "fa919df16366a9857f709b85abd11790c89d5f059843b017e737df8b0bfc7846",
       "claim": "Actual Keyvo public examples-wan page with one owner-authorized Wan 3 image-to-video case; does not establish paid provider coverage or native assistant host execution.",
       "placements": [
-        "root_readme"
+        "keyvo_historical_reference"
       ],
       "alt": "Keyvo 已获批准的 Wan 3 真实案例examples-wan",
       "reviewTrigger": "Recapture and seek owner review when the page layout, brand or visible capabilities change.",
       "approvedBy": "Keyvo repository owner (explicit approval in this session)",
       "lastReviewedAt": "2026-11-11T12:24:52Z",
       "lastReviewedRevision": "5bb13f751cf7ef70a4fcdc8cf80be62a6bc7b791",
-      "freshnessStatus": "current",
+      "freshnessStatus": "stale",
       "approvalRecord": "docs/marketing/keyvo-review/approval.json",
-      "containerIdentityIndependentlyVerified": true
+      "containerIdentityIndependentlyVerified": true,
+      "retiredPlacements": [
+        "root_readme"
+      ],
+      "retiredAt": "2026-12-29",
+      "retiredReason": "Compared with app.keyvo.cn on 2026-12-29: the gallery now lists many films."
     },
     {
       "id": "keyvo-watch-wan-production",
       "path": "docs/marketing/keyvo-review/assets/keyvo-watch-wan.png",
       "kind": "product_proof",
-      "state": "publishable_proof",
+      "state": "retired",
       "capturedAt": "2026-10-09T13:17:28.698Z",
       "sourceEnvironment": "production",
       "host": "app.keyvo.cn",
@@ -1150,16 +1175,21 @@
       "sha256": "7d672ffe7969332e651ce544d14dfda53a90dab1a4b462a1ab77187f159d910e",
       "claim": "Actual Keyvo public watch-wan page with one owner-authorized Wan 3 image-to-video case; does not establish paid provider coverage or native assistant host execution.",
       "placements": [
-        "root_readme"
+        "keyvo_historical_reference"
       ],
       "alt": "Keyvo 已获批准的 Wan 3 真实案例watch-wan",
       "reviewTrigger": "Recapture and seek owner review when the page layout, brand or visible capabilities change.",
       "approvedBy": "Keyvo repository owner (explicit approval in this session)",
       "lastReviewedAt": "2026-11-11T12:24:52Z",
       "lastReviewedRevision": "5bb13f751cf7ef70a4fcdc8cf80be62a6bc7b791",
-      "freshnessStatus": "current",
+      "freshnessStatus": "stale",
       "approvalRecord": "docs/marketing/keyvo-review/approval.json",
-      "containerIdentityIndependentlyVerified": true
+      "containerIdentityIndependentlyVerified": true,
+      "retiredPlacements": [
+        "root_readme"
+      ],
+      "retiredAt": "2026-12-29",
+      "retiredReason": "Compared with app.keyvo.cn on 2026-12-29: the page gained a Studio action and the capture is close to its 90-day limit."
     }
   ]
 }

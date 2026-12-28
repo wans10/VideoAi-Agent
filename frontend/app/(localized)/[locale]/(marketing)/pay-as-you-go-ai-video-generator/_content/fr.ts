@@ -20,7 +20,7 @@ export const frPayAsYouGoContent = {
     intro: "Partez de votre idée, choisissez un modèle et voyez le prix avant de créer la vidéo. Comparez FLUX 3 Max, MiniMax H3, Kling 4.0, Seedance 2.5 et d’autres avec des crédits à la demande. Besoin d’aide pour le prompt ? Demandez à Milo.",
     primaryCta: 'Obtenir un devis vidéo',
     secondaryCta: 'Voir les prix par modèle',
-    trustItems: ['Aucun abonnement requis', 'Crédits de départ dès 80 CNY', 'Prix affiché avant la génération', 'Échecs du fournisseur remboursés'],
+    trustItems: ['Aucun abonnement requis', 'Crédits de départ dès 80 CNY', 'Prix affiché avant la génération', 'Portefeuille recrédité en cas d’échec technique'],
     film: { title: "Un clic en Californie", watch: "Voir le film", posterAlt: "Un grand curseur pixelisé pointe la glace rose qu’une femme tient à la main." },
     quote: {
       consoleLabel: "Exemple de prix pour un nouveau clip",
@@ -62,6 +62,7 @@ export const frPayAsYouGoContent = {
     models: {
       "flux-3-max": {"family": "FLUX 3", "title": "FLUX 3 Max pour guider la scène avec des images clés", "body": "Partez d’un texte ou d’images, placez des images clés pour guider la progression, ou travaillez à partir d’un clip. Vérifiez le mode sélectionné et le devis avant de générer."},
       "minimax-h3": {"family": "MiniMax H3", "title": "MiniMax H3 pour les références et l’audio natif", "body": "Apportez des images ou des vidéos de référence pour guider la scène. Comparez ses résolutions natives 768P, 2K et 4K ; une vidéo de référence peut modifier le prix."},
+      'kling-v4-5-preview': { family: 'Kling', title: 'Choisir une prise avec Kling 4.5 Preview', body: 'Testez une scène sonore de 3 à 45 secondes en mode Draft 480p à partir de texte ou d’une image. Visionnez-la sans attendre. Pour finaliser toute la prise en 1080p, confirmez avant l’heure limite affichée. Vous pouvez aussi générer directement en 1080p.' },
       'kling-v4': { family: 'Kling', title: 'Kling 4.0 pour le découpage et les références visuelles', body: 'Préparez une scène de 3 à 30 secondes avec un prompt et une durée par plan, guidez-la par des images ou des sujets vidéo, ou éditez un clip existant. Choisissez 720p, 1080p ou 4K SDR. Dirigez l’audio natif dans le prompt.' },
       'gemini-omni-flash': { family: 'Google Gemini', title: 'Gemini Omni Flash 1.2 pour une création multimodale rapide', body: 'Utilisez Gemini Omni Flash 1.2 pour les workflows texte, image, vidéo et références lorsque l’itération rapide, l’audio natif ou le multi-plan comptent.' },
       'kling-3-turbo-pro': { family: 'Kling 3.0 Turbo', title: 'Kling 3.0 Turbo Pro pour une sortie 1080p détaillée', body: 'Choisissez Turbo Pro pour un mouvement 1080p soigné, les détails produit, le guidage par image et les séquences multi-plans.' },
@@ -198,6 +199,7 @@ export const frPayAsYouGoContent = {
       "minimax-h3": {"query": "prix minimax h3", "title": "Tarifs MiniMax H3", "body": "Cet exemple utilise une résolution native prise en charge. Comparez les modèles avec la même durée, la même résolution et les mêmes références."},
       "seedance-2-5-flash": {"query": "prix seedance 2.5 flash", "title": "Tarifs Seedance 2.5 Flash", "body": "Consultez le devis actuel selon la durée, la résolution, le son et les références. Les vidéos d’entrée influencent la durée facturée ; une génération Flash est distincte d’un Draft natif Seedance standard."},
       "seedance-2-5": {"query": "prix seedance 2.5", "title": "Tarifs Seedance 2.5", "body": "Vérifiez le prix de votre scène selon sa durée, sa résolution et ses références. Les générations Draft et finales ont des devis distincts."},
+      'kling-v4-5-preview': { query: 'prix de Kling 4.5 Preview', title: 'Combien coûte un essai en mode Draft 480p ?', body: 'Chaque brouillon a son prix. Pour finaliser une prise, confirmez un second devis en 1080p pour toute sa durée. Si vous testez trois prises et en retenez une, vous payez les trois essais et une finalisation.' },
       'kling-v4': { query: 'prix de Kling 4.0', title: 'Prix de Kling 4.0 selon le mode', body: 'Vérifiez le mode, la durée de sortie et la résolution. En génération par références et en édition, la durée des vidéos fournies influe aussi sur le devis ; comparez les mêmes entrées.' },
       'gemini-omni-flash': { query: 'prix de Gemini Omni Flash 1.2', title: 'Consulter le prix de Gemini Omni Flash 1.2', body: 'Consultez la route Google directe pour la vidéo multimodale rapide, l’audio natif et les workflows multi-plans.' },
       'kling-3-turbo-pro': { query: 'prix de Kling 3 Turbo Pro', title: 'Consulter le prix de Kling 3.0 Turbo Pro', body: 'Consultez la route Turbo 1080p détaillée pour la génération par texte, image et multi-plans.' },
@@ -228,10 +230,10 @@ export const frPayAsYouGoContent = {
     budgetTemplate: "Vous prévoyez trois essais ? Avec un devis inchangé de {unitPrice}, trois générations terminées consommeraient {totalPrice} de crédits média.",
     budgetContext: "LTX 2.5 Pro · 10s 720p · audio désactivé.",
     budgetCaveat: "C’est une illustration de budget, sans garantie que trois essais donnent le résultat souhaité. Les crédits média consommés sont distincts de la recharge minimale, à partir de 10 $. Des réglages ou tarifs différents nécessitent un nouveau devis.",
-    studioAssistance: "Vous utilisez Milo dans un générateur ou dans Studio ? Standard et Max partagent les crédits d’assistance inclus et achetés. La génération média dispose de son propre devis. Tenez compte des deux dans votre budget.",
+    studioAssistance: "Les crédits Milo couvrent l’aide au prompt, au scénario et au montage dans Create et Studio. Vous validez un devis distinct pour chaque génération de vidéo, d’image ou de son.",
     studioLinkLabel: "Ouvrir Studio",
     creditNotes: {
-      "title": "Validité des crédits avant de recharger",
+      "title": "Combien de temps mes crédits restent-ils valables ?",
       "items": [
         {
           "title": "Crédits média achetés",
@@ -243,7 +245,7 @@ export const frPayAsYouGoContent = {
         },
         {
           "title": "Crédits d’assistance Milo",
-          "body": "Milo Standard et Max partagent 500 crédits d’assistance inclus par mois civil UTC. Les crédits inclus non utilisés ne sont pas reportés. Les packs Milo achetés se cumulent sans expiration ni recharge automatique. Chaque achat de pack est confirmé et financé depuis votre portefeuille Keyvo. La génération média a son propre devis distinct. Milo Lite n’entraîne pas de frais d’assistance supplémentaires, sous réserve des limites de requête et de la disponibilité du service."
+          "body": "Standard et Max partagent un solde dans Create et Studio. Les crédits inclus non utilisés expirent à la fin de chaque mois UTC. Les packs achetés se cumulent. Lite ne consomme aucun crédit Milo, dans les limites d’usage et de disponibilité."
         }
       ],
       "links": {
@@ -259,6 +261,7 @@ export const frPayAsYouGoContent = {
       "minimax-h3": "Essai MiniMax H3 en résolution native",
       "seedance-2-5-flash": "Courte scène Seedance 2.5 Flash",
       "seedance-2-5": "Courte scène Seedance 2.5",
+      'kling-v4-5-preview': 'Kling 4.5 Preview · Draft 480p avec son',
       'kling-v4': 'Scène texte vers vidéo avec Kling 4.0',
       'gemini-omni-flash': 'Essai multimodal avec Gemini Omni Flash 1.1',
       'kling-3-turbo-pro': 'Essai 1080p avec Kling 3.0 Turbo Pro',
@@ -317,10 +320,7 @@ export const frPayAsYouGoContent = {
         'job_external_fal_56ea1db8b2c3657977478a1d30c64272758d2b6c': { title: "La laverie de nuit", useCase: "Un pied bat la mesure entre deux rangées de machines." },
         'job_ff94f180-0a2f-4f2b-acb2-bda8352fa9d9': { title: "Hard Bounce", useCase: "Une balle orange donne le tempo et relie les plans du clip." },
         '4b53aad0-11a2-4215-a01a-f9b1913a794f': { title: "Le sac jaune", useCase: "Cinq secondes de publicité produit à partir d’une photo." },
-        'job_78cb3e71-cab5-48e2-9965-9f521ba51c0f': {
-          title: 'Une pilote sous les néons',
-          useCase: 'Une pilote, une moto, un tunnel néon. Découvrez le prompt de cette scène de dix secondes.',
-        },
+        'job_78cb3e71-cab5-48e2-9965-9f521ba51c0f': { title: 'Une pilote sous les néons', useCase: 'Une pilote, une moto, un tunnel néon. Découvrez le prompt de cette scène de dix secondes.' },
       },
       defaultEngineLabel: 'AI video model',
       defaultTitleEngineLabel: 'AI video',
@@ -355,7 +355,7 @@ export const frPayAsYouGoContent = {
     breadcrumbName: 'Générateur de vidéos IA sans abonnement',
     service: {
       name: 'Générateur de vidéos IA sans abonnement',
-      description: 'Générez des vidéos IA à partir de texte, d’images ou de vidéo sans abonnement, avec un devis avant la génération et le remboursement des rendus échoués.',
+      description: 'Créez des vidéos IA à partir de texte, d’images ou de vidéos, sans abonnement. Vérifiez le prix avant chaque génération. En cas d’échec technique, votre portefeuille est recrédité.',
       serviceType: 'Génération de vidéos IA avec paiement à l’usage',
       category: 'Générateur de vidéos IA',
       offer: 'Les crédits de départ sont disponibles sans abonnement récurrent.',

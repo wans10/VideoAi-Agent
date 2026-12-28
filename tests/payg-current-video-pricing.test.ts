@@ -24,8 +24,8 @@ test('PAYG preserves its whole localized projection with only the video quotes i
     const video = await buildCurrentVideoPricingData(locale, quote(videoCalls));
     assert.deepEqual(Object.keys(video), ['video'], 'The narrow owner must expose no unrefreshed pricing surface');
     assert.ok(fullCalls.length > videoCalls.length);
-    // Keyvo 2026-11-14: Character Builder products are no longer quoted (it prices on Seedream): 21 -> 19.
-    assert.equal(otherCalls, 19);
+    // Keyvo 2026-11-14: Character Builder products are no longer quoted (it prices on Seedream): 24 -> 22.
+    assert.equal(otherCalls, 22);
     assert.equal(new Set(videoCalls.map(input => JSON.stringify(input))).size, videoCalls.length);
     // Keyvo quotes only its visible (Chinese-vendor) families; FLUX is hidden, so it is never quoted.
     for (const id of ['kling-v4', 'minimax-h3', 'seedance-2-5']) {
@@ -35,7 +35,16 @@ test('PAYG preserves its whole localized projection with only the video quotes i
     assert.deepEqual(videoCalls, fullCalls.filter(input => input.mode !== 't2i'));
     assert.deepEqual(video.video, full.video);
     const content = getPayAsYouGoContent(locale);
-    assert.deepEqual(buildPayAsYouGoPageData({ locale, content, pricingHub: video }),
+    const data = buildPayAsYouGoPageData({ locale, content, pricingHub: video });
+    const preview = 'kling-v4-5-preview';
+    // Kling 4.5 Preview is not on the Keyvo allowlist: PAYG neither quotes it nor shows a card for it.
+    assert.equal(videoCalls.some(input => input.modelId === preview), false);
+    assert.equal(video.video.rows.some(row => row.id === preview), false);
+    for (const section of [data.priceLookups, data.exampleCosts, data.modelTesting]) {
+      assert.ok(section.items.length > 0);
+      assert.equal(section.items.some(item => item.id === preview), false);
+    }
+    assert.deepEqual(data,
       buildPayAsYouGoPageData({ locale, content, pricingHub: full }),
       'Every hero price, scenario, row, budget, link and localized section stays identical');
   }

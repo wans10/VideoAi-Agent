@@ -20,6 +20,7 @@ export type ComparePageOverride = {
     title: string;
     body: string;
   };
+  scoreExample?: { videoId: string; title: string };
   topCards?: Array<{
     title: string;
     body: string;
@@ -35,9 +36,13 @@ export type ComparePageOverride = {
     items: Array<{
       question: string;
       answer: string | string[];
+      referencePromptLabel?: string;
     }>;
   };
 };
+
+// Only derived at render time. Availability must never come from the editorial JSON.
+export type ComparePagePresentation = ComparePageOverride & { generationNotice?: string };
 
 export type ComparePageContentDocument = {
   slug: string;

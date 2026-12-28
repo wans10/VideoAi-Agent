@@ -65,7 +65,7 @@ test('persisted and reviewed identifiers keep the upstream spelling', () => {
   assert.equal(handoff, true);
   // Compared against a production env value; never derived from prompt text.
   assert.match(read('src/lib/studio/assistance-contract.ts'), /STUDIO_ASSISTANCE_POLICY_VERSION = 'studio-credits-2026-10-05-v2'/);
-  assert.match(read('src/server/prompt-assistance/profiles.ts'), /version:'2026-10-30-v2'/);
+  assert.match(read('src/server/prompt-assistance/profiles.ts'), /version:'2026-12-14-v3'/);
   assert.match(read('src/server/studio/milo-scope.ts'), /MILO_SCOPE_VERSION = 'milo-media-scope-v1'/);
   assert.match(read('lib/customer-tariff-revision.ts'), /x-maxvideoai-customer-tariff/);
   assert.match(read('src/lib/membership-policy.ts'), /x-maxvideoai-pricing-policy/);

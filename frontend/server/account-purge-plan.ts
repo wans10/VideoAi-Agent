@@ -59,6 +59,7 @@ export const ACCOUNT_PURGE_STEPS: PurgeStep[] = [
   del('studio_conversation_steps'),
   del('studio_image_model_usage'),
   del('studio_image_turns'),
+  del('studio_source_reads'),
   del('studio_conversation_memory'),
   del('studio_project_assets'),
   del('studio_sequences'),

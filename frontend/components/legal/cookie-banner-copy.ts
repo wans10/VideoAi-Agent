@@ -1,5 +1,6 @@
 import { defaultExperienceLocale } from '@/i18n/locales';
 import { isAppExperiencePath } from '@/lib/app-experience-path';
+import { ZH_COOKIE_BANNER_COPY, ZH_HOME_COOKIE_NOTICE } from './cookie-banner-copy.zh';
 export type CookieBannerLocale = 'en' | 'fr' | 'es' | 'zh';
 
 export type CookieBannerCopy = {
@@ -109,51 +110,49 @@ export const COOKIE_BANNER_COPY: Record<CookieBannerLocale, CookieBannerCopy> = 
       save: 'No se pudieron guardar tus preferencias.',
     },
   },
-  zh: {
-    title: 'Cookie 与隐私',
-    body:
-      '我们使用必要的 Cookie 来保证网站运行。在获得您的同意后，我们将启用分析以改进产品，并使用广告标签进行营销效果衡量。您可以随时更改您的选择。',
-    actions: {
-      acceptAll: '全部接受',
-      rejectAll: '全部拒绝',
-      manageChoices: '管理偏好',
-      hideChoices: '收起选项',
-      savePreferences: '保存偏好',
-      saving: '保存中…',
-    },
-    preferences: {
-      title: '偏好设置',
-      analytics: {
-        title: '分析 Cookie',
-        body: '帮助我们统计使用情况并优化产品功能。',
-      },
-      ads: {
-        title: '广告 Cookie',
-        body: '衡量营销活动效果并提升相关性。',
-      },
-    },
-    errors: {
-      loadVersion: '加载 Cookie 政策版本失败',
-      save: '无法保存您的偏好设置。',
-    },
-  },
+  zh: ZH_COOKIE_BANNER_COPY,
+};
+
+function homeNotice(locale: CookieBannerLocale, body: string, manageChoices: string, hideChoices: string, details: string) {
+  const copy = COOKIE_BANNER_COPY[locale];
+  return {
+    ...copy,
+    body,
+    actions: { ...copy.actions, manageChoices, hideChoices },
+    details,
+    href: (locale === 'en' ? '' : '/' + locale) + '/legal/cookies-list',
+  };
+}
+
+export const HOME_COOKIE_BANNER_COPY = {
+  en: homeNotice(
+    'en',
+    'Essential cookies keep this site running. Analytics and ad measurement are optional.',
+    'Settings', 'Close', 'Details'
+  ),
+  fr: homeNotice(
+    'fr',
+    'Seuls les cookies essentiels sont actifs. La mesure d’audience et le suivi publicitaire sont facultatifs.',
+    'Réglages', 'Fermer', 'Détails'
+  ),
+  es: homeNotice(
+    'es',
+    'Usamos cookies esenciales. Tú decides si medimos las visitas y el impacto de los anuncios.',
+    'Ajustes', 'Cerrar', 'Detalles'
+  ),
+  zh: homeNotice('zh', ...ZH_HOME_COOKIE_NOTICE),
 };
 
 export function resolveCookieBannerLocale(pathname: string | null): CookieBannerLocale {
   if (typeof document !== 'undefined') {
-    const cookies = document.cookie ? document.cookie.split(';') : [];
-    for (const entry of cookies) {
+    for (const entry of document.cookie ? document.cookie.split(';') : []) {
       const [rawKey, ...rest] = entry.trim().split('=');
       const key = rawKey.trim();
       if (key !== 'NEXT_LOCALE' && key !== 'mv-locale') continue;
       const value = decodeURIComponent(rest.join('=')).trim();
-      if (value === 'fr' || value === 'es' || value === 'en' || value === 'zh') {
-        return value;
-      }
+      if (value === 'fr' || value === 'es' || value === 'en' || value === 'zh') return value;
     }
   }
-  if (pathname?.startsWith('/fr')) return 'fr';
-  if (pathname?.startsWith('/es')) return 'es';
-  if (pathname?.startsWith('/zh')) return 'zh';
+  for (const locale of ['fr', 'es', 'zh'] as const) if (pathname?.startsWith('/' + locale)) return locale;
   return isAppExperiencePath(pathname) || pathname === '/login' ? defaultExperienceLocale : 'en';
 }

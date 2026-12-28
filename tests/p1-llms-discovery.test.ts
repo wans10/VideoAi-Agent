@@ -7,11 +7,19 @@ import mcpPublication from '../frontend/config/mcp-publication.json' with { type
 import { buildModelFamilyDefinitions } from '../frontend/config/model-families.ts';
 import type { ModelLaunchReadinessEntry } from '../frontend/config/model-launch-readiness-schema.ts';
 import { listRuntimeModels, type RuntimeModelEntry } from '../frontend/config/model-runtime.ts';
+import { versionChoices } from '../frontend/lib/compare-hub/version-choices';
 import {
   buildLlmsModelDiscoveryProjection,
   buildLlmsText,
   P1_PRIMARY_COMPARISONS,
 } from '../frontend/lib/seo/llms-text.ts';
+
+test('llms.txt links directly to the canonical watch page inventory once', () => {
+  const text = buildLlmsText(mcpPublication);
+  const target = `](${SITE_ORIGIN}/sitemap-video-pages.xml)`;
+  assert.equal(text.split(target).length - 1, 1);
+  assert.ok(text.includes(`](${SITE_ORIGIN}/examples)`));
+});
 
 const P1_IDS = [
   'gemini-omni-flash',
@@ -163,4 +171,56 @@ test('curated llms model links follow lifecycle, publication, canonical slug and
   const text = buildLlmsText(mcpPublication, buildLlmsModelDiscoveryProjection({ models }));
   assert.ok(text.includes(`[Updated H3 label](${SITE_ORIGIN}/models/renamed-h3)`));
   assert.equal(text.includes(`](${SITE_ORIGIN}/models/minimax-h3)`), false);
+});
+
+test('model discovery names the offered new video families and none of the hidden ones', () => {
+  const projection = buildLlmsModelDiscoveryProjection();
+  const text = buildLlmsText(mcpPublication, projection);
+  for (const id of ['happywan', 'happywan-prime', 'wan-3', 'seedance-2-5', 'kling-v4']) {
+    assert.ok(projection.currentModels.some((entry) => entry.id === id), id);
+  }
+  // Not offered by Keyvo (keyvo-model-allowlist.json), although upstream advertises them.
+  for (const id of ['magi-2', 'seedance-2-6', 'seedance-2-6-flash', 'kling-v4-5-preview']) {
+    assert.equal(projection.currentModels.some((entry) => entry.id === id), false, id);
+  }
+  assert.ok(projection.families.some((entry) => entry.id === 'happywan'));
+  for (const slug of ['magi', 'ltx', 'veo']) {
+    assert.equal(projection.families.some((entry) => entry.id === slug), false, slug);
+  }
+  for (const path of ['studio', 'workflows', 'ai-video-prompt-generator']) {
+    assert.equal(text.split(`](${SITE_ORIGIN}/${path})`).length, 2, path);
+  }
+  // No French or Spanish edition and no comparison or best-for guide exists on Keyvo.
+  assert.doesNotMatch(text, /\/(?:fr|es)(?:\/|\))|\/best-for\/|maxvideoai\.com/);
+
+  const models = structuredClone(listRuntimeModels()) as RuntimeModelEntry[];
+  models.find(({ id }) => id === 'happywan')!.publication.model.indexable = false;
+  models.find(({ id }) => id === 'happywan-prime')!.publication.model.indexable = false;
+  const filtered = buildLlmsModelDiscoveryProjection({ models });
+  assert.equal(filtered.currentModels.some(({ id }) => id.startsWith('happywan')), false);
+  assert.equal(filtered.families.some(({ id }) => id === 'happywan'), false);
+});
+
+test('reopened comparison pages would list the offered pairs only, with their version questions', () => {
+  const previous = process.env.KEYVO_COMPARE_FULL_UI;
+  process.env.KEYVO_COMPARE_FULL_UI = '1';
+  try {
+    const { primaryComparisons } = buildLlmsModelDiscoveryProjection();
+    const slugs = primaryComparisons.map(({ slug }) => slug as string);
+    for (const slug of [
+      'happywan-vs-seedance-2-5', 'happywan-vs-kling-v4', 'happywan-vs-wan-3',
+      'kling-v4-vs-seedance-2-5', 'wan-3-vs-wan-3-prime',
+    ]) assert.ok(slugs.includes(slug), slug);
+    assert.ok(slugs.every((slug) => !/magi|veo|gemini|seedance-2-6|kling-v4-5/.test(slug)));
+    const text = buildLlmsText(mcpPublication, buildLlmsModelDiscoveryProjection());
+    const question = versionChoices.find(({ slug }) => slug === 'wan-3-vs-wan-3-prime')!.en;
+    assert.ok(text.includes(`](${SITE_ORIGIN}/ai-video-engines/wan-3-vs-wan-3-prime) - ${question}`));
+
+    const models = structuredClone(listRuntimeModels()) as RuntimeModelEntry[];
+    models.find(({ id }) => id === 'happywan')!.publication.model.indexable = false;
+    const filtered = buildLlmsModelDiscoveryProjection({ models }).primaryComparisons;
+    assert.equal(filtered.some(({ slug }) => slug.split('-vs-').includes('happywan')), false);
+  } finally {
+    if (previous === undefined) delete process.env.KEYVO_COMPARE_FULL_UI; else process.env.KEYVO_COMPARE_FULL_UI = previous;
+  }
 });

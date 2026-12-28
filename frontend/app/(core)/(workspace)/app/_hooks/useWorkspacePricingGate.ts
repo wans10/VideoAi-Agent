@@ -1,5 +1,7 @@
-import { isKlingV4FalQueueEngineId } from '@/lib/kling-v4-family';
-import { getWorkspaceReferenceUploadStatus } from '../_lib/workspace-reference-fields';
+import { isKlingV4FalQueueEngineId, isKlingV4SubjectEngineId } from '@/lib/kling-v4-family';
+import { isKlingV45EngineId } from '@/lib/kling-v4-5-preview-controls';
+import { klingTakeInputError } from '../_lib/workspace-kling-v45';
+import { getWorkspaceReferenceReadiness } from '../_lib/workspace-reference-fields';
 import type { ReferenceUploadStatus } from '@/components/composer/composer-types';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { ChangeEvent, Dispatch, FormEvent, SetStateAction } from 'react';
@@ -111,10 +113,10 @@ export function useWorkspacePricingGate({
   klingElements = [],
   supportsKlingV3Controls = false,
 }: UseWorkspacePricingGateOptions): UseWorkspacePricingGateResult {
-  const referenceUploadStatus = getWorkspaceReferenceUploadStatus({
+  const { referenceUploadStatus, awaitingSampleImport } = getWorkspaceReferenceReadiness({
     engine: selectedEngine, mode: submissionMode, inputAssets, klingElements, supportsKlingV3Controls,
   });
-  const elementValidation = selectedEngine && isKlingV4FalQueueEngineId(selectedEngine.id) ? buildKlingElementsPayload({
+  const elementValidation = selectedEngine && isKlingV4SubjectEngineId(selectedEngine.id) ? buildKlingElementsPayload({
     selectedEngineId: selectedEngine.id, submissionMode, supportsKlingV3Controls: false, klingElements,
   }) : null;
   const elementError = elementValidation && !elementValidation.ok ? elementValidation.message
@@ -130,11 +132,12 @@ export function useWorkspacePricingGate({
   const waitingForVideoSource = (ownedGenerationRequired && !form?.extraInputValues.source_job_id) || isVideoSourceWorkflow(submissionMode)
     && Boolean(getVideoWorkflowSourceField(selectedEngine?.inputSchema, submissionMode))
     && getVideoWorkflowSourceState(selectedEngine?.inputSchema, inputAssets, submissionMode, selectedEngine ? getVideoExcerptLimits(selectedEngine, submissionMode) : null) !== 'ready';
-  const videoDurationError = getWorkspaceVideoDurationGuidance({
+  const videoDurationError = isKlingV45EngineId(selectedEngine?.id)
+    ? klingTakeInputError(effectiveDurationSec, undefined, locale) : getWorkspaceVideoDurationGuidance({
     engine: selectedEngine, mode: submissionMode, inputAssets, outputDurationSec: effectiveDurationSec, locale,
   });
   const { preflight, preflightError: quoteError, videoDurationBlocked: serverVideoDurationBlocked, setPreflightError, isPricing, price, currency } = useWorkspacePreflightQuote({
-    request: form && selectedEngine && !referenceUploadStatus && !modeUnavailableMessage && !waitingForVideoSource && !waitingForExcerpt && !elementError && !referenceModeGuidance && !videoDurationError ? buildWorkspacePreflightRequest({
+    request: form && selectedEngine && !referenceUploadStatus && !modeUnavailableMessage && !waitingForVideoSource && !waitingForExcerpt && !awaitingSampleImport && !elementError && !referenceModeGuidance && !videoDurationError ? buildWorkspacePreflightRequest({
       form, selectedEngine, memberTier, supportsAudioToggle,
       effectiveDurationSec, voiceControlEnabled, submissionMode, inputAssets, klingElements,
     }) : null,

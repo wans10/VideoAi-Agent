@@ -118,6 +118,8 @@ const NON_LIST_REGISTRY_READERS = new Set([
   'src/server/agent-api/model-catalog.ts',
   'src/server/agent-api/model-prompting-sources.ts',
   'lib/api-engines.ts',
+  // Admin-only settings table: administrators see the whole registry.
+  'app/(core)/admin/engines/_lib/admin-engines-view-model.ts',
 ]);
 
 test('every builder of a customer engine list applies the viewer-aware allowlist', () => {

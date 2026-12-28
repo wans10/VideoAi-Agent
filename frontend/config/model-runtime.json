@@ -312,6 +312,55 @@
       "successorSlug": null
     },
     {
+      "id": "magi-2",
+      "slug": "magi-2",
+      "label": "MAGI-2",
+      "family": "magi",
+      "category": "video",
+      "aliases": {
+        "internal": [],
+        "publicSlugs": []
+      },
+      "publication": {
+        "model": {
+          "published": true,
+          "indexable": true
+        },
+        "examples": {
+          "published": true,
+          "includeInFamilyCopy": true,
+          "current": true,
+          "familyRank": 0
+        },
+        "compare": {
+          "published": true,
+          "indexed": true,
+          "suggestedOpponentIds": [
+            "seedance-2-5",
+            "happywan"
+          ],
+          "publishedPairIds": [
+            "seedance-2-5",
+            "happywan"
+          ]
+        },
+        "app": {
+          "published": true,
+          "discoveryRank": -1,
+          "launchBadge": "new"
+        },
+        "pricing": {
+          "published": true
+        },
+        "sitemap": {
+          "published": true
+        }
+      },
+      "lifecycle": "current",
+      "successorId": null,
+      "successorSlug": null
+    },
+    {
       "id": "happywan",
       "label": "HappyWan",
       "slug": "happywan",
@@ -337,6 +386,7 @@
           "indexed": true,
           "suggestedOpponentIds": [
             "seedance-2-5",
+            "magi-2",
             "happywan-prime",
             "wan-3",
             "kling-v4",
@@ -344,6 +394,7 @@
           ],
           "publishedPairIds": [
             "seedance-2-5",
+            "magi-2",
             "happywan-prime",
             "wan-3",
             "kling-v4",
@@ -559,6 +610,56 @@
       "successorSlug": null
     },
     {
+      "id": "kling-v4-5-preview",
+      "slug": "kling-v4-5-preview",
+      "family": "kling",
+      "category": "video",
+      "aliases": {
+        "internal": [],
+        "publicSlugs": []
+      },
+      "publication": {
+        "model": {
+          "published": true,
+          "indexable": true
+        },
+        "examples": {
+          "published": true,
+          "includeInFamilyCopy": true,
+          "current": true
+        },
+        "compare": {
+          "published": true,
+          "indexed": true,
+          "suggestedOpponentIds": [
+            "kling-v4",
+            "seedance-2-6",
+            "happywan",
+            "wan-3"
+          ],
+          "publishedPairIds": [
+            "kling-v4",
+            "seedance-2-6",
+            "happywan",
+            "wan-3"
+          ]
+        },
+        "app": {
+          "published": true,
+          "launchBadge": "new"
+        },
+        "pricing": {
+          "published": true
+        },
+        "sitemap": {
+          "published": true
+        }
+      },
+      "lifecycle": "current",
+      "successorId": null,
+      "successorSlug": null
+    },
+    {
       "id": "kling-v4",
       "slug": "kling-v4",
       "family": "kling",
@@ -582,11 +683,13 @@
           "indexed": true,
           "suggestedOpponentIds": [
             "seedance-2-5",
-            "wan-3-prime"
+            "wan-3-prime",
+            "wan-3"
           ],
           "publishedPairIds": [
             "seedance-2-5",
-            "wan-3-prime"
+            "wan-3-prime",
+            "wan-3"
           ]
         },
         "app": {
@@ -2352,6 +2455,7 @@
           "indexed": true,
           "suggestedOpponentIds": [
             "happywan",
+            "magi-2",
             "wan-3",
             "minimax-h3-max",
             "seedance-2-0",
@@ -2361,6 +2465,7 @@
           ],
           "publishedPairIds": [
             "happywan",
+            "magi-2",
             "seedance-2-0",
             "kling-3-pro",
             "minimax-h3",
@@ -3732,6 +3837,102 @@
         },
         "pricing": {
           "published": true
+        },
+        "sitemap": {
+          "published": false
+        }
+      },
+      "lifecycle": "current",
+      "successorId": null,
+      "successorSlug": null
+    },
+    {
+      "id": "seedance-2-6",
+      "slug": "seedance-2-6",
+      "family": "seedance",
+      "category": "video",
+      "aliases": {
+        "internal": [],
+        "publicSlugs": []
+      },
+      "publication": {
+        "model": {
+          "published": true,
+          "indexable": true
+        },
+        "examples": {
+          "published": true,
+          "includeInFamilyCopy": true,
+          "current": true,
+          "familyRank": 6
+        },
+        "compare": {
+          "published": true,
+          "indexed": true,
+          "suggestedOpponentIds": [
+            "happywan",
+            "seedance-2-5",
+            "kling-v4",
+            "magi-2",
+            "wan-3"
+          ],
+          "publishedPairIds": [
+            "happywan",
+            "seedance-2-5",
+            "kling-v4",
+            "magi-2",
+            "wan-3"
+          ]
+        },
+        "app": {
+          "published": true,
+          "discoveryRank": -2.4,
+          "variantGroup": "seedance-2-0",
+          "variantLabel": "2.6",
+          "launchBadge": "new"
+        },
+        "pricing": {
+          "published": true,
+          "featuredScenario": "seedance-2-family"
+        },
+        "sitemap": {
+          "published": true
+        }
+      },
+      "lifecycle": "current",
+      "successorId": null,
+      "successorSlug": null
+    },
+    {
+      "id": "seedance-2-6-flash",
+      "slug": "seedance-2-6-flash",
+      "family": "seedance",
+      "category": "video",
+      "aliases": {
+        "internal": [],
+        "publicSlugs": []
+      },
+      "publication": {
+        "model": {
+          "published": false,
+          "indexable": false
+        },
+        "examples": {
+          "published": false,
+          "includeInFamilyCopy": false,
+          "current": false
+        },
+        "compare": {
+          "published": false,
+          "indexed": false,
+          "suggestedOpponentIds": [],
+          "publishedPairIds": []
+        },
+        "app": {
+          "published": false
+        },
+        "pricing": {
+          "published": false
         },
         "sitemap": {
           "published": false

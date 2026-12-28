@@ -140,3 +140,12 @@ export function isCompareRouteHref(href: string): boolean {
 
 /** Keyvo does not publish the upstream blog (it covers overseas models); typed as boolean so guarded code stays type-checked. */
 export const KEYVO_BLOG_HIDDEN: boolean = true;
+
+/**
+ * The public Storyboard guide (/tools/storyboard) sends visitors to a tool that draws with GPT Image 2.6 Sunburst, an
+ * administrator-only engine on Keyvo: customers would be refused at the price. The guide opens by itself as soon as that
+ * engine is offered to customers (allowlist tier or KEYVO_ADMIN_TIER_OPEN).
+ */
+export function isKeyvoStoryboardGuideHidden(): boolean {
+  return isKeyvoHiddenModel('gpt-image-2-6-sunburst');
+}

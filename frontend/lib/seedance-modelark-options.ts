@@ -1,4 +1,4 @@
-import { isSeedance25EngineId, seedanceModelArkReferenceLimits } from './seedance-model-variants';
+import { isSeedance25EngineId, isSeedance26EngineId, seedanceModelArkReferenceLimits } from './seedance-model-variants';
 import type { EngineCaps, EngineInputField } from '@/types/engines';
 import { isUnifiedSeedanceEngineId } from './seedance-workflow';
 
@@ -6,7 +6,7 @@ export const SEEDANCE_MODELARK_IMAGE_FORMATS = ['jpg', 'jpeg', 'png', 'webp', 'b
 
 /** Authored creative fields shared by the current ModelArk Seedance models. */
 export function withSeedanceModelArkOptions(engine: EngineCaps): EngineCaps {
-  if (!isUnifiedSeedanceEngineId(engine.id) || !engine.inputSchema) return engine;
+  if (!isUnifiedSeedanceEngineId(engine.id) || isSeedance26EngineId(engine.id) || !engine.inputSchema) return engine;
   const series25 = isSeedance25EngineId(engine.id);
   const { image: images, video: videos, audio: audios } = seedanceModelArkReferenceLimits(engine.id);
   const adaptField = (field: EngineInputField): EngineInputField => {
@@ -59,14 +59,14 @@ export function getSeedanceAutomaticPricingNote(input: {
   engineId: string; mode: string; durationOption?: number | string | null; aspectRatio?: string | null;
   locale: string; inheritsSourceVideo?: boolean;
 }): string | null {
-  if (!isUnifiedSeedanceEngineId(input.engineId) || input.inheritsSourceVideo) return null;
+  if (!isUnifiedSeedanceEngineId(input.engineId) || isSeedance26EngineId(input.engineId) || input.inheritsSourceVideo) return null;
   const max = isSeedance25EngineId(input.engineId) ? 30 : 15;
   const automaticDuration = input.durationOption === 'auto';
   const automaticFormat = input.aspectRatio === 'auto' && ['t2v','ref2v'].includes(input.mode);
   const language = input.locale.split('-')[0];
   const durationNote = automaticDuration ? language === 'fr'
     ? `Durée Auto : tarif fixe calculé sur ${max} s, même si la vidéo est plus courte.`
-    : language === 'es' ? `Duración Auto: precio fijo calculado para ${max} s, aunque el vídeo sea más corto.`
+    : language === 'es' ? `Duración Auto: precio fijo calculado para ${max} s, aunque el video sea más corto.`
       : language === 'zh' ? `自动时长：固定价格按 ${max} 秒计算，即使视频更短。`
       : `Auto duration: fixed price calculated for ${max}s, even if the video is shorter.` : null;
   const formatNote = automaticFormat ? language === 'fr'

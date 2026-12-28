@@ -26,11 +26,13 @@ const EDITORIAL_COMPARISONS = [
 
 // Keyvo keeps the Seedance 2.5 Flash comparison unpublished (no pairs in the registry), so it is not a menu candidate.
 const CURRENT_EDITORIAL_COMPARISONS = [
+  { slug: 'kling-v4-5-preview-vs-seedance-2-6', label: 'Kling 4.5 Preview vs Seedance 2.6' },
+  { slug: 'kling-v4-vs-kling-v4-5-preview', label: 'Kling 4.0 vs Kling 4.5 Preview' },
   { slug: 'happywan-vs-seedance-2-5', label: 'HappyWan vs Seedance 2.5' },
   { slug: 'happywan-vs-wan-3', label: 'HappyWan vs Wan 3' },
   { slug: 'kling-v4-vs-kling-v4-flash', label: 'Kling 4.0 vs Kling 4.0 Flash' },
   { slug: 'kling-v4-vs-seedance-2-5', label: 'Kling 4.0 vs Seedance 2.5' },
-  ...EDITORIAL_COMPARISONS,
+  ...EDITORIAL_COMPARISONS.filter(({ slug }) => slug !== 'seedance-2-5-vs-wan-3' && slug !== 'wan-3-vs-wan-3-prime'),
 ] as const;
 
 function model(
@@ -72,7 +74,9 @@ function countLocaleComparisons<T>(run: () => T): { result: T; calls: number } {
 const isKeyvoVisibleComparison = (slug: string) => slug.split('-vs-').every((id) =>
   isKeyvoVisibleFamily(listRuntimeModels().find((entry) => entry.id === id)?.family) && !isKeyvoHiddenModel(id));
 const KEYVO_EDITORIAL_COMPARISONS = EDITORIAL_COMPARISONS.filter(({ slug }) => isKeyvoVisibleComparison(slug));
-const KEYVO_CURRENT_EDITORIAL_COMPARISONS = CURRENT_EDITORIAL_COMPARISONS.filter(({ slug }) => isKeyvoVisibleComparison(slug));
+// Kling 4.5 Preview is not offered, so the two pairs it replaces upstream keep their menu slots here.
+const KEYVO_CURRENT_EDITORIAL_COMPARISONS = [...CURRENT_EDITORIAL_COMPARISONS, ...EDITORIAL_COMPARISONS.filter(({ slug }) =>
+  slug === 'seedance-2-5-vs-wan-3' || slug === 'wan-3-vs-wan-3-prime')].filter(({ slug }) => isKeyvoVisibleComparison(slug));
 
 test('each editorial comparison accepts a declaration from either canonical endpoint using IDs', () => {
   for (const item of CURRENT_EDITORIAL_COMPARISONS) {
@@ -212,6 +216,7 @@ test('live runtime comparison menu retains every link, label, brand and badge fr
     CURRENT_EDITORIAL_COMPARISONS.some(({ slug }) => slug === 'minimax-h3-vs-minimax-h3-max'));
 
   const brandsBySlug: Record<string, string> = {
+    'kling-v4-5-preview': 'kling', 'seedance-2-6': 'bytedance',
     happywan: 'alibaba',
     'minimax-h3': 'minimax', 'minimax-h3-max': 'minimax', 'seedance-2-5': 'bytedance', 'seedance-2-5-flash': 'bytedance',
     'kling-3-pro': 'kling', 'kling-v4': 'kling', 'kling-v4-flash': 'kling', 'wan-3': 'wan', 'wan-3-prime': 'wan',
@@ -240,8 +245,9 @@ test('comparison menu bounds canonical comparison work to editorial candidates e
     const menu = countLocaleComparisons(() => buildMarketingCompareMenu(models));
     t.diagnostic(`${name}: full graph ${expanded.result.length} canonical pairs / ${expanded.calls} localeCompare calls; menu ${menu.result.length} entries / ${menu.calls} localeCompare calls.`);
     assert.deepEqual(menu.result, KEYVO_CURRENT_EDITORIAL_COMPARISONS);
-    // COMPARE_MENU still lists the unpublished Flash candidate and the prepared V4/Omni pair, which stays outside the live graph.
-    const candidateCount = CURRENT_EDITORIAL_COMPARISONS.length + 2;
+    // COMPARE_MENU still lists the unpublished Flash candidate and the prepared V4/Omni pair, which stays outside the live graph,
+    // plus the two pairs that return while Kling 4.5 Preview is not offered.
+    const candidateCount = CURRENT_EDITORIAL_COMPARISONS.length + 4;
     assert.ok(menu.calls <= candidateCount,
       `${name}: menu should canonicalize at most its ${candidateCount} candidates; observed ${menu.calls} localeCompare calls`);
     assert.ok(expanded.calls > menu.calls, `${name}: the bounded menu avoids full graph canonicalization and sorting`);

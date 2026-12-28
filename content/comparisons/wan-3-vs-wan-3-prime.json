@@ -1,6 +1,8 @@
 {
   "slug": "wan-3-vs-wan-3-prime",
   "en": {
+    "decisionSummary": "Both versions offer 720p and 1080p. Start with Wan 3 for lower costs. If you have a deadline, check how much time Prime saves on a typical scene before paying extra for the full series.",
+    "showReferencePrice": true,
     "meta": {
       "title": "WAN 3 vs WAN 3 Prime: Scores, Speed & Price",
       "description": "Compare WAN 3 and WAN 3 Prime for quality, speed, pricing and production use.",
@@ -23,6 +25,8 @@
     ]
   },
   "fr": {
+    "decisionSummary": "Les deux versions proposent le 720p et le 1080p. Wan 3 réduit le coût par essai. Pour un projet urgent, chronométrez une scène avec Prime avant de payer le supplément sur toute la série.",
+    "showReferencePrice": true,
     "meta": {
       "title": "WAN 3 vs WAN 3 Prime : notes, vitesse et prix",
       "description": "Comparez WAN 3 et WAN 3 Prime sur la qualité, vitesse, prix et usages.",
@@ -45,6 +49,8 @@
     ]
   },
   "es": {
+    "decisionSummary": "Ambas versiones ofrecen 720p y 1080p. Wan 3 reduce el costo por prueba. Si tienes prisa, mide el tiempo que ahorras con Prime en una escena antes de pagar el extra por toda la serie.",
+    "showReferencePrice": true,
     "meta": {
       "title": "WAN 3 vs WAN 3 Prime: notas, velocidad y precio",
       "description": "Compara WAN 3 y WAN 3 Prime en calidad, velocidad, precio y usos.",
@@ -52,7 +58,7 @@
     },
     "quickVerdict": {
       "title": "Veredicto rápido",
-      "body": "Elige WAN 3 para obtener el mejor valor. Elige Prime si su generación más rápida y acabado superior justifican el coste extra."
+      "body": "Elige WAN 3 si buscas una buena relación entre calidad y precio. Prime puede valer el costo adicional si reduce el tiempo de generación y mejora los detalles de tu toma."
     },
     "primaryLinksTitle": "Explorar los modelos",
     "primaryLinks": [
@@ -67,6 +73,8 @@
     ]
   },
   "zh": {
+    "decisionSummary": "两个版本都支持 720p 和 1080p。想控制成本，可先用 Wan 3。赶时间时，先用典型场景测试 Prime 能节省多少时间，再决定是否整组使用。",
+    "showReferencePrice": true,
     "meta": {
       "title": "WAN 3 对比 WAN 3 Prime：评分、速度与价格",
       "description": "在 VideoAI 上对比 Wan 3 与 Wan 3 Prime 的画质、生成模式、音频、参考素材、时长、分辨率及当前价格。结合本页规格、评分和制作建议，为实际项目选择合适方案。",

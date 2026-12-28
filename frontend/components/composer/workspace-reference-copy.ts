@@ -21,7 +21,7 @@ export function workspaceReferenceCopy(locale: string) {
     sending: 'Enviando…',
     importing: 'Importando', referenceFailed: 'Corrige una referencia',
     parked: 'En espera para este modelo', parkedCount: (count: number) => `${count} en espera`,
-    calculating: 'Calculando…', priceUnavailable: 'Precio no disponible', kinds: { image: 'Imágenes', video: 'Vídeos', audio: 'Audio' },
+    calculating: 'Calculando…', priceUnavailable: 'Precio no disponible', kinds: { image: 'Imágenes', video: 'Videos', audio: 'Audio' },
     start: 'Imagen inicial', end: 'Imagen final', title: 'Referencias', add: 'Añadir referencias', manage: 'Gestionar', close: 'Cerrar', replace: 'Reemplazar', remove: 'Quitar', upload: 'Subir', library: 'Elegir en Medios', required: 'Obligatorio', unavailable: 'No disponible para este modelo', details: 'Formatos y consejos', options: 'Opciones', placeholder: 'Describe tu creación…',
   } : {
     subjects: 'Kling subjects (optional)',
@@ -51,6 +51,12 @@ export function resolveWorkspaceReferenceFieldTitle(
     : null;
   const suffix = capacity == null ? '' : locale === 'fr' ? ` (jusqu’à ${capacity})` : locale === 'es' ? ` (hasta ${capacity})` : `（最多 ${capacity} 个）`;
 
+  if (field.type === 'image' && field.id === 'image_url' && /^first frame$/i.test(label)) {
+    return workspaceReferenceCopy(locale).start;
+  }
+  if (field.type === 'image' && field.id === 'end_image_url' && /^last frame$/i.test(label)) {
+    return workspaceReferenceCopy(locale).end;
+  }
   if (/^source video$/i.test(label)) {
     return locale === 'fr' ? 'Vidéo source' : locale === 'es' ? 'Video fuente' : '源视频';
   }
@@ -59,7 +65,7 @@ export function resolveWorkspaceReferenceFieldTitle(
     return locale === 'fr' ? `Images de référence${suffix}` : locale === 'es' ? `Imágenes de referencia${suffix}` : `参考图像${capacity != null ? `（最多 ${capacity} 张）` : ''}`;
   }
   if (field.id === 'video_urls' && /^reference video clips(?:\s*\([^)]*\))?$/i.test(label)) {
-    return locale === 'fr' ? `Clips vidéo de référence${suffix}` : locale === 'es' ? `Clips de vídeo de referencia${suffix}` : `参考视频片段${suffix}`;
+    return locale === 'fr' ? `Clips vidéo de référence${suffix}` : locale === 'es' ? `Clips de video de referencia${suffix}` : `参考视频片段${suffix}`;
   }
   if (field.id === 'audio_urls' && /^reference audio clips(?:\s*\([^)]*\))?$/i.test(label)) {
     return locale === 'fr' ? `Clips audio de référence${suffix}` : locale === 'es' ? `Clips de audio de referencia${suffix}` : `参考音频片段${suffix}`;
@@ -83,7 +89,7 @@ export function resolveWorkspaceReferenceFieldDescription(
   if (field.id === 'reference_video_urls' && fps && constraints?.maxCombinedVideoDurationSec
     && field.description === `Combined video duration <=${constraints.maxCombinedVideoDurationSec} seconds; each video must be >=${fps} fps.`) {
     return locale === 'fr' ? `Chaque vidéo doit être à au moins ${fps} images/s.`
-      : locale === 'es' ? `Cada vídeo debe tener al menos ${fps} fotogramas/s.`
+      : locale === 'es' ? `Cada video debe tener al menos ${fps} fotogramas/s.`
       : `Each video must be at least ${fps} fps.`;
   }
   return field.description;

@@ -5,6 +5,7 @@ import { getFalClient } from '@/lib/fal-client';
 import { deriveJobSurface } from '@/lib/job-surface';
 import { updateJobFromFalWebhook } from '@/server/fal-webhook-handler';
 import { toUserFacingFailureMessage } from '@/server/user-facing-failure-messages';
+import { falQueueFailure, type FalFailureCode } from '@/server/fal-webhook-errors';
 import { readHappyWanFalQueueTimeout } from '@/server/fal-webhook-status';
 import { isHappyWanEngineId } from '@/lib/happywan';
 import { hasProviderVideoCopyCheckpoint } from '@/server/provider-output-policy';
@@ -70,10 +71,16 @@ async function resolveEngineIdForFalLookup(jobRow: JobRow): Promise<string | nul
   return !engineIdForLookup || engineIdForLookup === 'fal-unknown' ? null : engineIdForLookup;
 }
 
+type RefreshFailureOptions = {
+  autoRefundEligible?: boolean;
+  failureOrigin?: 'provider_terminal' | 'stale_refresh_internal';
+  failureCode?: FalFailureCode | null;
+};
+
 async function markJobFailedFromStaleRefresh(
   jobRow: JobRow,
   reason: string,
-  options: { autoRefundEligible?: boolean; failureOrigin?: 'provider_terminal' | 'stale_refresh_internal' } = {}
+  options: RefreshFailureOptions = {}
 ): Promise<void> {
   const autoRefundEligible = options.autoRefundEligible === true;
   console.warn('[api/jobs] marking job as failed after stale refresh', {
@@ -92,13 +99,18 @@ async function markJobFailedFromStaleRefresh(
       result: { error: reason, status: 'failed' },
       auto_refund_eligible: autoRefundEligible,
       failure_origin: options.failureOrigin ?? 'stale_refresh_internal',
-    });
+    }, undefined, undefined, { failureCode: options.failureCode });
   } catch (updateError) {
     console.warn('[api/jobs] failed to mark job as failed via webhook handler', jobRow.job_id, updateError);
     try {
       await query(
-        `UPDATE app_jobs SET status = 'failed', progress = LEAST(progress, 1), message = $1 WHERE job_id = $2`,
-        [toUserFacingFailureMessage(reason), jobRow.job_id]
+        `UPDATE app_jobs SET status = 'failed', progress = LEAST(progress, 1), message = $1,
+          settings_snapshot = CASE WHEN $3::jsonb IS NULL THEN settings_snapshot ELSE
+            jsonb_set(COALESCE(settings_snapshot, '{}'::jsonb), '{providerFailure}', $3::jsonb, true) END
+          WHERE job_id = $2 AND (status IS NULL OR status NOT IN ('completed','failed'))
+            AND provider_job_id = $4 AND user_id = $5`,
+        [toUserFacingFailureMessage(reason), jobRow.job_id, options.failureCode ? JSON.stringify({ failureCode: options.failureCode }) : null,
+          jobRow.provider_job_id, jobRow.user_id]
       );
     } catch (writeError) {
       console.warn('[api/jobs] database update fallback for failed job also failed', jobRow.job_id, writeError);
@@ -140,7 +152,7 @@ export async function refreshStaleFalJobs({
     let isHappyWan = isHappyWanEngineId(jobRow.engine_id);
     const markJobFailed = async (
       reason: string,
-      options: { autoRefundEligible?: boolean; failureOrigin?: 'provider_terminal' | 'stale_refresh_internal' } = {}
+      options: RefreshFailureOptions = {}
     ) => {
       await markJobFailedFromStaleRefresh(jobRow, reason, options);
       refreshedIds.push(jobRow.job_id);
@@ -186,9 +198,12 @@ export async function refreshStaleFalJobs({
         undefined;
 
       if (state && FAILURE_STATES.has(state)) {
-        await markJobFailed(providerError ?? 'Fal reported this job as failed.', {
+        const { failureCode, message } = falQueueFailure(statusInfo, jobRow.provider_job_id);
+        const reason = failureCode || isHappyWan ? message : providerError ?? 'Fal reported this job as failed.';
+        await markJobFailed(reason, {
           autoRefundEligible: true,
           failureOrigin: 'provider_terminal',
+          failureCode,
         });
         continue;
       }

@@ -1,3 +1,4 @@
+import { distinctPromptNote } from '@/lib/seo/watch-prompt';
 import { projectPublicVideoAnalyticsPath } from '@/lib/analytics/public-video';
 import type { EngineCaps } from '@/types/engines';
 import { normalizeEngineId } from '@/lib/engine-alias';
@@ -11,6 +12,8 @@ import { deriveWatchPageSignals } from './watch-page-signals';
 import { parseSnapshot } from './watch-page-signals/snapshot';
 import type { GalleryVideo } from './videos-normalization';
 import { buildExampleRecreationSnapshot } from '@/app/(core)/(workspace)/app/_lib/workspace-example-recreation';
+import { isMagiReviewJob } from './magi-2-publications';
+import { reviewedExamplePricingContext } from './reviewed-example-pricing';
 import { readPublicMarketingWatchReferences, recordedMarketingWatchRecipe } from './marketing-media/public-watch-references';
 
 /** Submitted controls describe recreation; encoded dimensions still describe the output. */
@@ -47,12 +50,14 @@ export async function projectExampleWatchDetail(video: GalleryVideo, editorial: 
   });
   const proposed = { durationSec: video.durationSec, resolution: resolution ?? '', aspectRatio: aspectRatio ?? '', audio: video.hasAudio, mode: 't2v' as const };
   const marketingRecipe = review ? null : recordedMarketingWatchRecipe(video);
-  const recordedNonText = Boolean(marketingRecipe && video.generationMode !== 't2v');
+  const recordedNonText = Boolean(video.hasUnsharedReferences || (marketingRecipe && video.generationMode !== 't2v'));
   const recorded = !recordedNonText && (!review || review.textOnly) ? recordedTextScenario(video, engines) : null;
   const scenario = review || recordedNonText ? recorded : recorded ?? parseExampleRecreationSettings(new URLSearchParams(buildExampleRecreationHref(video.id, video.engineId, proposed).split('?')[1]));
-  const [quotes, copiedReferences] = await Promise.all([
+  const inputContext = recordedNonText ? reviewedExamplePricingContext(video, engines.find(engine => engine.id === video.engineId)) : null;
+  const [quotes, copiedReferences, inputPrice] = await Promise.all([
     (!review && !recordedNonText) || scenario ? buildExampleComparisonQuotes(video, scenario, quote, engines) : [],
     readPublicMarketingWatchReferences(video, marketingRecipe),
+    inputContext ? quote(inputContext).catch(() => null) : null,
   ]);
   const copiedUrls = new Set(copiedReferences.map(reference => reference.url));
   const editorialReferences = signals.sourceImages.flatMap(({ key, label, url, alt, thumbUrl }) =>
@@ -62,6 +67,8 @@ export async function projectExampleWatchDetail(video: GalleryVideo, editorial: 
     : canRecreatePublicExample(video.engineId) && engines.some(engine => engine.id === (normalizeEngineId(video.engineId) ?? video.engineId)) ? signals.recreatePath : null;
   // PostgreSQL can return Date objects despite the legacy GalleryVideo string type.
   // Keep this public DTO identical over RSC and JSON, including the <time> attribute.
+  // The prompt explanation is editorial copy, never a source-image permission.
+  const promptBreakdown = review ? null : distinctPromptNote(signals.promptBreakdown, signals.intro, signals.promptText);
   const createdAt = video.createdAt ? new Date(video.createdAt) : null;
   return {
     id: video.id, title: review ? video.promptExcerpt || video.engineLabel : signals.title,
@@ -74,11 +81,16 @@ export async function projectExampleWatchDetail(video: GalleryVideo, editorial: 
     recreateHref,
     aspectRatio: signals.aspectRatio ?? video.aspectRatio ?? '16:9',
     durationSec: video.durationSec, hasAudio: video.hasAudio,
-    historicalCost: typeof video.finalPriceCents === 'number' && video.currency ? { amountCents: video.finalPriceCents, currency: video.currency } : null,
+    historicalCost: !isMagiReviewJob(video.engineId, video.id) && typeof video.finalPriceCents === 'number' && video.currency ? { amountCents: video.finalPriceCents, currency: video.currency } : null,
     scenario, quotes,
+    ...(inputPrice && Number.isSafeInteger(inputPrice.totalCents) && inputPrice.totalCents >= 0 && inputPrice.currency?.trim()
+      ? { inputPrice: { amountCents: inputPrice.totalCents, currency: inputPrice.currency } } : {}),
+    ...(!review && scenario && signals.mode && signals.mode !== 't2v' ? { textOnlyProposal: true as const } : {}),
     references: review?.references ?? [...copiedReferences, ...editorialReferences],
     context: {
-      intro: signals.intro, visualContext: signals.seoPromptContext, negativePrompt: signals.negativePrompt,
+      intro: signals.intro, promptBreakdown,
+      visualContext: review ? null : distinctPromptNote(signals.seoPromptContext, signals.intro, promptBreakdown, signals.promptText),
+      negativePrompt: signals.negativePrompt,
       createdAt: createdAt && Number.isFinite(createdAt.getTime()) ? createdAt.toISOString() : '',
       details: review?.details ?? signals.detailRows, controls: review ? [...signals.promptRows, ...review.controls] : [...signals.promptRows,...signals.inputRows],
       highlights: signals.whatThisShows, notes: signals.promptImprovementNotes, engineDescription: signals.engineDescription,

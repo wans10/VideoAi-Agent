@@ -65,12 +65,12 @@ export function getExampleModelLanding(locale: AppLocale, slug: string): Example
           : `${label} AI Video Examples (Prompts + Settings) | Keyvo`);
   const sectionPromptTitle =
     locale === 'fr'
-      ? `Prompts sur les modèles ${label}`
+      ? `Rédiger un prompt pour ${label}`
       : locale === 'es'
-        ? `Patrones de prompt en modelos de ${label}`
+        ? `Cómo escribir un prompt para ${label}`
         : locale === 'zh'
-          ? `${label} 模型的提示词模式`
-          : `Prompt patterns across ${label} models`;
+          ? `如何编写 ${label} 提示词`
+          : `How to write a ${label} prompt`;
   const sectionLimitsTitle =
     locale === 'fr'
       ? 'Forces et limites par modèle'
@@ -81,16 +81,19 @@ export function getExampleModelLanding(locale: AppLocale, slug: string): Example
           : 'Strengths and limits by model';
   const sectionPricingTitle =
     locale === 'fr'
-      ? 'Notes de prix (selon le modèle)'
+      ? 'Estimer le coût de votre vidéo'
       : locale === 'es'
-        ? 'Notas de precio (según el modelo)'
+        ? 'Cuánto costaría tu video'
         : locale === 'zh'
-          ? '价格参考（因模型而异）'
-          : 'Pricing notes (varies by model)';
+          ? '哪些因素影响价格？'
+          : 'What affects the price?';
 
   return {
     slug: normalized,
     label,
+    cover: family.cover && localized.coverAlt
+      ? { ...family.cover, alt: localized.coverAlt }
+      : undefined,
     metaTitle,
     metaDescription:
       localized.metaDescription ??
@@ -129,12 +132,12 @@ export function getExampleModelLanding(locale: AppLocale, slug: string): Example
     ],
     faqTitle:
       locale === 'fr'
-        ? `FAQ modèles ${label}`
+        ? `Questions sur ${label}`
         : locale === 'es'
-          ? `FAQ de modelos ${label}`
+          ? `Preguntas sobre ${label}`
           : locale === 'zh'
-            ? `${label} 模型常见问题`
-            : `${label} models FAQ`,
+            ? `关于 ${label} 的常见问题`
+            : `Questions about ${label}`,
     faqItems: localized.faq,
   };
 }

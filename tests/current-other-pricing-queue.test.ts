@@ -1,14 +1,26 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { EXAMPLE_SCRIPT } from '../frontend/app/(localized)/[locale]/(marketing)/pricing/_lib/current-audio-pricing';
 import { buildCurrentOtherPricing } from '../frontend/app/(localized)/[locale]/(marketing)/pricing/_lib/current-other-pricing';
 import { buildPricingHubData } from '../frontend/app/(localized)/[locale]/(marketing)/pricing/_lib/pricingHubData';
 import type { AudioPricingInput } from '../frontend/src/lib/audio-generation';
 
 const flush = () => new Promise<void>((resolve) => setImmediate(resolve));
-const expectedAudio = [
-  { pack: 'music_only' }, { pack: 'voice_only' }, { pack: 'voice_only', voiceMode: 'clone' },
-].flatMap((preset) => [30, 60, 120].map((durationSec) => ({ ...preset, durationSec, script: null, musicEnabled: true })));
+const expectedAudio: AudioPricingInput[] = [
+  { pack: 'voice_only', durationSec: 30, voiceMode: 'standard', script: EXAMPLE_SCRIPT, voiceModel: 'eleven-v4' },
+  { pack: 'voice_only', durationSec: 30, voiceMode: 'standard', script: EXAMPLE_SCRIPT, voiceModel: 'eleven-v4-turbo' },
+  { pack: 'voice_only', durationSec: 30, voiceMode: 'clone', script: EXAMPLE_SCRIPT, voiceModel: 'seed-1.5', voiceSampleSeconds: 10 },
+  { pack: 'voice_only', durationSec: 30, voiceMode: 'clone', script: EXAMPLE_SCRIPT, voiceModel: 'qwen3-1.7b', voiceSampleSeconds: 10 },
+  { pack: 'music_only', durationSec: 30, musicEnabled: true, musicBpm: 110, musicModel: 'lyria-3.5' },
+  { pack: 'music_only', durationSec: 30, musicEnabled: true, musicBpm: 110, musicModel: 'clip' },
+  { pack: 'song', durationSec: 30, soundModel: 'minimax-music-3' },
+  { pack: 'song', durationSec: 30, soundModel: 'ace-step' },
+  { pack: 'sfx_only', durationSec: 8, soundModel: 'stable-audio-3' },
+  { pack: 'sfx_only', durationSec: 8, soundModel: undefined },
+  { pack: 'ambience_only', durationSec: 60, soundModel: 'stable-audio-3' },
+  { pack: 'ambience_only', durationSec: 60, soundModel: 'stable-audio-3-small-sfx' },
+];
 const expectedProducts = [
   // Each character mode is quoted once, on its own Seedream engine at 2K (no pro column).
   { productKey: 'character-sheet-draft-2k', quantity: 1 }, { productKey: 'character-sheet-final-2k', quantity: 1 },
@@ -49,7 +61,7 @@ test('audio and products share twelve workers and products can finish while an a
   assert.deepEqual(audio, expectedAudio);
   assert.deepEqual(product, expectedProducts, 'Character Builder quantities and every fixed tool input are preserved');
   assert.equal(active, 0);
-  assert.equal(data.audioRows.find((row) => row.id === 'audio-music-only')?.thirtySeconds, '$4.32');
+  assert.equal(data.audioRows.find((row) => row.id === 'audio-music-only')?.quality, '$4.32');
   assert.equal(data.toolRows.find((row) => row.id === 'character-builder-draft')?.standardOutput, 'Seedream 5.0 Flash: $4.32');
   assert.equal(data.toolRows.find((row) => row.id === 'character-builder-draft')?.proOutput, '—');
   assert.equal(data.toolRows.find((row) => row.id === 'character-builder-final')?.standardOutput, 'Seedream 5.0 Pro: $4.32');
@@ -71,18 +83,18 @@ test('failed and invalid current sources keep truthful localized prices and the 
         return { totalCents: input.quantity === 1 ? Number.MAX_SAFE_INTEGER + 1 : 432, currency: input.quantity === 1 ? 'USD' : '' };
       },
     });
-    // Nine audio quotes plus the ten tool quotes (two characters, two angle, two image and two video upscale).
-    assert.equal(calls, 19);
+    // Twelve audio quotes plus the ten tool quotes (two characters, two angle, two image and two video upscale).
+    assert.equal(calls, 22);
     for (const row of failed.audioRows) {
-      assert.doesNotMatch(`${row.thirtySeconds} ${row.sixtySeconds} ${row.oneTwentySeconds}`, /\d+[.,]\d{2}/);
+      assert.doesNotMatch(`${row.quality} ${row.eco}`, /\d+[.,]\d{2}/);
     }
     for (const row of failed.toolRows) assert.doesNotMatch(`${row.standardOutput} ${row.proOutput}`, /\d+[.,]\d{2}/);
     const recovered = await buildCurrentOtherPricing(buildPricingHubData(locale).otherSurfaces, locale, {
       audio: async () => { calls++; return { totalCents: 432, currency: 'USD' }; },
       product: async () => { calls++; return { totalCents: 543, currency: 'USD' }; },
     });
-    assert.equal(calls, 38);
-    assert.match(recovered.audioRows.find((row) => row.id === 'audio-music-only')!.thirtySeconds, /4[.,]32/);
+    assert.equal(calls, 44);
+    assert.match(recovered.audioRows.find((row) => row.id === 'audio-music-only')!.eco, /4[.,]32/);
     assert.match(recovered.toolRows.find((row) => row.id === 'character-builder-draft')!.standardOutput, /5[.,]43/);
   }
 });

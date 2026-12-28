@@ -23,10 +23,12 @@ export const ZH_HUB_COPY: HubCopy = {
       },
     },
   },
+  railControls: { previous: '上一个', next: '下一个' },
   sections: {
     popularTitle: '热门对比',
     popularIntro: '精选主流模型家族之间最受关注的对决组合。',
     useCasesTitle: '按应用场景对比',
+    versionsTitle: '该用哪个版本？',
     useCasesIntro: '选择你的创作目标，开启针对性的推荐对比。',
     enginesTitle: '选择模型进行对比',
     enginesIntro: '仅展示便于对比的核心规格。完整模型使用建议请前往各模型详情页。',

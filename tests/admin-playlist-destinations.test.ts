@@ -112,7 +112,7 @@ test('projects_missing_and_historical_core_destinations', async () => {
     assert.equal(bySlug.get('examples')?.status, 'historical');
     assert.equal(bySlug.get('welcome')?.editable, false);
     assert.equal(byId.get('examples')?.editable, false);
-    assert.match(bySlug.get('examples')?.warning ?? '', /configuration/i);
+    assert.match(bySlug.get('examples')?.warning ?? '', /reliée à une page active avant modification/i);
     assert.equal(bySlug.get('family-wan')?.itemCount, 0);
     assert.equal(bySlug.get('family-wan')?.publicCount, 7);
     for (const family of getExampleFamilyIds()) {
@@ -126,8 +126,8 @@ test('projects_missing_and_historical_core_destinations', async () => {
     assert.equal(missingModel?.label, 'Happy Horse 1.1');
     // Seedance 2.0 Mini is not on the owner allowlist, so it has no destination row.
     assert.equal(byId.has('model:dreamina-seedance-2-0-mini'), false);
-    assert.match(missingModel?.warning ?? '', /editable collection/i);
-    assert.match(missingModel?.warning ?? '', /currently displays 0 public videos/i);
+    assert.match(missingModel?.warning ?? '', /Crée la collection « examples-happy-horse-1-1 »/);
+    assert.match(missingModel?.warning ?? '', /affiche 0 vidéos publiques/i);
     assert.match(missingModel?.warning ?? '', /examples-happy-horse-1-1/);
     process.env.EXAMPLES_PLAYLIST_SLUG = ' EXAMPLES ';
     process.env.STARTER_PLAYLIST_SLUG = ' WELCOME ';

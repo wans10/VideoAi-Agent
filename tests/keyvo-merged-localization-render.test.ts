@@ -45,20 +45,25 @@ test('actual model catalogue image cards display the quoted CNY currency without
 test('admin wallet metrics and individual historical receipts retain their actual currency',async t=>{
  const dir=await mkdtemp(join(tmpdir(),'keyvo-admin-render-'));t.after(()=>rm(dir,{recursive:true,force:true}));
  const req=createRequire(resolve('frontend/package.json'));const React=req('react');const {renderToStaticMarkup}=req('react-dom/server');const output=join(dir,'admin.cjs');
- await build({stdin:{contents:"export {buildMemberPulseItems} from './frontend/app/(core)/admin/users/[userId]/_lib/admin-user-detail-metrics';export {AdminUserWalletLedgerSection} from './frontend/app/(core)/admin/users/[userId]/_components/AdminUserWalletLedgerSection';export {ManualCreditForm} from './frontend/components/admin/ManualCreditForm';",resolveDir:process.cwd()},outfile:output,bundle:true,platform:'node',format:'cjs',jsx:'automatic',tsconfig:'frontend/tsconfig.json',packages:'external',plugins:[{name:'admin-render-boundaries',setup(b){
+ await build({stdin:{contents:"export {buildMemberPulseItems} from './frontend/app/(core)/admin/users/[userId]/_lib/admin-user-detail-metrics';export {AdminUserWalletLedgerSection} from './frontend/app/(core)/admin/users/[userId]/_components/AdminUserWalletLedgerSection';export {AdminUserUsageSection} from './frontend/app/(core)/admin/users/[userId]/_components/AdminUserUsageSection';export {ManualCreditForm} from './frontend/components/admin/ManualCreditForm';",resolveDir:process.cwd()},outfile:output,bundle:true,platform:'node',format:'cjs',jsx:'automatic',tsconfig:'frontend/tsconfig.json',packages:'external',plugins:[{name:'admin-render-boundaries',setup(b){
  b.onResolve({filter:/^@\/lib\/customer-currency$/},()=>({path:'currency',namespace:'fixture'}));
  b.onResolve({filter:/^next\/navigation$/},()=>({path:'navigation',namespace:'fixture'}));
  b.onLoad({filter:/.*/,namespace:'fixture'},a=>({contents:a.path==='currency'?"export const CUSTOMER_CURRENCY='CNY';":"export const useRouter=()=>({refresh(){}});",loader:'js'}));
  b.onResolve({filter:/^(react(?:\/.*)?|lucide-react|clsx)$/},a=>({path:req.resolve(a.path),external:true}));
  }}]});
- const {buildMemberPulseItems,AdminUserWalletLedgerSection,ManualCreditForm}=req(output);
- const amounts={lifetimeTopupsUsd:8,lifetimeChargesUsd:3,lifetimeCreditReversalsUsd:0,lifetimeRefundsUsd:1,lifetimeNetSpendUsd:2};
- const wallet={balanceCents:600,stats:{}};
- const metrics=buildMemberPulseItems({userId:'owner',profile:null,usage:null,wallet,...amounts});
- assert.match(metrics.find(x=>x.label==='Wallet balance').value,/CN¥6\.00/);
- const html=renderToStaticMarkup(React.createElement(AdminUserWalletLedgerSection,{wallet,...amounts,topups:[{id:1,createdAt:null,amountUsd:8,currency:'CNY'},{id:2,createdAt:null,amountUsd:2,currency:'USD'}]}));
- assert.ok(html.includes('CN¥8.00'));assert.ok(html.includes('$2.00'));assert.ok(!html.includes('$8.00'));
- const form=renderToStaticMarkup(React.createElement(ManualCreditForm,{userId:'owner'}));assert.match(form,/Amount .*CNY/);assert.ok(!form.includes('Amount (USD)'));
+ const {buildMemberPulseItems,AdminUserWalletLedgerSection,AdminUserUsageSection,ManualCreditForm}=req(output);
+ const wallet={balanceCents:600,otherCurrencies:false,stats:{topup:800,charge:300,refund:100},cardStats:{charge:0,refund:0}};
+ // The upstream back office is French, so amounts carry fr-FR separators and the currency's own sign.
+ const metrics=buildMemberPulseItems({userId:'owner',profile:null,usage:null,wallet,topups:null});
+ const plain=(value:string)=>value.replace(/[\u00a0\u202f]/g,' ');
+ assert.match(plain(metrics.find(x=>x.label==='Solde disponible').value),/6[.,]00/);assert.match(plain(metrics.find(x=>x.label==='Solde disponible').value),/CN¥|¥|CNY/);
+ assert.match(plain(metrics.find(x=>x.label==='Dépenses nettes').value),/2[.,]00/);
+ const topup={createdAt:null,description:null,stripePaymentIntentId:null,stripeChargeId:null};
+ const html=plain(renderToStaticMarkup(React.createElement(AdminUserWalletLedgerSection,{wallet,userId:'owner',topups:[{...topup,id:1,amountCents:800,currency:'CNY'},{...topup,id:2,amountCents:200,currency:'USD'}]})));
+ assert.ok(html.includes('Portefeuille · CNY'));assert.match(html,/8,00 CNY/);assert.ok(html.includes('2,00 $'));assert.ok(!html.includes('8,00 $'));
+ const usage=plain(renderToStaticMarkup(React.createElement(AdminUserUsageSection,{userId:'owner',usage:{totalRenders:1,renders30d:1,engineBreakdown:[{engineLabel:'Wan 3',renderCount:1,spendUsd:4.8}],recentJobs:[{jobId:'job_fixture',engineLabel:'Wan 3',status:'completed',createdAt:'2026-12-01T00:00:00Z',amountUsd:4.8}]}})));
+ assert.match(usage,/4[.,]80/);assert.doesNotMatch(usage,/\$/,'job prices are recorded in the wallet currency');
+ const form=renderToStaticMarkup(React.createElement(ManualCreditForm,{userId:'owner'}));assert.match(form,/Montant en CNY/);assert.ok(!form.includes('USD'));
 });
 
 

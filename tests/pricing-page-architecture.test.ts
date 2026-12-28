@@ -1,7 +1,28 @@
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import test from 'node:test';
+import { JSDOM } from 'jsdom';
+import { TOPUP_TIERS } from '../frontend/src/config/topupTiers';
+import { CUSTOMER_CURRENCY } from '../frontend/src/lib/customer-currency';
+import { normalizeWalletTopUpAmountCents } from '../frontend/src/lib/stripe-checkout';
+
+// The Keyvo hero is styled by a CSS module, which tsx cannot load by itself.
+const requireHero = createRequire(import.meta.url);
+const { PricingHeroSection } = (() => {
+  const previous = requireHero.extensions['.css'];
+  requireHero.extensions['.css'] = (module) => {
+    module.exports = { __esModule: true, default: new Proxy({}, { get: (_target, property) => String(property) }) };
+  };
+  try {
+    return requireHero('../frontend/app/(localized)/[locale]/(marketing)/pricing/_components/PricingHeroSection.tsx') as
+      typeof import('../frontend/app/(localized)/[locale]/(marketing)/pricing/_components/PricingHeroSection');
+  } finally {
+    if (previous) requireHero.extensions['.css'] = previous;
+    else delete requireHero.extensions['.css'];
+  }
+})();
 
 type EngineCatalogEntry = {
   category?: string;
@@ -140,6 +161,34 @@ test('pricing page does not regain calculator-first or long model-section owners
 
   const lineCount = pageSource.split('\n').length;
   assert.ok(lineCount <= 260, `pricing page should stay compact after refactor, got ${lineCount} lines`);
+});
+
+test('localized pricing badges distinguish wallet top-ups from pack prices and card refunds', () => {
+  const frontend = createRequire(new URL('../frontend/package.json', import.meta.url));
+  const React = frontend('react');
+  const { renderToStaticMarkup } = frontend('react-dom/server');
+  const { NextIntlClientProvider } = frontend('next-intl');
+  (globalThis as typeof globalThis & { React: typeof React }).React = React;
+  const minimum = normalizeWalletTopUpAmountCents(1)! / 100;
+  // Keyvo quotes the smallest top-up tier when customers pay in CNY; the USD build keeps the localized wallet minimum.
+  const cny = CUSTOMER_CURRENCY === 'CNY';
+  assert.equal(TOPUP_TIERS[0].amountCents, cny ? 8_000 : minimum * 100);
+  const quoted = (usd: string) => (cny ? TOPUP_TIERS[0].label : usd);
+  for (const [locale, topUp, failed] of [
+    ['en', 'Wallet top-ups from ' + quoted('$' + minimum), 'Wallet credit for technical failures'],
+    ['fr', 'Recharge du portefeuille dès ' + quoted(minimum + ' $'), 'Portefeuille recrédité en cas d’échec technique'],
+    ['es', 'Recarga tu billetera desde ' + quoted('$' + minimum), 'Recuperas el saldo si hay un fallo técnico'],
+    ['zh', '钱包充值 ' + quoted('$' + minimum) + ' 起', '技术故障时积分退回钱包'],
+  ] as const) {
+    const { pricing } = JSON.parse(readFileSync(join(root, 'frontend/messages', locale + '.json'), 'utf8'));
+    assert.match(pricing.hero.badges[2], /\{minimum\}/);
+    const markup = renderToStaticMarkup(React.createElement(NextIntlClientProvider, { locale, messages: {}, timeZone: 'UTC' },
+      React.createElement(PricingHeroSection, { locale, badges: pricing.hero.badges })));
+    const badges = [...new JSDOM(markup).window.document.querySelectorAll('header ul.terms > li')];
+    assert.equal(badges[2]?.textContent?.replace(/\s/g, ' '), topUp);
+    assert.equal(badges[3]?.textContent, failed);
+    assert.doesNotMatch(markup, /\{minimum\}/);
+  }
 });
 
 test('hero is compact and uses the requested CTA copy', () => {
@@ -334,15 +383,22 @@ test('credits and refunds stay compact below pricing matrices', () => {
   assert.match(creditsRefundsSource, /export function PricingCreditsRefundsSection/);
   assert.match(creditsRefundsSource, /getPricingHubCopy/);
   assert.match(hubCopySource, /Credits, live quotes and refunds/);
-  assert.match(hubCopySource, /Crédits, devis live et remboursements/);
+  assert.match(hubCopySource, /Crédits, devis et remboursements/);
   assert.match(hubCopySource, /Pay-as-you-go credits/);
   assert.match(hubCopySource, /How pay-as-you-go credits work/);
   assert.match(creditsRefundsSource, /href=\{card\.link\.href\}/);
   assert.match(hubCopySource, /Crédits à l’usage/);
   assert.match(hubCopySource, /Exact price before launch/);
   assert.match(hubCopySource, /Prix exact avant lancement/);
-  assert.match(hubCopySource, /Failed generations refunded/);
-  assert.match(hubCopySource, /Échecs remboursés/);
+  assert.match(hubCopySource, /Wallet credit for technical failures/);
+  assert.match(hubCopySource, /Portefeuille recrédité en cas d’échec technique/);
+  assert.match(hubCopySource, /Saldo devuelto por fallos técnicos/);
+  assert.doesNotMatch(hubCopySource, /Failed generations refunded/);
+  assert.match(creditsRefundsSource, /pathname: '\/ai-video-prompt-generator', hash: 'milo-levels'/);
+  assert.match(creditsRefundsSource, /copy\.creditsRefunds\.modeLink/);
+  assert.match(hubCopySource, /Technical failures return the amount to your wallet/);
+  assert.match(hubCopySource, /En cas d’échec technique, la somme revient dans votre portefeuille/);
+  assert.match(hubCopySource, /Si hay un fallo técnico, recuperas el monto en tu billetera/);
   assert.match(hubCopySource, /Apple Pay/);
   assert.match(hubCopySource, /Google Pay/);
   assert.match(hubCopySource, /Stripe/);

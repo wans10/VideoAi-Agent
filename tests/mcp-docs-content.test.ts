@@ -37,7 +37,7 @@ test('localized guides expose current metadata, OAuth, and the copyable producti
     assert.match(markdown, /^title:\s*['"].+['"]$/m);
     assert.match(markdown, /^description:\s*['"].+['"]$/m);
     assert.match(markdown, /^date:\s*['"]2026-07-14['"]$/m);
-    assert.match(markdown, /^updatedAt:\s*['"]2026-11-29['"]$/m);
+    assert.match(markdown, /^updatedAt:\s*['"]2026-12-20['"]$/m);
     assert.match(markdown, /^authorId:\s*['"]maxvideoai['"]$/m);
     assert.match(markdown, /^slug:\s*['"]mcp['"]$/m);
     assert.match(markdown, /```text\s+https:\/\/api\.maxvideoai\.com\/mcp\s+```/);
@@ -97,7 +97,7 @@ test('references cover image, video, audio, account ownership, and the precise L
   const patterns = {
     en: [/images?, video, and audio/i, /Keyvo library/i, /assetId/i],
     fr: [/références image, vidéo et audio/i, /bibliothèque Keyvo/i, /assetId/i],
-    es: [/referencias de imagen, vídeo y audio/i, /biblioteca Keyvo/i, /assetId/i],
+    es: [/referencias de imagen, video y audio/i, /biblioteca Keyvo/i, /assetId/i],
   } as const;
   for (const locale of Object.keys(DOCS) as Array<keyof typeof DOCS>) {
     const markdown = source(DOCS[locale]);
@@ -105,8 +105,8 @@ test('references cover image, video, audio, account ownership, and the precise L
     assert.match(markdown, /Seedance 2\.5/i);
     assert.match(markdown, /ModelArk/i);
     assert.match(markdown, /BytePlus LAS/i);
-    assert.match(markdown, /text-to-video|texte vers vidéo|texto a vídeo/i);
-    assert.match(markdown, /image-to-video|image vers vidéo|imagen a vídeo/i);
+    assert.match(markdown, /text-to-video|texte vers vidéo|texto a video/i);
+    assert.match(markdown, /image-to-video|image vers vidéo|imagen a video/i);
     assert.match(markdown, /extension|extensi[oó]n/i);
     assert.match(markdown, /HTTPS/i);
   }

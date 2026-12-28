@@ -10,10 +10,14 @@ import {
 const select = (items: readonly MarketingNavItem[], keys: readonly string[]) =>
   keys.flatMap((key) => items.filter((item) => item.key === key));
 
+// Upstream handed the Kling 4.0 Flash and MiniMax slots to MAGI-2. Where MAGI-2 is not offered (Keyvo), both keep them.
+const MAGI_OFFERED = MARKETING_NAV_MODELS.some((item) => item.key === 'magi-2');
+
 export const FOOTER_MODELS = select(MARKETING_NAV_MODELS, [
+  'magi-2',
   'happywan',
   'seedance-2-5-flash',
-  'kling-v4-flash',
+  ...(MAGI_OFFERED ? [] : ['kling-v4-flash']),
   'kling-v4',
   'flux-3-max',
   'minimax-h3', 'seedance-2-5', 'veo-3-1',
@@ -24,12 +28,15 @@ export const FOOTER_COMPARISONS = select(MARKETING_NAV_COMPARE, [
   'happywan-vs-seedance-2-5',
   'happywan-vs-wan-3',
   'seedance-2-5-vs-seedance-2-5-flash',
-  'kling-v4-vs-seedance-2-5',
+  MARKETING_NAV_COMPARE.some(item => item.key === 'kling-v4-5-preview-vs-seedance-2-6')
+    ? 'kling-v4-5-preview-vs-seedance-2-6'
+    : 'kling-v4-vs-seedance-2-5',
   // Established acquisition pages retained alongside current launches (D85 GSC).
   'seedance-2-0-vs-seedance-2-0-fast',
   'gemini-omni-flash-vs-veo-3-1',
 ]);
 
 export const FOOTER_EXAMPLES = select(MARKETING_FOOTER_EXAMPLES, [
-  'happywan', 'ltx', 'kling', 'seedance', 'wan', 'veo', 'hailuo',
+  'magi', 'happywan', 'ltx', 'kling', 'seedance', 'wan', 'veo',
+  ...(MAGI_OFFERED ? [] : ['hailuo']),
 ]);

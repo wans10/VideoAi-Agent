@@ -28,6 +28,7 @@ test('workspace first paint agrees with the hook for default, saved and system t
     for (const path of ['/app', '/app/tools/angle', '/settings', '/billing']) {
       const dom = runBootstrap(path, saved, systemDark);
       const theme = dom.window.document.documentElement.getAttribute('data-theme') ?? 'light';
+      assert.equal(theme, saved === 'dark' || (saved === 'system' && systemDark) ? 'dark' : 'light');
       assert.equal(theme, readThemeSnapshot(dom.window as unknown as Window).resolvedTheme, `${path}:${saved}`);
       dom.window.close();
     }
@@ -38,6 +39,7 @@ test('blocked storage preserves the Keyvo light default', () => {
   for (const systemDark of [false, true]) {
     const dom = runBootstrap('/app', undefined, systemDark, true);
     assert.equal(dom.window.document.documentElement.getAttribute('data-theme'), null);
+    assert.deepEqual(readThemeSnapshot(dom.window as unknown as Window), { preference: 'light', resolvedTheme: 'light' });
     dom.window.close();
   }
 });

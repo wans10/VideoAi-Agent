@@ -1,5 +1,7 @@
 import { projectCanonicalQuoteToSnapshot, quoteCanonicalPricing } from '@maxvideoai/pricing';
+import { isSeedance26EngineId } from '@/lib/seedance-model-variants';
 import { isHappyWanEngineId } from '@/lib/happywan';
+import { MAGI_2_ID } from '@/lib/magi-2';
 import { collectSellableManualTariffCoverage } from '@/lib/pricing-audit/manual-tariff-coverage';
 import type { PricingContext } from '@/lib/pricing-context';
 import type { PricingPolicyOverrideLoadResult } from '@/lib/pricing-rule-store';
@@ -10,12 +12,15 @@ import { computeCanonicalBillingSnapshot } from './quote-billing';
 import { resolveServerBillingPolicy } from './resolve-pricing-policy';
 import { newVideoTariffFamily } from '@/lib/pricing-audit/video-operation-tariff-inventory';
 
-/** HappyWan entered the catalogue with its own versioned tariff and has no historical baseline. */
+/** Dedicated launch tariffs have no historical percentage-policy baseline. */
 export function collectInitialCustomerTariffCoverage() {
   const { scenarios, gaps } = collectSellableManualTariffCoverage();
+  const hasHistoricalBaseline = ({ modelId }: { modelId: string }) =>
+    !isHappyWanEngineId(modelId) && modelId !== MAGI_2_ID && !isSeedance26EngineId(modelId)
+    && modelId !== 'kling-v4-5-preview';
   return {
-    scenarios: scenarios.filter(({ modelId }) => !isHappyWanEngineId(modelId)),
-    gaps: gaps.filter(({ modelId }) => !isHappyWanEngineId(modelId)),
+    scenarios: scenarios.filter(hasHistoricalBaseline),
+    gaps: gaps.filter(hasHistoricalBaseline),
   };
 }
 

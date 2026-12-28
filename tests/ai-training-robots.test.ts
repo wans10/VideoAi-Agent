@@ -4,10 +4,12 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import robotsParser from 'robots-parser';
 import { buildRobotsText } from '../frontend/lib/seo/robots-text.ts';
+import { SITE_ORIGIN } from '../frontend/lib/siteOrigin.ts';
 
 const origin = 'https://maxvideoai.com';
-const agents = ['GPTBot', 'ClaudeBot'];
-const publicExamples = ['/', '/fr', '/es', '/models/wan-3-prime', '/fr/modeles/wan-3-prime', '/es/modelos/wan-3-prime', '/ai-video-engines/gemini-omni-flash-vs-veo-3-1', '/fr/comparatif', '/es/comparativa', '/docs/mcp', '/mcp', '/integrations/claude', '/pricing', '/examples', '/tools/video-background-changer', '/studio', '/llms.txt'];
+// Bytespider keeps Keyvo's own group (Toutiao and Douyin search read every public page); its directives are pinned below.
+const agents = ['GPTBot', 'ClaudeBot', 'anthropic-ai', 'Claude-Web', 'CCBot', 'cohere-ai'];
+const publicExamples = ['/academy', '/fr/academy', '/es/academy', '/ai-video-prompt-generator', '/integrations/glama', '/models/seedance-2-6', '/models/kling-v4-5-preview', '/', '/fr', '/es', '/models/wan-3-prime', '/fr/modeles/wan-3-prime', '/es/modelos/wan-3-prime', '/ai-video-engines/gemini-omni-flash-vs-veo-3-1', '/fr/comparatif', '/es/comparativa', '/docs/mcp', '/mcp', '/integrations/claude', '/pricing', '/examples', '/tools/video-background-changer', '/studio', '/llms.txt'];
 const privateExamples = ['/app', '/app/library', '/fr/app', '/es/app', '/api', '/api/engines', '/api/legal/cookies/version', '/oauth', '/oauth/authorize', '/auth/callback', '/login', '/account', '/admin', '/uploads', '/library', '/workspace', '/jobs', '/billing', '/settings', '/connect', '/docs/private', '/docs/private-file', '/fr/docs/private', '/es/docs/private/guide', '/mcp/reference-upload/test-token', '/fr/mcp/reference-upload/test-token', '/es/mcp/reference-upload/test-token', '/s/test-token', '/video/test-private-id', '/v/test-token', '/draft', '/test', '/private/test', '/unknown-public-page', '/tools-private', '/models-private/wan-3-prime', '/docs/mcp-evil', '/pricing-not-public', '/studio/projects/test-private', '/fr/studio/conversation/test-private', '/fr/mcp?next=%2Fapp', '/docs/%6dcp?token=test-private', '/_next/image?url=%2Fapp%2Fprivate.png&w=640&q=75'];
 
 function groupRules(source: string) {
@@ -24,11 +26,7 @@ function groupRules(source: string) {
   flush(); return result;
 }
 const legacyFingerprints = {
-  "anthropic-ai": "879443e3e1a02de5e342c9e43caf27e34b82b0d263b10e357507e1eb34a8c9e2",
-  "Claude-Web": "879443e3e1a02de5e342c9e43caf27e34b82b0d263b10e357507e1eb34a8c9e2",
-  "CCBot": "879443e3e1a02de5e342c9e43caf27e34b82b0d263b10e357507e1eb34a8c9e2",
   "Bytespider": "72f75b49193b2d10f35b0cb6e393d4045be3f465f55389c685c68ce73bc6352a",
-  "cohere-ai": "879443e3e1a02de5e342c9e43caf27e34b82b0d263b10e357507e1eb34a8c9e2",
   "OAI-SearchBot": "72f75b49193b2d10f35b0cb6e393d4045be3f465f55389c685c68ce73bc6352a",
   "ChatGPT-User": "72f75b49193b2d10f35b0cb6e393d4045be3f465f55389c685c68ce73bc6352a",
   "PerplexityBot": "72f75b49193b2d10f35b0cb6e393d4045be3f465f55389c685c68ce73bc6352a",
@@ -43,6 +41,27 @@ const legacyFingerprints = {
 test('approved training agents can read the actual public marketing and documentation targets', () => {
   const robots = robotsParser(`${origin}/robots.txt`, buildRobotsText('public'));
   for (const agent of agents) for (const path of publicExamples) assert.equal(robots.isAllowed(origin + path, agent), true, `${agent}: ${path}`);
+});
+
+test('each public sitemap advertised to crawlers is readable at its exact URL only for training', () => {
+  const robots = robotsParser(`${origin}/robots.txt`, buildRobotsText('public'));
+  const api = robotsParser('https://api.maxvideoai.com/robots.txt', buildRobotsText('protocol'));
+  // Keyvo publishes only the zh locale sitemap.
+  const files = ['/sitemap.xml', '/sitemap-zh.xml',
+    '/sitemap-models.xml', '/sitemap-video-pages.xml', '/sitemap-video.xml'];
+  assert.deepEqual(robots.getSitemaps().sort(), files.map(path => SITE_ORIGIN + path).sort());
+  for (const agent of agents) {
+    for (const path of files) {
+      assert.equal(robots.isAllowed(origin + path, agent), true, `${agent}: ${path}`);
+      for (const suffix of ['?token=sample', '/child', '.bak']) {
+        assert.equal(robots.isAllowed(origin + path + suffix, agent), false);
+      }
+      assert.equal(api.isAllowed('https://api.maxvideoai.com' + path, agent), false);
+    }
+    for (const path of ['/sitemap-private.xml', '/sitemap-en.xml', '/sitemap-fr.xml']) {
+      assert.equal(robots.isAllowed(origin + path, agent), false);
+    }
+  }
 });
 
 test('training remains closed for private, API, tokened, unknown and false-prefix targets', () => {
@@ -120,4 +139,28 @@ test('owned by-content media remains outside training rendering exceptions even 
   const owned = 'https://media.maxvideoai.com/user-assets/by-content/' + '0'.repeat(32) + '/' + 'a'.repeat(64) + '.webp';
   const target = '/_next/image?url=' + encodeURIComponent(owned) + '&w=640&q=75';
   assert.equal(isSafeTrainingRenderTarget(target), false);
+});
+
+test('all six restricted training crawlers can discover only supplied canonical watch pages, never the watch namespace', () => {
+  const film = '/video/a-directors-race-by-the-sea';
+  const excluded = [
+    '/video/unknown-film', '/video/12345678-4321-1234-aabb-0123456789ab', '/video/job-123456',
+    '/video/draft', '/video/finished.mp4', '/video/another/film', '/video/test?token=x',
+    '/video/film%2Fpreview', '/fr/video/title', '/v/shared-film', '/s/share', '/app/movie', '/api/movie',
+  ];
+  const injected = [...excluded.filter(path => path !== '/video/unknown-film').map(path => SITE_ORIGIN + path),
+    'https://other.invalid/video/unknown-film', origin + '/video/unknown-film', SITE_ORIGIN + '/video/watch\nAllow: /'];
+  const body = buildRobotsText('public', [SITE_ORIGIN + film, ...injected, SITE_ORIGIN + film]);
+  assert.equal(body.split('Allow: ' + film + '$').length, 2);
+  const robots = robotsParser(SITE_ORIGIN + '/robots.txt', body);
+  const withdrawn = robotsParser(SITE_ORIGIN + '/robots.txt', buildRobotsText('public', []));
+  for (const agent of agents) {
+    assert.equal(robots.isAllowed(SITE_ORIGIN + film, agent), true, agent);
+    for (const path of [...excluded, film + '/extra', film + '?token=private', film + '-another']) {
+      assert.equal(robots.isAllowed(SITE_ORIGIN + path, agent), false, agent + ' ' + path);
+    }
+    assert.equal(withdrawn.isAllowed(SITE_ORIGIN + film, agent), false);
+  }
+  assert.equal(buildRobotsText('protocol', [SITE_ORIGIN + film]), buildRobotsText('protocol'));
+  assert.ok(Buffer.byteLength(body, 'utf8') < 500_000);
 });

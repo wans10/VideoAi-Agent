@@ -64,6 +64,16 @@ test('cache-safe English pricing and model pages receive the middleware CDN poli
   }
 });
 
+test('the hidden Academy editions only redirect to the zh site and are never cached', async () => {
+  for (const path of ['/academy', '/fr/academy/choose-model', '/es/academy/text-to-video']) {
+    const response = await middleware(new NextRequest('https://maxvideoai.com' + path));
+    assert.equal(response.status, 307, path);
+    assert.equal(new URL(response.headers.get('location')!).pathname, '/zh' + path.replace(/^\/(?:fr|es)(?=\/)/, ''));
+    assert.equal(response.headers.get('cache-control'), 'private, no-store, max-age=0', path);
+    assert.equal(response.headers.get('vercel-cdn-cache-control'), 'no-store', path);
+  }
+});
+
 test('logout, authorization, non-idempotent and non-approved requests do not receive middleware cache eligibility', async () => {
   for (const url of [
     'https://maxvideoai.com/zh/pricing',
@@ -88,6 +98,11 @@ test('logout, authorization, non-idempotent and non-approved requests do not rec
     assert.equal(authorizedResponse.headers.get('vercel-cdn-cache-control'), null);
   }
 
+  // Unprefixed paths redirect to zh without caching; a direct download passes through without cache eligibility.
+  for (const [path, policy] of [['/academy/download/en.md', null], ['/academy/a/b', 'no-store'], ['/es/academy/a/b', 'no-store'], ['/academy-other', 'no-store']] as const) {
+    const response = await middleware(new NextRequest('https://maxvideoai.com' + path));
+    assert.equal(response.headers.get('vercel-cdn-cache-control'), policy, path);
+  }
   const examplesResponse = await middleware(
     new NextRequest('https://maxvideoai.com/zh/examples/seedance')
   );

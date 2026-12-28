@@ -10,10 +10,11 @@ export function usesReferenceMedia(input: unknown): boolean {
   return arrayFields.some(key => Array.isArray(body[key]) && body[key].length > 0)
     || mediaFields.some(key => typeof body[key] === 'string' && body[key].trim().length > 0)
     || Boolean(body.extraInputValues && typeof body.extraInputValues === 'object' && 'source_job_id' in body.extraInputValues && body.extraInputValues.source_job_id)
+    || Boolean(body.klingDraft && typeof body.klingDraft === 'object' && 'draftJobId' in body.klingDraft)
     || Boolean(body.seedanceWorkflow && typeof body.seedanceWorkflow === 'object' && 'draftJobId' in body.seedanceWorkflow);
 }
 
-const referenceUploads = new Set(['/api/tools/character-studio/recast/prepare', '/api/uploads/image', '/api/uploads/video', '/api/uploads/audio',
+const referenceUploads = new Set(['/api/tools/storyboard/frame', '/api/tools/character-studio/recast/prepare', '/api/uploads/image', '/api/uploads/video', '/api/uploads/audio',
   '/api/uploads/video/direct', '/api/uploads/video/multipart/start']);
 const generationPaths = new Set(['/api/generate', '/api/images/generate', '/api/audio/generate', '/api/tools/character-builder',
   '/api/tools/background-removal', '/api/tools/angle', '/api/tools/upscale', '/api/tools/upscale/image', '/api/tools/upscale/video']);
@@ -35,7 +36,7 @@ export const referenceRightsCopy = {
     accept: 'Accepter et continuer', cancel: 'Annuler', terms: 'Lire les règles sur les références', done: 'C’est enregistré. Vous pouvez revenir à votre création ou à votre assistant.', error: 'L’acceptation n’a pas pu être enregistrée. Veuillez réessayer.', mismatch: 'Connectez-vous avec le compte Keyvo associé à votre assistant.', login: 'Se connecter',
   },
   es: {
-    title: 'Usar referencias', rule: 'Me comprometo a usar referencias para las que tengo los derechos. Para cada persona identificable, obtendré autorización para usar su imagen o voz en la creación prevista y para que Keyvo y sus proveedores la procesen. Conservaré un justificante para presentarlo si se solicita.',
+    title: 'Usar referencias', rule: 'Me comprometo a usar referencias para las que tengo los derechos. Para cada persona identificable, obtendré autorización para usar su imagen o voz en la creación prevista y para que Keyvo y sus proveedores la procesen. Conservaré un comprobante para presentarlo si se solicita.',
     accept: 'Aceptar y continuar', cancel: 'Cancelar', terms: 'Leer las condiciones sobre referencias', done: 'Aceptación registrada. Puedes volver a tu creación o a tu asistente.', error: 'No se pudo guardar tu aceptación. Inténtalo de nuevo.', mismatch: 'Inicia sesión con la cuenta de Keyvo conectada a tu asistente.', login: 'Iniciar sesión',
   },
   zh: {

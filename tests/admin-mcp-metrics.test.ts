@@ -9,7 +9,7 @@ import {
   type McpMetricProducerCapabilities,
   type McpOperationsAlertThresholds,
 } from '../frontend/server/admin-mcp-metrics.ts';
-import { buildMcpOverviewCards } from '../frontend/app/(core)/admin/mcp/_lib/admin-mcp-helpers.ts';
+import { buildMcpOverviewCards, describeAvailability } from '../frontend/app/(core)/admin/mcp/_lib/admin-mcp-helpers.ts';
 
 const RANGE = {
   from: new Date('2026-07-01T00:00:00.000Z'),
@@ -230,15 +230,15 @@ test('the decision overview keeps commercial cards while generation overview own
   assert.deepEqual(
     buildMcpOverviewCards(metrics).slice(0, 5).map(({ label, value }) => ({ label, value })),
     [
-      { label: 'Connected users', value: '9' },
-      { label: 'New connections', value: '4' },
-      { label: 'Tool success', value: '85.0%' },
-      { label: 'Completed trials', value: 'Unavailable' },
-      { label: 'First paid users', value: 'Unavailable' },
+      { label: 'Comptes connectés', value: '9' },
+      { label: 'Premières connexions', value: '4' },
+      { label: 'Réussite des appels', value: '85,0\u00a0%' },
+      { label: 'Essais terminés', value: '—' },
+      { label: 'Premiers payeurs', value: '—' },
     ],
   );
   assert.deepEqual(buildMcpOverviewCards(metrics).map(({ label }) => label), [
-    'Connected users', 'New connections', 'Tool success', 'Completed trials', 'First paid users', 'MCP revenue',
+    'Comptes connectés', 'Premières connexions', 'Réussite des appels', 'Essais terminés', 'Premiers payeurs', 'Débits MCP',
   ]);
 });
 
@@ -414,6 +414,9 @@ test('a failed recommendation cohort query is unavailable rather than an empty c
   assert.equal(metrics.recommendationToQuoteRate, null);
   assert.equal(metrics.availability.recommendationToQuote.status, 'unavailable');
   assert.match(metrics.availability.recommendationToQuote.reason ?? '', /query failed/i);
+  const { unavailable, notTracked } = describeAvailability(metrics, ALL_PRODUCERS);
+  assert.deepEqual(unavailable, ['passage de la recommandation au devis']);
+  assert.deepEqual(notTracked, ['révocations OAuth', 'erreurs avant authentification']);
 });
 
 test('partial provider accounting and non-normalized receipt currencies stay unavailable', async () => {

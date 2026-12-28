@@ -44,11 +44,11 @@ test('comparison downloads keep format and locale at the root handler', async ()
   assert.equal(response.headers.get('x-middleware-rewrite'), null);
 });
 
-test('llms.txt lists the English Higgsfield comparison once', () => {
-  // Keyvo's llms entry is built on its own site origin (SITE_ORIGIN), not the upstream host.
+test('llms.txt omits the Higgsfield comparison, which answers 404 on Keyvo', () => {
   const text = buildLlmsText(mcpPublication);
-  assert.equal(text.split(`](${SITE_ORIGIN}${path})`).length - 1, 1);
+  assert.equal(text.split(`](${SITE_ORIGIN}${path})`).length - 1, 0);
   assert.equal(text.includes(`](${origin}${path})`), false);
+  assert.doesNotMatch(text, /\/(?:benchmarks|blog|openart-alternative)\b/, 'no other source leads to a closed page');
 });
 
 test('training crawlers can fetch the exact comparison paths without opening variants', () => {

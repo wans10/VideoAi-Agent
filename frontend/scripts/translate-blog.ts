@@ -6,6 +6,7 @@ import fg from 'fast-glob';
 import matter from 'gray-matter';
 import slugify from 'slugify';
 import OpenAI from 'openai';
+import { latinAmericanSpanish } from './_lib/translation-language';
 import { unified } from 'unified';
 import remarkParse from 'remark-parse';
 import remarkGfm from 'remark-gfm';
@@ -183,7 +184,7 @@ async function translateMap(locale: TargetLocale, entries: Record<string, string
       {
         role: 'system',
         content: [
-          `Translate the JSON object values to ${locale === 'fr' ? 'French (France)' : locale === 'es' ? 'Spanish (Spain)' : 'Simplified Chinese'}.`,
+          `Translate the JSON object values to ${locale === 'fr' ? 'French (France)' : locale === 'es' ? latinAmericanSpanish : 'Simplified Chinese'}.`,
           'Keep keys unchanged.',
           'Do NOT translate placeholders wrapped in « » and restore them afterwards.',
           'Do NOT translate words wrapped in ‹ ›.',

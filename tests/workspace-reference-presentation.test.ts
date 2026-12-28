@@ -19,7 +19,7 @@ test('known reference roles use localized French and Spanish capacity copy', () 
   assert.equal(resolveWorkspaceReferenceFieldTitle(audio, 'reference', 'fr'), 'Clips audio de référence (jusqu’à 10)');
   assert.equal(resolveWorkspaceReferenceFieldTitle(source, 'generic', 'es'), 'Video fuente');
   assert.equal(resolveWorkspaceReferenceFieldTitle(images, 'reference', 'es'), 'Imágenes de referencia (hasta 30)');
-  assert.equal(resolveWorkspaceReferenceFieldTitle(videos, 'reference', 'es'), 'Clips de vídeo de referencia (hasta 10)');
+  assert.equal(resolveWorkspaceReferenceFieldTitle(videos, 'reference', 'es'), 'Clips de video de referencia (hasta 10)');
   assert.equal(resolveWorkspaceReferenceFieldTitle(audio, 'reference', 'es'), 'Clips de audio de referencia (hasta 10)');
   assert.equal(resolveWorkspaceReferenceFieldTitle(source, 'generic', 'zh'), '源视频');
   assert.equal(resolveWorkspaceReferenceFieldTitle(images, 'reference', 'zh'), '参考图像（最多 30 张）');
@@ -34,4 +34,17 @@ test('custom labels and exact field identity remain unchanged', () => {
   assert.equal(resolveWorkspaceReferenceFieldTitle(custom, 'generic', 'es'), 'Foreground mask');
   assert.deepEqual(custom, before);
   assert.equal(custom.id, 'mask_video_url');
+});
+
+test('Kling first and last frame tabs match the localized input names without changing custom roles', () => {
+  const opening = field('image_url', 'image', 'First frame', 1);
+  const closing = field('end_image_url', 'image', 'Last frame', 1);
+  for (const [locale, first, last] of [
+    ['en', 'First frame', 'Last frame'], ['fr', 'Image de début', 'Image de fin'], ['es', 'Imagen inicial', 'Imagen final'],
+  ]) {
+    assert.equal(resolveWorkspaceReferenceFieldTitle(opening, 'primary', locale), first);
+    assert.equal(resolveWorkspaceReferenceFieldTitle(closing, 'frame', locale), last);
+  }
+  assert.equal(resolveWorkspaceReferenceFieldTitle({ ...opening, label: 'Character portrait' }, 'primary', 'fr'), 'Character portrait');
+  assert.equal(resolveWorkspaceReferenceFieldTitle({ ...closing, id: 'keyframe_2' }, 'frame', 'es'), 'Last frame');
 });

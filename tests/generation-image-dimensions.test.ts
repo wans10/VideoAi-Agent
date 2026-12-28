@@ -33,13 +33,16 @@ test('all Seedance and Kling engines that accept images require a 300 px minimum
       'kling-o3-pro',
       'kling-o3-standard',
       'kling-v4',
-    'kling-v4-flash',
+      'kling-v4-5-preview',
+      'kling-v4-flash',
       'seedance-1-5-pro',
       'seedance-2-0',
       'seedance-2-0-fast',
       'seedance-2-0-mini',
       'seedance-2-5',
       'seedance-2-5-flash',
+      'seedance-2-6',
+      'seedance-2-6-flash',
     ]
   );
   for (const entry of imageEngines) {

@@ -1,3 +1,4 @@
+import { KLING_V45_FAL_ENGINE_REGISTRY } from './kling-v4-5-preview';
 import { KLING_V4_FLASH_FAL_ENGINE_REGISTRY } from './kling-v4-flash';
 import { GPT_IMAGE_2_6_ENGINE_REGISTRY } from './gpt-image-2-6';
 import type { RawFalEngineEntry } from './types';
@@ -23,11 +24,13 @@ import { KLING_3_TURBO_PRO_FAL_ENGINE_REGISTRY } from './kling-3-turbo-pro';
 import { KLING_V4_FAL_ENGINE_REGISTRY } from './kling-v4';
 import { HAPPY_HORSE_FAL_ENGINE_REGISTRY } from './happy-horse';
 import { HAPPYWAN_FAL_ENGINE_REGISTRY } from './happywan';
+import { MAGI_2_ENGINE_REGISTRY } from './magi-2';
 import { SEEDANCE_1_5_FAL_ENGINE_REGISTRY } from './seedance-1-5';
 import { SEEDANCE_2_STANDARD_FAL_ENGINE_REGISTRY } from './seedance-2-standard';
 import { SEEDANCE_2_FAST_FAL_ENGINE_REGISTRY } from './seedance-2-fast';
 import { SEEDANCE_2_MINI_FAL_ENGINE_REGISTRY } from './seedance-2-mini';
 import { SEEDANCE_2_BYTEPLUS_FAL_ENGINE_REGISTRY } from './seedance-2-byteplus';
+import { SEEDANCE_2_6_FAL_ENGINE_REGISTRY } from './seedance-2-6';
 import { SEEDANCE_2_5_FLASH_FAL_ENGINE_REGISTRY } from './seedance-2-5-flash';
 import { SEEDANCE_2_5_FAL_ENGINE_REGISTRY } from './seedance-2-5';
 import { WAN_2_5_FAL_ENGINE_REGISTRY } from './wan-2-5';
@@ -84,9 +87,11 @@ export const RAW_FAL_ENGINE_REGISTRY: RawFalEngineEntry[] = [
   ...KLING_O3_FAL_ENGINE_REGISTRY,
   ...KLING_3_TURBO_STANDARD_FAL_ENGINE_REGISTRY,
   ...KLING_3_TURBO_PRO_FAL_ENGINE_REGISTRY,
+  ...KLING_V45_FAL_ENGINE_REGISTRY,
   ...KLING_V4_FAL_ENGINE_REGISTRY,
   ...HAPPY_HORSE_FAL_ENGINE_REGISTRY,
   ...HAPPYWAN_FAL_ENGINE_REGISTRY,
+  ...MAGI_2_ENGINE_REGISTRY,
   ...SEEDANCE_1_5_FAL_ENGINE_REGISTRY,
   ...SEEDANCE_2_STANDARD_FAL_ENGINE_REGISTRY,
   ...SEEDANCE_2_FAST_FAL_ENGINE_REGISTRY,
@@ -94,6 +99,7 @@ export const RAW_FAL_ENGINE_REGISTRY: RawFalEngineEntry[] = [
   ...SEEDANCE_2_BYTEPLUS_FAL_ENGINE_REGISTRY,
   ...SEEDANCE_2_5_FAL_ENGINE_REGISTRY,
   ...SEEDANCE_2_5_FLASH_FAL_ENGINE_REGISTRY,
+  ...SEEDANCE_2_6_FAL_ENGINE_REGISTRY,
   ...WAN_2_5_FAL_ENGINE_REGISTRY,
   ...WAN_2_6_FAL_ENGINE_REGISTRY,
   ...LTX_2_FAST_FAL_ENGINE_REGISTRY,

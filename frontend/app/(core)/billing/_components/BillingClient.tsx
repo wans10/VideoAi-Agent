@@ -22,6 +22,7 @@ import { useBillingCurrencyState } from '../_hooks/useBillingCurrencyState';
 import { useBillingReceipts } from '../_hooks/useBillingReceipts';
 import { useBillingCheckoutReturnToast } from '../_hooks/useBillingCheckoutReturnToast';
 import { useBillingCheckoutReconciliation } from '../_hooks/useBillingCheckoutReconciliation';
+import { useBillingRequestOwner } from '../_hooks/useBillingRequestOwner';
 import { useBillingSessionState } from '../_hooks/useBillingSessionState';
 import { useBillingTopupAnalytics } from '../_hooks/useBillingTopupAnalytics';
 import { useBillingTopupQuotes } from '../_hooks/useBillingTopupQuotes';
@@ -58,27 +59,45 @@ export function BillingClient({
       arrayMerge: (_destination, source) => source,
     });
   }, [rawCopy]);
+  const searchParams = useSearchParams() ?? EMPTY_SEARCH_PARAMS;
+  const { session, loading: authLoading } = useRequireAuth({ redirectIfLoggedOut: false });
+  const accountId = session?.user?.id ?? null;
+  const { owner: returnOwner } = useBillingRequestOwner(authLoading ? null : accountId);
+  const [checkoutReturn, setCheckoutReturn] = useState<{
+    owner: typeof returnOwner;
+    status: 'success' | 'cancelled' | 'pending';
+    newTopup: boolean;
+  } | null>(null);
+  const handleReturn = useCallback((status: 'success' | 'cancelled' | 'pending') => {
+    setCheckoutReturn({ owner: returnOwner, status, newTopup: false });
+  }, [returnOwner]);
+  const checkoutReturnStatus =
+    checkoutReturn?.status === 'cancelled' || checkoutReturn?.owner === returnOwner
+      ? checkoutReturn.status
+      : null;
+  // Hold the return across auth lookup and URL cleanup until React commits handleReturn.
+  const [initialSuccessReturn] = useState(() => searchParams.get('status') === 'success');
+  const reviewingPayment = checkoutReturn
+    ? checkoutReturnStatus === 'success' && !checkoutReturn.newTopup
+    : initialSuccessReturn && (authLoading || Boolean(accountId));
   const [stripeConnectionAttempt, setStripeConnectionAttempt] = useState(0);
   const retryStripeConnection = useCallback(() => setStripeConnectionAttempt((value) => value + 1), []);
   const stripePromise = useMemo(() => {
-    if (!PUBLISHABLE_KEY) return null;
+    if (!PUBLISHABLE_KEY || reviewingPayment) return null;
     // Handle initial script failures even while Checkout preparation is still pending.
     return loadStripe(PUBLISHABLE_KEY, { locale }).catch(() => null);
-  }, [locale, stripeConnectionAttempt]);
-  const searchParams = useSearchParams() ?? EMPTY_SEARCH_PARAMS;
+  }, [locale, reviewingPayment, stripeConnectionAttempt]);
   const billingIntent = useMemo(
     () => initialBillingIntent ?? parseBillingIntent(searchParams),
     [initialBillingIntent, searchParams],
   );
   const walletQuoteError = copy.wallet.quoteError ?? DEFAULT_BILLING_COPY.wallet.quoteError;
-  const { session, loading: authLoading } = useRequireAuth({ redirectIfLoggedOut: false });
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [expressPaying, setExpressPaying] = useState(false);
   useEffect(() => { setExpressPaying(false); }, [session?.user?.id]);
   const [checkoutReturnTarget, setCheckoutReturnTarget] = useState<WalletCheckoutReturnTarget | null>(null);
-  const [checkoutReturnStatus, setCheckoutReturnStatus] = useState<'success' | 'cancelled' | 'pending' | null>(null);
   const [toast, setToast] = useState<string | null>(null);
-  const billingIntlLocale = locale === 'fr' ? 'fr-FR' : locale === 'es' ? 'es-ES' : locale === 'zh' ? 'zh-CN' : CURRENCY_LOCALE;
+  const billingIntlLocale = locale === 'fr' ? 'fr-FR' : locale === 'es' ? 'es-419' : locale === 'zh' ? 'zh-CN' : CURRENCY_LOCALE;
 
   const formatMoney = (amountCents: number, currency: string) => {
     const amount = amountCents / 100;
@@ -143,6 +162,7 @@ export function BillingClient({
     onCustomAmountInputChange,
     openCustomAmountEditor,
     restoreTopupSelection,
+    selectedAmountTooLarge,
     selectedTopupAmountLabel,
     selectedTopupCents,
   } = useBillingTopupSelection({
@@ -162,7 +182,7 @@ export function BillingClient({
   const { topupQuotes, quoteLoading, quoteError } = useBillingTopupQuotes({
     authLoading,
     llmhubPayEnabled,
-    session,
+    session: reviewingPayment || selectedAmountTooLarge ? null : session,
     normalizedChargeCurrency,
     selectedTopupCents,
     quoteErrorMessage: walletQuoteError,
@@ -215,10 +235,9 @@ export function BillingClient({
     onCancelled: triggerTopupCancelled,
     onGoogleAdsConversion: triggerGoogleAdsConversion,
     onReturnTarget: setCheckoutReturnTarget,
-    onStatus: setCheckoutReturnStatus,
+    onStatus: handleReturn,
     onSuccess: reconcileCheckoutReturn,
     onToast: setToast,
-    successMessage: copy.toasts.success,
     pendingMessage: copy.checkoutReturn.pendingTitle,
   });
 
@@ -257,6 +276,7 @@ export function BillingClient({
   });
 
   function handleTopUp() {
+    if (reviewingPayment || selectedAmountTooLarge) return;
     if (!session) {
       setAuthModalOpen(true);
       return;
@@ -333,12 +353,16 @@ export function BillingClient({
                 receipt={checkoutReturnReceipt}
                 formatCredits={formatLocalAmount}
                 onVerify={reconcileCheckoutReturn}
+                onNewTopup={reviewingPayment ? () => {
+                  setToast(null);
+                  setCheckoutReturn(current => current && { ...current, newTopup: true });
+                } : undefined}
                 reconciliationStatus={checkoutReconciliationStatus}
                 status={checkoutReturnStatus}
               />
             ) : null}
 
-            <section className={styles.workspaceGrid}>
+            {!reviewingPayment && <section className={styles.workspaceGrid}>
               <WalletTopupPanel
                 applyCustomAmount={applyCustomAmount}
                 checkoutCaptchaError={hostedCheckout.captchaError ? copy.wallet.captchaError : null}
@@ -377,6 +401,7 @@ export function BillingClient({
                 quoteError={quoteError}
                 quoteLoading={quoteLoading}
                 selectedTopupAmountLabel={selectedTopupAmountLabel}
+                selectedAmountTooLarge={selectedAmountTooLarge}
                 selectedTopupCents={selectedTopupCents}
                 selectedTopupPaymentLabel={selectedTopupPaymentLabel}
                 session={session}
@@ -387,7 +412,7 @@ export function BillingClient({
               />
 
               <BillingInfoAside copy={copy} />
-            </section>
+            </section>}
 
             <ReceiptsPanel
               copy={copy}

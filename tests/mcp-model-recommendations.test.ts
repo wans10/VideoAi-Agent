@@ -514,6 +514,159 @@ test('compatible open video requests recommend HappyWan, with explicit model and
   assert.equal(priced.nextAction, 'calculate_project_budget');
 });
 
+test('current open MCP recommendations follow the reviewed workspace order, preserving explicit priorities', async context => {
+  context.mock.timers.setTime(new Date('2026-12-14T08:00:00Z').getTime());
+  const catalog=realRegistryDeps();
+  const ids=async (input:Parameters<typeof recommendAgentModels>[0])=>(await recommendAgentModels(input,catalog)).recommendations.map(r=>r.model.id);
+  for (const mode of ['t2v', undefined] as const) {
+    assert.deepEqual(await ids({surface:'video',mode}),['happywan','seedance-2-5','kling-v4']);
+  }
+  // Seedream 5.0 Lite (upstream's second choice) is retired on Keyvo, so the next reviewed model follows.
+  assert.deepEqual((await ids({surface:'image',mode:'t2i'})).slice(0,2),['nano-banana-3','gpt-image-2-6-flare']);
+  assert.deepEqual((await ids({surface:'video',mode:'t2v',excludedModelIds:['happywan']})).slice(0,2),['seedance-2-5','kling-v4']);
+  assert.equal((await ids({surface:'video',mode:'t2v',preferredModelIds:['wan-3']}))[0],'wan-3');
+  assert.equal((await ids({surface:'video',mode:'t2v',priorities:['highest_resolution']})).includes('happywan'),false);
+  const unavailable={...catalog,isModeExecutable:(engine:EngineCaps,mode:string)=>engine.id!=='happywan'||mode!=='ref2v'};
+  const refs=await recommendAgentModels({surface:'video',mode:'ref2v'},unavailable);
+  assert.ok(!refs.recommendations.some(row=>row.model.id==='happywan'));
+  assert.ok(refs.recommendations.every(row=>row.model.modes.includes('ref2v')));
+  const specific=await recommendAgentModels({surface:'video',mode:'t2v',useCase:'multi_shot'},deps([candidate('minimax-h3'),candidate('wan-3')]));
+  assert.equal(specific.recommendations[0].model.id,'minimax-h3','A reviewed task fit outranks a generic editorial label');
+  context.mock.timers.setTime(new Date('2027-03-14T00:00:00Z').getTime());
+  const expired=await recommendAgentModels({surface:'video',mode:'t2v'},deps([candidate('wan-3'),candidate('alpha')]));
+  assert.equal(expired.recommendations[0].model.id,'alpha','Expired workspace and editorial reviews cannot boost a candidate');
+});
+
+test('presenter shots and changes to an existing clip keep the reviewed preference within the brief', async context => {
+  context.mock.timers.setTime(Date.parse('2026-12-18T02:00:00Z'));
+  const catalog = realRegistryDeps();
+  const ids = async (input: Parameters<typeof recommendAgentModels>[0]) =>
+    (await recommendAgentModels(input, catalog)).recommendations.map(({ model }) => model.id);
+  const portrait = { surface: 'video', mode: 'ref2v', referenceImages: true, audio: true } as const;
+  const modify = { surface: 'video', mode: 'v2v', useCase: 'source_edit' } as const;
+  for (const useCase of ['character_scene', 'social_video', 'product_video'] as const) {
+    assert.equal((await ids({ ...portrait, useCase }))[0], 'happywan', useCase);
+  }
+  assert.equal((await ids({ ...portrait, useCase: 'character_scene', maxDurationSec: 45 }))[0], 'happywan');
+  assert.equal((await ids(modify))[0], 'happywan');
+  assert.equal((await ids({ ...modify, audio: true }))[0], 'happywan');
+  assert.equal((await ids({ ...modify, preferredModelIds: ['wan-3'] }))[0], 'wan-3');
+  assert.equal((await ids({ ...modify, id: 'magi-2' }))[0], 'magi-2');
+  assert.equal((await ids({ ...portrait, useCase: 'character_scene', preferredModelIds: ['seedance-2-5'] }))[0], 'seedance-2-5');
+  assert.ok(!(await ids({ ...portrait, useCase: 'character_scene', excludedModelIds: ['happywan'] })).includes('happywan'));
+  assert.equal((await ids({ ...portrait, useCase: 'multi_shot' }))[0], 'seedance-2-5');
+  assert.ok(!(await ids({ ...modify, excludedModelIds: ['happywan'] })).includes('happywan'));
+  assert.ok(!(await ids({ ...portrait, useCase: 'character_scene', maxDurationSec: 46 })).includes('happywan'));
+  assert.ok(!(await ids({ ...modify, resolution: '4k' })).includes('happywan'));
+  assert.equal((await recommendAgentModels({ ...modify, priorities: ['lower_cost'] }, catalog)).nextAction, 'calculate_project_budget');
+  const details = await getAgentModelDetails('happywan', catalog);
+  assert.match(JSON.stringify(details.guidance), /portrait/i);
+  assert.match(JSON.stringify(details.guidance), /gesture/i);
+  assert.match(JSON.stringify(details.guidance), /original/i);
+});
+
+test('a photo-guided edit keeps eligible alternatives and the explicitly requested model', async context => {
+  context.mock.timers.setTime(Date.parse('2026-12-18T02:00:00Z'));
+  const catalog = realRegistryDeps();
+  const edit = { surface: 'video', mode: 'v2v', useCase: 'source_edit', referenceImages: true } as const;
+  const ids = async (input: Parameters<typeof recommendAgentModels>[0]) =>
+    (await recommendAgentModels(input, catalog)).recommendations.map(({ model }) => model.id);
+  assert.equal((await ids(edit))[0], 'happywan');
+  for (const id of ['kling-v4', 'magi-2', 'wan-3']) {
+    assert.deepEqual(await ids({ ...edit, id }), [id]);
+  }
+  for (const id of ['gemini-omni-flash', 'flux-3']) assert.deepEqual(await ids({ ...edit, id }), []);
+  assert.deepEqual(await ids({ ...edit, mode: undefined, id: 'kling-v4' }), ['kling-v4']);
+  assert.deepEqual(await ids({ ...edit, mode: undefined, id: 'flux-3' }), []);
+  const alternatives = await ids({ ...edit, excludedModelIds: ['happywan', 'happywan-prime'] });
+  assert.ok(alternatives.length > 0);
+  assert.ok(alternatives.every(id => !id.startsWith('happywan')));
+  assert.deepEqual(await ids({ ...edit, id: 'kling-v4', mode: 't2v', useCase: undefined }), []);
+});
+
+test('a silent edit or no added photo keeps optional controls, not mandatory inputs', async context => {
+  context.mock.timers.setTime(Date.parse('2026-12-18T02:00:00Z'));
+  const catalog = realRegistryDeps();
+  const edit = { surface: 'video', mode: 'v2v', useCase: 'source_edit' } as const;
+  const matches = async (input: Parameters<typeof recommendAgentModels>[0]) =>
+    (await recommendAgentModels(input, catalog)).recommendations;
+  for (const constraints of [{ audio: false }, { referenceImages: false }, { audio: false, referenceImages: false }]) {
+    const [first] = await matches({ ...edit, ...constraints });
+    assert.equal(first?.model.id, 'happywan', JSON.stringify(constraints));
+    assert.deepEqual(first.model.modes, ['v2v']);
+    assert.equal(first.model.audio, true, 'capability remains available');
+    assert.equal(first.model.referenceImages, true, 'extra guides remain available');
+    if (constraints.audio === false) assert.match(first.reasons.join(' '), /settings[.]audio=false/);
+    if (constraints.referenceImages === false) assert.match(first.reasons.join(' '), /no image.*required/i);
+  }
+  assert.deepEqual(await matches({ ...edit, audio: false, id: 'kling-v4' }), []);
+  assert.deepEqual(await matches({ ...edit, referenceImages: false, id: 'minimax-h3-max' }), []);
+  assert.deepEqual(await matches({ mode: 'i2v', referenceImages: false, id: 'happywan' }), []);
+  assert.deepEqual(await matches({ mode: 'ref2v', referenceImages: false, id: 'kling-o3-pro' }), []);
+  assert.equal((await matches({ mode: 'ref2v', referenceImages: false, id: 'happywan' }))[0]?.model.id, 'happywan');
+  assert.equal((await matches({ ...edit, id: 'magi-2', audio: false, referenceImages: false }))[0]?.model.id, 'magi-2');
+  assert.equal((await matches({ ...edit, id: 'luma-ray-3-2', audio: false }))[0]?.model.id, 'luma-ray-3-2');
+  assert.ok(!(await matches({ ...edit, audio: false, resolution: '4k' })).some(({ model }) => model.id === 'happywan'));
+  assert.ok(!(await matches({ ...edit, audio: false, excludedModelIds: ['happywan'] })).some(({ model }) => model.id === 'happywan'));
+  assert.deepEqual(await listAgentModels({ mode: 'v2v', id: 'happywan', audio: false }, catalog), []);
+  assert.deepEqual(await listAgentModels({ mode: 'v2v', id: 'happywan', referenceImages: false }, catalog), []);
+});
+
+test('video source edits check the edit mode even when the host only supplies the use case', async context => {
+  context.mock.timers.setTime(Date.parse('2026-12-18T02:00:00Z'));
+  const catalog = realRegistryDeps();
+  const brief = { surface: 'video', useCase: 'source_edit', referenceImages: false, audio: false } as const;
+  const { recommendations } = await recommendAgentModels(brief, catalog);
+  assert.equal(recommendations[0]?.model.id, 'happywan');
+  assert.ok(recommendations.every(({ model }) => model.modes.length === 1 && model.modes[0] === 'v2v'));
+  assert.deepEqual((await recommendAgentModels({ ...brief, id: 'flux-3' }, catalog)).recommendations, []);
+  const next = await recommendAgentModels({ ...brief, mode: 'extend', id: 'happywan' }, catalog);
+  assert.deepEqual(next.recommendations[0]?.model.modes, ['extend']);
+  const image = await recommendAgentModels({ surface: 'image', useCase: 'source_edit', mode: 'i2i' }, catalog);
+  assert.ok(image.recommendations.length && image.recommendations.every(({ model }) => model.surface === 'image'));
+});
+
+test('inherited framing and source timing do not confer selectable reframing or a shorter source minimum', async context => {
+  context.mock.timers.setTime(Date.parse('2026-12-18T02:00:00Z'));
+  const catalog = realRegistryDeps();
+  const edit = { surface: 'video', useCase: 'source_edit', id: 'happywan' } as const;
+  const fits = async (input: Partial<Parameters<typeof recommendAgentModels>[0]>) =>
+    (await recommendAgentModels({ ...edit, ...input }, catalog)).recommendations;
+  assert.deepEqual(await fits({ maxDurationSec: 1.99 }), []);
+  assert.deepEqual(await fits({ maxDurationSec: 45.01 }), []);
+  for (const maxDurationSec of [2, 4.132, 45]) {
+    assert.equal((await fits({ maxDurationSec }))[0]?.model.id, 'happywan');
+  }
+  assert.deepEqual(await fits({ aspectRatio: '9:16' }), []);
+  assert.deepEqual(await fits({ id: 'gemini-omni-flash', aspectRatio: '9:16' }), []);
+  assert.equal((await fits({ id: 'wan-3', aspectRatio: '9:16' }))[0]?.model.id, 'wan-3');
+  const facts = await getAgentModelDetails('happywan', catalog);
+  const editFacts = facts.modes.find(({ mode }) => mode === 'v2v')!;
+  assert.equal(editFacts.inheritsSourceFraming, true);
+  assert.ok(!editFacts.settings.some(({ key }) => key === 'aspectRatio'));
+  assert.ok(facts.modes.every(m => m.mode === 'v2v' || !m.inheritsSourceFraming));
+  const result = await recommendAgentModels({ ...edit, aspectRatio: '9:16', maxDurationSec: 45 }, catalog);
+  assert.match(result.message, /source.*aspectRatio.*refram/i);
+});
+
+test('one executable mode must satisfy the full brief when a capability can be switched off', async () => {
+  const split = candidate('split-sound', { modes: ['t2v', 'i2v'], audio: true, resolutions: ['720p', '1080p'] });
+  const catalog = deps([{
+    ...split,
+    modeCaps: {
+      t2v: { ...split.modeCaps!.t2v!, audioToggle: true, resolution: ['720p'] },
+      i2v: { ...split.modeCaps!.i2v!, audioToggle: false, resolution: ['1080p'] },
+    },
+  }]);
+  assert.deepEqual((await recommendAgentModels({ audio: false, resolution: '1080p' }, catalog)).recommendations, []);
+  assert.deepEqual((await recommendAgentModels({ audio: false, referenceImages: true }, catalog)).recommendations, []);
+  const [first] = (await recommendAgentModels({ audio: false }, catalog)).recommendations;
+  assert.deepEqual(first.model.modes, ['t2v']);
+  assert.deepEqual(first.model.resolutions, ['720p']);
+  const hidden = { ...catalog, isModeExecutable: (_engine: EngineCaps, mode: string) => mode !== 't2v' };
+  assert.deepEqual((await recommendAgentModels({ audio: false }, hidden)).recommendations, []);
+});
+
 test('owner Modify preferences put compatible HappyWan ahead of Wan 3 while honoring an explicit choice', async context => {
   context.mock.timers.setTime(new Date('2026-12-08T12:00:00Z').getTime());
   const catalog = deps(['gemini-omni-flash', 'kling-o3-standard', 'kling-o3-pro', 'wan-3', 'wan-3-prime', 'luma-ray-3-2', 'happywan-prime', 'happywan']
@@ -527,4 +680,44 @@ test('owner Modify preferences put compatible HappyWan ahead of Wan 3 while hono
   assert.deepEqual(excluded.recommendations.slice(0, 2).map(item => item.model.id), ['happywan-prime', 'wan-3']);
   const extend = await recommendAgentModels({ mode: 'extend' }, catalog);
   assert.ok(extend.recommendations.every(item => !item.reasons.some(reason => /Owner's Modify/.test(reason))));
+});
+
+test('cinema and multi-shot briefs prefer Seedance 2.6 in the existing Seedance slot only', async t => {
+  t.mock.timers.setTime(Date.parse('2026-12-19T12:00:00Z'));
+  const catalog = realRegistryDeps();
+  const ids = async (input: Parameters<typeof recommendAgentModels>[0], deps = catalog) =>
+    (await recommendAgentModels(input, deps)).recommendations.map(r => r.model.id);
+  const base = { surface: 'video', maxDurationSec: 30, resolution: '720p' } as const;
+  const previous = 'seedance-2-5';
+  const latest = 'seedance-2-6';
+  for (const useCase of ['cinematic_story', 'multi_shot'] as const) {
+    for (const mode of [undefined, 't2v', 'i2v', 'ref2v'] as const) {
+      const brief = { ...base, useCase, mode, ...(mode === 'ref2v' ? { referenceImages: true } : {}) };
+      const fallback = await ids({ ...brief, excludedModelIds: [latest] });
+      assert.ok(fallback.includes(previous), useCase + '/' + mode);
+      assert.deepEqual(await ids(brief), fallback.map(id => id === previous ? latest : id));
+      assert.deepEqual(await ids({ ...brief, id: previous }), [previous]);
+      assert.equal((await ids({ ...brief, preferredModelIds: [previous] }))[0], previous);
+    }
+  }
+  const story = { ...base, mode: 'ref2v', useCase: 'cinematic_story', referenceImages: true } as const;
+  assert.equal((await ids({ ...story, resolution: '4k' }))[0], latest);
+  assert.equal((await ids({ ...story, resolution: '480p' }))[0], previous);
+  assert.ok(!(await ids({ ...story, maxDurationSec: 31 })).includes(latest));
+  const restricted = { ...catalog, isModeExecutable: (engine: EngineCaps, mode: string) =>
+    engine.id !== latest || mode !== 'ref2v' };
+  assert.deepEqual(await ids(story, restricted), await ids({ ...story, excludedModelIds: [latest] }));
+  for (const pricing of [{ priorities: ['lower_cost'] as const }, { budgetCeilingCents: 500 }]) {
+    const result = await recommendAgentModels({ ...story, ...pricing }, catalog);
+    assert.equal(result.nextAction, 'calculate_project_budget');
+    assert.deepEqual(result.recommendations.map(r => r.model.id), await ids({ ...story, ...pricing, excludedModelIds: [latest] }));
+  }
+  assert.equal((await ids({ ...story, preferredModelIds: ['wan-3'] }))[0], 'wan-3');
+  assert.equal((await ids({ ...story, useCase: 'reference_guided' }))[0], previous);
+  assert.equal((await ids({ ...story, useCase: undefined }))[0], 'happywan');
+  assert.equal((await ids({ surface: 'video', mode: 'v2v', useCase: 'cinematic_story' }))[0], 'happywan');
+  for (const date of ['2026-12-18', '2027-03-20']) {
+    t.mock.timers.setTime(Date.parse(date + 'T12:00:00Z'));
+    assert.deepEqual(await ids(story), await ids({ ...story, excludedModelIds: [latest] }));
+  }
 });

@@ -11,31 +11,8 @@ import type {
 } from '@/types/tools-background-removal';
 import { validateToolPriceMultiplier } from '@/lib/tools-dynamic-pricing';
 
-export const BACKGROUND_REMOVAL_STUDIO_COLORS: readonly BackgroundRemovalStudioBackgroundColor[] = [
-  'Transparent',
-  'Black',
-  'White',
-  'Gray',
-  'Red',
-  'Green',
-  'Blue',
-  'Yellow',
-  'Cyan',
-  'Magenta',
-  'Orange',
-] as const;
-
-export const BACKGROUND_REMOVAL_OUTPUT_CODECS: readonly BackgroundRemovalOutputCodec[] = [
-  'webm_vp9',
-  'mp4_h264',
-  'mp4_h265',
-  'mov_h265',
-  'mkv_h265',
-  'mkv_h264',
-  'mkv_vp9',
-  'avi_h264',
-  'gif',
-] as const;
+import { BACKGROUND_REMOVAL_OUTPUT_CODECS, BACKGROUND_REMOVAL_STUDIO_COLORS } from './toolbox/quick-formats';
+export { BACKGROUND_REMOVAL_OUTPUT_CODECS, BACKGROUND_REMOVAL_STUDIO_COLORS, isBackgroundRemovalOutputSupported } from './toolbox/quick-formats';
 
 export type BackgroundRemovalPricingPreview = {
   totalCents: number | null;
@@ -55,7 +32,7 @@ export function resolveStudioBackgroundColor(value?: string | null): BackgroundR
 }
 
 export function resolveOutputCodec(value?: string | null): BackgroundRemovalOutputCodec {
-  return BACKGROUND_REMOVAL_OUTPUT_CODECS.includes(value as BackgroundRemovalOutputCodec)
+  return BACKGROUND_REMOVAL_OUTPUT_CODECS.some(codec => codec === value)
     ? (value as BackgroundRemovalOutputCodec)
     : 'webm_vp9';
 }
@@ -69,7 +46,7 @@ export function getBackgroundRemovalOutputExtension(codec: BackgroundRemovalOutp
   return 'mp4';
 }
 
-export function formatBackgroundRemovalOutputCodecLabel(codec: BackgroundRemovalOutputCodec): string {
+export function formatBackgroundRemovalOutputCodecLabel(codec: BackgroundRemovalOutputCodec, compact = false): string {
   const labels: Record<BackgroundRemovalOutputCodec, string> = {
     webm_vp9: 'WebM VP9 + alpha (web)',
     mp4_h264: 'MP4 H.264 (solid background)',
@@ -81,7 +58,8 @@ export function formatBackgroundRemovalOutputCodecLabel(codec: BackgroundRemoval
     avi_h264: 'AVI H.264',
     gif: 'GIF',
   };
-  return labels[codec] ?? codec;
+  const label = labels[codec] ?? codec;
+  return compact ? label.split(' (')[0].split(' +')[0] : label;
 }
 
 export function getBackgroundRemovalPriceMultiplier(outputCodec?: string | null, priceMultiplier?: number): number {
@@ -130,7 +108,9 @@ export function buildBackgroundRemovalPricingPreview(params: {
 
   const priceMultiplier = getBackgroundRemovalPriceMultiplier(params.outputCodec, params.priceMultiplier);
   const estimatedCostUsd = estimateBackgroundRemovalCostUsd(durationSec, params.outputCodec, priceMultiplier);
-  const dynamicCents = Math.max(1, Math.ceil(estimatedCostUsd * 100)) * (currency === 'CNY' ? USD_TO_CNY_CUSTOMER_RATE : 1);
+  // The estimate has four decimal places. Convert to whole ten-thousandths before
+  // rounding up to cents so 11 s at $0.10/s stays at 110 cents on every client.
+  const dynamicCents = Math.max(1, Math.ceil(Math.round(estimatedCostUsd * 10_000) / 100)) * (currency === 'CNY' ? USD_TO_CNY_CUSTOMER_RATE : 1);
 
   return {
     totalCents: Math.max(unitPriceCents, dynamicCents),

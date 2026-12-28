@@ -16,9 +16,10 @@ export function ModelCinematicHero({ presentation, decision, examplesAnchor = '#
   presentation: CinematicPresentation; decision: ModelDecisionData; examplesAnchor?: '#examples' | '#capabilities';
 }) {
   const { content, hero } = presentation;
-  const display = hero ? resolveCinematicHeroDisplay(hero) : undefined;
+  const display = presentation.heroDisplay ?? (hero && resolveCinematicHeroDisplay(hero));
   const isVideo = content.variant === 'video';
-  const soundHref = isVideo && hero?.video?.audio ? hero.originalVideoHref : undefined;
+  const watchPage = hero?.editorialReview && hero.watchHref?.startsWith('/video/') ? hero.watchHref : undefined;
+  const soundHref = isVideo && hero?.video?.audio ? watchPage ?? hero.originalVideoHref : undefined;
   const variants = presentation.createFilm || presentation.examples.showModesInExamples
     ? buildCinematicFamilyLinks(content.modelSlug, presentation.locale) : [];
   const framed = !isVideo && Boolean(display && (content.mobileCopyFirst || presentation.imageBriefs));
@@ -30,10 +31,10 @@ export function ModelCinematicHero({ presentation, decision, examplesAnchor = '#
   const art = hero && display ? <div className="cinema-hero-art"><picture>
       <source media="(max-width: 767px)" type="image/avif" srcSet={display.mobile} sizes={mobileSizes} />
       <source media="(min-width: 768px)" type="image/avif" srcSet={display.desktop} sizes={desktopSizes} />
-      <Image src={hero.display.url} width={hero.display.width} height={hero.display.height} alt={hero.title}
+      <Image src={hero.display.url} width={hero.display.width} height={hero.display.height} alt={hero.title} unoptimized={Boolean(presentation.heroDisplay)}
         loading="eager" fetchPriority="high" sizes={`(max-width: 767px) 100vw, ${desktopSizes}`} className="cinema-hero-image" />
     </picture></div> : null;
-  return <section id="top" className={`cinema-hero cinema-hero--${content.variant} cinema-hero--with-overview${display ? '' : ' cinema-hero--briefs'}${framed ? ' cinema-hero--framed' : ''}${copyFirst ? ' cinema-hero--copy-first' : ''}`} aria-labelledby="cinema-model-title">
+  return <section id="top" data-subject-position={hero?.subjectPosition} className={`cinema-hero cinema-hero--${content.variant} cinema-hero--with-overview${display ? '' : ' cinema-hero--briefs'}${framed ? ' cinema-hero--framed' : ''}${copyFirst ? ' cinema-hero--copy-first' : ''}`} aria-labelledby="cinema-model-title">
     {display ? <>
     <link rel="preload" as="image" type="image/avif" media="(max-width: 767px)" imageSrcSet={display.mobile} imageSizes={mobileSizes} fetchPriority="high" />
     <link rel="preload" as="image" type="image/avif" media="(min-width: 768px)" imageSrcSet={display.desktop} imageSizes={desktopSizes} fetchPriority="high" />
@@ -42,7 +43,10 @@ export function ModelCinematicHero({ presentation, decision, examplesAnchor = '#
     {isVideo && hero?.video ? <ModelCinematicHeroMotion key={hero.video.src} src={hero.video.src} title={hero.title} ui={presentation.ui} autoplay={presentation.media?.heroAutoplay} /> : null}
     <div id="overview" className="cinema-wrap cinema-hero-content">
       <p className="cinema-byline">{content.byline}</p>
-      <h1 id="cinema-model-title">{content.titleLines.map((line, index) => <span key={line}>{index ? ' ' : ''}{line}</span>)}</h1>
+      <h1 id="cinema-model-title">{content.titleLines.map((line, index) => <span key={line}>
+        {index === 0 && presentation.heroBrandMark
+          ? <Image className="cinema-title-mark" src={presentation.heroBrandMark} alt="" aria-hidden="true" width={64} height={64} unoptimized />
+          : null}{index ? ' ' : ''}{line}</span>)}</h1>
       <p className="cinema-hero-subtitle">{overview ? overview.titleLines.join(' ') : content.subtitle}</p>
       <p className="cinema-hero-intro">{content.intro}</p>
       <div className="cinema-hero-bottom">

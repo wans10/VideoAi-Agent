@@ -115,12 +115,15 @@ export function createAgentModelCatalogDeps(
 const defaultDeps: AgentModelCatalogDeps = createAgentModelCatalogDeps();
 
 function referenceImagesSupported(engine: EngineCaps, modes: AgentGenerationMode[]): boolean {
-  if (isHappyWanEngineId(engine.id)) {
+  // A mode may accept an image alongside its primary source, including video edits.
+  // Match get_model_details using the active required and optional fields.
+  if (engine.inputSchema) {
     return modes.some((mode) =>
       listActiveVideoInputFields(engine.inputSchema, toEngineGenerationMode(engine.id, mode))
         .some((field) => field.type === 'image'),
     );
   }
+  // Older descriptors without an input schema keep their conventional mode flags.
   return modes.some((mode) =>
     mode === 'i2v' || mode === 'i2v_standard' || mode === 'ref2v' || mode === 'fl2v' || mode === 'i2i'
   );
@@ -326,16 +329,50 @@ function matchesFilter(model: AgentModel, filter: AgentModelFilter): boolean {
   return true;
 }
 
+// A recommendation can require several constraints to hold in the same mode.
+// Keep the public capability flags intact and report only matching modes' limits.
+function combineMatchingModes(matches: AgentModelCandidate[]): AgentModelCandidate[] {
+  if (matches.length < 2) return matches;
+  const first = matches[0];
+  const models = matches.map(({ model }) => model);
+  const durations = models.flatMap(model => model.maxDurationSec == null ? [] : [model.maxDurationSec]);
+  return [{
+    ...first,
+    model: {
+      ...first.model,
+      modes: models.flatMap(model => model.modes),
+      aspectRatios: [...new Set(models.flatMap(model => model.aspectRatios))],
+      resolutions: [...new Set(models.flatMap(model => model.resolutions))],
+      maxDurationSec: durations.length ? Math.max(...durations) : null,
+      referenceImages: models.some(model => model.referenceImages),
+    },
+  }];
+}
+
 export async function listAgentModelCandidates(
   filter: AgentModelFilter = {},
   deps: AgentModelCatalogDeps = defaultDeps,
-  options: Readonly<{ generationEnabledOnly?: boolean }> = {},
+  options: Readonly<{
+    generationEnabledOnly?: boolean;
+    matchesMode?: (entry: AgentPublicCatalogEngine, mode: AgentGenerationMode) => boolean;
+  }> = {},
   access?: AgentModelAccessContext,
 ): Promise<AgentModelCandidate[]> {
   const engines = await listPublicAgentCatalogEngines(deps, { exactId: filter.id, access });
-  return engines.flatMap(({ engine, surface, publicModes: modes, modeCaps, generationEnabled }) => {
+  return engines.flatMap(entry => {
+    const { engine, surface, publicModes: modes, modeCaps, generationEnabled } = entry;
     if (options.generationEnabledOnly && !generationEnabled) return [];
     if (filter.mode && !modes.includes(filter.mode)) return [];
+    const { matchesMode } = options;
+    if (matchesMode) {
+      const requestedModes = filter.mode ? [filter.mode] : modes;
+      return combineMatchingModes(requestedModes.flatMap(mode => {
+        const caps = modeCaps[mode];
+        if (!caps) return [];
+        const candidate = toCandidate(engine, surface, modes, generationEnabled, { mode, caps });
+        return matchesFilter(candidate.model, filter) && matchesMode(entry, mode) ? [candidate] : [];
+      }));
+    }
     const selectedModeCaps = filter.mode ? modeCaps[filter.mode] : undefined;
     if (filter.mode && !selectedModeCaps) return [];
     const candidate = toCandidate(

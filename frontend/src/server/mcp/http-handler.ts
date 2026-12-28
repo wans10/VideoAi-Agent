@@ -1,5 +1,7 @@
 import { WebStandardStreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js';
 import { isIP } from 'node:net';
+import { diagnosticCodeFor } from '@/server/agent-api/audit-diagnostics';
+import { buildInputDiagnostic, traceInputFor } from '@/server/mcp/input-diagnostic';
 import { buildComparisonDiagnostic } from '@/server/mcp/comparison-diagnostic';
 import { classifyMcpClient } from '@/server/mcp/client-family';
 
@@ -23,6 +25,7 @@ import type { McpAuthenticationContext } from '@/server/mcp/oauth-resource-polic
 import {
   createDefaultMaxVideoAiMcpServices,
   createMaxVideoAiMcpServer,
+  MCP_MAX_TOOL_INPUT_ELEMENTS,
   type MaxVideoAiMcpServices,
 } from '@/server/mcp/server';
 import { isMcpFoundationFeatureEnabled } from '@/server/mcp/feature-access';
@@ -48,6 +51,7 @@ export type McpHttpHandlerDeps = {
   accountStatusDeps?: AgentAccountStatusWalletDeps;
   services?: MaxVideoAiMcpServices;
   runtimeCapabilities?: McpRuntimeCapabilities;
+  desktopMilo?: Parameters<typeof import('./desktop-milo').registerDesktopMilo>[2];
 };
 
 function jsonRpcError(status: number, code: number, message: string, headers?: HeadersInit): Response {
@@ -130,6 +134,9 @@ const AUDITABLE_TOOL_NAMES = new Set([
   'prepare_recast', 'confirm_recast', 'get_recast_quote', 'get_recast_status',
   'prepare_character_builder', 'confirm_character_builder', 'get_character_builder_quote', 'get_character_builder_status',
   'get_account_status',
+  'review_reference_rights', 'record_reference_choice',
+  'get_studio_timeline', 'edit_studio_timeline',
+  'prepare_studio_export', 'confirm_studio_export', 'get_studio_export',
   'list_models',
   'get_model_details',
   'recommend_models',
@@ -188,7 +195,7 @@ async function readJsonRpcResponse(response: Response): Promise<Record<string, u
   }
 }
 
-function toolName(body: unknown): string | null {
+export function auditableMcpToolName(body: unknown): string | null {
   if (!body || typeof body !== 'object' || Array.isArray(body)) return null;
   const params = (body as { params?: unknown }).params;
   if (!params || typeof params !== 'object' || Array.isArray(params)) return null;
@@ -207,7 +214,9 @@ function toolOutcome(payload: Record<string, unknown>): 'success' | 'failure' {
 
 const PUBLIC_ERROR_CODES = new Set<string>(AGENT_API_ERROR_CODES);
 
-function toolErrorCode(tool: string, payload: Record<string, unknown>): string | null {
+const SDK_INPUT_LIMIT = Symbol('SDK input limit');
+
+function classifyToolError(tool: string, payload: Record<string, unknown>): string | typeof SDK_INPUT_LIMIT | null {
   if (toolOutcome(payload) !== 'failure') return null;
   const protocolError = payload.error as { code?: unknown } | undefined;
   if (protocolError?.code === -32602 || protocolError?.code === -32600) return 'PARAMETER_INVALID';
@@ -231,6 +240,8 @@ function toolErrorCode(tool: string, payload: Record<string, unknown>): string |
   if (!result?.structuredContent && Array.isArray(result?.content) && result.content.length === 1) {
     const block = result.content[0];
     const message = block?.type === 'text' && typeof block.text === 'string' ? block.text : '';
+    const limitError = `MCP error -32602: Invalid arguments for tool ${tool}: arguments contain more than the maximum of ${MCP_MAX_TOOL_INPUT_ELEMENTS} elements`;
+    if (message === limitError) return SDK_INPUT_LIMIT;
     if (message.startsWith(`MCP error -32602: Input validation error: Invalid arguments for tool ${tool}:`)) {
       return 'PARAMETER_INVALID';
     }
@@ -243,11 +254,15 @@ function toolErrorCode(tool: string, payload: Record<string, unknown>): string |
   return 'MCP_TOOL_ERROR';
 }
 
-function toolAuditDimensions(body: unknown): Pick<McpAuditEvent, 'surface' | 'engineId'> {
+function toolAuditDimensions(body: unknown, tool: string, failed: boolean): Pick<McpAuditEvent, 'surface' | 'engineId'> {
   const args = (body as { params?: { arguments?: Record<string, unknown> } } | null)?.params?.arguments;
   const surface = args?.surface === 'video' || args?.surface === 'image' ? args.surface : null;
-  const id = args?.engineId ?? args?.id;
-  const engineId = typeof id === 'string' && getFalEngineById(id) ? id : null;
+  // A baseline is only a comparison point. Never assign a multi-model failure to it.
+  const ids = args?.candidateModelIds;
+  const singleTarget = Array.isArray(ids) && ids.length === 1
+    && (args?.baselineModelId == null || args.baselineModelId === ids[0]) ? ids[0] : null;
+  const id = tool === 'compare_generation_prices' ? (failed ? singleTarget : null) : args?.engineId ?? args?.id;
+  const engineId = typeof id === 'string' ? getFalEngineById(id)?.id ?? null : null;
   return { surface, engineId };
 }
 
@@ -257,6 +272,7 @@ async function recordProtocolActivity(
   principal: AgentPrincipal,
   recorder: McpHttpHandlerDeps['recordEvent'],
   connectionRecorder: ((principal: AgentPrincipal) => Promise<McpConnectionBindingResult>) | undefined,
+  startedAt: number,
 ): Promise<void> {
   const method = protocolMethod(body);
   if (!method) return;
@@ -283,13 +299,24 @@ async function recordProtocolActivity(
   }
 
   if (method === 'tools/call' && recorder) {
-    const tool = toolName(body);
+    const tool = auditableMcpToolName(body);
     if (!tool) return;
-    const errorCode = toolErrorCode(tool, payload);
-    const dimensions = toolAuditDimensions(body);
+    const failure = classifyToolError(tool, payload);
+    // Keep the failed call in the audit. Detailed diagnostics would parse the rejected arguments again.
+    const errorCode = failure === SDK_INPUT_LIMIT ? 'PARAMETER_INVALID' : failure;
+    const dimensions = toolAuditDimensions(body, tool, errorCode !== null);
+    const durationMs = performance.now() - startedAt;
     const traceComparison = tool === 'compare_generation_prices'
       || (tool === 'prepare_generation' && errorCode !== null
         && (errorCode === 'PARAMETER_INVALID' || dimensions.engineId === 'luma-ray-3-2'));
+    let trace: ReturnType<typeof buildComparisonDiagnostic> | ReturnType<typeof buildInputDiagnostic> = null;
+    if (failure !== SDK_INPUT_LIMIT) {
+      try {
+        if (traceComparison) trace = buildComparisonDiagnostic(tool, body, payload, errorCode);
+        else if (traceInputFor(tool, errorCode)) trace = buildInputDiagnostic(tool, body, payload, errorCode, durationMs);
+      } catch { /* Optional diagnostics must never prevent an audit event or a tool response. */ }
+    }
+    const diagnosticCode = trace && errorCode ? diagnosticCodeFor(trace) : undefined;
     await recorder({
       eventType: 'tool_call',
       userId: principal.userId,
@@ -298,9 +325,9 @@ async function recordProtocolActivity(
       outcome: toolOutcome(payload),
       ...dimensions,
       errorCode,
-    }, traceComparison ? auditEventId => {
-      const trace = buildComparisonDiagnostic(tool, body, payload, errorCode);
-      console.info('[mcp:comparison]', JSON.stringify({ auditEventId, ...trace }));
+      ...(diagnosticCode ? { diagnosticCode } : {}),
+    }, trace ? auditEventId => {
+      console.info(traceComparison ? '[mcp:comparison]' : '[mcp:input]', JSON.stringify({ auditEventId, ...trace }));
     } : undefined).catch(() => false);
   }
 }
@@ -441,17 +468,24 @@ export async function handleMcpHttpRequest(
   const transport = new WebStandardStreamableHTTPServerTransport({
     sessionIdGenerator: undefined,
     enableJsonResponse: false,
+    maxRequestBodySize: MAX_BODY_BYTES,
   });
 
   try {
+    if (distributionProfile === 'direct' && (serverOptions.paidGeneration ?? capabilities.paidGeneration)
+      && protocolMethod(parsedBody) === 'com.maxvideoai/milo') {
+      const { registerDesktopMilo } = await import('./desktop-milo');
+      registerDesktopMilo(server, principal, injectedDeps?.desktopMilo);
+    }
     await server.connect(transport);
+    const startedAt = performance.now();
     const response = await transport.handleRequest(request, { parsedBody });
     const recorder: McpHttpHandlerDeps['recordEvent'] = injectedDeps ? injectedDeps.recordEvent
       : (event, afterInsert) => recordMcpEvent(event, undefined, afterInsert);
     const connectionRecorder = injectedDeps
       ? injectedDeps.recordConnection
       : bindAuthenticatedMcpConnection;
-    await recordProtocolActivity(parsedBody, response, principal, recorder, connectionRecorder);
+    await recordProtocolActivity(parsedBody, response, principal, recorder, connectionRecorder, startedAt);
     return withPrivateCaching(response);
   } catch {
     return jsonRpcError(500, -32603, 'MCP request handling failed.');

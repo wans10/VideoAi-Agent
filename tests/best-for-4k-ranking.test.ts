@@ -28,13 +28,13 @@ function createPick(slug: string): RankedPick {
   };
 }
 
-test('4K selection leads with the reference-capable Omni variant and keeps distinct workflows', () => {
+test('4K selection leads with timed Kling 4.0 shots and native Seedance 2.5 Draft finishing and keeps distinct workflows', () => {
   assert.ok(fourKEntry);
   // Veo and Gemini Omni (admin tier) and Seedance 2.0 are not offered on Keyvo: the shortlist keeps upstream's order without them.
-  assert.deepEqual(fourKEntry.topPicks, ['kling-o3-4k', 'minimax-h3']);
-  // Every authored 4K comparison pairs a Veo or Gemini Omni model, so none is published on Keyvo.
+  assert.deepEqual(fourKEntry.topPicks, ['kling-v4', 'seedance-2-5', 'minimax-h3', 'kling-o3-4k']);
+  // The other authored 4K comparisons pair a Veo or Gemini Omni model, which Keyvo does not publish.
   const related = getPublishedRelatedComparisons(fourKEntry, 'en');
-  assert.deepEqual(related, []);
+  assert.deepEqual(related, ['kling-v4-vs-seedance-2-5']);
   assert.equal(related.some((slug) => slug.includes('veo-3-1')), false);
   for (const [locale, filePath] of Object.entries(localeContentPaths)) {
     const source = readFileSync(filePath, 'utf8');

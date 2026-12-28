@@ -1,8 +1,10 @@
 import { BRAND_SOCIAL_IMAGE, modelSocialImage } from '@/lib/seo/social-preview-images';
 import { modelExamplePlaylistKeys, projectModelPageGallery } from '@/server/model-gallery-projection';
+import '@/styles/model-utilities.css';
 import '@/styles/marketing-models.css';
 import '@/styles/marketing-models-cinematic.css';
 import '@/styles/marketing-models-specialties.css';
+import { ModelComparisonArchive } from './_components/ModelComparisonArchive';
 import { ModelArchivePage } from './_components/ModelArchivePage';
 import { buildModelArchiveMetadata } from './_lib/model-page-archive-metadata';
 import { notFound, permanentRedirect } from 'next/navigation';
@@ -167,7 +169,7 @@ async function renderMarketingModelPage({
   localizedContent: EngineLocalizedContent;
   locale: AppLocale;
 }) {
-  const { currentSnapshot, quoteModel } = createScopedPublicPricingReaders();
+  const { currentSnapshot, imageGridSnapshot, quoteModel } = createScopedPublicPricingReaders();
   const detailSlugMap = buildDetailSlugMap(engine.modelSlug);
   const publishableLocales = Array.from(resolveLocalesForEnglishPath(`/models/${engine.modelSlug}`));
   const metadataUrls = buildMetadataUrls(locale, detailSlugMap, {
@@ -234,6 +236,7 @@ async function renderMarketingModelPage({
         rowLabel: resolveSpecRowLabel(locale, isImageEngine ? 'pricePerImage' : 'pricePerSecond', isImageEngine),
         audioLabels: resolveAudioPricingLabels(locale),
         currentSnapshot,
+        imageGridSnapshot,
       });
       return { pricingEngine, ...projection };
     },
@@ -362,11 +365,14 @@ export default async function ModelDetailPage(props: PageParams) {
     if (!isPublishedModelPage(engine)) {
       notFound();
     }
-    return await renderMarketingModelPage({
+    const detail = await renderMarketingModelPage({
       engine,
       detailCopy,
       localizedContent,
       locale: activeLocale,
     });
+    if (model.lifecycle !== 'deep_legacy') return detail;
+    // Some historical pages retain their original presentation.
+    return <>{detail}<ModelComparisonArchive slug={model.slug} locale={activeLocale} /></>;
   }
 }

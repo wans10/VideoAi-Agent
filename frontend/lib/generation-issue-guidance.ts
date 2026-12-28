@@ -2,12 +2,49 @@
 type Guidance = { en: string; fr: string; es: string; zh: string; receipt?: string; diagnostic?: RegExp; code?: string };
 
 export const generationIssues = {
+  voiceViolence: {
+    code: 'voice_violence_flagged',
+    en: 'The safety check blocked this voice request under the violence category. It did not identify a specific passage. Review the script before requesting a new take.',
+    fr: 'Le contrôle de sécurité a bloqué cette voix off dans la catégorie « violence », sans préciser de passage. Relisez le texte avant de demander une nouvelle prise.',
+    es: 'El control de seguridad bloqueó esta solicitud de voz en off en la categoría «violencia», sin señalar un pasaje concreto. Revisa el texto antes de solicitar otra toma.',
+    zh: '安全检查以“暴力”类别拦截了这次配音请求，但未指出具体段落。请检查脚本后再重新生成。',
+  },
+  voicePolicy: {
+    code: 'voice_content_blocked',
+    en: 'The safety check blocked this voice request. Review the script before requesting a new take.',
+    fr: 'Le contrôle de sécurité a bloqué cette voix off. Relisez le texte avant de demander une nouvelle prise.',
+    es: 'El control de seguridad bloqueó esta solicitud de voz en off. Revisa el texto antes de solicitar otra toma.',
+    zh: '安全检查拦截了这次配音请求。请检查脚本后再重新生成。',
+  },
+  voice: {
+    code: 'voice_request_rejected',
+    en: 'The voice request was rejected. Check the script and voice settings. If the problem persists, contact support with the job ID.',
+    fr: 'La demande de voix off a été refusée. Vérifiez le texte et les réglages de la voix. Si le problème persiste, transmettez l’identifiant de la génération au support.',
+    es: 'Se rechazó la solicitud de voz en off. Revisa el texto y los ajustes de voz. Si el problema persiste, envía el identificador de la generación a soporte.',
+    zh: '配音请求被拒绝。请检查脚本和声音设置；如果问题仍然存在，请携带任务 ID 联系客服。',
+  },
+  service: {
+    code: 'generation_service_error',
+    diagnostic: /^(?:(?:safety|moderation|generation) (?:service|checker) (?:is )?(?:temporarily )?(?:unavailable|timed out|failed|error)|MAGI-2 is temporarily unavailable\. Please try again later)\.?$/i,
+    receipt: 'Generation service error.',
+    en: 'A service error interrupted generation. Try again later or contact support with your request ID.',
+    fr: 'Une erreur du service a interrompu la génération. Réessayez plus tard ou transmettez l’identifiant de la demande au support.',
+    es: 'Un error del servicio interrumpió la generación. Inténtalo más tarde o envía el identificador de la solicitud a soporte.',
+    zh: '服务出错，生成已中断。请稍后重试，或携带请求 ID 联系客服。',
+  },
+  unspecified: {
+    diagnostic: /^(?:MAGI-2 could not complete this generation\.|Unavailable)$/i,
+    en: 'Generation failed. No specific reason was provided. Contact support with your request ID.',
+    fr: 'La génération a échoué. Aucun motif précis n’a été communiqué. Transmettez l’identifiant de la demande au support.',
+    es: 'La generación ha fallado. No se indicó ningún motivo concreto. Envía el identificador de la solicitud a soporte.',
+    zh: '生成失败，未返回具体原因。请携带请求 ID 联系客服。',
+  },
   outputVideo: {
     diagnostic: /^Green net check rejected video \(output\)\.?$/i,
     receipt: 'Generated video was blocked by safety checks.',
     en: 'The generated video was blocked by safety checks. Change the scene described in the prompt before trying again.',
     fr: 'La vidéo générée a été bloquée par les contrôles de sécurité. Modifiez la scène décrite dans le prompt avant de réessayer.',
-    es: 'Los controles de seguridad han bloqueado el vídeo generado. Cambia la escena que describes en el prompt antes de volver a intentarlo.',
+    es: 'Los controles de seguridad han bloqueado el video generado. Cambia la escena que describes en el prompt antes de volver a intentarlo.',
     zh: '生成的视频被安全检查拦截。请修改提示词中描述的场景后重试。',
   },
   copyright: {
@@ -36,7 +73,7 @@ export const generationIssues = {
     code: 'H3_MAX_REFERENCE_REQUIRED',
     en: 'Use Image → Video to animate start or end images on their own. To stay in Reference mode, add an image, video or audio reference.',
     fr: 'Pour animer vos images de début ou de fin seules, passez en mode Image → vidéo. En mode Références, ajoutez une image, une vidéo ou un audio de référence.',
-    es: 'Para animar solo los fotogramas de inicio o fin, elige Imagen → vídeo. En modo Referencias, añade una imagen, un vídeo o un audio de referencia.',
+    es: 'Para animar solo los fotogramas de inicio o fin, elige Imagen → video. En modo Referencias, añade una imagen, un video o un audio de referencia.',
     zh: '如需单独让首帧或尾帧图片动起来，请使用“图生视频”。若要停留在参考模式，请添加图片、视频或音频参考。',
   },
   middleFrame: {
@@ -59,7 +96,7 @@ export const generationIssues = {
     diagnostic: /^The video is already at or larger than the target resolution\. If you wish to upscale it further, please use a higher target resolution or use factor-based upscale mode\.$/,
     en: 'Your video already meets or exceeds the selected resolution. Choose a higher output resolution to upscale it.',
     fr: 'Votre vidéo atteint ou dépasse déjà la résolution choisie. Sélectionnez une résolution de sortie supérieure pour l’agrandir.',
-    es: 'El vídeo ya alcanza o supera la resolución elegida. Selecciona una resolución de salida superior para ampliarlo.',
+    es: 'El video ya alcanza o supera la resolución elegida. Selecciona una resolución de salida superior para ampliarlo.',
     zh: '你的视频已达到或超过所选分辨率。请选择更高的输出分辨率以进行放大。',
   },
   reference: {
@@ -82,7 +119,7 @@ export const generationIssues = {
     receipt: 'Request declined before rendering. Reason unconfirmed.',
     en: 'The request was declined before rendering. We could not verify the reason. Contact support with your request ID for help.',
     fr: 'La demande a été refusée avant le rendu. Nous n’avons pas pu vérifier le motif. Transmettez l’identifiant de la demande au support.',
-    es: 'La solicitud se rechazó antes de generar el vídeo. No hemos podido verificar el motivo. Contacta con soporte con el identificador de la solicitud.',
+    es: 'La solicitud se rechazó antes de generar el video. No hemos podido verificar el motivo. Contacta con soporte con el identificador de la solicitud.',
     zh: '该请求在渲染前被拒绝，我们无法确认原因。请联系客服并提供请求 ID 以获得帮助。',
   },
   submissionUnavailable: {
@@ -107,6 +144,7 @@ export const generationIssues = {
     zh: '渲染队列暂时繁忙，请稍后重试。',
   },
   timeout: {
+    diagnostic: /^Provider timed out\.?$/i,
     receipt: 'Render exceeded the expected processing window.',
     en: 'This render exceeded the expected processing window. Please retry in a few moments.',
     fr: 'Le rendu a dépassé le délai de traitement prévu. Réessayez dans quelques instants.',

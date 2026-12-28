@@ -75,6 +75,8 @@
       "viewAll": "查看全部",
       "models": {
         "items": {
+          "kling-v4-5-preview": "Kling 4.5 Preview",
+          "magi-2": "MAGI-2",
           "minimax-h3": "MiniMax H3",
           "seedance-2-5": "Seedance 2.5",
           "ltx-2-5-pro": "LTX 2.5 Pro",
@@ -103,6 +105,7 @@
           "resources": {
             "items": {
               "blog": "博客",
+              "academy": "使用指南",
               "get-started": "快速入门"
             }
           },
@@ -120,6 +123,7 @@
       "examples": {
         "items": {
           "all-examples": "全部示例",
+          "magi": "MAGI",
           "sora": "Sora",
           "sora-2": "Sora 2",
           "sora-2-pro": "Sora 2 Pro",
@@ -158,6 +162,8 @@
           "wan-2-6-vs-wan-3": "Wan 2.6 对比 Wan 3",
           "flux-3-vs-grok-imagine-video-1-5": "FLUX 3 对比 Grok Imagine Video 1.5",
           "grok-imagine-video-1-5-vs-sora-2": "Grok Imagine Video 1.5 对比 Sora 2",
+          "kling-v4-5-preview-vs-seedance-2-6": "Kling 4.5 Preview 对比 Seedance 2.6",
+          "kling-v4-vs-kling-v4-5-preview": "Kling 4.0 对比 Kling 4.5 Preview",
           "kling-v4-vs-seedance-2-5": "Kling 4.0 对比 Seedance 2.5",
           "kling-v4-vs-wan-3-prime": "Kling 4.0 对比 Wan 3 Prime",
           "minimax-h3-vs-seedance-2-5": "MiniMax H3 对比 Seedance 2.5",
@@ -210,10 +216,12 @@
       "tools": {
         "items": {
           "ai-video-assistant": "Claude、ChatGPT 与 Codex 视频助手",
+          "storyboard": "分镜板",
           "character-builder": "AI 角色一致性生成",
           "angle": "调整摄像机视角",
-          "image": "生成图像",
-          "audio": "生成音频",
+          "video": "创建视频",
+          "image": "创建图像",
+          "audio": "创建音频",
           "background-removal": "视频背景去除",
           "upscale": "AI 画质超分",
           "studio": "Studio 编辑器",
@@ -224,12 +232,13 @@
           "motion-transfer": "动作迁移",
           "video-focus-fix": "视频模糊修复"
         },
-        "heading": "打造生动故事的下一个画面。",
-        "intro": "创建参考角色、微调镜头角度并完善画面细节。",
+        "heading": "视频与图像工具",
+        "intro": "处理图片、视频片段或您自己的角色。",
         "sections": {
           "resources": {
             "items": {
               "blog": "博客",
+              "academy": "使用指南",
               "get-started": "快速入门"
             }
           }
@@ -545,7 +554,7 @@
           "生成前明晰价格",
           "仅为成功生成付费",
           "无需订阅",
-          "失败自动退还积分"
+          "技术故障时积分退回钱包"
         ],
         "valueCards": [
           {
@@ -562,7 +571,7 @@
           },
           {
             "title": "无需订阅",
-            "body": "按需充值积分。生成失败自动全额退款。"
+            "body": "需要时随时充值。因技术原因生成失败，积分退回钱包。"
           }
         ],
         "mockup": {
@@ -1161,8 +1170,8 @@
             "body": "告别强制月费订阅。按需充值，用多少充多少。"
           },
           {
-            "title": "失败自动退款",
-            "body": "如遇生成失败，消耗的积分将自动退还。"
+            "title": "积分退回",
+            "body": "如果生成因技术原因失败，积分会退回您的钱包。"
           },
           {
             "title": "详尽明细",
@@ -1368,7 +1377,7 @@
       },
       {
         "title": "以钱包为核心的计费机制。",
-        "body": "一次充值，在导航栏随时监控支出；生成失败自动退款，无后顾之忧。"
+        "body": "在页眉查看余额。如果生成因技术原因失败，积分会退还给您。"
       },
       {
         "title": "全部前沿模型，汇聚一处。",
@@ -1476,7 +1485,7 @@
     "pricing": {
       "badge": "渲染之前",
       "title": "确认生成前，费用清晰可见。",
-      "body": "Keyvo 在所有模型上均坚持以钱包积分计费：提交前即可查看确切报价，任务失败自动退款，在统一工作区内轻松掌控预算支出。",
+      "body": "每次生成前先核对价格，在一个钱包中记录所有模型的支出。技术故障时积分退回该钱包。",
       "link": "查看价格方案"
     },
     "trust": {
@@ -1648,7 +1657,7 @@
       "eyebrow": "制作预算",
       "title": "把预算留给值得拍的镜头。",
       "subtitle": "先安排试拍，再决定哪些镜头值得继续投入。按单次生成场景查价，并为重试、参考素材和后期处理留出余量。",
-      "supportingLine": "按需计费。在生成前于应用内核对确切价格。生成失败自动全额退款。",
+      "supportingLine": "按需付费。生成前请在应用内核对确切价格。",
       "quickStartTitle": "单次镜头报价参考",
       "quickStartNote": "以下为指定场景的当前报价；项目总支出取决于实际生成次数与设置。",
       "primaryCta": "进入制作台核对报价",
@@ -1656,8 +1665,8 @@
       "badges": [
         "无需订阅",
         "注册前可随时探索应用",
-        "按需随心充值点数",
-        "生成失败自动退款"
+        "钱包充值 {minimum} 起",
+        "技术故障时积分退回钱包"
       ],
       "link": {
         "before": "在我们的 ",
@@ -1806,7 +1815,7 @@
     "refunds": {
       "title": "退款与安全保障",
       "points": [
-        "若生成任务失败或厂商未达到可用性 SLA，积分自动全额退还。",
+        "技术故障时积分退回您的钱包。",
         "每笔消费均附带详尽收据，记录模型、时长、分辨率及附加参数。",
         "提供钱包安全保护，支持可选的多人审批充值机制。",
         "平台服务费在发起任务时确认；供应商结算份额在任务交付后结清。",
@@ -1843,7 +1852,7 @@
         },
         {
           "question": "生成失败会扣除我的积分吗？",
-          "answer": "不会。如遇系统或厂商层面的技术生成失败，系统会自动全额退款返还积分。仅当视频成功渲染生成后，才会实际计费。"
+          "answer": "如果生成因技术原因失败，积分会退回您的钱包。已完成的生成需要付费，即使您决定再试一次。详情请见《退款与退货政策》。"
         },
         {
           "question": "我必须按月订阅会员吗？",
@@ -1890,69 +1899,69 @@
   },
   "workflows": {
     "meta": {
-      "title": "AI 视频创作工作流：实时透明计费与多变体生成 | Keyvo",
-      "description": "在单一工作区内生成 AI 视频：选择模型、设置时长/分辨率/宽高比、预览实时价格、一次生成最多 4 个变体、复用提示词并即刻下载。"
+      "title": "从提示词到成片的 AI 视频创作流程",
+      "description": "根据您的提示词、图片或视频片段选择 AI 视频模型，对比价格、尝试不同版本，下载想要的那一条。"
     },
     "hero": {
-      "title": "创作工作流",
-      "subtitle": "高度可复用的 AI 视频工作流：挑选模型、配置镜头、预览价格，并生成可随时复用的多版本成片。",
-      "primaryCta": "立即创作",
+      "title": "如何制作 AI 视频",
+      "subtitle": "从提示词、图片或视频片段开始。选择支持您素材的模型，核对价格，生成第一个镜头。",
+      "primaryCta": "创建视频",
       "secondaryCta": "浏览示例",
-      "tertiaryCta": "对比模型"
+      "tertiaryCta": "浏览模型"
     },
     "how": {
-      "title": "工作原理（实时）",
+      "title": "从提示词到第一个镜头",
       "steps": [
         {
-          "title": "选择模型与模式",
-          "description": "涵盖文生视频、图生视频，以及在支持时的参考素材控制。"
+          "title": "选择起点",
+          "description": "描述一个新场景、让照片动起来，或编辑已有素材。可用模型取决于您的起始素材。"
         },
         {
-          "title": "配置镜头参数",
-          "description": "自由设置时长、宽高比、分辨率、迭代次数，并在可用时开启音频。"
+          "title": "设计镜头",
+          "description": "写下一个动作和一种运镜。如需让人脸、产品或场景保持可辨认，请添加参考图。"
         },
         {
-          "title": "编写提示词并添加参考素材",
-          "description": "输入画面描述并按需添加参考图片素材。"
+          "title": "核对价格",
+          "description": "设置时长、宽高比和分辨率。确认前查看声音选项和总价。"
         },
         {
-          "title": "生成并审阅多变体成片",
-          "description": "网格化预览、一键复制提示词并逐条下载视频片段。"
+          "title": "审看成片",
+          "description": "完整看完整段视频。保留这一条，或只改一个细节再对比另一版。"
         }
       ]
     },
     "capabilities": {
-      "title": "现已支持的核心功能",
+      "title": "接下来可以试试",
       "items": [
         {
-          "title": "生成前明晰实时报价",
-          "description": "参数配置变化时，价格标签实时同步更新。"
+          "title": "对比模型",
+          "description": "保持同一份创作要求，在相同设置下比较价格。"
         },
         {
-          "title": "单次任务生成 1-4 个变体",
-          "description": "使用相同参数一键渲染多个不同视角的镜头版本。"
+          "title": "尝试变化版本",
+          "description": "主体不变，只改变运镜。"
         },
         {
-          "title": "一键复用历史提示词",
-          "description": "直接从过往渲染记录中复制并重用提示词。"
+          "title": "复用提示词",
+          "description": "从之前的成片出发，只调整一条指令。"
         },
         {
-          "title": "基于成片继续微调优化",
-          "description": "一键将满意镜头的参数回填至编辑器继续迭代。"
+          "title": "编辑或延长",
+          "description": "用兼容的模型修改细节或续接动作。"
         },
         {
-          "title": "单片段独立高速下载",
-          "description": "支持单独下载每个生成的视频与原画素材。"
+          "title": "下载成片",
+          "description": "保存您想用于剪辑的片段。"
         },
         {
-          "title": "随时回溯的历史记录",
-          "description": "在任务历史与公开画廊中随时查验所有渲染历史。"
+          "title": "找回您的文件",
+          "description": "在素材库查看文件，在任务记录中查看以往生成。"
         }
       ]
     },
     "examples": {
-      "title": "真实成片示例（提示词可直接复用）",
-      "subtitle": "打开示例 -> 复用提示词 -> 在工作区中即刻运行。",
+      "title": "按模型查找提示词",
+      "subtitle": "选择一个模型系列，打开影片看看场景是怎么做出来的。",
       "viewLabel": "查看",
       "items": [
         {
@@ -1988,33 +1997,33 @@
       ]
     },
     "faq": {
-      "title": "常见问题（实时解答）",
+      "title": "AI 视频创作常见问题",
       "items": [
         {
-          "question": "“生成前明晰价格”是如何工作的？",
-          "answer": "当您切换模型、调整时长或修改分辨率时，价格标签会实时重新计算。仅在生成成功时才会扣费。"
+          "question": "什么时候能看到价格？",
+          "answer": "选好模型、时长和分辨率后核对报价。修改设置可能改变总价。"
         },
         {
-          "question": "迭代次数（Iterations）代表什么？",
-          "answer": "迭代次数允许您在一次提交中使用相同参数并行生成 1 到 4 个不同的镜头变体。"
+          "question": "可以一次做多个版本吗？",
+          "answer": "在模型支持的情况下，选择要生成的版本数量，确认前核对总价。"
         },
         {
-          "question": "为什么不同模型的时长、分辨率与宽高比选项不同？",
-          "answer": "每个模型都有其底层的物理上限，界面仅展示当前选定模型实际支持的参数规格。"
+          "question": "为什么可选设置会变化？",
+          "answer": "新建场景和编辑已有片段时，同一模型接受的时长、画幅和文件可能不同。"
         },
         {
-          "question": "何时可以使用原生音频功能？",
-          "answer": "音频选项仅在底层支持音频生成的模型上显示，并提供启用/禁用的快捷开关。"
+          "question": "视频会有声音吗？",
+          "answer": "有些模型默认生成声音，有些需要手动开启，另一些只生成无声画面。请查看所选模型的声音设置。"
         },
         {
-          "question": "我在哪里可以找到以前生成的视频？",
-          "answer": "进入任务历史页面即可查看您的全部历史任务；进入示例画廊可查阅供复用的精选提示词。"
+          "question": "以前生成的视频在哪里？",
+          "answer": "登录后打开素材库即可找到文件，任务记录显示以往的生成。公开示例画廊是另外的页面。"
         }
       ]
     },
     "cta": {
-      "title": "数秒之内开启视频创作",
-      "subtitle": "挑选模型、配置镜头、预览价格、生成多样变体。",
+      "title": "试拍您的第一个镜头",
+      "subtitle": "从零开始，或改编公开示例中的提示词。",
       "primaryCta": "立即生成",
       "secondaryCta": "浏览示例"
     }
@@ -2477,8 +2486,8 @@
   },
   "aiVideoEngines": {
     "meta": {
-      "title": "对比主流 AI 视频模型：11 项综合评测得分表",
-      "description": "按计费价格、音频支持、时长、分辨率与 11 个评测维度并排对比 Kling、Seedance、Veo、LTX 等主流 AI 视频模型。"
+      "title": "按质量、价格与功能对比 AI 视频模型",
+      "description": "按计费价格、音频支持、时长、分辨率与 9 或 10 项评测维度，并排对比 Kling、Seedance、Veo、LTX 等主流 AI 视频模型。"
     },
     "hero": {
       "title": "主流前沿 AI 视频生成平台 —— Sora 2、Veo 3、Pika 等更多模型",
@@ -2893,41 +2902,41 @@
   },
   "blog": {
     "hero": {
-      "title": "灵感、实验与创作方式。",
-      "subtitle": "AI 视频、图像、参考素材与模型挑选的实战指南。",
+      "title": "AI 视频指南与模型测试。",
+      "subtitle": "看看一个镜头是怎么拍出来的，比较各模型效果，再用您自己的素材试试同样的手法。",
       "eyebrow": "Keyvo 专栏",
       "ctaLabel": "浏览最新文章 →"
     },
     "featured": {
       "eyebrow": "精选推荐",
-      "title": "从当前最关键的实践开始"
+      "title": "本期聚焦"
     },
     "recent": {
       "eyebrow": "最新文章",
-      "title": "更多工作流心得、模型动态与实操教程"
+      "title": "镜头幕后"
     },
     "article": {
       "backLink": "← 返回博客",
       "relatedTitle": "相关阅读",
-      "relatedBody": "为您精选的工作流技巧与模型解析。",
+      "relatedBody": "更多关于准备参考素材、设计镜头与剪辑素材的指南。",
       "relatedCta": "阅读全文"
     },
     "empty": "博客文章即将上线。",
     "cta": "阅读更多",
     "intro": {
-      "lead": "本专栏记录团队如何构建可复用参考、挑选合适工具，并将已确认的静态图转化为更出色的图像与视频。我们立足于 Keyvo 的实操经验：角色参考、机位测试、模型决策以及经得起交付考验的生产规范。",
+      "lead": "了解如何挑选参考素材、对比模型，并为多次试拍做好预算。",
       "cards": [
         {
-          "title": "从参考素材开始",
-          "body": "先准备可复用的角色参考、首帧和静态素材，再进入编辑与视频制作。"
+          "title": "角色参考",
+          "body": "保存一张面孔，在多个镜头中复用。"
         },
         {
-          "title": "工具实操指南",
-          "body": "学习角色构建、机位调整与素材处理，将一张确认后的图片扩展为更多可用素材。"
+          "title": "图像与视频工具",
+          "body": "改变机位、对口型或让画面更清晰。"
         },
         {
-          "title": "模型使用笔记",
-          "body": "参考素材准备好后，了解 Nano Banana、Veo、Kling、Sora 等模型各自适合的创作任务。"
+          "title": "对比视频模型",
+          "body": "查看价格、运动表现与参考素材支持。"
         }
       ]
     },
@@ -2935,19 +2944,19 @@
       "title": "博客常见问答",
       "items": [
         {
-          "question": "多久发布一篇新文章？",
-          "answer": "我们通常每周发布文章，模型更新较多时可能每周发布两次。在工作台订阅后，可在新内容发布时收到摘要。"
+          "question": "怎样试做指南里的镜头？",
+          "answer": "先使用文章中的模型和设置，换上您自己的素材，每次只改一个细节，观察它对镜头的影响。"
         },
         {
-          "question": "可以建议选题或申请专题报道吗？",
-          "answer": "可以。请将选题发送至 contact@llmhub.com.cn，并尽可能附上参考生成结果。我们优先选择有助于制作团队了解最新进展的内容。"
+          "question": "如何建议选题？",
+          "answer": "请发邮件至 contact@llmhub.com.cn，说明您想拍的镜头和遇到的难点。"
         },
         {
-          "question": "在哪里查看版本更新说明？",
-          "answer": "功能更新发布在产品更新日志中，API 更新发布在开发者文档中。博客侧重介绍整体工作流。"
+          "question": "试做一次要花多少钱？",
+          "answer": "价格取决于模型、时长和设置。生成前请在应用内核对报价，并为多试几次留出预算。"
         }
       ],
-      "footnote": "需要了解更多详情？请发送需求至 contact@llmhub.com.cn，我们将转交至相关负责人。"
+      "footnote": ""
     }
   },
   "videoPage": {
@@ -3039,23 +3048,23 @@
   },
   "contact": {
     "hero": {
-      "title": "联系团队",
-      "subtitle": "需要技术支持、企业版接入或商务洽谈？发送消息，我们将在一个工作日内给予回复。"
+      "title": "联系 Keyvo",
+      "subtitle": "生成或付款方面需要帮助、想洽谈合作或有媒体问询，都可以联系我们。"
     },
     "intro": {
-      "body": "欢迎与我们沟通产品支持、商业合作、企业版定制或媒体报道事宜。若能提供团队规模、目标模型、项目截止日期或合规需求等上下文信息，将有助于我们更快安排对应的专家与您对接。每一封来信都会由人工认真回复。",
+      "body": "邮件中应包含哪些内容",
       "cards": {
         "productHelp": {
           "title": "产品支持与帮助",
-          "body": "如果遇到渲染异常、账单疑问或模型路由问题，请附带任务 ID（Job ID），我们将直接在工作区后台分析追踪日志。"
+          "body": "请告诉我们出了什么问题、您原本的预期。如与某次生成有关，请附上任务 ID。请勿发送密码和银行卡信息。"
         },
         "partnerships": {
           "title": "商务合作",
-          "body": "代理机构和工作室可通过此表单或发送邮件至 {email}，与我们洽谈定制支持需求或未来合作机会。"
+          "body": "请说明您的项目、时间安排和所需支持。也可以发邮件至 {email} 联系团队。"
         },
         "press": {
           "title": "媒体与评测",
-          "body": "获取高分辨率产品素材、基准评测报告或安排团队技术访谈。"
+          "body": "如需采访、产品演示或评论，请告知您的媒体名称、主题和截稿时间。"
         },
         "enterprise": {
           "title": "企业专属接入",
@@ -3105,7 +3114,7 @@
         },
         {
           "question": "在哪里查看服务状态？",
-          "answer": "提交工单前，请访问 {email} 查看当前模型延迟和历史事件。"
+          "answer": "请访问{link}查看 Keyvo 团队发布的服务公告。如生成任务延迟，请附上任务 ID 联系客服。"
         }
       ]
     },
@@ -4278,8 +4287,10 @@
         "customCta": "确认金额",
         "customSelectCta": "确认金额",
         "customInvalid": "请输入有效的金额。",
+        "customTooLarge": "金额过大，请输入较小的金额。",
         "customMin": "最低充值金额为 ¥80。",
         "chooseAmount": "选择",
+        "expressVerification": "如有快捷支付，请使用此项验证",
         "expressTitle": "快捷支付",
         "expressLoading": "正在加载快捷支付选项…",
         "expressSlow": "支付选项加载时间较长。您也可以在下方使用银行卡支付。",
@@ -4371,6 +4382,7 @@
         "verifyingTitle": "正在核实您的支付…",
         "creditedTitle": "已到账 {amount}",
         "creditedDetail": "积分已进入您的钱包，可立即使用。",
+        "newTopup": "发起新的充值",
         "verifyAgain": "再次检查",
         "cancelledTitle": "结账已取消",
         "refreshingDetail": "正在刷新您的余额和支付流水…",
@@ -4731,116 +4743,317 @@
       "disabledBody": "需在配置中启用 `FEATURES.workflows.toolsSection` 方可访问此功能。",
       "backToTools": "创意工具",
       "title": "分镜脚本工具",
-      "subtitle": "为 Seedance 或 Kling 创建专业分镜参考板。",
-      "subjectStepTitle": "描述您的构想",
-      "referenceStepTitle": "参考素材",
-      "styleStepTitle": "视频风格",
+      "subtitle": "用 4、6 或 8 个镜头规划一场戏，再把分镜板做成视频。",
       "modelStepTitle": "生成模型",
-      "lengthStepTitle": "分镜长度",
-      "optionalAutoLabel": "选填 · 为空时自动生成",
-      "subjectLabel": "主体",
-      "subjectPlaceholder": "产品发布、烹饪场景、动画节奏…",
       "actionLabel": "动作",
-      "actionPlaceholder": "特写揭晓、倾倒液体、运镜推进、产品旋转…",
-      "dialogueLabel": "对白与配音",
-      "dialoguePlaceholder": "旁白：三十秒内准备就绪。\n演员：这个质感始终如一。",
-      "visualNotesLabel": "场景备注",
-      "visualNotesPlaceholder": "拍摄地点、光影氛围、镜头约束、需要避免的元素…",
-      "referenceImageLabel": "参考图像",
-      "referenceImageTitle": "人物、产品或场景参考图",
-      "referenceImageBody": "最多上传 4 张图像，在整个分镜板中保持相同的人物、产品、道具、包装、风格或场景。",
-      "referenceImageUpload": "选择图像",
+      "dialogueLabel": "对白",
+      "referenceImageLabel": "参考素材",
+      "referenceImageBody": "最多四张图像。请只使用您有权复现的人脸与素材。",
       "referenceUploading": "正在上传…",
-      "removeReferenceImage": "移除",
       "referenceSlotNameFallback": "参考图像",
-      "targetLabel": "目标生成模型",
-      "targetSeedance": "Seedance 2.5",
-      "targetKling": "Kling 2.6 Pro",
-      "targetRecommendedLabel": "推荐",
-      "recognizablePeopleLabel": "可辨识的人物",
-      "recognizablePeopleMeta": "对于真实或具体身份的人物，建议使用 Kling 并搭配单独的视觉参考。",
-      "styleLabel": "视觉风格",
       "durationLabel": "总时长",
-      "frameCountLabel": "画面帧数",
-      "formatLabel": "画幅格式",
-      "landscapeLabel": "横屏",
-      "landscapeMeta": "16:9 视频分镜板",
-      "portraitLabel": "竖屏",
-      "portraitMeta": "9:16 移动端分镜板",
-      "shortPreset": "短篇",
-      "mediumPreset": "中篇",
-      "longPreset": "长篇",
-      "shortPresetMeta": "6秒 · 4个镜头",
-      "mediumPresetMeta": "10秒 · 6个镜头",
-      "longPresetMeta": "15秒 · 8个镜头",
-      "framesLabel": "帧",
-      "tierLabel": "价格与档位",
-      "hdTier": "高清 (HD)",
-      "fourKTier": "4K 超清",
-      "ultraTier": "4K 极清",
-      "hdTierMeta": "中等画质",
-      "fourKTierMeta": "高清画质",
-      "ultraTierMeta": "顶级画质",
-      "generate": "生成分镜板",
-      "generating": "正在生成中…",
-      "generationFootnote": "注意：此处仅生成可视化分镜图，并非最终合成的连续视频。",
+      "formatLabel": "视频画幅",
+      "framesLabel": "个镜头",
+      "tierLabel": "画质",
+      "hdTier": "标准",
+      "fourKTier": "精细",
+      "ultraTier": "超清",
+      "generate": "创建分镜板",
+      "generating": "创建中…",
       "editLabel": "二次编辑",
-      "editPlaceholder": "更改构图、调整产品颜色、微调光线…",
+      "editPlaceholder": "描述您对整个分镜板的修改…",
       "editAction": "应用更改",
-      "shotMapTitle": "镜头节奏表",
-      "shotMapEmptyTitle": "规划的分镜节奏",
-      "shotMapEmptyBody": "调整简报构想、对白、风格、时长或帧数，即可定制分镜规划图。",
-      "emptyTitle": "分镜板预览",
-      "emptyBody": "填写简短的创作需求，然后生成专业参考分镜板。",
+      "cutAt": "切点在该镜头之后",
+      "resetCuts": "重置时间",
+      "resetVideoPrompt": "恢复建议提示词",
+      "shotTiming": "镜头时长分配",
+      "miloTextOnly": "部分图片 Milo 无法读取，只有经过验证的参考图会随您的文字一起发送。",
+      "miloLoadingBoards": "正在将分镜板附加给 Milo，您可以继续输入。",
+      "miloNeedsList": "请检查所选镜头与时间，或请 Milo 给出修改建议。",
+      "boardLabel": "分镜板",
+      "nextBoard": "在新分镜板上继续",
+      "continueHelp": "描述接下来的动作。上一块分镜板会作为连续性参考附上，从最后一个镜头接续。每块分镜板有独立的视频提示词。",
+      "continuationRef": "上一块分镜板占用四个参考位中的一个，最多还能保留三张其他图片。",
+      "returnBoard": "返回上一块分镜板",
+      "lastShot": "从该镜头继续",
+      "editShots": "编辑镜头",
+      "editBoard": "编辑整块分镜板",
+      "selectedShots": "已选镜头",
+      "editPanelExample": "对所有已选镜头的可选修改",
+      "clearSelection": "整个故事",
+      "revisionLabel": "修订版",
+      "showOriginal": "修改前",
+      "series": "关联分镜板",
+      "loadOlder": "显示更早的分镜板",
+      "previousMissing": "此版本已不可用。",
+      "shortenedPrompt": "部分较长的描述已缩短，发送前请检查措辞。",
+      "playBoards": "播放分镜板",
+      "generateAudio": "视频同时生成声音",
+      "nativeAudio": "该模型会自动生成声音，请在提示词中描述您想要的声音。",
+      "audioMuted": "声音已关闭。您写的对白仍保留在提示词中。",
+      "timingLinked": "调整切点会同时更新前后两段时间范围，并保留您的文字。",
+      "promptTooLong": "请将提示词缩短到 2,400 个字符以内再发送。",
+      "newDirection": "该镜头的新要求",
+      "missingEdit": "请填写一条通用修改，或为每个所选镜头分别写明要求。",
+      "undo": "撤销",
+      "redo": "重做",
+      "boards": "我的分镜板",
+      "newBoard": "新建分镜板",
+      "sample": "示例",
+      "draft": "草稿",
+      "gridMode": "网格视图",
+      "focusMode": "单镜头",
+      "expand": "全屏",
+      "shotsTab": "镜头",
+      "format": "画幅",
+      "previousShot": "上一个镜头",
+      "nextShot": "下一个镜头",
+      "movePlayhead": "播放头",
+      "dragCuts": "拖动切点；点按后可按 0.1 秒微调，也可使用方向键。",
+      "editShot": "编辑镜头",
+      "openPrompt": "查看视频提示词",
+      "storyTitle": "未命名分镜板",
+      "clearReferences": "重新开始并从此草稿中移除当前参考素材？您的文件仍保留在素材库中。",
+      "newDraftConfirm": "要开始新的分镜板吗？当前草稿将被清空。",
+      "dialogueSound": "对白与声音",
+      "speaker": "说话人",
+      "speakerHint": "谁在说话？",
+      "sound": "声音",
+      "speechHint": "该镜头的台词原文",
+      "soundHint": "脚步声、风声、音乐…",
+      "silence": "该镜头静音",
+      "fromScene": "来自场景描述",
+      "restoreLine": "恢复场景台词",
+      "applyLine": "使用这句",
+      "lineLong": "试着把这句台词读出声，可能需要更长时间。",
+      "saveScript": "保存脚本",
+      "scriptSaved": "脚本已保存",
+      "saving": "保存中…",
+      "saveError": "无法保存您的脚本，请重试。",
+      "saveConflict": "另一个标签页保存了更新的版本。刷新前请先复制您的提示词。",
+      "changeAll": "通用要求",
+      "sceneDraft": "返回草稿",
+      "showBoard": "完整分镜板",
+      "viewDemo": "试试《High Tide》示例",
+      "nativeWave": "该模型会从提示词中读取声音提示。",
+      "manualWarning": "这条自定义提示词有自己的时间标记。重置后才能重新与切点联动。",
+      "saveInAccount": "将名称、时间、对白和视频提示词与分镜板一起保存。",
+      "nextBoardShort": "下一块",
+      "lessTime": "将该镜头缩短 0.1 秒",
+      "moreTime": "将该镜头延长 0.1 秒",
+      "shotDuration": "镜头时长",
+      "voiceHelp": "保存脚本即可保留时间与声音设置，无需重绘画面。",
+      "nameScene": "重命名分镜板",
+      "searchBoards": "搜索已加载的分镜板",
+      "noBoardsFound": "列表中没有匹配的分镜板。",
+      "boardRate": "分镜板",
+      "revisionRate": "1 个镜头",
+      "editTotal": "修改",
+      "freeChanges": "调整切点、编写对白和保存脚本均免费。",
+      "onePrice": "原版会保留，只有所选镜头发生变化。",
+      "afterRender": "所有镜头在同一张图片中生成，修改时以该图片保持连贯。下方价格为每次选择的总价。",
+      "editOne": "修改镜头",
+      "editCount": "修改 {count} 个镜头",
+      "editSheet": "修改整块分镜板",
+      "priceDetails": "计价方式",
+      "pace": "节奏",
+      "evenPace": "均匀切分",
+      "fastPace": "逐步加快",
+      "revealPace": "停在结尾",
+      "customPace": "自定义",
+      "suggestedPace": "推荐",
+      "toCreate": "导出到创作台",
+      "reviewExport": "可发送到创作台",
+      "exportReference": "分镜参考图",
+      "includeReference": "一张图片放入参考素材",
+      "exportOpening": "仅起始图",
+      "includeOpeningInExport": "参考图 + 起始图",
+      "exportDraftHelp": "请先创建分镜板以附带图片。您的提示词已可复制。",
+      "exportPublicHelp": "在创作台登录后即可导入此示例并查看视频价格。",
+      "exportSave": "将这些修改保存到我的分镜板",
+      "editPrompt": "编辑提示词",
+      "cleanDownload": "下载分镜板",
+      "exportPromptNote": "提示词会跟随您的切点、对白和声音提示。",
+      "exportManualNote": "您的自定义提示词将原样发送。",
+      "scheduleSummary": "镜头清单",
+      "fullPrompt": "以文本查看",
+      "pendingRetouch": "这里使用的是当前图片，待处理的修改尚未应用。",
+      "videoResolution": "分辨率",
+      "savedEditReceipt": "修改已保存",
+      "separatePrice": "{count} 个镜头一次修改。分开修改共需 {total}。",
+      "freePrompt": "脚本编辑免费",
+      "changeExample": "描述对该镜头的修改…",
+      "missingBoard": "当前账户无法访问此分镜板。打开分镜板列表选择其他版本。",
+      "pairRate": "2 个镜头",
+      "rateGroup": "{count} 个镜头",
+      "wholeRate": "整块分镜板",
+      "otherShotsKept": "{count} 个镜头保持不变，原分镜板会保留。",
+      "oneShotKept": "一个镜头保持不变，原分镜板会保留。",
+      "originalKept": "将创建新版本，原版会保留。",
+      "tryRetouch": "试着修改第 3 和第 5 个镜头",
+      "openingCropHelp": "创作台将使用第 1 个镜头的裁切图和您的带时间提示词。打开创作台时会把裁切图保存到素材库，不另收费。",
+      "openingCrop": "第 1 镜头裁切图",
+      "openingBigger": "已放大以满足最小 300 px 要求。",
+      "openingError": "无法保存起始图。请重试，或选择支持整块分镜板的模型。",
+      "editRateOne": "修改 1 个镜头",
+      "editRateTwo": "修改 2 个镜头",
+      "createPair": "创建分镜板",
+      "creatingPair": "正在创建分镜板…",
+      "chooseLater": "稍后选择",
+      "chooseToSend": "选择视频模型后即可打开创作台。",
+      "modelPromptOnly": "提示词可用于任意场合，也可选择模型后发送到创作台。",
+      "modelRange": "部分模型需要不同的时长。",
+      "minusSecond": "减少一秒",
+      "plusSecond": "增加一秒",
+      "plusShots": "增加两个镜头",
+      "minusShots": "减少两个镜头",
+      "totalTiming": "分镜板时长",
+      "framesSelector": "镜头数量",
+      "howHere": "如何使用？",
+      "doneEditingShot": "完成",
+      "sheetSummary": "1 张图片 · {count} 个镜头",
+      "sheetHelp": "一次生成填满整张分镜图，时间与对白保留在视频提示词中。",
+      "livePreview": "预览",
+      "sheetDimensions": "整张 {sheet} px · 单镜头 {shot} px",
+      "emptyExport": "描述您的场景，即可为创作台准备带时间的提示词。",
+      "widen": "扩大取景",
+      "widenDirection": "将摄像机后移，保持相同角度，展现人物、动作与环境。",
+      "wideShot": "全景镜头",
+      "copySeconds": "复制 {seconds} 秒",
+      "boardPrompt": "分镜板 {number} 提示词",
+      "showBoardPrompt": "显示分镜板提示词",
+      "miloShotNew": "镜头 {shot} 里发生什么？",
+      "miloShotChange": "镜头 {shot} 需要改什么？",
+      "miloShotsChange": "这些镜头需要改什么？",
+      "miloShotHelp": "我只处理这一个镜头。请告诉我动作、取景或一句台词。",
+      "miloShotsHelp": "我只修改所选镜头，其他镜头保持原样。",
+      "miloUseShot": "用于镜头 {shot}",
+      "miloUseCorrection": "查看修改",
+      "miloAsk": "问问 Milo",
+      "editManually": "编辑文字",
       "previewTitle": "分镜板预览",
-      "generatedPreviewLabel": "分镜脚本渲染",
-      "templateReferenceNote": "空白模板作为隐藏结构参考提供，您上传的参考图像保持独立。",
       "recentTitle": "以往分镜",
-      "recentHint": "点击预览",
+      "recentHint": "选择一个分镜板即可重新打开。",
       "recentEmpty": "暂无分镜生成记录。",
       "recentItemFallback": "分镜",
-      "outputTitle": "已生成的分镜板",
-      "klingFirstFrameTitle": "Kling 首帧图",
-      "klingFirstFrameMeta": "作为起始帧发送给生成器，分镜全图将单独作为整体参考。",
-      "applyToGenerator": "应用到生成台",
+      "outputTitle": "您的分镜板",
+      "klingFirstFrameTitle": "首帧",
+      "applyToGenerator": "在创作台打开",
       "download": "下载",
-      "editImage": "编辑图像",
-      "saveToLibrary": "保存到分镜媒体库",
+      "editImage": "修图",
+      "addToEdit": "将镜头 {shot} 加入修改",
+      "removeFromEdit": "将镜头 {shot} 移出修改",
+      "longerStory": "更长的故事",
+      "miloStart": "您想讲什么故事？",
+      "miloComplete": "规划其余镜头",
+      "miloCompleteRequest": "请规划缺失的镜头，保留我已写好的镜头及其时间。",
+      "miloPlan": "帮我规划镜头",
+      "miloPlanRequest": "请按时间轴上的时长，把我的想法拆成 {count} 个镜头。",
+      "miloMissing": "待规划 · {count}",
+      "miloKeep": "我只会填补空白镜头，您写好的镜头和时间保持不变。",
+      "miloShortShot": "请用一行描述该镜头，不超过 150 个字符。",
+      "storyIdea": "故事构想",
+      "miloExampleEdit": "修改动作会将此示例转为文字草稿。您可以调整时间和对白，并保留图片。",
+      "miloSuggestion": "Milo 的建议",
+      "createUnchanged": "不做修改直接创建",
+      "howPrice": "图片价格显示在输入框下方。修改时，对另一个镜头点 + 可查看两者的总价。Milo 积分单独计算。",
+      "miloWelcome": "用一句话告诉我，我会为 {seconds} 秒规划 {count} 个镜头，并写好带时间的视频提示词。",
+      "miloInput": "给 Milo 发消息",
+      "miloAskExample": "描述您的想法，或问问 Milo…",
+      "miloReviewPlan": "采用这些镜头",
+      "howSteps": "发给我一句话，我会为 {seconds} 秒建议 {count} 个镜头。点击“采用这些镜头”将它们放到时间轴上。",
+      "howChanges": "在网格或时间轴中选择一个镜头，告诉我要改什么。再次点选可回到整个故事。",
+      "howFinish": "拖动切点即可更新带时间的提示词。导出到创作台后，可在开始生成视频前检查分镜板、提示词和设置。",
+      "seeOriginal": "查看原版",
+      "referenceGuidance": "图片用于指导分镜板；只有分镜板和提示词会发送到创作台。",
+      "savedPair": "分镜板和提示词已保存",
+      "lightTheme": "切换到浅色模式",
+      "darkTheme": "切换到深色模式",
+      "miloWelcomeBoard": "选择一个镜头告诉我要改什么。任何修改前都会先显示价格。",
+      "miloWelcomeDemo": "试着播放这个示例。移动切点可改变时间，选择镜头可尝试修改。",
+      "miloWelcomeNext": "接下来会发生什么？我将从上一块分镜板的最后一个镜头接着往下写。",
+      "miloAskNext": "您想改什么？",
+      "miloUseScene": "使用我的文字",
+      "miloApplyVideo": "使用这条提示词",
+      "miloUseEdit": "查看改动",
+      "miloShotBack": "返回 Milo",
+      "miloPromptReady": "提示词已跟随时间轴。选择一个镜头进行修改，或创建您的分镜板。",
+      "miloDetails": "显示完整提示词",
+      "hideDetails": "收起",
+      "emptyGuide": "把想法告诉 Milo",
+      "miloControls": "分镜板设置",
+      "miloExample": "浏览示例",
+      "miloTryOwn": "开始我的分镜板",
+      "chooseModelLater": "模型 · 稍后选择",
+      "planLabel": "分镜板数量",
+      "oneBoard": "1 块分镜板",
+      "moreBoards": "{count} 块分镜板",
+      "featureChoice": "45 秒 · 3 × 15 秒 · HappyWan",
+      "boardNow": "第 {i} 块，共 {count} 块",
+      "estimateAll": "{count} 块分镜板约 {price}，逐块确认。",
+      "planHint": "先创建这块分镜板，准备好后再从它的最后一个镜头继续。",
+      "filmPrompt": "完整视频提示词",
+      "thisBoard": "当前分镜板",
+      "allBoards": "全部 {count} 块",
+      "filmReady": "一条提示词按顺序包含所有切点、对白和参考素材。",
+      "filmLong": "若要生成一条视频，总时长请控制在 45 秒以内。也可以逐块单独发送。",
+      "filmSize": "请将提示词总长缩短到 20,000 个字符以内，以发送完整段落。",
+      "filmDetached": "请先恢复每块分镜板上的带时间提示词，才能合并。",
+      "filmFormat": "合成一条视频时，所有分镜板须使用相同画幅。",
+      "filmImage": "图片 {n}",
+      "filmPreset": "完整段落使用的视频模型",
+      "filmExample": "试试 45 秒",
+      "clearShotSound": "清除对白和声音",
+      "promptWrongDuration": "提示词中的时间与时间轴不一致。请检查切点或恢复建议提示词。",
+      "frameNotice": "如果分隔线穿过某个镜头，请查看完整分镜板。",
+      "markerHint": "点选标记点可停在对应镜头。",
+      "saveToLibrary": "保存到素材库",
       "savedToLibrary": "已保存至分镜媒体库。",
-      "missingSubject": "请先填写主体内容。",
-      "klingFirstFrameMissing": "Kling 首帧图丢失。请重新生成分镜板以便提取首帧。",
+      "missingSubject": "请先描述您的场景。",
       "uploadFailed": "无法上传所选的参考图，请重试。",
       "uploadTooLarge": "所选图像过大，请选择小于 {maxMB} MB 的图片。",
       "generationFailed": "分镜板生成失败。",
-      "authTitle": "登录后开始生成",
-      "authBody": "分镜生成与保存素材将使用您的 Keyvo 钱包余额。",
+      "authTitle": "登录后继续",
+      "authBody": "登录后即可向 Milo 提问、添加私有参考素材或创建分镜板。发送前可先检查草稿。",
       "authPrimary": "创建账户",
       "authSecondary": "登录",
       "close": "关闭",
-      "targetNotes": {
-        "seedance": "Seedance 强烈推荐用于非人物题材的分镜板：产品、美食烹饪、道具、动画或风格化主体。真实人物除外。",
-        "kling": "Kling 擅长真实人物场景：分镜费用已包含一张高画质首帧图，“应用”操作会将该首帧作为起始图并附带分镜参考。",
-        "klingFallback": "“应用”会将提取的清晰首帧作为起始图像，并将分镜全图作为镜头参考规划发送给视频模型。"
-      },
       "styles": {
         "realistic": "写实逼真",
         "anime": "动漫风格",
         "ugc": "社交生活实拍 (UGC)",
         "cinema": "电影质感"
-      }
+      },
+      "shotPlaceholder": "机位、动作、表情…",
+      "shotLabel": "镜头",
+      "exampleLabel": "示意示例",
+      "undoBrief": "恢复我的简述",
+      "openingOnly": "仅起始图",
+      "openingOnlyHelp": "Kling 4.5 Preview 接收起始图和带时间提示词，其余镜头在提示词中描述。",
+      "sendHelp": "在创作台中核对视频价格并开始生成。",
+      "retryPrice": "重新获取价格",
+      "priceUnavailable": "暂无价格",
+      "handoffFailed": "无法打开视频编辑器。请重新选择图片，并确认浏览器已启用会话存储。",
+      "enlarge": "放大查看",
+      "play": "播放",
+      "pause": "暂停",
+      "videoPrompt": "视频提示词",
+      "copyPrompt": "复制提示词",
+      "copied": "已复制",
+      "copyManually": "请选中提示词后手动复制。"
     },
     "audio": {
       "auth": {
         "eyebrow": "生成音频",
         "title": "创建账户以生成音频",
-        "body": "在 Keyvo 工作区内生成专业音乐配乐、影视级声音设计或 Seed Audio 拟真语音旁白。",
+        "body": "在 Keyvo 工作区内制作音乐、影视级声音设计和语音旁白。",
         "createAccount": "创建账户",
         "signIn": "登录"
       },
       "hero": {
         "eyebrow": "生成音频",
         "title": "音频创作台",
-        "body": "使用 Google Lyria 3 创作音乐、设计电影级震撼音效，或借助 Seed Audio 1.0 生成逼真配音。",
+        "body": "为您的视频选择音乐、同步音效和旁白。",
         "history": "音频历史"
       },
       "modes": {
@@ -4850,7 +5063,7 @@
         },
         "voice_only": {
           "label": "配音旁白",
-          "description": "使用 Seed Audio 生成独立的语音旁白音频文件。"
+          "description": "输出为音频文件的旁白。"
         },
         "cinematic": {
           "label": "电影级音效",
@@ -4910,7 +5123,7 @@
         "promptMusicPlaceholder": "描述音乐风格：流派、节奏、情绪、乐器、以及在视频剪辑中的定位。",
         "promptCinematicPlaceholder": "描述您想要的音效设计：环境音、打击重音、转场音效、声音质感，以及需要保持微妙的细节。",
         "script": "配音文案/旁白脚本",
-        "scriptVoiceOnlyPlaceholder": "编写您希望 Seed Audio 朗读的旁白配音文本。",
+        "scriptVoiceOnlyPlaceholder": "输入需要朗读的原文。",
         "scriptCinematicPlaceholder": "编写叠加在电影级音效混音之上的旁白或对白文案。",
         "estimatedDuration": "预估约 ~{seconds} 秒",
         "voiceSample": "声音样本",
@@ -5134,8 +5347,8 @@
       "disabledTitle": "工具已停用",
       "disabledBody": "需在配置中启用 `FEATURES.workflows.toolsSection` 方可访问此功能。",
       "back": "返回创意工具",
-      "engine": "引擎",
-      "engineSelect": "引擎选择",
+      "engine": "取景",
+      "engineSelect": "机位范围",
       "sourceImage": "源图像",
       "sourceReady": "源图像已就绪",
       "sourceFromLibrary": "来自媒体库",
@@ -5155,11 +5368,11 @@
       "tiltRange": "俯仰角度 (-30 至 +30)",
       "zoomRange": "缩放比例 (0 至 10)",
       "degreeUnit": "度",
-      "estimatedCost": "单次预估费用",
+      "estimatedCost": "预估价格",
       "generate": "生成视角图像",
       "generating": "正在生成新视角…",
       "output": "输出",
-      "outputTitle": "首帧预览",
+      "outputTitle": "您的新角度",
       "generatingOverlayTitle": "正在生成新视角...",
       "generatingOverlayBody": "上一次输出将保持显示，直到新渲染就绪。",
       "latency": "延迟",
@@ -5182,20 +5395,20 @@
         "upload": "已上传",
         "generated": "已生成"
       },
-      "engineHelpFlux": "FLUX 仅支持平视到俯视视角。负俯仰角会自动切换至 Qwen 进行仰角拍摄。",
-      "engineHelpQwen": "检测到仰视角度，已自动激活 Qwen 多角度引擎。",
-      "orbitTitle": "3D 视角选择器",
+      "engineHelpFlux": "俯仰角低于平视时会切换到完整范围。",
+      "engineHelpQwen": "低角度镜头已选用完整范围。",
+      "orbitTitle": "3D 摄像机",
       "orbitHint": "按住并拖动以调整摄像机视角",
       "rotationShort": "旋转",
       "tiltShort": "俯仰",
       "zoomShort": "缩放",
-      "bestAngles": "生成 4 个最佳视角",
+      "bestAngles": "生成四个视角",
       "addToLibrary": "保存到媒体库",
       "alreadyInLibrary": "已在媒体库中",
       "download": "下载",
       "angleLabel": "视角 {index}",
       "angleSelected": "已选中",
-      "priceError": "无法获取工具价格",
+      "priceError": "暂无价格",
       "uploadFailed": "上传失败",
       "uploadTooLarge": "图像超出 {maxMB} MB。请压缩或选择更小的文件。",
       "invalidUrl": "请粘贴或拖拽有效的图像 URL。",
@@ -5207,16 +5420,43 @@
       "librarySaveFailed": "保存到媒体库失败",
       "engines": {
         "flux-multiple-angles": {
-          "label": "FLUX 多视角",
-          "description": "支持水平、俯仰与缩放控制的 FLUX LoRA 多视角引擎。"
+          "label": "平视与高角度",
+          "description": "从平视到高角度。"
         },
         "qwen-multiple-angles": {
-          "label": "Qwen 多视角",
-          "description": "专为机位视角一致性调优的 Qwen 图像编辑多视角引擎。"
+          "label": "完整俯仰范围",
+          "description": "包含低角度。"
         }
       },
       "sourcePreviewUnavailable": "源图像预览不可用。",
       "retrySourcePreview": "重试",
+      "title": "机位角度",
+      "intro": "先选一个镜头，再微调机位。",
+      "explorer": "镜头浏览",
+      "illustration": "示意图示例",
+      "applyView": "选择一个视角即可套用其机位设置，实际效果取决于您的原图。",
+      "custom": "自定义角度",
+      "front": "全景",
+      "threeQuarter": "过肩",
+      "profile": "反打",
+      "elevated": "高角度",
+      "left": "向左旋转",
+      "right": "向右旋转",
+      "up": "摄像机上仰",
+      "down": "摄像机下俯",
+      "compactMedia": "素材",
+      "nearest": "预览示意最接近的视角。",
+      "retry": "重试",
+      "multiTilt": "四个视角各有自己的俯仰角，可调整旋转与缩放。",
+      "own": "导入您自己的图片以生成新角度。",
+      "generateLocked": "登录后生成",
+      "authGate": {
+        "title": "登录后创建机位角度",
+        "body": "您可以先在这里试用摄像机控制。登录后即可导入图片、打开素材库或生成新角度。",
+        "primary": "创建账户",
+        "secondary": "登录",
+        "close": "关闭"
+      },
       "targetAngle": "目标视角角度",
       "pitchLabel": "俯仰角 (Pitch)",
       "yawLabel": "偏航角 (Yaw)",
@@ -5225,6 +5465,13 @@
       "savedToLibrary": "已保存至媒体库。"
     },
     "characterBuilder": {
+      "authGate": {
+        "title": "登录后继续",
+        "body": "在这里挑选造型或规划 Recast 场景。登录后即可使用您的素材、核对价格并生成。",
+        "primary": "创建账户",
+        "secondary": "登录",
+        "close": "关闭"
+      },
       "auto": "自动",
       "custom": "自定义",
       "notSet": "未设置",
@@ -5578,7 +5825,7 @@
       "back": "返回创意工具",
       "eyebrow": "视频精修",
       "title": "视频背景消除",
-      "subtitle": "为简短视频抠除背景，导出带透明通道的 WebM 或纯色背景剪辑，并可随时复用于媒体库。",
+      "subtitle": "叠加画面请用透明 WebM，MP4 请选纯色背景。选择“图片”可下载 PNG。",
       "sourceTitle": "源视频",
       "sourceBody": "上传短视频片段、粘贴 HTTPS 视频链接或复用媒体库中已保存的视频。",
       "sourceStep": "1",
@@ -7235,6 +7482,20 @@
       "signin": "登录",
       "signup": "创建账户"
     },
+    "mcpConfirmation": {
+      "signupTitle": "创建您的 Keyvo 账户",
+      "signupBody": "请确认邮箱地址，然后授权连接您的助手。",
+      "title": "请查收邮件",
+      "open": "打开来自 Keyvo 的最新邮件，也请检查垃圾邮件箱。",
+      "confirm": "点击“Confirm my email”（确认邮箱）。",
+      "authorize": "查看请求的权限并授权连接，然后返回您的助手。",
+      "resend": "重新发送确认链接",
+      "edit": "修改邮箱地址",
+      "resume": "已经确认过？请登录",
+      "resent": "如果您的邮箱仍需确认，将会收到新的链接。",
+      "failedTitle": "确认链接无效",
+      "failedBody": "该链接可能已过期或已被使用。请输入邮箱获取新链接；如已确认过，请直接登录。"
+    },
     "modes": {
       "signup": {
         "title": "创建您的工作区账户",
@@ -7250,6 +7511,10 @@
       }
     },
     "continuation": {
+      "studioCredits": {
+        "title": "查看您的 Milo 余额",
+        "body": "登录后即可查看赠送积分、已购积分包和充值选项。确认购买前会先显示价格。"
+      },
       "billing": {
         "title": "您的 {amount} 充值选择已保存",
         "body": "创建账户或登录后，您将返回充值页面，并保留该充值金额。"
@@ -7607,7 +7872,7 @@
       "title": "核心技术规格对比",
       "subtitle": "两款模型的关键参数、时长限制与输出格式对比。",
       "keyLabel": "关键规格",
-      "latencyNote": "基于过去 30 天实测生产耗时；参数设置与服务器队列可能影响实际速度。",
+      "latencyNote": "30 天中位数包含排队时间，需来自 3 位用户的至少 10 次交付。达到 5 位用户的 30 次交付后还会显示 P90，即 90% 的视频在此时间内送达。试用区间基于所示设置下至少 3 次内部测试。供应商时间仅含生成阶段。",
       "latencySource": "测算方法与限制说明",
       "bestForLabel": "最佳应用场景",
       "pricingTierLabel": "计费模式",
@@ -7765,7 +8030,7 @@
     "hub": {
       "meta": {
         "title": "AI 前期制作工具箱：图像与视频工作流 | Keyvo",
-        "description": "在生成视频前构建可复用的角色参考素材与更具表现力的起始首帧。探索用于一致性角色创作的 Keyvo 专业工具。",
+        "description": "改变机位角度、去除视频背景、保持角色一致。探索用于分镜、商品镜头、字幕和对口型的 AI 工具。",
         "keywords": [
           "AI 前期制作工具",
           "图生视频工作流工具",
@@ -7805,8 +8070,8 @@
         },
         "upscale": {
           "eyebrow": "AI 画质超分",
-          "title": "在进入下个工作流前提升画质分辨率",
-          "body": "使用 SeedVR2、Topaz、FlashVSR 和 Recraft 超分图像或短视频，在图像、视频或素材库中复用更清晰的高清资产。",
+          "title": "放大图片或视频",
+          "body": "选择 2× 或 4× 放大，或指定交付分辨率。导出前检查人脸、文字和边缘。",
           "cta": "探索工具",
           "imageAlt": "带前后对比预览的 AI 画质超分工作区。"
         },
@@ -7859,16 +8124,14 @@
     },
     "upscale": {
       "meta": {
-        "title": "AI 图像与视频画质超分 | SeedVR2, Topaz, FlashVSR, Recraft",
-        "description": "使用当前顶尖 AI 画质增强模型（包括 SeedVR2、Topaz、FlashVSR 和 Recraft）对图片与短视频进行超分辨率提升，随后在 Keyvo 各工作流中自由复用。",
+        "title": "AI 图像与视频超分：2×、4× 与 4K | Keyvo",
+        "description": "将图片或视频放大 2× 或 4×，或指定最高 2160p 的目标尺寸。选择输出格式，核对价格，并与原文件对比结果。",
         "keywords": [
-          "AI 超分辨率",
           "AI 图像超分",
           "AI 视频超分",
-          "SeedVR 超分",
-          "Topaz 视频增强",
-          "FlashVSR 快速超分",
-          "Recraft 清晰超分"
+          "视频超分到 4K",
+          "图片 2 倍放大",
+          "图片 4 倍放大"
         ],
         "imageAlt": "当前 Keyvo 画质超分界面访客视图。"
       },
@@ -7881,35 +8144,35 @@
         "beforeLabel": "原片素材",
         "afterLabel": "超分后高清",
         "studioLabel": "超分工作台",
-        "stackLabel": "SeedVR2 · Topaz",
+        "stackLabel": "图像与视频",
         "readyBadge": "支持 4x 放大",
         "deliveryLabel": "交付成片",
         "stats": [
           {
-            "value": "图像 + 视频",
-            "label": "支持媒体格式"
-          },
-          {
             "value": "2× / 4×",
-            "label": "支持放大倍率"
+            "label": "放大倍率"
           },
           {
-            "value": "自由选择",
-            "label": "模型与输出尺寸"
+            "value": "720p–2160p",
+            "label": "目标尺寸"
+          },
+          {
+            "value": "运行前",
+            "label": "价格报价"
           }
         ],
         "metrics": [
           {
-            "label": "输入格式",
-            "value": "图像 / 视频"
+            "label": "方式",
+            "value": "图像或视频"
           },
           {
-            "label": "价格模式",
-            "value": "动态透明计费"
+            "label": "尺寸",
+            "value": "倍率或目标"
           },
           {
-            "label": "交付成片",
-            "value": "素材库随时可用"
+            "label": "费用",
+            "value": "开始前显示"
           }
         ]
       },
@@ -7919,66 +8182,54 @@
         "body": "先判断要改善的是尺寸、纹理还是运动，再查阅各模型的适用范围。",
         "cards": [
           {
-            "title": "SeedVR2 图像 + 视频",
-            "body": "支持倍率缩放或指定目标分辨率控制的通用超分主力模型。",
-            "badge": "默认推荐"
+            "title": "尺寸翻倍",
+            "body": "960 × 540 的画面放大 2× 后为 1920 × 1080。裁切较多时选 4×，并按原尺寸检查。",
+            "badge": "2× / 4×"
           },
           {
-            "title": "Topaz 图像 + 视频",
-            "body": "专业级质感提升路径，适用于交付级资产与复杂棘手的画质修复。",
-            "badge": "旗舰增强"
+            "title": "匹配交付尺寸",
+            "body": "可选 720p、1080p、1440p 或 2160p。视频请选高于原片分辨率的目标。",
+            "badge": "最高 4K"
           },
           {
-            "title": "FlashVSR 视频",
-            "body": "快速视频超分方案，适合经济高效的批量后期处理与快速预览。",
-            "badge": "极速处理"
-          },
-          {
-            "title": "Recraft Crisp",
-            "body": "专攻静止图像边缘、纹理细节与面部微调的高清超分模型。",
-            "badge": "细节增强"
+            "title": "检查特写",
+            "body": "静态图片可试人像选项。对照原图比较眼睛、皮肤纹理和发际线。",
+            "badge": "人像"
           }
         ]
       },
       "modelGuide": {
-        "eyebrow": "画质与价格指南",
-        "title": "对比画质表现、控制参数与消耗费用。",
-        "body": "在 Keyvo 中选择模型与目标尺寸，即刻查看准确报价。视频价格同时根据原片时长与分辨率智能估算。",
+        "eyebrow": "高级设置",
+        "title": "比较可用的处理方式",
+        "body": "在“高级”中选择处理方式。确认前 Keyvo 会显示针对您文件和设置的价格。",
         "columns": {
-          "model": "模型",
+          "model": "方式",
           "bestFor": "最适场景",
-          "quality": "画质特性",
-          "price": "Keyvo 价格",
-          "useWhen": "适用时机"
+          "quality": "可控项",
+          "price": "计价",
+          "useWhen": "检查要点"
         },
         "rows": [
           {
-            "model": "SeedVR2 图像 + 视频",
-            "bestFor": "需要灵活控制放大倍数或目标分辨率的通用超分场景。",
-            "quality": "在图像与视频处理中保持清晰度与自然感的完美平衡。",
-            "price": "基准性价比方案；视频根据元数据在提交前智能预估价格。",
-            "useWhen": "绝大多数素材的首选起点，尤其是需要确定性分辨率参数时。"
+            "model": "均衡 · SeedVR2",
+            "bestFor": "输出尺寸灵活的图像与视频。",
+            "quality": "2×、4× 或目标分辨率。",
+            "price": "按张计价。视频取决于帧数和输出尺寸。",
+            "useWhen": "原尺寸下比较运动边缘和细小文字。"
           },
           {
-            "model": "Topaz 图像 + 视频",
-            "bestFor": "成片最终交付、噪点较重的老旧胶片与高规格修复。",
-            "quality": "行业顶级细节恢复能力与专业级调色质感。",
-            "price": "旗舰高阶路线；视频按分辨率阶梯计费，1440p/4K 费用略高。",
-            "useWhen": "适用于确认选用的终版镜头或值得更高品质修复的重要素材。"
+            "model": "人像 / 细节 · Topaz",
+            "bestFor": "需要固定交付尺寸的人像照片或视频。",
+            "quality": "人像照片 2× 或 4× 并增强面部。视频可选 MP4 目标尺寸，最高为原尺寸的 4 倍。",
+            "price": "按张计价。视频取决于时长和分辨率。",
+            "useWhen": "对照原图检查面部，尤其是眼睛。"
           },
           {
-            "model": "FlashVSR 视频",
-            "bestFor": "社交媒体分发或需要低成本批量跑渲染的视频超分。",
-            "quality": "以生成速度为核心导向，同时保证实用的帧间连贯性。",
-            "price": "经济实惠的视频路线；按时长、帧率与输出像素透明计费。",
-            "useWhen": "当处理时效和总体预算优先于极限画质修复时选用。"
-          },
-          {
-            "model": "Recraft Crisp",
-            "bestFor": "需要重点提升微小细节、边缘锐度与人物五官的图像参考素材。",
-            "quality": "专为纯图像增强打造的超清晰栅格细节表现。",
-            "price": "超低固定单张计费，生成前即刻呈现。",
-            "useWhen": "在复用前为角色参考图、商品精修图与提示词素材提升画质。"
+            "model": "锐利边缘 · Recraft",
+            "bestFor": "轮廓分明的静态图片。",
+            "quality": "仅接受 PNG 输入，输出 2× PNG。",
+            "price": "按张计价。",
+            "useWhen": "导出前放大检查标志和细线。"
           }
         ]
       },
@@ -7991,31 +8242,31 @@
         },
         "steps": [
           {
-            "title": "上传或粘贴文件 URL",
-            "body": "从本地、素材库或外部链接中导入一张图片或一段短视频。"
+            "title": "选择源文件",
+            "body": "上传文件、从素材库选取原图，或粘贴直链。"
           },
           {
-            "title": "挑选画质模式",
-            "body": "根据预算、时效与画质要求，挑选 SeedVR2、Topaz、FlashVSR 或 Recraft。"
+            "title": "设置尺寸",
+            "body": "选择倍率或目标分辨率，在“高级”中选择方式和格式，然后核对价格。"
           },
           {
-            "title": "多场景复用产出",
-            "body": "下载增强后的成片，或保存至个人媒体库用于下个视频工程。"
+            "title": "导出前对比",
+            "body": "对照原文件和结果的同一处细节，下载文件或保存到素材库。"
           }
         ]
       },
       "faq": [
         {
           "q": "我可以同时超分图像和视频吗？",
-          "a": "可以。选择图像或视频模式，然后选择兼容的模型。可用的输出分辨率和时长限制取决于所选模型。"
+          "a": "可以。先选择“图像”或“视频”，可用尺寸和格式随之变化。"
         },
         {
           "q": "如何选择输出分辨率？",
-          "a": "从所选模型的可用选项中选择目标分辨率或放大倍数（2x/4x）。工具会在您开始前显示预估费用。"
+          "a": "倍率会同时放大长和宽。如视频需要指定交付尺寸，请选择高于原片的目标分辨率。"
         },
         {
           "q": "超分处理费用是多少？",
-          "a": "费用估算取决于模型、源文件规格和输出设置。对于视频，时长也会影响价格。提交前请在工作区内确认确切报价。"
+          "a": "价格取决于您的文件和设置，视频时长也有影响。确认前请在应用内核对报价。"
         },
         {
           "q": "超分能完全还原所有缺失的细节吗？",
@@ -8497,8 +8748,8 @@
     },
     "characterBuilder": {
       "meta": {
-        "title": "AI 角色一致性生成器 | 面向图片与视频的可复用角色参考",
-        "description": "基于单张照片、可选服饰参考或全新构想，创建可复用的肖像锚点与 8 宫格 AI 角色设定表。在多个分镜场景、图片精修与支持静帧参考的视频工作流中复用同一角色。",
+        "title": "角色一致性 AI｜肖像与角色设定表",
+        "description": "用照片或描述创建形象一致的 AI 角色。保存肖像，生成八宫格设定表，并在视频中复用该角色。",
         "keywords": [
           "AI 角色一致性",
           "AI 角色连续性",
@@ -8811,8 +9062,8 @@
             "answer": "可以。你可以将其用于提示词、首帧准备，以及支持静帧参考的视频模型。"
           },
           {
-            "question": "我能在图生视频流程中复用这些素材吗？",
-            "answer": "可以。你可以将其用于提示词、首帧准备，以及支持静帧参考的视频模型。"
+            "question": "可以用角色设定表制作视频吗？",
+            "answer": "可以。在支持图片的视频模式中，将设定表添加到“参考素材”。如需指定开场画面，请用图像编辑器合成包含角色的单帧图片，并将其作为起始图。"
           },
           {
             "question": "可以保存角色并制作另一个造型吗？",
@@ -8820,7 +9071,7 @@
           },
           {
             "question": "Keyvo Recast 如何使用？",
-            "answer": "选择角色图像或已保存的造型，添加参考视频并选取片段。你还可以提供商品图、台词或音频片段。开始生成视频前，请确认时长、分辨率和确切报价。"
+            "answer": "使用“匹配原片”时，选择一张肖像和一段 2–45 秒、24–60 fps 的视频，输出沿用原镜头的取景和时长。使用“重新拍摄”时两者都由您控制，只需一张肖像和一条指示即可开始。还可以添加商品、台词或音频段落。请核对价格并检查最终表演。"
           },
           {
             "question": "每张图像和每段视频都会完全一致吗？",
@@ -8903,13 +9154,13 @@
         "sheetBody": "一张八宫格图像：四个全身角度和四个对应特写。复用前请检查每个视角。",
         "sheetAlt": "AI 角色参考设定表，包含正面、侧面、四分之三侧面和背面视角，以及对应的特写。",
         "recastEyebrow": "Keyvo Recast",
-        "recastTitle": "你的角色，你选择的动作。",
-        "recastBody": "选择已保存的角色或上传图像。添加视频并选取用作动作参考的片段。商品图、台词和音频参考可进一步引导场景。",
+        "recastTitle": "沿用原片动作，或重新导一条。",
+        "recastBody": "使用肖像或已保存的造型。“匹配原片”跟随您镜头中的动作；想要不同取景或新节奏，请选“重新拍摄”，用文字指导角色。",
         "recastSteps": [
-          "选择角色或已保存的造型",
-          "选取视频和音频片段",
-          "设置时长、画幅以及 720p 或 1080p",
-          "确认确切价格，然后生成"
+          "选择肖像或已保存的造型",
+          "匹配 2–45 秒、24–60 fps 的片段，或重新导一条",
+          "按需添加音频，选择 480p、720p 或 1080p",
+          "生成前核对确切价格"
         ],
         "recastNote": "Recast 会生成一段新视频。动作、身份和商品细节可能有所不同；用于营销活动前请检查结果。",
         "filmLabels": [
@@ -8922,7 +9173,7 @@
         ],
         "frameLabel": "来自真实 Recast 的画面",
         "videoLabel": "观看生成的视频",
-        "recastCta": "打开 Character Studio 角色工作室",
+        "recastCta": "打开 Recast",
         "priceTitle": "选择成果，查看价格，然后生成。",
         "priceBody": "肖像、新造型和角色设定表属于图像生成。Recast 是单独的视频生成：所选时长和分辨率会影响其报价。请始终以应用中显示的当前价格为准。",
         "priceLink": "按量付费如何运作",
@@ -8941,7 +9192,7 @@
     "backgroundRemoval": {
       "meta": {
         "title": "视频背景去除工具 | AI 绿幕抠像与动态蒙版 | Keyvo",
-        "description": "在 Keyvo 中智能去除视频背景。一键生成绿幕级抠像素材、AI 动态蒙版、Alpha 透明通道 WebM 或纯色背景视频。",
+        "description": "在 Keyvo 用 AI 去除视频背景：抠出运动中的主体，导出透明 WebM 或绿幕片段，生成前先看价格。",
         "keywords": [
           "视频背景去除",
           "AI 视频抠像",
@@ -8955,7 +9206,7 @@
         ],
         "imageAlt": "带透明棋盘格背景预览的视频背景消除前后效果对比。",
         "schemaName": "视频背景去除工具",
-        "schemaDescription": "一款专为短视频去除背景的 Keyvo 专业工具，支持导出透明 WebM、Alpha 蒙版遮罩或纯色背景视频，直接适配各大剪辑软件。",
+        "schemaDescription": "去除最长 60 秒视频的背景，导出透明 WebM 或纯色背景片段用于剪辑。",
         "howToTitle": "如何去除视频背景或创建 AI 动态蒙版",
         "howToDescription": "上传或挑选一段视频，选择透明背景、绿幕合成或纯色背景，在导出前查看确切价格并一键处理。"
       },
@@ -8972,16 +9223,16 @@
         "secondaryCta": "查看全部工具",
         "assurances": [
           {
-            "label": "生成前查看价格",
-            "body": "开始运行前会显示钱包费用估算。"
+            "label": "先看价格",
+            "body": "确认前即可看到视频或照片的处理价格。"
           },
           {
-            "label": "无意外扣费",
-            "body": "生成失败的任务会自动退款。"
+            "label": "保留透明",
+            "body": "导出带 Alpha 通道的 WebM，将主体叠加到其他画面上。"
           },
           {
-            "label": "适合编辑器的输出",
-            "body": "导出透明通道、绿幕或纯色背景。"
+            "label": "使用纯色",
+            "body": "MP4 可选绿色或其他颜色。GIF 导出没有声音。"
           }
         ],
         "stats": [
@@ -9001,59 +9252,47 @@
       },
       "useCases": {
         "eyebrow": "应用场景",
-        "title": "同一个干净主体，衍生无限制作可能",
-        "body": "将背景消除工具作为 AI 动态抠像、绿幕替换、电商商品剥离、Alpha 蒙版生成与特效合成前置处理。",
+        "title": "抠好的视频能做什么？",
+        "body": "主体分离后，同一条素材可用于多个版本，在剪辑软件中为每个版本挑选背景。",
         "cards": [
           {
             "title": "真人出镜口播视频",
-            "body": "去除杂乱房间或办公室背景，替换为高质感演播厅或动态科技背景。"
+            "body": "将讲解人放在屏幕录像旁。当他们指向操作区时，为双手留足空间。"
           },
           {
             "title": "电商商品展示短片",
-            "body": "将拍摄或生成的商品视频背景抠除，生成纯净白底或配合品牌宣传片快速合成。"
+            "body": "把产品演示叠加到新的优惠画面上。用对比色背景检查细把手、玻璃和反光。"
           },
           {
             "title": "影视后期合成资产",
-            "body": "提取角色或特技动作，生成高精度黑白 Alpha 遮罩，直接拖入 After Effects 参与节点合成。"
+            "body": "让表演者位置不变，随节拍在两个营销背景之间切换。"
           },
           {
             "title": "网页与 UI 交互动效",
-            "body": "导出带透明通道的 WebM 视频，在网页或移动端实现无需背景色块阻挡的轻量化悬浮动态。"
+            "body": "将讲师加到幻灯片中。如剪辑软件需要色键，请选服装和道具中没有的颜色。"
           },
           {
             "title": "社交媒体叠加素材",
-            "body": "导出可复用的透明片段和透明通道叠加素材，用于竖屏帖子、快拍、短视频和产品演示。"
+            "body": "把舞者放进竖屏剪辑。裁掉两侧前先看幅度最大的那一步。"
           }
         ]
       },
       "modelGuide": {
-        "eyebrow": "导出格式指南",
-        "title": "面向绿幕与透明视频的 AI 智能边缘处理",
-        "body": "工具聚焦于剪辑兼容性：为现代浏览器提供透明 WebM 导出，为不兼容 WebM 透明通道的传统剪辑软件提供纯绿幕或实色底板。",
+        "eyebrow": "按时长计价",
+        "title": "应该上传多长的素材？",
+        "body": "价格按您所选的整个文件计算。上传前剪掉不用的部分，报价就只包含需要的镜头。",
         "columns": {
-          "model": "导出模式",
-          "bestFor": "最适场景",
-          "price": "预估费用",
-          "useWhen": "选用时机"
+          "model": "示例",
+          "bestFor": "主体",
+          "price": "计价依据",
+          "useWhen": "检查要点"
         },
         "rows": [
           {
-            "model": "透明 WebM VP9",
-            "bestFor": "现代 Web 页面嵌入、支持透明通道的播放器与部分轻量剪辑环境。",
-            "price": "按视频时长与像素数量动态预估，提交前实时可见。",
-            "useWhen": "需要网页直接播放透明悬浮动画或剪辑软件原生支持 WebM Alpha 时。"
-          },
-          {
-            "model": "纯色 / 经典绿幕 MP4",
-            "bestFor": "Premiere、Final Cut Pro、DaVinci Resolve 等专业 NLE 剪辑软件中通过超级键快速抠像。",
-            "price": "经济实惠的通用视频输出标准计费。",
-            "useWhen": "后续需要在专业剪辑软件中自由替换背景或叠加多层合成时。"
-          },
-          {
-            "model": "黑白 Alpha 动态蒙版",
-            "bestFor": "After Effects、Nuke 等合成合成软件的高精度亮度遮罩处理。",
-            "price": "与标准处理费用相同，提供纯净灰度轮廓。",
-            "useWhen": "需要精确控制边缘羽化、边缘腐蚀或进行复杂调色合成时。"
+            "model": "7.5 秒片段",
+            "bestFor": "滑手转身后横穿画面。",
+            "price": "8 秒。Keyvo 测量原片时长并向上取整到整秒计价。",
+            "useWhen": "按原速检查轮子、手臂间的空隙和第一个转身。"
           }
         ]
       },
@@ -9061,11 +9300,11 @@
         "eyebrow": "操作步骤",
         "title": "导入、分离、检查、取回。",
         "body": "选择源视频与背景处理方式。处理后检查边缘，再保存到素材库或下载。",
-        "priceNote": "在正式开始前，Keyvo 会根据视频时长与分辨率清晰展示预估点数消耗。",
+        "priceNote": "开始前即可查看该片段的价格。",
         "steps": [
           {
             "title": "上传或挑选视频",
-            "body": "从本地或素材库中选择一段短视频（支持 MP4、MOV、WebM 格式）。"
+            "body": "选择“视频”，上传 MP4、MOV 或 WebM，粘贴文件链接，或从素材库选取片段。"
           },
           {
             "title": "选择背景输出模式",
@@ -9073,7 +9312,7 @@
           },
           {
             "title": "下载或流转复用",
-            "body": "获取处理完毕的视频文件，直接拖入剪辑轨道或保存于个人素材库备用。"
+            "body": "核对价格并确认。将抠像结果与原片对比，然后下载或在素材库中复用。"
           }
         ]
       },
@@ -9081,19 +9320,19 @@
         "eyebrow": "素材交接",
         "title": "选择下一道工序能读取的格式。",
         "body": "透明通道的兼容性取决于文件容器与编辑软件。先用短片段验证 WebM 透明输出或 MP4 绿幕输出。",
-        "panelCaption": "浏览器与兼容环境优先选用 WebM VP9；专业剪辑轨道推荐选用纯绿底 MP4 配合超级键抠像。",
+        "panelCaption": "很多镜头适合用绿色。如果主体穿绿色衣服，请改用蓝色或带 Alpha 的 WebM。",
         "items": [
           {
-            "title": "清晰锐利的发丝与边缘",
-            "body": "智能识别前景人体轮廓与发丝细缕，避免传统生硬抠像边缘产生的白边或黑边锯齿。"
+            "title": "发丝与织物",
+            "body": "深浅背景交替查看，留意卷发和宽松衣料周围的光晕。"
           },
           {
-            "title": "音频轨道完美保留",
-            "body": "源视频中的对白、音效与背景音乐将完整封装在输出文件中，音画时刻保持同步。"
+            "title": "快速运动",
+            "body": "逐帧查看最快的动作，留意缺失的手指和闪烁的边缘。"
           },
           {
-            "title": "严密的资产安全与隐私",
-            "body": "处理文件保留在您的个人加密素材库中，绝不公开泄露，可随时一键彻底删除。"
+            "title": "色键抠像",
+            "body": "抠掉纯色背景。如果袖子也一起消失，请换一个与衣料差别更大的颜色。"
           }
         ]
       },
@@ -9104,32 +9343,40 @@
       },
       "faq": [
         {
-          "q": "我可以导出带透明背景的视频或 Alpha 蒙版吗？",
-          "a": "可以。当目标播放环境或剪辑工具支持透明 WebM 时，请选择 WebM VP9。对于不支持 WebM Alpha 的传统剪辑软件，建议选用绿幕底板配合色键抠像。"
+          "q": "可以导出透明的 MP4 吗？",
+          "a": "不可以。本工具导出的 MP4 和 MOV 带纯色背景。需要透明请选 WebM VP9，视频带 Alpha 通道，兼容的剪辑软件可直接使用。"
         },
         {
-          "q": "它能替代拍摄时的物理绿幕或逐帧手动抠像吗？",
-          "a": "是的。AI 算法能够智能识别前景主体与背景深度，即使原片是在杂乱实景中拍摄，也能自动剥离出干净的主体，极大节省前期搭绿幕与后期手动画遮罩的时间。"
+          "q": "没有绿幕也能去除视频背景吗？",
+          "a": "可以。上传片段后，Keyvo 逐帧将主体与背景分离。叠加画面请选透明 WebM；打算在剪辑软件中做色键时请选纯色。请检查结果中的发丝和快速动作。"
         },
         {
-          "q": "原视频中的音频会丢失吗？",
-          "a": "不会。背景去除仅针对视频画面的视觉像素进行抠像处理，原视频中的音轨会完整保留并同步混流至最终输出文件中。"
+          "q": "可以保留声音吗？",
+          "a": "可以。导出视频时保持“原声”开启即可。仅需无声动画时再选 GIF。"
         },
         {
-          "q": "单次视频背景去除的处理费用如何计算？",
-          "a": "计费取决于源视频的实际时长和分辨率。在点击开始处理前，工作台会实时展示所需的点数额度，仅在成功渲染后扣除。"
+          "q": "价格如何估算？",
+          "a": "按完整视频时长向上取整到整秒计价，7.5 秒的片段按 8 秒计费。照片按张固定计价。两种导出确认前都会显示价格。"
         },
         {
-          "q": "处理一段视频大约需要多长时间？",
-          "a": "处理时间与视频长度相关，通常一段 5-10 秒的视频在云端几秒至数十秒即可完成高精度抠像与转码。"
+          "q": "视频最长可以多长？",
+          "a": "Keyvo 的视频背景去除工具支持最长 60 秒的片段。更长的视频请先剪出要抠像的镜头。"
         },
         {
-          "q": "处理复杂动作或快速运动时会有模糊吗？",
-          "a": "模型内置了时间轴连续性与运动防抖补偿，能够有效避免前景边缘闪烁，在快速肢体运动下也能保持稳定的边缘轮廓。"
+          "q": "去除背景后的视频可以再次使用吗？",
+          "a": "可以。将成片保存到素材库，之后在背景去除页签中选用。"
         },
         {
-          "q": "导出后如何在 Premiere 或 Final Cut Pro 中使用？",
-          "a": "如果您导出了绿幕版本，只需将其拖入轨道，添加“超级键 (Ultra Key)”并吸取绿色背景即可一键抠透；如果您导出了 WebM/MOV 透明版本，直接作为上层轨道叠加即可。"
+          "q": "剪辑应选哪种格式？",
+          "a": "剪辑软件支持时使用透明 WebM；否则导出绿幕或纯色背景的 MP4/MOV，在软件中抠色或合成。"
+        },
+        {
+          "q": "照片也能去除背景吗？",
+          "a": "可以。选择“图片”，上传 JPG、PNG 或 WebP，或从素材库选取照片。选棋盘格得到透明 PNG，或选择纯色背景。PNG 保持原始尺寸。核对价格并确认后保存。"
+        },
+        {
+          "q": "登录前可以试用背景去除吗？",
+          "a": "可以。播放两秒示例视频，拖动分隔线并尝试不同背景色。登录后即可上传自己的文件并核对价格，处理需付费。"
         }
       ],
       "finalCta": {
@@ -9150,7 +9397,8 @@
         "transparent": "透明通道（Web）",
         "green": "经典绿幕底板",
         "solid": "自定义纯色底"
-      }
+      },
+      "workspace": "选择背景和导出格式。片段有声音时可保留原声。处理照片请切换到“图片”，选择透明或纯色背景的 PNG。"
     },
     "journey": {
       "all": "全部创作工具",
@@ -9167,14 +9415,14 @@
       "sheet": "角色设定表",
       "portrait": "半身肖像",
       "views": "正面、侧面、四分之三侧面与背面；全身与特写。",
-      "workshops": "前期视觉工作",
-      "finishing": "素材处理与精修",
-      "start": "尚未有可用的参考素材？",
+      "workshops": "角色、机位与分镜。",
+      "finishing": "锐化、放大或清理片段。",
+      "start": "创建图片或配乐。",
       "startBody": "先在视觉开发中确定角色与场景，或为镜头准备声音素材。",
       "image": "生成图像",
       "audio": "生成音频",
-      "browse": "选择您的工具",
-      "studio": "打开工具箱",
+      "browse": "浏览工具",
+      "studio": "打开工作区",
       "next": "继续您的项目",
       "faq": "开始前的常见疑问",
       "details": "探索模型及其限制",

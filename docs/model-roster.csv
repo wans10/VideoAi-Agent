@@ -9,6 +9,7 @@ seedance-2-0,Seedance 2.0,bytedance,seedance-2-0,seedance,current,,,2.0,availabl
 seedance-2-0-fast,Seedance 2.0 Fast,bytedance,seedance-2-0-fast,seedance,current,,,2.0 Fast,available,logoAllowed,true,true
 seedance-2-0-mini,Seedance 2.0 Mini,bytedance,dreamina-seedance-2-0-mini,seedance,current,,,2.0 Mini,available,logoAllowed,true,true
 seedance-2-5,Seedance 2.5,bytedance,seedance-2-5,seedance,current,,,2.5,available,logoAllowed,true,true
+seedance-2-6,Seedance 2.6,bytedance,seedance-2-6,seedance,current,,,2.6,available,logoAllowed,true,true
 seedream-5-0-pro,Seedream 5.0 Pro,bytedance,seedream-5-0-pro,seedream,current,,,5.0 Pro,available,logoAllowed,true,true
 nano-banana,Nano Banana (Image Generation),google,nano-banana,nano-banana,legacy,,,Nano,available,logoAllowed,true,true
 nano-banana-2,Nano Banana 2,google,nano-banana-2,nano-banana,legacy,nano-banana-3,nano-banana-3,2,available,logoAllowed,true,true
@@ -30,6 +31,7 @@ kling-3-turbo-pro,Kling 3.0 Turbo Pro,kling,kling-3-turbo-pro,kling,current,,,3.
 kling-3-turbo-standard,Kling 3.0 Turbo Standard,kling,kling-3-turbo-standard,kling,current,,,3.0 Turbo Standard,limited,logoAllowed,true,true
 kling-v4,Kling 4.0,kling,kling-v4,kling,current,,,4.0,available,logoAllowed,true,true
 kling-v4-flash,Kling 4.0 Flash,kling,kling-v4-flash,kling,current,,,4.0 Flash,available,logoAllowed,true,true
+kling-v4-5-preview,Kling 4.5 Preview,kling,kling-v4-5-preview,kling,current,,,4.5 Preview,available,logoAllowed,true,true
 kling-image-v4,Kling Image 4.0,kling,kling-image-v4,kling,current,,,4.0,available,logoAllowed,true,true
 ltx-2-3-fast,LTX 2.3 Fast,lightricks,ltx-2-3-fast,ltx,legacy,ltx-2-5-fast,ltx-2-5-fast,2.3 Fast,available,logoAllowed,true,true
 ltx-2-3,LTX 2.3 Pro,lightricks,ltx-2-3-pro,ltx,legacy,ltx-2-5-pro,ltx-2-5-pro,Pro,available,logoAllowed,true,true
@@ -42,6 +44,7 @@ lumaRay2_flash,Luma Ray 2 Flash,luma,luma-ray-2-flash,luma,legacy,,,Ray 2 Flash,
 luma-ray-3-2,Luma Ray 3.2,luma,luma-ray-3-2,luma,current,,,Ray 3.2,available,logoAllowed,true,true
 luma-uni-1,Luma Uni-1,luma,luma-uni-1,luma-uni,current,,,Uni-1,available,logoAllowed,true,true
 luma-uni-1-max,Luma Uni-1 Max,luma,luma-uni-1-max,luma-uni,current,,,Uni-1 Max,available,logoAllowed,true,true
+magi-2,MAGI-2,magi,magi-2,magi,current,,,1,available,logoAllowed,true,true
 minimax-h3,MiniMax H3,minimax,minimax-h3,hailuo,current,,,H3,available,logoAllowed,true,true
 minimax-h3-max,MiniMax H3 Max,minimax,minimax-h3-max,hailuo,current,,,H3 Max,limited,logoAllowed,true,true
 minimax-hailuo-02-text,MiniMax Hailuo 02 Standard,minimax,minimax-hailuo-02-text,hailuo,current,,,Standard,available,logoAllowed,true,true

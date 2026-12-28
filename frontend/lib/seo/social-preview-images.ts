@@ -23,6 +23,11 @@ export function pageSocialImage(page: typeof socialPreviewPages[number], _locale
   return PAGE_CARDS[page] ?? BRAND_SOCIAL_IMAGE;
 }
 
+// The cinema opening shares the same Keyvo card: upstream's cinema JPEGs carry the upstream brand name.
+export function homeSocialPreview(locale: AppLocale, _cinema: boolean, title: string) {
+  return { image: pageSocialImage('home', locale), imageAlt: title };
+}
+
 export function modelSocialImage(_slug: string, _locale: AppLocale): string | undefined {
   return undefined;
 }

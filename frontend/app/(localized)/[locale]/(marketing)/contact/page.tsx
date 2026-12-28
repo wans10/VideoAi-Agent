@@ -7,7 +7,9 @@ import { resolveDictionary } from '@/lib/i18n/server';
 import { buildSlugMap } from '@/lib/i18nSlugs';
 import { buildSeoMetadata } from '@/lib/seo/metadata';
 import { ObfuscatedEmailLink } from '@/components/marketing/ObfuscatedEmailLink';
-import { Button } from '@/components/ui/Button';
+import { Handshake, LifeBuoy, Newspaper } from 'lucide-react';
+import { getPublicTurnstileConfiguration } from '@/server/turnstile-widgets';
+import { ContactForm } from './_components/ContactForm.client';
 import { Input, Textarea } from '@/components/ui/Input';
 import { TextLink } from '@/components/ui/TextLink';
 
@@ -105,60 +107,77 @@ export default async function ContactPage(
   const introCards = intro?.cards ?? {};
   const faqItems = faq?.items ?? [];
 
-  function renderPlaceholderText(text?: string, email?: ReactNode) {
+  function renderPlaceholderText(text?: string, link?: ReactNode) {
     if (typeof text !== 'string') return text;
     const token = text.includes('{link}') ? '{link}' : '{email}';
+    if (!text.includes(token)) return text;
     const [before, after] = text.split(token);
     return (
       <>
         {before}
-        {email}
+        {link}
         {after ?? ''}
       </>
     );
   }
 
+  const refresh = process.env.MAXVIDEOAI_PUBLIC_PAGES === 'v3';
+  const TopicTitle = refresh ? 'h3' : 'h2';
+  const topics = (
+    <section className="contact-topics rounded-card border border-hairline bg-surface/90 p-6 text-sm text-text-secondary shadow-card sm:p-8">
+      {refresh ? <h2>{intro?.body}</h2> : <p>{intro?.body}</p>}
+      <div className="mt-5 grid grid-gap-sm sm:grid-cols-3">
+        {[
+          { id: 'help', Icon: LifeBuoy, copy: introCards.productHelp },
+          { id: 'partnerships', Icon: Handshake, copy: introCards.partnerships },
+          { id: 'press', Icon: Newspaper, copy: introCards.press },
+        ].map(({ id, Icon, copy }) => (
+          <div key={id}>
+            {refresh && <Icon size={19} strokeWidth={1.7} aria-hidden />}
+            <TopicTitle className="text-xs font-semibold uppercase tracking-micro text-text-muted">
+              {copy?.title}
+            </TopicTitle>
+            <p className="mt-2">
+              {id === 'partnerships'
+                ? renderPlaceholderText(
+                    copy?.body,
+                    <ObfuscatedEmailLink user="contact" domain="llmhub.com.cn" label="contact@llmhub.com.cn" />
+                  )
+                : copy?.body}
+            </p>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+
   return (
-    <div className="container-page max-w-4xl section">
+    <div className="contact-layout container-page max-w-4xl section">
       <div className="stack-gap-lg">
         <header className="stack-gap-sm">
           <h1 className="text-3xl font-semibold text-text-primary sm:text-5xl">{content.hero.title}</h1>
           <p className="text-base leading-relaxed text-text-secondary">{content.hero.subtitle}</p>
         </header>
-        <section className="rounded-card border border-hairline bg-surface/90 p-6 text-sm text-text-secondary shadow-card sm:p-8">
-          <p>{intro?.body}</p>
-          <div className="mt-5 grid grid-gap-sm sm:grid-cols-3">
-            <div>
-              <h2 className="text-xs font-semibold uppercase tracking-micro text-text-muted">{introCards.productHelp?.title}</h2>
-              <p className="mt-2">{introCards.productHelp?.body}</p>
-            </div>
-            <div>
-              <h2 className="text-xs font-semibold uppercase tracking-micro text-text-muted">{introCards.partnerships?.title}</h2>
-              <p className="mt-2">
-                {renderPlaceholderText(
-                  introCards.partnerships?.body,
-                  <ObfuscatedEmailLink user="contact" domain="llmhub.com.cn" label="contact@llmhub.com.cn" />
-                )}
-              </p>
-            </div>
-            <div>
-              <h2 className="text-xs font-semibold uppercase tracking-micro text-text-muted">{introCards.press?.title}</h2>
-              <p className="mt-2">{introCards.press?.body}</p>
-            </div>
-          </div>
-        </section>
-        <section className="rounded-card border border-hairline bg-surface p-6 shadow-card">
+        {!refresh && topics}
+        <section className="contact-compose rounded-card border border-hairline bg-surface p-6 shadow-card">
           {isSubmitted ? (
-            <div className="mb-4 rounded-input border border-[var(--success-border)] bg-[var(--success-bg)] px-4 py-3 text-sm text-[var(--success)]">
+            <div role="status" className="mb-4 rounded-input border border-[var(--success-border)] bg-[var(--success-bg)] px-4 py-3 text-sm text-[var(--success)]">
               {successText}
             </div>
           ) : null}
           {hasError ? (
-            <div className="mb-4 rounded-input border border-[var(--error-border)] bg-[var(--error-bg)] px-4 py-3 text-sm text-[var(--error)]">
+            <div role="alert" className="mb-4 rounded-input border border-[var(--error-border)] bg-[var(--error-bg)] px-4 py-3 text-sm text-[var(--error)]">
               {errorText}
             </div>
           ) : null}
-          <form className="stack-gap" method="post" action="/api/contact" aria-label={content.hero.title}>
+          <ContactForm
+            title={content.hero.title}
+            locale={locale}
+            siteKey={getPublicTurnstileConfiguration().activeSiteKey}
+            submit={content.form.submit}
+            success={successText}
+            sendError={errorText}
+          >
             <input type="hidden" name="locale" value={locale} />
             <div>
               <label htmlFor="name" className="block text-sm font-medium text-text-secondary">
@@ -167,6 +186,8 @@ export default async function ContactPage(
               <Input
                 id="name"
                 name="name"
+                maxLength={120}
+                autoComplete="name"
                 type="text"
                 required
                 className="mt-2"
@@ -179,6 +200,8 @@ export default async function ContactPage(
               <Input
                 id="email"
                 name="email"
+                maxLength={200}
+                autoComplete="email"
                 type="email"
                 required
                 className="mt-2"
@@ -212,22 +235,22 @@ export default async function ContactPage(
               <Textarea
                 id="message"
                 name="message"
+                minLength={5}
+                maxLength={2000}
                 rows={4}
                 required
                 className="mt-2"
               />
             </div>
-            <Button type="submit" className="shadow-card">
-              {content.form.submit}
-            </Button>
-          </form>
+          </ContactForm>
           <div className="mt-6 rounded-card border border-dashed border-hairline bg-bg px-4 py-3 text-sm text-text-secondary">
             {content.form.alt.split('{email}')[0]}
             <ObfuscatedEmailLink user="contact" domain="llmhub.com.cn" label="contact@llmhub.com.cn" />
             {content.form.alt.split('{email}')[1] ?? ''}
           </div>
         </section>
-        <section className="rounded-card border border-hairline bg-surface/90 p-6 shadow-card sm:p-8">
+        {refresh && topics}
+        <section className="contact-faq rounded-card border border-hairline bg-surface/90 p-6 shadow-card sm:p-8">
           <h2 className="text-lg font-semibold text-text-primary">{faq?.title}</h2>
           <dl className="mt-5 stack-gap-lg text-sm text-text-secondary">
             {faqItems.map((item) => (
@@ -238,7 +261,7 @@ export default async function ContactPage(
             ))}
           </dl>
         </section>
-        <section className="rounded-card border border-hairline bg-surface/90 p-6 shadow-card">
+        <section className="contact-status rounded-card border border-hairline bg-surface/90 p-6 shadow-card">
           <h2 className="text-lg font-semibold text-text-primary">{statusCard?.title}</h2>
           <p className="mt-2 text-sm text-text-secondary">{statusCard?.body}</p>
           <TextLink href={statusHref} className="mt-4 gap-1 text-sm" linkComponent={Link}>

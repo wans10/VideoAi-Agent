@@ -1,3 +1,5 @@
+import { PluginGuide, liveGuide } from '@/components/marketing/mcp/showcase/Showcase';
+import { AssistantGuides } from '@/components/marketing/AssistantGuides';
 import '@/styles/marketing-mcp.css';
 import { McpIntegrationCards } from '@/components/marketing/mcp/McpIntegrationCards';
 import { McpCreationStories, McpCreationHostBridge } from '@/components/marketing/mcp/McpCreationStories';
@@ -10,6 +12,7 @@ import { getMcpClientActionConfig } from '@/lib/mcp-integration-registry';
 import type { McpCompatibilityClientEvidence } from '../../mcp/_lib/mcp-compatibility';
 import type { McpHostProof } from '../../mcp/_lib/mcp-host-proof';
 import type { IntegrationPageCopy } from '../_lib/integration-copy';
+import '@/components/marketing/mcp/chatgpt-plugin.css';
 import { IntegrationHeroSection } from './IntegrationHeroSection';
 import { IntegrationSetupSection } from './IntegrationSetupSection';
 import { IntegrationTroubleshootingSection } from './IntegrationTroubleshootingSection';
@@ -33,6 +36,11 @@ export function IntegrationPageView({
 }) {
   if (!(copy.client in guideMedia)) throw new Error(`Missing guide for ${copy.client}`);
   const host = copy.client as GuideHost;
+  const tutorials = <AssistantGuides source="integration" client={copy.client} locale={locale} publication={publication} />;
+  if (host === 'chatgpt') {
+    const guide = liveGuide(locale, publication);
+    if (guide) return <PluginGuide guide={guide} checkpoint={copy.compatibility.statuses.chatgptWeb}>{tutorials}</PluginGuide>;
+  }
   const directoryClient = copy.client === 'chatgpt' || copy.client === 'codex' ? copy.client : null;
   const { deepLinkEnabled, deepLink } = getMcpClientActionConfig('chatgpt');
   const directoryHref = directoryClient && publication.connectionAvailable && deepLinkEnabled ? deepLink : null;
@@ -41,16 +49,17 @@ export function IntegrationPageView({
   const hasQuickSetup = Boolean(directoryHref || directHost);
   const setup = <IntegrationSetupSection compatibility={compatibility} copy={copy} locale={locale} advanced={hasQuickSetup} />;
   return (
-    <div className="mcp-redesign mcp-guide">
+    <div className="mcp-redesign mcp-guide" data-host={host}>
       <IntegrationHeroSection copy={copy} publication={publication} locale={locale} host={host} />
       {directoryClient && directoryHref ? <IntegrationDirectorySetup client={directoryClient} href={directoryHref} locale={locale} showPaidGeneration={showCreation} /> : null}
       {directHost && <IntegrationConnectorSetup host={directHost} locale={locale} commands={copy.setup.hostGuides[0].commands} />}
       {!hasQuickSetup && setup}
+      {tutorials}
       <IntegrationWorkflowSection copy={copy} host={host} locale={locale} publication={publication} />
       {showCreation && <IntegrationResultSection host={host} locale={locale} proof={hostProof} />}
       {showCreation && <IntegrationEntrySection locale={locale} client={copy.client} />}
       {showCreation ? (
-        copy.client === 'codex' ? <McpCreationStories locale={locale} /> :
+        copy.client === 'codex' ? <McpCreationStories locale={locale} inGuide /> :
           copy.client === 'chatgpt' || copy.client === 'claude' ? <McpCreationHostBridge locale={locale} /> : null
       ) : null}
       {hasQuickSetup && setup}

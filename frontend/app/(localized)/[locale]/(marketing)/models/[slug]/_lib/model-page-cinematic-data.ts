@@ -1,9 +1,17 @@
 import { keyvoServableWatchHref } from '@/server/keyvo-watch-links';
+import type { ExampleGalleryVideo } from '@/components/examples/examples-gallery-types';
 import { z } from 'zod';
-import { buildVideoWatchPath } from '@/lib/video-seo-canonical';
+import { galleryWatchPath } from '@/lib/examples/gallery-watch-path';
 import { buildCinematicCapabilities, type CinematicCapabilities } from './model-page-capabilities';
 import workspacePreviews from '@/config/model-cinematic-workspace-previews.json';
 import draftIllustration from '@/config/model-draft-workflow-illustration.json';
+import magiIllustration from '@/config/model-cinematic-magi-illustration.json';
+import { isSeedance26EngineId } from '@/lib/seedance-model-variants';
+import { seedancePageFilms } from './model-page-seedance-films';
+import { getMagi2Films } from './model-page-magi-2-films';
+import { KLING_V45_ID } from '@/config/fal-engines/kling-v4-5-preview';
+import { klingPageFilms } from './model-page-kling-v45-films';
+import { getPartnerByBrandId } from '@/lib/brand-partners';
 import { locales, type AppLocale } from '@/i18n/locales';
 import type { ModelEditorialImage } from './model-page-editorial-images';
 import type { ModelExamplesContent } from './model-page-examples-content';
@@ -35,21 +43,23 @@ const ui = {
   // Keep actions tied to the actual image model, including video-page start frames.
   en: { previousExamples: 'Previous examples', nextExamples: 'Next examples', play: "Play video", loading: "Loading…", retry: "Try again", playTogether: "Play both", pause: "Pause", timeline: "Comparison timeline", mute: "Mute result", unmute: "Unmute result", restart: "Restart both", close: 'Close', heroPrompt: 'Prompt for this visual', promptLibrary: 'Prompts to adapt', promptTemplate: 'Prompt starting point', copyVideo: 'Copy video prompt', detailSource: 'Detail from the same image', unretouched: 'No retouching', frame: 'Frame', shotPlan: 'Direct the shot', frameDirection: 'Use the original first frame to anchor the subject, lighting and composition.', animateFrame: 'Animate the supplied first frame.', videoPrompt: 'Video prompt', zoom: 'Inspect detail', zoomOut: 'Full frame', face: 'Face & hair', texture: 'Fabric & texture', gradient: 'Colour', before: 'Source', after: 'Edit', aboutExamples: 'About these examples', copy: 'Copy prompt', copied: 'Copied', original: 'Open original', prompt: 'Prompt & settings', source: 'Exact edit source', compare: 'Reveal the edit', background: 'Preview background', light: 'Light', dark: 'Dark', motion: 'Planned motion', sound: 'Planned sound', still: 'Start frame · GPT Image 2.6 Sunburst', sourcePrompt: 'Image prompt (English)' },
   fr: { previousExamples: 'Exemples précédents', nextExamples: 'Exemples suivants', play: "Lire la vidéo", loading: "Chargement…", retry: "Réessayer", playTogether: "Lire ensemble", pause: "Pause", timeline: "Position de la comparaison", mute: "Couper le son du résultat", unmute: "Activer le son du résultat", restart: "Recommencer ensemble", close: 'Fermer', heroPrompt: 'Prompt de ce visuel', promptLibrary: 'Prompts à adapter', promptTemplate: 'Base de prompt', copyVideo: 'Copier le prompt vidéo', detailSource: 'Détail de la même image', unretouched: 'Sans retouche', frame: 'Image', shotPlan: 'Diriger le plan', frameDirection: 'Utilisez la première image originale pour guider le sujet, la lumière et la composition.', animateFrame: 'Anime la première image fournie.', videoPrompt: 'Prompt vidéo', zoom: 'Inspecter les détails', zoomOut: 'Vue complète', face: 'Visage et cheveux', texture: 'Tissu et texture', gradient: 'Couleur', before: 'Source', after: 'Retouche', aboutExamples: 'À propos de ces exemples', copy: 'Copier le prompt', copied: 'Copié', original: 'Ouvrir l’original', prompt: 'Prompt et réglages', source: 'Source exacte de la retouche', compare: 'Révéler la retouche', background: 'Fond de prévisualisation', light: 'Clair', dark: 'Sombre', motion: 'Mouvement prévu', sound: 'Son prévu', still: 'Image de départ · GPT Image 2.6 Sunburst', sourcePrompt: 'Prompt de l’image (anglais)' },
-  es: { previousExamples: 'Ejemplos anteriores', nextExamples: 'Ejemplos siguientes', play: "Reproducir vídeo", loading: "Cargando…", retry: "Reintentar", playTogether: "Reproducir ambos", pause: "Pausa", timeline: "Posición de la comparación", mute: "Silenciar resultado", unmute: "Activar sonido del resultado", restart: "Reiniciar ambos", close: 'Cerrar', heroPrompt: 'Prompt de este visual', promptLibrary: 'Prompts para adaptar', promptTemplate: 'Punto de partida del prompt', copyVideo: 'Copiar prompt de vídeo', detailSource: 'Detalle de la misma imagen', unretouched: 'Sin retoques', frame: 'Fotograma', shotPlan: 'Dirigir el plano', frameDirection: 'Usa el primer fotograma original para orientar el sujeto, la luz y la composición.', animateFrame: 'Anima el primer fotograma proporcionado.', videoPrompt: 'Prompt de vídeo', zoom: 'Inspeccionar detalles', zoomOut: 'Encuadre completo', face: 'Rostro y cabello', texture: 'Tejido y textura', gradient: 'Color', before: 'Origen', after: 'Edición', aboutExamples: 'Sobre estos ejemplos', copy: 'Copiar prompt', copied: 'Copiado', original: 'Abrir original', prompt: 'Prompt y ajustes', source: 'Origen exacto de la edición', compare: 'Mostrar la edición', background: 'Fondo de vista previa', light: 'Claro', dark: 'Oscuro', motion: 'Movimiento previsto', sound: 'Sonido previsto', still: 'Fotograma inicial · GPT Image 2.6 Sunburst', sourcePrompt: 'Prompt de imagen (inglés)' },
+  es: { previousExamples: 'Ejemplos anteriores', nextExamples: 'Ejemplos siguientes', play: "Reproducir video", loading: "Cargando…", retry: "Reintentar", playTogether: "Reproducir ambos", pause: "Pausa", timeline: "Posición de la comparación", mute: "Silenciar resultado", unmute: "Activar sonido del resultado", restart: "Reiniciar ambos", close: 'Cerrar', heroPrompt: 'Prompt de este ejemplo', promptLibrary: 'Prompts para adaptar', promptTemplate: 'Punto de partida del prompt', copyVideo: 'Copiar prompt de video', detailSource: 'Detalle de la misma imagen', unretouched: 'Sin retoques', frame: 'Fotograma', shotPlan: 'Dirigir el plano', frameDirection: 'Usa el primer fotograma original para orientar el sujeto, la luz y la composición.', animateFrame: 'Anima el primer fotograma proporcionado.', videoPrompt: 'Prompt de video', zoom: 'Inspeccionar detalles', zoomOut: 'Encuadre completo', face: 'Rostro y cabello', texture: 'Tejido y textura', gradient: 'Color', before: 'Origen', after: 'Edición', aboutExamples: 'Sobre estos ejemplos', copy: 'Copiar prompt', copied: 'Copiado', original: 'Abrir original', prompt: 'Prompt y ajustes', source: 'Origen exacto de la edición', compare: 'Mostrar la edición', background: 'Fondo de vista previa', light: 'Claro', dark: 'Oscuro', motion: 'Movimiento previsto', sound: 'Sonido previsto', still: 'Fotograma inicial · GPT Image 2.6 Sunburst', sourcePrompt: 'Prompt de imagen (inglés)' },
   zh: { previousExamples: '上一组案例', nextExamples: '下一组案例', play: '播放视频', loading: '加载中…', retry: '重试', playTogether: '同时播放', pause: '暂停', timeline: '对比时间轴位置', mute: '静音结果', unmute: '开启结果声音', restart: '同时重播', close: '关闭', heroPrompt: '此画面的提示词', promptLibrary: '可改编的提示词', promptTemplate: '提示词起点', copyVideo: '复制视频提示词', detailSource: '同一张图片的细节', unretouched: '未修图', frame: '画面', shotPlan: '指导镜头', frameDirection: '使用原始首帧锁定主体、光线与构图。', animateFrame: '为提供的首帧制作动画。', videoPrompt: '视频提示词', zoom: '查看细节', zoomOut: '完整画面', face: '面部与头发', texture: '织物与质感', gradient: '色彩', before: '原图', after: '修图', aboutExamples: '关于这些案例', copy: '复制提示词', copied: '已复制', original: '打开原图', prompt: '提示词与设置', source: '修图的确切来源', compare: '展示修图效果', background: '预览背景', light: '浅色', dark: '深色', motion: '计划中的运动', sound: '计划中的声音', still: '首帧 · GPT Image 2.6 Sunburst', sourcePrompt: '图片提示词（英文）' },
 };
 
 const creationUi = {
   en: { reuse: 'Use this prompt', refine: 'Refine with Milo', price: 'Generation price', priceLoading: 'Checking price…', priceUnavailable: 'Price in Create', priceUnit: '/ image', priceNote: 'Before taxes', framePrice: 'Start-frame image price' },
-  fr: { reuse: 'Utiliser ce prompt', refine: 'Affiner avec Milo', price: 'Prix de génération', priceLoading: 'Tarif en cours…', priceUnavailable: 'Prix dans Create', priceUnit: '/ image', priceNote: 'Hors taxes', framePrice: 'Prix de l’image de départ' },
-  es: { reuse: 'Usar este prompt', refine: 'Refinar con Milo', price: 'Precio de generación', priceLoading: 'Consultando precio…', priceUnavailable: 'Precio en Create', priceUnit: '/ imagen', priceNote: 'Sin impuestos', framePrice: 'Precio del fotograma inicial' },
+  fr: { reuse: 'Utiliser ce prompt', refine: 'Affiner avec Milo', price: 'Prix de génération', priceLoading: 'Tarif en cours…', priceUnavailable: 'Prix dans Créer', priceUnit: '/ image', priceNote: 'Hors taxes', framePrice: 'Prix de l’image de départ' },
+  es: { reuse: 'Usar este prompt', refine: 'Refinar con Milo', price: 'Precio de generación', priceLoading: 'Consultando precio…', priceUnavailable: 'Precio en Crear', priceUnit: '/ imagen', priceNote: 'Sin impuestos', framePrice: 'Precio del fotograma inicial' },
   zh: { reuse: '使用此提示词', refine: '用 Milo 优化', price: '生成价格', priceLoading: '正在查询价格…', priceUnavailable: '在 Create 中查看价格', priceUnit: '/ 张图片', priceNote: '不含税', framePrice: '首帧图片价格' },
 };
 export type CinematicAsset = Pick<ModelEditorialImage, 'id' | 'title' | 'prompt' | 'original' | 'display' | 'metadataLabel' | 'source' | 'references' | 'alphaVerified' | 'illustrative'> & {
   engineId?: string;
   promptLanguage?: AppLocale;
+  subjectPosition?: 'left';
   watchHref?: string;
   originalVideoHref?: string;
+  chapters?: Array<{ seconds: number; imageUrl: string; timeLabel: string; caption?: string }>;
   editorialReview?: true;
   video?: NonNullable<ReturnType<typeof cinematicProofVideo>>;
   videoCreation?: { href: string; refineHref: string };
@@ -61,6 +71,11 @@ export type CinematicPresentation = {
   examples: ModelCinematicExamplesContent;
   assets: CinematicAsset[];
   hero?: CinematicAsset;
+  heroDisplay?: { desktop: string; mobile: string };
+  heroBrandMark?: string;
+  inlineFilmIds?: string[];
+  galleryPair?: string[];
+  promptFilm?: Omit<CinematicAsset, 'title' | 'metadataLabel'>;
   previewFilm?: ReturnType<typeof getCinematicPreviewFilm>;
   createFilm?: {
     id: string; title: string; eyebrow: string; body: string; video: string; poster: string; metadata: string; audio: boolean;
@@ -101,7 +116,8 @@ function assertShotBreakdown(
 
 /** Stills retain their image-model attribution; they never enter the video gallery/schema. */
 export function buildCinematicPresentation(content: ModelCinematicContent | null, examples: ModelExamplesContent,
-  editorialImages: ModelEditorialImage[], locale: AppLocale, registeredMedia?: CinematicVideoMedia): CinematicPresentation | null {
+  editorialImages: ModelEditorialImage[], locale: AppLocale, registeredMedia?: CinematicVideoMedia,
+  publicGallery: readonly ExampleGalleryVideo[] = []): CinematicPresentation | null {
   if (!content) return null;
   if (!examples.cinematic) throw new Error('Missing exact-locale cinematic examples');
   if (content.modelSlug === KLING_IMAGE_V4_ID && editorialImages.some(image => image.illustrative || image.engineId !== KLING_IMAGE_V4_ID)) {
@@ -148,7 +164,7 @@ export function buildCinematicPresentation(content: ModelCinematicContent | null
       }
       params.set('lang', locale);
       const href = `/app?${params}`;
-      assets.push({ ...proof, title, engineId: content.modelSlug, metadataLabel: '', watchHref: proof.jobId ? keyvoServableWatchHref(buildVideoWatchPath(proof.jobId)) : undefined,
+      assets.push({ ...proof, title, engineId: content.modelSlug, metadataLabel: '', watchHref: proof.jobId ? keyvoServableWatchHref(galleryWatchPath(proof.jobId)) : undefined,
         originalVideoHref: proof.jobId ? undefined : proof.clip.src,
         promptLanguage: promptLanguageSchema.parse(proof.promptLanguage),
         videoCreation: { href, refineHref: `${href}&assistant=milo&refine=example` } });
@@ -181,7 +197,21 @@ export function buildCinematicPresentation(content: ModelCinematicContent | null
     return { ...asset, creation: { href, refineHref: `${href}&assistant=milo&refine=example`, quoteInput: preset.quoteInput,
       locale, isStartFrame: content.variant === 'video' } };
   });
-  const hero = assets.find(asset => asset.id === content.heroAssetId);
+  const illustrationTitle = hasTextHero && content.modelSlug === magiIllustration.modelSlug
+    ? examples.cinematic.assetTitles?.find(item => item.id === magiIllustration.id)?.title
+    : undefined;
+  const illustration: CinematicAsset | undefined = illustrationTitle ? {
+    id: magiIllustration.id, title: illustrationTitle, prompt: magiIllustration.prompt,
+    original: magiIllustration.original, display: magiIllustration.original, metadataLabel: content.caption,
+    illustrative: true, promptLanguage: 'en',
+  } : undefined;
+  const reviewedFilms = illustration ? getMagi2Films(locale, publicGallery) : undefined;
+  const seedanceFilms = hasTextHero && isSeedance26EngineId(content.modelSlug)
+    ? seedancePageFilms(content.modelSlug, locale, publicGallery) : undefined;
+  const klingFilms = hasTextHero && content.modelSlug === KLING_V45_ID
+    ? klingPageFilms(locale, publicGallery, examples.cinematic.assetTitles?.find(item => item.id === 'passenger')?.title)
+    : undefined;
+  const hero = assets.find(asset => asset.id === content.heroAssetId) ?? reviewedFilms?.hero ?? seedanceFilms?.hero ?? klingFilms?.hero ?? illustration;
   const { imageBriefs: briefCopy, imageGallery: imageGalleryCopy, panels: authoredPanels } = examples.cinematic;
   if (media && activeReview) {
     for (const asset of activeReview.assets) {
@@ -249,7 +279,7 @@ export function buildCinematicPresentation(content: ModelCinematicContent | null
   }
   const workflowBreakdown = content.workflows?.items.find(item => item.id === 'create')?.shotBreakdown;
   if (workflowBreakdown) assertShotBreakdown(workflowBreakdown, media?.createStills);
-  const highlightTargets = new Set(['proof-create', 'specs', 'prompting',
+  const highlightTargets = new Set(['proof-create', 'specs', 'prompting', 'decision-pricing',
     ...(content.specialty ? ['model-workflow'] : []), ...(content.capabilities ? ['capabilities'] : []),
     ...(workflowBreakdown ? ['shot-breakdown'] : []),
   ]);
@@ -317,6 +347,7 @@ export function buildCinematicPresentation(content: ModelCinematicContent | null
   const assistantEntry = new URL(miloEntryHref(locale), 'https://maxvideoai.com');
   assistantEntry.pathname = content.variant === 'image' ? '/app/image' : '/app';
   assistantEntry.searchParams.set('engine', content.modelSlug);
+  if (content.modelSlug === KLING_V45_ID) assistantEntry.searchParams.set('resolution', '480p');
   if (content.variant === 'video') assistantEntry.searchParams.set('mode', 't2v');
   const workspacePreview = content.specialty ? workspacePreviews.entries.find(entry => entry.modelSlug === content.modelSlug && entry.locale === locale) : undefined;
   const draftVisual = content.specialty?.kind === 'draft' && content.specialty.draftPreview && content.modelSlug === draftIllustration.modelSlug ? draftIllustration : undefined;
@@ -349,8 +380,13 @@ export function buildCinematicPresentation(content: ModelCinematicContent | null
   }
   const presentedMedia = media?.editorialReview ? { ...media, editorialReview: undefined } : media;
   return {
-    locale, content, capabilities: buildCinematicCapabilities(content.capabilities, content.modelSlug, locale), workspacePreview, draftVisual,
+    locale, content, capabilities: buildCinematicCapabilities(content.capabilities, content.modelSlug, locale, publicGallery), workspacePreview, draftVisual,
     examples: { ...examples.cinematic, panels, gallery, createBreakdown: createBreakdown?.copy }, assets, hero, previewFilm, createFilm,
+    heroDisplay: reviewedFilms?.heroDisplay ?? klingFilms?.heroDisplay,
+    promptFilm: reviewedFilms?.promptFilm ?? seedanceFilms?.promptFilm ?? klingFilms?.promptFilm,
+    heroBrandMark: illustration ? getPartnerByBrandId('magi')?.compactMark?.dark.src : undefined,
+    inlineFilmIds: reviewedFilms?.inlineFilmIds ?? seedanceFilms?.inlineFilmIds ?? klingFilms?.inlineFilmIds,
+    galleryPair: reviewedFilms?.galleryPair,
     createBreakdown, imageBriefs, imageGallery, media: presentedMedia, ui: { ...ui[locale], ...creationUi[locale] },
     assistantHref: assistantEntry.pathname + assistantEntry.search,
   };

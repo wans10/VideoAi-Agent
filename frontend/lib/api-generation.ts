@@ -71,6 +71,14 @@ type GeneratePayload = {
 type GenerateOptions = {
   token?: string;
   pricingSnapshot?: PricingSnapshot | CustomerPricingSnapshot | null;
+  signal?: AbortSignal;
+  expectedUserId?: string;
+  canContinue?: () => boolean;
+};
+
+type KlingDraftPayload = {
+  engineId: 'kling-v4-5-preview';
+  klingDraft: { draftJobId: string; confirmedTotalCents: number; confirmedCurrency: string };
 };
 
 type GenerateResult = {
@@ -147,8 +155,14 @@ export async function runPreflight(
   return data;
 }
 
+// Finalization inherits the owned take. Keep normal generation's required prompt and mode intact.
 export async function runGenerate(
-  payload: GeneratePayload,
+  payload: KlingDraftPayload,
+  options: GenerateOptions & { token: string; expectedUserId: string; pricingSnapshot: CustomerPricingSnapshot }
+): Promise<GenerateResult>;
+export async function runGenerate(payload: GeneratePayload, options?: GenerateOptions): Promise<GenerateResult>;
+export async function runGenerate(
+  payload: GeneratePayload | KlingDraftPayload,
   options?: GenerateOptions
 ): Promise<GenerateResult> {
   const headers: Record<string, string> = { 'Content-Type': 'application/json', [PRICING_POLICY_HEADER]: LIVE_PRICING_POLICY_REVISION,
@@ -161,7 +175,8 @@ export async function runGenerate(
     method: 'POST',
     headers,
     body: JSON.stringify(payload),
-  });
+    ...(options?.signal ? { signal: options.signal } : {}),
+  }, options?.canContinue, options?.expectedUserId);
 
   const body = (await response.json().catch(() => null)) as unknown;
 

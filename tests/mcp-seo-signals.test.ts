@@ -271,7 +271,7 @@ test('rendered editorial sections expose localized FAQs, account requirements, a
   assert.doesNotMatch(viewSource, /McpAnswerPassagesSection/);
 });
 
-test('AI search and explicitly qualified training access stay separate from private and other blocked crawlers', () => {
+test('AI search and explicitly qualified training access stay separate from private and protocol routes', () => {
   const groups = parseRobotsGroups(buildRobotsText('public'));
   const groupFor = (agent: string) => groups.find((group) => group.agents.includes(agent));
   const privateRules = ['Disallow: /api/', 'Disallow: /oauth', 'Disallow: /account', 'Disallow: /uploads', 'Disallow: /library'];
@@ -282,7 +282,7 @@ test('AI search and explicitly qualified training access stay separate from priv
     assert.ok(group.rules.includes('Allow: /'), `${agent} should be allowed on public content`);
     for (const rule of privateRules) assert.ok(group.rules.includes(rule), `${agent} should retain ${rule}`);
   }
-  for (const agent of ['GPTBot', 'ClaudeBot']) {
+  for (const agent of ['GPTBot', 'ClaudeBot', 'anthropic-ai', 'Claude-Web', 'CCBot', 'cohere-ai']) {
     const group = groupFor(agent);
     assert.ok(group, `${agent} should have its own bounded training policy`);
     assert.ok(group.rules.includes('Disallow: /'));
@@ -291,11 +291,10 @@ test('AI search and explicitly qualified training access stay separate from priv
     assert.equal(group.rules.includes('Allow: /'), false);
     for (const rule of privateRules) assert.ok(group.rules.includes(rule));
   }
-  for (const agent of ['anthropic-ai', 'Claude-Web', 'CCBot', 'cohere-ai']) {
-    const group = groupFor(agent);
-    assert.ok(group, `${agent} should have an explicit training-crawler policy`);
-    assert.ok(group.rules.includes('Disallow: /'), `${agent} should be blocked from training crawl`);
-  }
+  // Keyvo keeps ByteDance's crawler on the search policy: Toutiao and Douyin search read the public pages.
+  const bytespider = groupFor('Bytespider');
+  assert.ok(bytespider?.rules.includes('Allow: /'));
+  for (const rule of privateRules) assert.ok(bytespider.rules.includes(rule));
 });
 
 test('served llms text stays aligned with a closed promotion gate', () => {

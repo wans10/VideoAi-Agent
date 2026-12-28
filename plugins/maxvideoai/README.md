@@ -2,8 +2,6 @@
 
 此目录保留 MaxVideoAI 上游插件源码及兼容标识。Keyvo 的网页应用位于 [app.keyvo.cn](https://app.keyvo.cn)。
 
-[查看已审核的 Keyvo 首页截图](https://github.com/wans10/VideoAi-Agent/blob/audit/keyvo-completeness-d0acb5e/docs/marketing/keyvo-review/assets/keyvo-home.png)
-
 ## 当前交付范围
 
 | 项目 | 状态 |

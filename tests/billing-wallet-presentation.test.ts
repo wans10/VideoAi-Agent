@@ -216,7 +216,7 @@ test('payment currency is a fixed label, not a select, and still shows the quote
     checkoutCaptchaResetGeneration: 0, checkoutCaptchaToken: null, takeCheckoutCaptchaToken: () => null, copy: DEFAULT_BILLING_COPY,
     currencyLoading: true, currencyStatus: 'Detecting currencies…',
     currencyStatusClass: '', customAmountCents: null, customAmountError: null, customAmountInput: '',
-    customAmountInputRef: null, customAmountValid: false, customCardActive: false,
+    customAmountInputRef: null, customAmountValid: false, customCardActive: false, selectedAmountTooLarge: false,
     formatUsdAmount: (cents) => `$${cents / 100}`, handleCheckoutCaptchaError: noop,
     handleCheckoutCaptchaRequired: noop, handleCheckoutCaptchaToken: noop,
     handleExpressTopupFailed: noop, handleExpressTopupStarted: noop, handleTopUp: noop,

@@ -3,8 +3,8 @@ import type { AuthCopy, Locale } from './login-copy';
 import { TOPUP_TIERS } from '@/config/topupTiers';
 import { CUSTOMER_CURRENCY } from '@/lib/customer-currency';
 
-/** Only continuations that carry real information: a preserved top-up amount or an MCP connection. */
-export type LoginContinuationKind = 'billing' | 'mcp';
+/** Only continuations that carry real information: a preserved top-up amount, the credit panel or an MCP connection. */
+export type LoginContinuationKind = 'billing' | 'mcp' | 'studio';
 
 export type LoginContinuation = {
   kind: LoginContinuationKind;
@@ -23,7 +23,7 @@ function applyAmount(template: string, amount: string): string {
 }
 
 function formatTopupAmount(amountCents: number, locale: Locale): string {
-  const localeTag = locale === 'fr' ? 'fr-FR' : locale === 'es' ? 'es-ES' : locale === 'zh' ? 'zh-CN' : 'en-US';
+  const localeTag = locale === 'fr' ? 'fr-FR' : locale === 'es' ? 'es-419' : locale === 'zh' ? 'zh-CN' : 'en-US';
   return new Intl.NumberFormat(localeTag, {
     style: 'currency',
     currency: CUSTOMER_CURRENCY,
@@ -58,6 +58,12 @@ export function buildLoginContinuation({ copy, locale, nextPath }: LoginContinua
   }
 
   // Generic workspace routes (/app, /app/image, /app/audio, /app/library, /app/tools, /app/studio) get no
-  // banner: the login URL alone does not prove that any generation setting was saved.
+  // banner: the login URL alone does not prove that any generation setting was saved. The Studio credit panel
+  // is different, because `panel=credits` names the screen the visitor asked for.
+  if (pathname === '/app/studio' && target.searchParams.get('panel') === 'credits' &&
+    target.searchParams.getAll('panel').length === 1 &&
+    !['starter','example','continueDraft'].some(key => target.searchParams.has(key))) {
+    return { kind: 'studio', ...copy.studioCredits };
+  }
   return null;
 }

@@ -71,3 +71,8 @@ zh-i18n-review.html
 
 # Private editorial worker evidence and operational state
 .local/
+
+# Local Academy previews use verified MP4s and captions from the media project.
+/frontend/public/academy-media/*/film.mp4
+/frontend/public/academy-media/*/*.vtt
+/frontend/public/academy-media/guides-*/??/medias/

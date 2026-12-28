@@ -64,7 +64,11 @@ test('home page delegates independent timed reads to its route-local data owner'
   // Keyvo's works-wall home needs only the price demo, so it starts the pricing-only owner. The original
   // multi-read owner stays intact for the sections it served.
   assert.match(pageSource, /from '\.\/_lib\/home-pricing-data'/);
-  assert.doesNotMatch(pageSource, /from '\.\/_lib\/home-page-data'/);
+  // Upstream's multi-read owner is started only inside its flagged cinematic branch, after the classic hero check.
+  const flagged = pageSource.slice(pageSource.indexOf('if (cinema && newSections) {'), pageSource.indexOf('const showPricing ='));
+  assert.match(pageSource, /const newSections = process\.env\.MAXVIDEOAI_HOME_SECTIONS === 'v3';/);
+  assert.match(flagged, /if \(newHero\) return <CinemaHome[\s\S]*prepareHomePageData\(locale, content\)[\s\S]*await pendingData\.critical/);
+  assert.equal(pageSource.split('prepareHomePageData(').length, 2, 'the works-wall home never starts the multi-read owner');
   assert.doesNotMatch(pageSource, /loadHomepageExamples\(|loadProgrammedHomepageHeroSlots\(|loadEngineScores\(|loadSuccessfulGenerationCount\(/);
   const source = readFileSync(pageDataPath, 'utf8');
   assert.match(source, /withPublicPageTiming/);

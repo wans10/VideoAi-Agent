@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { isKeyvoVisibleFamily } from '../frontend/config/keyvo-model-visibility';
+import { isKeyvoHiddenModel, isKeyvoVisibleFamily } from '../frontend/config/keyvo-model-visibility';
 import path from 'node:path';
 import test from 'node:test';
 
 import { MARKETING_FOOTER_EXAMPLES, MARKETING_NAV_COMPARE, MARKETING_NAV_EXAMPLES, MARKETING_NAV_MODELS } from '../frontend/config/navigation.ts';
+import { getRuntimeModelById } from '../frontend/config/model-runtime.ts';
 import { getModelFamilyDefinition } from '../frontend/config/model-families.ts';
 import { getPublishedComparisonSlugs, getHubEngines } from '../frontend/lib/compare-hub/data.ts';
 import { orderExamplesHubFamilyIds } from '../frontend/lib/examples/familyOrder.ts';
@@ -40,6 +41,8 @@ function collectPublicCopy(value: unknown): string[] {
   return Object.values(value as Record<string, unknown>).flatMap(collectPublicCopy);
 }
 
+
+const seedanceLaunchSlugs = ['seedance-2-6', 'seedance-2-6-flash'].filter(id => getRuntimeModelById(id)?.publication.model.published);
 
 test('Seedance aliases, family routing, hub publication, and locale coverage are launch-ready', () => {
   assert.equal(normalizeEngineId('seedance-2.0'), 'seedance-2-0');
@@ -208,7 +211,7 @@ test('Public marketing media fetchers stay visibility-safe for pinned and prompt
   ]);
 });
 
-test('Seedance still leads the app menu while HappyWan leads marketing discovery', () => {
+test('Seedance still leads the app menu while HappyWan leads marketing discovery (MAGI-2 is hidden on Keyvo)', () => {
   const appEngineIds = getBaseEnginesByCategory('video').map((engine) => engine.id);
   assert.equal(appEngineIds[0], 'seedance-2-5');
   // Seedance 2.0 and Fast are not offered under the owner allowlist; Seedance 2.5 Flash (offered, discovery rank -2.5)
@@ -263,7 +266,7 @@ test('Header model menu keeps H3 and the current P1 representatives in the bound
   assert.deepEqual(MARKETING_NAV_MODELS.map((item) => item.key), ['happywan', 'kling-v4-flash', 'kling-v4', 'minimax-h3', 'minimax-h3-max', 'seedance-2-5', 'kling-3-pro', 'wan-3', 'wan-3-prime', 'happy-horse-1-1']);
 });
 
-test('the Examples hub puts HappyWan first and keeps the remaining family order', () => {
+test('the Examples hub keeps the upstream family order without the hidden MAGI family', () => {
   assert.deepEqual(orderExamplesHubFamilyIds(getExampleFamilyIds()), [
     'happywan',
     'seedance',
@@ -297,6 +300,8 @@ test('Examples family current model groups do not classify new delivery models a
     'kling-3-standard',
     'kling-3-4k',
   ]);
+  // Kling 4.5 Preview is not on the Keyvo model allowlist, so it leads neither list.
+  assert.equal(isKeyvoHiddenModel('kling-v4-5-preview'), true);
   // Keyvo 2026-11-13: Kling 2.6 Pro and 2.5 Turbo are retired (examples unpublished, like HappyHorse 1.0); their ids
   // still resolve to the family for historical links.
   for (const retired of ['kling-2-6-pro', 'kling-2-5-turbo']) {

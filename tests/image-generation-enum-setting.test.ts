@@ -7,6 +7,22 @@ import { ImageGenerationExecutionError } from '../frontend/src/server/images/ima
 
 const { resolveImageEnumSetting } = normalization;
 
+test('image mask normalization preserves edit URLs and the typed failure before reservation', () => {
+  const engine = listFalEngines().find(entry => entry.id === 'gpt-image-2-5-flare')!.engine;
+  const extras = { engineId: engine.id, engineLabel: engine.label };
+  const url = 'https://example.test/mask.png';
+  const resolve = normalization.resolveImageMaskUrl;
+  assert.equal(resolve(engine, 'i2i', '  ' + url + '  '), url);
+  assert.equal(resolve(engine, 'i2i', '  '), null);
+  assert.throws(() => resolve(engine, 'i2i', '/mask.png', extras), (error: unknown) => {
+    assert.ok(error instanceof ImageGenerationExecutionError);
+    assert.equal(error.code, 'invalid_mask_url');
+    assert.equal(error.status, 400);
+    assert.deepEqual(error.extras, extras);
+    return true;
+  });
+});
+
 test('image enum settings canonicalize supported strings and flag only non-empty invalid selections', () => {
   assert.deepEqual(resolveImageEnumSetting(['auto', 'transparent'], ' TRANSPARENT '), {
     allowed: ['auto', 'transparent'],
@@ -74,4 +90,14 @@ test('image output validation preserves typed failure identity and rejects trans
   assert.deepEqual(resolve({ engine: pro, mode: 'i2i', body: { outputFormat: 'jpeg' } }), {
     outputFormat: 'jpeg', quality: null, background: null, style: null,
   });
+});
+
+test('image seed normalization only rounds finite numbers for an engine that declares the field', () => {
+  const base = listFalEngines().find(entry => entry.id === 'gpt-image-2-5-flare')!.engine;
+  const engine = { ...base, inputSchema: { required: [], optional: [{ id: 'seed', label: 'Seed', type: 'number' as const }] } };
+  const resolve = normalization.resolveImageSeed;
+  assert.equal(resolve(base, 'i2i', 3.7), null);
+  assert.equal(resolve(engine, 'i2i', 3.7), 4);
+  assert.equal(resolve(engine, 'i2i', 0), 0);
+  for (const invalid of [NaN, Infinity, '2', null, undefined]) assert.equal(resolve(engine, 'i2i', invalid), null);
 });

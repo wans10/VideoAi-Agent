@@ -7,7 +7,7 @@ import {listFalEngines} from '../frontend/src/config/falEngines';
 import {getRuntimeModelById,resolveRuntimeEngineInput} from '../frontend/config/model-runtime';
 import {listPublicAgentGenerationEngines,type AgentModelCatalogDeps,type AgentPublicGenerationEngine} from '../frontend/src/server/agent-api/model-catalog';
 import {createStudioImageGenerationService,createStudioVideoGenerationService} from '../frontend/src/server/studio/image-generation-service';
-import {studioVisualCapabilityDetails,studioVisualCapabilitySummary} from '../frontend/src/server/studio/conversation-capabilities';
+import {studioVisualCapabilityDetails,studioVisualCapabilitySummary,studioVisualCatalog} from '../frontend/src/server/studio/conversation-capabilities';
 import {imageRequestFromDraft} from '../frontend/src/server/studio/image-conversation-service';
 import {studioMediaRequest,type StudioMediaFactories} from '../frontend/src/server/studio/conversation-media-generation';
 import {normalizeGenerationRequest} from '../frontend/src/server/agent-api/generation-normalization';
@@ -27,8 +27,9 @@ const sourceDeps:AgentModelCatalogDeps={
   isEngineExecutable:()=>true,isModeExecutable:()=>true,
 };
 const currentCertified=[
-  'gpt-image-2-6-flare','gpt-image-2-6-sunburst','kling-v4-flash','kling-image-v4',
-  'gemini-omni-flash','gpt-image-2-5-flare','gpt-image-2-5-sunburst','happy-horse-1-1','happywan','happywan-prime',
+  ...['seedance-2-6','seedance-2-6-flash'].filter(id => getRuntimeModelById(id)?.publication.app.published),
+  'gpt-image-2-6-flare','gpt-image-2-6-sunburst','kling-v4-flash','kling-v4-5-preview','kling-image-v4',
+  'gemini-omni-flash','gpt-image-2-5-flare','gpt-image-2-5-sunburst','happy-horse-1-1','happywan','happywan-prime','magi-2',
   'kling-3-4k','kling-3-pro','kling-3-standard','kling-o3-4k','kling-o3-pro','kling-o3-standard','kling-v4',
   'luma-ray-3-2','luma-uni-1','luma-uni-1-max','minimax-h3','minimax-hailuo-02-text',
   'nano-banana-3','nano-banana-2-1','nano-banana-lite','nano-banana-pro',
@@ -56,11 +57,41 @@ async function services(deps=sourceDeps) {
   return {image,video,catalog:[...await image.catalog(),...await video.catalog()]};
 }
 
+test('Milo catalog ranks current models for the actual mode, retaining named legacy access without recommending it',async()=>{
+  const {image,video}=await services();
+  const list=studioVisualCatalog((await video.catalog()).reverse());
+  const pictures=studioVisualCatalog((await image.catalog()).reverse());
+  assert.deepEqual(list.slice(0,3).map(row=>row.modelId),['happywan','seedance-2-5','kling-v4']);
+  assert.equal(pictures[0].modelId,'seedream-5-0-pro');
+  assert.equal(pictures[0].priorityByMode?.t2i,1);
+  assert.equal(pictures[0].priorityByMode?.i2i,1);
+  const order=(rows: ReturnType<typeof studioVisualCatalog>, mode:string)=>rows.filter(row=>row.priorityByMode?.[mode])
+    .sort((a,b)=>a.priorityByMode![mode]-b.priorityByMode![mode]).map(row=>row.modelId);
+  assert.deepEqual(order(list,'v2v').slice(0,3),['happywan','happywan-prime','wan-3']);
+  assert.equal(order(list,'ref2v')[0],'happywan');
+  for(const row of [...pictures,...list]){
+    if(row.lifecycle!=='current')assert.equal(row.priorityByMode,undefined);
+    for (const mode of Object.keys(row.priorityByMode??{})) assert.ok(row.modes.includes(mode));
+  }
+  const restricted=await services({...sourceDeps,isEngineExecutable:engine=>engine.id!=='happywan',
+    isModeExecutable:(engine,mode)=>engine.id!=='seedance-2-5'||mode==='t2v'});
+  const filtered=studioVisualCatalog(await restricted.video.catalog());
+  assert.equal(filtered[0].modelId,'seedance-2-5');
+  assert.equal(filtered[0].priorityByMode?.t2v,1);
+  assert.ok(!order(filtered,'ref2v').includes('seedance-2-5'));
+  assert.ok(!filtered.some(row=>row.modelId==='happywan'));
+});
+
 test('the real published catalog reaches Studio without the five-model pilot restriction',async()=>{
   const {catalog}=await services();
   // Keyvo's owner allowlist narrows the certified current set on the customer catalog (admin-tier engines are opened separately).
   assert.deepEqual(catalog.filter(entry=>getRuntimeModelById(entry.engine.id)?.lifecycle==='current').map(entry=>entry.engine.id).sort(),currentCertified.filter(id=>isKeyvoOfferedEngine(id)).sort());
   assert.deepEqual(catalog.find(entry=>entry.engine.id==='kling-v4')?.publicModes,['t2v','i2v','ref2v','v2v']);
+  const preview = catalog.find(entry => entry.engine.id === 'kling-v4-5-preview');
+  assert.deepEqual(preview?.publicModes, ['t2v', 'i2v']);
+  const details45 = studioVisualCapabilityDetails(preview!);
+  assert.equal(details45.maxReferences, 2);
+  assert.equal('subjectReferenceAllowance' in details45, false);
   for(const id of [...uncertified,...keyvoHidden,...archive,...retired,'seedance-2-0-fast-byteplus'])
     assert.equal(catalog.some(entry=>entry.engine.id===id),false,id);
   assert.deepEqual(catalog.filter(entry=>getRuntimeModelById(entry.engine.id)?.lifecycle==='legacy').map(entry=>entry.engine.id).sort(),executableLegacy.filter(id=>isKeyvoOfferedEngine(id)).sort(),'Published legacy explicit choices remain executable where Keyvo offers them.');
@@ -123,6 +154,53 @@ function quoteDependencies(catalog:AgentPublicGenerationEngine[]){
   };
 }
 
+test('direct new video quotes also start at preview size without changing explicit sizes, timing or renewals',async()=>{
+  const {image,video}=await services();
+  const factories={image:()=>image,video:()=>video,audio:()=>{throw new Error('No audio request');}} as StudioMediaFactories;
+  const prepare=async(modelId:string,resolution?:string,renewal=false)=>{
+    const request=await studioMediaRequest(actor,{action:'video.prepare',modelId,mode:'t2v',prompt:input.message,aspectRatio:'16:9',
+      settings:resolution?[{name:'resolution',value:resolution}]:[],references:[],outputCount:1} as never,
+      {...input,references:[],...(renewal?{renewedFromRequestId:input.requestId}:{})},factories,true) as CanonicalGenerationRequest;
+    assert.equal(request.engineId,modelId);
+    return request.settings;
+  };
+  for (const [modelId,resolution] of [['happywan','480p'],['seedance-2-5','480p'],['wan-3','480p'],['kling-v4','720p'],['kling-v4-5-preview','480p'],['minimax-h3','768P']]) {
+    const initial=await prepare(modelId);
+    const exact=await prepare(modelId,resolution);
+    assert.deepEqual(initial,exact,modelId);
+    assert.equal(initial.resolution,resolution);
+    assert.equal((await prepare(modelId,undefined,true)).durationSec,initial.durationSec);
+  }
+  assert.equal((await prepare('happywan','1080p')).resolution,'1080p');
+  assert.equal((await prepare('kling-v4-5-preview')).durationSec, 10);
+  assert.equal((await prepare('kling-v4-5-preview','1080p')).resolution, '1080p');
+  assert.equal((await prepare('happywan',undefined,true)).resolution,'1080p');
+  await assert.rejects(prepare('happywan','999p'),/resolution/);
+});
+
+test('Milo preserves the owned opening and closing images and inherits framing on Kling 4.5', async () => {
+  const {image, video} = await services();
+  const factories = {image: () => image, video: () => video, audio: () => { throw new Error('No audio request'); }} as StudioMediaFactories;
+  const ids = [assetId, 'ma_' + 'b'.repeat(32)];
+  const references = (['first_frame', 'last_frame'] as const).map((role, index) => ({
+    ref: { type: 'asset' as const, assetId: ids[index], kind: 'image' as const }, role,
+  }));
+  const prepare = (aspectRatio: string | null) => studioMediaRequest(actor, {
+    action: 'video.prepare', reply: 'Review the clip.', modelId: 'kling-v4-5-preview', source: null,
+    prompt: 'The dancer spins through a doorway and lands on the blue mark.', aspectRatio, references,
+  }, { ...input, references: ids }, factories, true, {
+    resolveMedia: async (_, ref) => ({
+      kind: 'image', url: `https://fixture.invalid/${ref.type === 'asset' ? ref.assetId : ref.outputId}.png`,
+      mime: 'image/png', sizeBytes: 1234, originalName: 'frame.png', mediaFacts: { width: 1280, height: 720 },
+    }) as never,
+  });
+  const request = await prepare(null) as CanonicalGenerationRequest;
+  assert.equal(request.mode, 'i2v');
+  assert.deepEqual(request.settings, { durationSec: 10, resolution: '480p' });
+  assert.deepEqual(request.references, references.map(({ref, role}) => ({kind: 'asset', assetId: ref.assetId, role})));
+  await assert.rejects(prepare('9:16'), /first image sets the framing/);
+});
+
 test('original image and text/first-frame video creation preserve request and quote validation',async t=>{
   const {catalog,image,video}=await services();
   const factories={image:()=>image,video:()=>video,audio:()=>{throw new Error('Audio is outside this matrix');}} as StudioMediaFactories;
@@ -143,7 +221,8 @@ test('original image and text/first-frame video creation preserve request and qu
         ?? mode.references.find(ref=>ref.type==='image'&&mode.referenceRequirement?.alternatives.some(alternative=>
           'type' in alternative&&alternative.type==='image'&&alternative.roles.some(role=>ref.roles.includes(role))));
       const references=reference?[{ref:{type:'asset' as const,assetId,kind:'image' as const},role:reference.roles[0],slot:null}]:[];
-      const selection={modelId:candidate.engine.id,mode:mode.mode,prompt:input.message,aspectRatio,settings,references,outputCount:1 as const};
+      const selection={modelId:candidate.engine.id,mode:mode.mode,prompt:input.message,
+        aspectRatio:mode.inheritsSourceFraming ? null : aspectRatio,settings,references,outputCount:1 as const};
       const request=candidate.surface==='image'
         ?imageRequestFromDraft({reply:'Review the selected request.',image:selection} as never,input,catalog)
         :await studioMediaRequest(actor,{action:'video.prepare',...selection} as never,input,factories,true,{
@@ -209,7 +288,7 @@ test('action-specific recommendations preserve exact compatible choices and excl
   const open=await recommendAgentModels({surface:'video',mode:'t2v',aspectRatio:'16:9'},deps);
   assert.ok(open.recommendations.length>0&&open.recommendations.length<=3);
   assert.equal(open.recommendations[0].model.id, 'happywan');
-  assert.ok(open.recommendations[0].reasons.includes('MaxVideoAI default for compatible open video requests.'));
+  assert.ok(open.recommendations[0].reasons.includes('Keyvo default for compatible open video requests.'));
   assert.notEqual(open.recommendations[0].model.id,'pika-text-to-video');
   // Pika is deep_legacy upstream and not app-published (2026-11), so an exact request resolves to no recommendation on
   // any surface; this holds regardless of the Keyvo owner allowlist (the unfiltered test catalogue offers every id).

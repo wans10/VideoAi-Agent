@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Download, BookmarkPlus } from 'lucide-react';
 import { ToolEmptyPreview } from './ToolWorkbench';
 import { toolboxCopy, type ToolboxVisualId } from './toolbox-copy';
@@ -9,15 +9,16 @@ type ToolboxVideoPreviewProps = {
   locale: string;
   sourceUrl: string;
   sourceThumbnailUrl?: string | null;
-  result: { output?: { url?: string; thumbnailUrl?: string | null } | null } | null;
+  result: { output?: { url?: string; thumbnailUrl?: string | null; mimeType?: string | null } | null } | null;
   viewMode: 'source' | 'result';
   onViewModeChange: (mode: 'source' | 'result') => void;
   onSave: () => void;
   onSourceError?: () => void;
   onDownload?: () => void;
   visual?: ToolboxVisualId;
-  emptyPosterUrl?: string;
+  emptyPreview?: ReactNode;
   showFirstFrame?: boolean;
+  resultStill?: { notice: string };
 };
 
 export function ToolboxVideoPreview({
@@ -31,8 +32,9 @@ export function ToolboxVideoPreview({
   onSourceError,
   onDownload,
   visual = 'background-removal',
-  emptyPosterUrl,
+  emptyPreview,
   showFirstFrame = false,
+  resultStill,
 }: ToolboxVideoPreviewProps) {
   const copy = toolboxCopy(locale);
   const [failedUrl, setFailedUrl] = useState<string | null>(null);
@@ -40,8 +42,11 @@ export function ToolboxVideoPreview({
   const showingResult = viewMode === 'result' && Boolean(output?.url);
   const url = showingResult ? output?.url : sourceUrl;
   const poster = (showingResult ? output?.thumbnailUrl : sourceThumbnailUrl) || undefined;
+  const still = showingResult ? resultStill : undefined;
+  const image = still ? poster : showingResult && output?.mimeType === 'image/gif' ? url : undefined;
+  const downloadLabel = locale === 'fr' ? 'Télécharger' : locale === 'es' ? 'Descargar' : locale === 'zh' ? '下载' : 'Download';
 
-  if (!url) return <ToolEmptyPreview locale={locale} visual={visual} posterUrl={emptyPosterUrl} />;
+  if (!url) return <ToolEmptyPreview locale={locale} visual={visual}>{emptyPreview}</ToolEmptyPreview>;
 
   return (
     <div className="overflow-hidden rounded-2xl border border-border bg-surface">
@@ -74,8 +79,8 @@ export function ToolboxVideoPreview({
           <button
             type="button"
             disabled={!onDownload}
-            aria-label={locale === 'fr' ? 'Télécharger' : locale === 'es' ? 'Descargar' : locale === 'zh' ? '下载' : 'Download'}
-            title={locale === 'fr' ? 'Télécharger' : locale === 'es' ? 'Descargar' : locale === 'zh' ? '下载' : 'Download'}
+            aria-label={downloadLabel}
+            title={downloadLabel}
             className="grid w-11 place-items-center rounded-lg border border-border"
             onClick={onDownload}
           >
@@ -84,7 +89,16 @@ export function ToolboxVideoPreview({
         </div>
       </div>
       <div className="relative aspect-video bg-[conic-gradient(#b2b4ae_25%,#d6d7d0_0_50%,#b2b4ae_0_75%,#d6d7d0_0)] bg-[length:24px_24px]">
-        <video
+        {still && (!poster || failedUrl === poster) ? (
+          <div className="absolute inset-0 grid place-items-center bg-surface">
+            {still.notice && <button type="button" className="rounded-lg border border-border px-4 py-2 text-sm" disabled={!onDownload} onClick={onDownload}>
+              {downloadLabel}
+            </button>}
+          </div>
+        ) : image
+          // eslint-disable-next-line @next/next/no-img-element
+          ? <img src={image} alt={copy.result} className="absolute inset-0 h-full w-full object-contain" onError={() => setFailedUrl(image)} />
+          : <video
           key={url}
           src={url}
           poster={poster}
@@ -96,9 +110,10 @@ export function ToolboxVideoPreview({
             setFailedUrl(url);
             if (!showingResult) onSourceError?.();
           }}
-        />
+        />}
       </div>
-      {failedUrl === url ? (
+      {still?.notice && <p role="status" className="p-4 text-sm text-text-secondary">{still.notice}</p>}
+      {!still && failedUrl === url ? (
         <p role="alert" className="p-4 text-xs text-text-secondary">
           {locale === 'fr'
             ? 'Ce format ne peut pas être lu ici. Téléchargez le fichier original pour l’ouvrir.'

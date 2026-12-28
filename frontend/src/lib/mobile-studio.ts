@@ -6,7 +6,7 @@ export const studioReferenceLabel = (kind: StudioReference['kind'], ordinal: num
 export function studioReferenceDisplayLabel(label: string, locale: 'en'|'fr'|'es'|'zh') {
   if (locale === 'zh') return label.replace(/^Image /, '图片 ').replace(/^Video /, '视频 ').replace(/^Audio /, '音频 ');
   if (locale === 'fr') return label.replace(/^Video /, 'Vidéo ');
-  if (locale === 'es') return label.replace(/^Image /, 'Imagen ').replace(/^Video /, 'Vídeo ');
+  if (locale === 'es') return label.replace(/^Image /, 'Imagen ').replace(/^Video /, 'Video ');
   return label;
 }
 export function studioReferenceOrdinal(kind: StudioReference['kind'], label?: string) {

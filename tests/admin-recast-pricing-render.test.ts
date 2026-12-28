@@ -16,13 +16,13 @@ test('Recast editor shows a bounded coefficient and does not offer incompatible 
     locked: false, busy: false, onChange: () => {}, onPreview: () => {}, onClose: () => {} })));
   const inputs = dom.window.document.querySelectorAll('input');
   assert.equal(inputs.length, 1);
-  assert.equal(inputs[0].getAttribute('aria-label'), 'Supplier cost coefficient (×)');
+  assert.equal(inputs[0].getAttribute('aria-label'), 'Coefficient du coût fournisseur (×)');
   // Keyvo 2026-11-13 owner decision: the initial scoped draft is x1.6 (2 x the ordinary Wan 3 Prime price; was x2).
   assert.equal(inputs[0].value, '1.6');
   assert.equal(inputs[0].min, '1');
   assert.equal(inputs[0].max, '10');
-  assert.match(dom.window.document.body.textContent!, /Source and output seconds/);
-  assert.match(dom.window.document.body.textContent!, /even number of cents/);
+  assert.match(dom.window.document.body.textContent!, /Les durées de la source et du résultat/);
+  assert.match(dom.window.document.body.textContent!, /nombre pair de centimes/);
   dom.window.close();
 });
 
@@ -38,9 +38,9 @@ test('first Recast preview renders unavailable baseline without a fabricated zer
     },
   })));
   const content = dom.window.document.body.textContent!;
-  assert.match(content, /Unavailable/);
+  assert.match(content, /Indisponible/);
   assert.match(content, /\$2\.32/);
-  assert.match(content, /No current price/);
+  assert.match(content, /Aucun prix actuel/);
   assert.doesNotMatch(content, /\$0\.00/);
   assert.equal(dom.window.document.querySelectorAll('input,select').length, 0);
   dom.window.close();

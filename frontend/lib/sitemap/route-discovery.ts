@@ -1,4 +1,5 @@
 import { isCreatorPublicPathAvailable } from '@/lib/toolbox/creator-availability';
+import { academyLessons, academyPath } from '@/lib/academy/catalog';
 import fs from 'node:fs';
 import path from 'node:path';
 import type { AppLocale } from '@/i18n/locales';
@@ -13,13 +14,14 @@ import {
   getMcpPublicIntegrationPaths,
   getMcpDirectoryGuidePaths,
 } from '@/lib/mcp-integration-registry';
-import { isKeyvoToolDisabled } from '@/config/keyvo-disabled-features';
+import { isKeyvoHiddenFeaturePath } from '@/config/keyvo-disabled-features';
+import { isKeyvoStoryboardGuideHidden } from '@/config/keyvo-model-visibility';
 import { filterKeyvoVisibleEntries } from '@/config/keyvo-model-visibility';
 import compareConfig from '@/config/compare-config.json';
 import { getHubComparisonSlugsForSitemap } from '@/lib/compare-hub/data';
 import { getIndexableComparisonLocales } from '@/lib/compare-hub/indexation';
 import { canonicalizeCompareSlug, comparePaths, normalizeCompareEnglishPath } from './compare-paths';
-import { formatLastModified, getGitLastModified, getRouteLastModified } from './lastmod';
+import { latestEditorialDay } from '@/lib/seo/iso-date';
 import { buildModelRouteEntriesFromRoster } from './model-routes';
 import {
   BASE_EXTRA_CANONICAL_PATHS,
@@ -51,8 +53,11 @@ const HIDDEN_ROUTE_PREFIXES = [
   // Competitor comparisons are not published in zh (their pages answer 404 for zh), Keyvo's only public locale.
   '/higgsfield-alternative',
   '/openart-alternative',
-  // Public landing pages of tools that have no provider on this deployment (KEYVO_FAL_FEATURES_HIDDEN).
-  ...['angle', 'upscale', 'background-removal'].filter(isKeyvoToolDisabled).map((id) => `/tools/${id}`),
+  // The Academy and the public landing pages of tools that have no provider on this deployment.
+  ...['/academy', '/tools/recast', '/tools/video-restoration', '/tools/angle', '/tools/upscale', '/tools/background-removal']
+    .filter(isKeyvoHiddenFeaturePath),
+  // The Storyboard guide leads to a tool drawn by an administrator-only engine.
+  ...(isKeyvoStoryboardGuideHidden() ? ['/tools/storyboard'] : []),
 ];
 const MCP_PUBLIC_INDEXABLE_PATHS = new Set<string>([
   '/mcp',
@@ -70,12 +75,9 @@ const parsedTolerance = Number(process.env.SITEMAP_LOCALE_TOLERANCE ?? '3');
 const LOCALE_MISMATCH_TOLERANCE = Number.isFinite(parsedTolerance) && parsedTolerance >= 0 ? parsedTolerance : 3;
 const FAIL_ON_LOCALE_MISMATCH = process.env.SITEMAP_LOCALE_FAIL_ON_MISMATCH === 'true';
 
-export async function getCanonicalPathEntries(): Promise<CanonicalPathEntry[]> {
-  return resolveCanonicalPathEntries();
-}
-
-async function resolveCanonicalPathEntries(): Promise<CanonicalPathEntry[]> {
-  const templates = discoverLocalizedRouteTemplates();
+export async function getCanonicalPathEntries(inventory: 'runtime' | 'source' = 'runtime'): Promise<CanonicalPathEntry[]> {
+  // Review tooling must never depend on an old or partial local Next build.
+  const templates = inventory === 'source' ? discoverTemplatesFromFilesystem() : discoverLocalizedRouteTemplates();
   const entries: CanonicalPathEntry[] = [];
   const seen = new Set<string>();
   const dynamicTemplates = new Set<string>();
@@ -100,8 +102,7 @@ async function resolveCanonicalPathEntries(): Promise<CanonicalPathEntry[]> {
       return;
     }
     seen.add(normalizedTemplate);
-    const lastModified = getRouteLastModified(normalizedTemplate, template.sourceFile);
-    entries.push({ englishPath: normalizedTemplate, lastModified });
+    entries.push({ englishPath: normalizedTemplate });
   });
 
   for (const template of Array.from(dynamicTemplates)) {
@@ -152,7 +153,6 @@ async function resolveCanonicalPathEntries(): Promise<CanonicalPathEntry[]> {
       englishPath: normalizedPath,
       ...(extra.locales ? { locales: extra.locales } : {}),
       ...(typeof extra.disableAlternates === 'boolean' ? { disableAlternates: extra.disableAlternates } : {}),
-      lastModified: extra.lastModified ?? getRouteLastModified(normalizedPath),
     });
   });
 
@@ -275,28 +275,6 @@ function normalizeManifestRoute(route: string): string | null {
   return `/${filtered.join('/')}`;
 }
 
-function findSourceFileForManifestEntry(relativeEntry: string): string | undefined {
-  if (!SOURCE_APP_ROOT) {
-    return undefined;
-  }
-  const trimmed = relativeEntry.startsWith('app/') ? relativeEntry.slice(4) : relativeEntry;
-  const directoryPath = path.dirname(trimmed);
-  const baseName = path.basename(trimmed, path.extname(trimmed));
-  const candidateBases = ['page', 'route', 'default', baseName];
-  const extensions = ['.tsx', '.ts', '.jsx', '.js', '.mdx', '.md'];
-
-  for (const base of candidateBases) {
-    if (!base) continue;
-    for (const ext of extensions) {
-      const candidate = path.join(SOURCE_APP_ROOT, directoryPath, `${base}${ext}`);
-      if (fs.existsSync(candidate)) {
-        return candidate;
-      }
-    }
-  }
-  return undefined;
-}
-
 function discoverTemplatesFromManifest(): RouteTemplate[] {
   const manifest = loadAppPathsManifest();
   const entries = Object.entries(manifest);
@@ -306,20 +284,12 @@ function discoverTemplatesFromManifest(): RouteTemplate[] {
 
   const map = new Map<string, RouteTemplate>();
 
-  entries.forEach(([appRoute, relativeFile]) => {
+  entries.forEach(([appRoute]) => {
     const normalized = normalizeManifestRoute(appRoute);
     if (!normalized || IGNORED_ROUTE_TEMPLATES.has(normalized)) {
       return;
     }
-    const sourceFile = findSourceFileForManifestEntry(relativeFile);
-    const existing = map.get(normalized);
-    if (existing) {
-      if (!existing.sourceFile && sourceFile) {
-        existing.sourceFile = sourceFile;
-      }
-      return;
-    }
-    map.set(normalized, { template: normalized, isDynamic: normalized.includes('['), sourceFile });
+    map.set(normalized, { template: normalized, isDynamic: normalized.includes('[') });
   });
 
   return Array.from(map.values()).sort((a, b) => comparePaths(a.template, b.template));
@@ -349,7 +319,7 @@ function discoverTemplatesFromFilesystem(): RouteTemplate[] {
       if (!normalized || IGNORED_ROUTE_TEMPLATES.has(normalized)) {
         return;
       }
-      map.set(normalized, { template: normalized, isDynamic: normalized.includes('['), sourceFile: fullPath });
+      map.set(normalized, { template: normalized, isDynamic: normalized.includes('[') });
     });
   }
 
@@ -390,11 +360,24 @@ function safeReadDir(directory: string): fs.Dirent[] {
 
 const DYNAMIC_ROUTE_GENERATORS: Record<string, DynamicRouteGenerator> = {
   // '/blog/[slug]' is intentionally absent: Keyvo hides the blog (KEYVO_BLOG_HIDDEN).
+  '/academy/[slug]': async () =>
+    academyLessons('en').map(lesson => ({
+      englishPath: academyPath(lesson),
+    })),
   '/docs/[slug]': async () => {
-    const docs = await getContentEntries('content/docs');
+    const [docs, fr, es, zh] = await Promise.all([
+      getContentEntries('content/docs'),
+      getContentEntries('content/fr/docs'),
+      getContentEntries('content/es/docs'),
+      getContentEntries('content/zh/docs'),
+    ]);
+    const localized = { en: docs, fr, es, zh };
     return docs.map((doc) => ({
       englishPath: `/docs/${doc.slug}`,
-      lastModified: formatLastModified(doc.updatedAt) ?? getGitLastModified(doc.sourcePath),
+      lastModifiedByLocale: Object.fromEntries(LOCALES.map((locale) => {
+        const version = localized[locale].find((item) => item.slug === doc.slug) ?? doc;
+        return [locale, latestEditorialDay(version.updatedAt, version.date)];
+      })),
     }));
   },
   '/examples/[model]': async () =>

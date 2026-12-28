@@ -15,7 +15,17 @@ export const COMPARE_EXCLUDED_SLUGS = new Set(
 );
 
 export const CANONICAL_ONLY_COMPARE_SLUGS = new Set([
+  'kling-v4-vs-kling-v4-5-preview',
+  'kling-v4-5-preview-vs-seedance-2-6',
+  'happywan-vs-seedance-2-6',
+  'kling-v4-vs-seedance-2-6',
+  'magi-2-vs-seedance-2-6',
+  'seedance-2-5-vs-seedance-2-6',
+  'seedance-2-6-vs-wan-3',
+  'kling-v4-vs-wan-3',
   'happywan-vs-seedance-2-5',
+  'magi-2-vs-seedance-2-5',
+  'happywan-vs-magi-2',
   'pika-text-to-video-vs-sora-2-pro',
   'pika-text-to-video-vs-wan-2-6',
   'pika-text-to-video-vs-veo-3-1-fast',

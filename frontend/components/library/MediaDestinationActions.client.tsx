@@ -51,8 +51,8 @@ export function MediaDestinationActions({ asset, userId, locale, onNavigate, sou
     finally { if (active.current && scopeRef.current === scope) setAction(current => current?.scope === scope ? { ...current, pending: false } : current); }
   };
   const zh = locale.startsWith('zh'), fr = locale.startsWith('fr'), es = locale.startsWith('es');
-  const extendLabel = zh ? '延长视频' : fr ? 'Prolonger la vidéo' : es ? 'Extender vídeo' : 'Extend video';
-  const modifyLabel = zh ? '修改视频' : fr ? 'Modifier la vidéo' : es ? 'Modificar vídeo' : 'Modify video';
+  const extendLabel = zh ? '延长视频' : fr ? 'Prolonger la vidéo' : es ? 'Extender video' : 'Extend video';
+  const modifyLabel = zh ? '修改视频' : fr ? 'Modifier la vidéo' : es ? 'Modificar video' : 'Modify video';
   const pendingLabel = zh ? '准备中…' : fr ? 'Préparation…' : es ? 'Preparando…' : 'Preparing…';
   if (presentation === 'gallery') {
     if (!extendEngine && !modifyEngine) return null;

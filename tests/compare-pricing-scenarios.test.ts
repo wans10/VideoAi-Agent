@@ -73,3 +73,15 @@ test('an absent text-to-video mode never calls the contextual reader', async () 
     4, undefined, async () => { reads++; throw new Error('unused'); }), []);
   assert.equal(reads, 0);
 });
+
+test('the 2.5 to 2.6 comparison keeps both 4K rows, and only the offered 2.5 has a public quote on Keyvo', async () => {
+  for (const id of ['seedance-2-5', 'seedance-2-6']) {
+    const points = await computeComparePricingPoints(PRICING_ENGINES.get(id)!, 5, async input => {
+      // Seedance 2.6 is hidden on Keyvo, so no public scenario may resolve for it.
+      assert.equal(Boolean(resolvePublicModelScenario(input)), id === 'seedance-2-5', JSON.stringify(input));
+      return { status: 'exact', amountCents: 90, currency: 'USD' };
+    });
+    const formats = points.map(row => row.resolution.toLowerCase());
+    assert.deepEqual(formats, id === 'seedance-2-5' ? ['720p', '1080p', '480p', '4k'] : ['720p', '1080p', '4k']);
+  }
+});

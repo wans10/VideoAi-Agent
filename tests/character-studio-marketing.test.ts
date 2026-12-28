@@ -25,10 +25,13 @@ for (const [index, locale] of files.entries()) {
   test(`Character Studio ${locale}: canonical intent, visible answers, step anchors and actual proof survive`, async () => {
     const dictionary = JSON.parse(readFileSync(`frontend/messages/${locale}.json`, 'utf8'));
     const c = dictionary.toolMarketing.characterBuilder;
-    const before = JSON.parse(readFileSync('docs/redesign/2026-11-05-character-studio-marketing/seo-before.json','utf8')).pages.find((p: {path:string}) => p.path === paths[index]);
-    assert.equal(c.meta.title, before.title);
+    const intent = ['Consistent Character AI', 'Personnage IA cohérent', 'Personajes IA consistentes'][index];
+    const sheet = ['Reference Sheets', 'fiches de référence', 'hojas de referencia'][index];
+    assert.ok(c.meta.title.startsWith(intent + ' | ') && c.meta.title.endsWith(sheet));
+    assert.ok(c.meta.title.length <= 60);
+    assert.ok(c.meta.description.length <= 160 && c.meta.description.includes(['eight-panel', 'huit vues', 'ocho vistas'][index]));
     const metadata = buildSeoMetadata({ locale, title: c.meta.title, description: c.meta.description, englishPath: '/tools/character-builder' });
-    assert.equal(metadata.description, before.description);
+    assert.equal(metadata.description, c.meta.description);
     assert.equal(new URL(String(metadata.alternates?.canonical)).pathname, paths[index]);
     // Keyvo exposes Simplified Chinese only: hreflang lists zh plus x-default, never the hidden en/fr/es alternates.
     assert.deepEqual(Object.keys(metadata.alternates?.languages ?? {}).sort(), ['x-default', 'zh']);
@@ -53,8 +56,8 @@ for (const [index, locale] of files.entries()) {
       for (const link of c.related.guideLinks) {
         assert.equal(Boolean(doc.querySelector(`a[href="${link.href}"]`)), !isKeyvoUnavailablePublicHref(link.href), link.href);
       }
-      assert.ok(doc.querySelector('a[href="/app/tools/character-builder"][data-analytics-event="tool_cta_click"]'));
-      assert.equal(doc.querySelector('#recast a[data-analytics-event="tool_cta_click"]').getAttribute('href'), '/app/tools/character-builder?mode=recast');
+      assert.ok(doc.querySelector(`a[href="/app/tools/character-builder?lang=${locale}"][data-analytics-event="tool_cta_click"]`));
+      assert.equal(doc.querySelector('#recast a[data-analytics-event="tool_cta_click"]').getAttribute('href'), `/app/tools/character-builder?mode=recast&lang=${locale}`);
       assert.equal(f.w.requests.length, 0);
     } finally { await f.close(); }
   });
@@ -62,7 +65,7 @@ for (const [index, locale] of files.entries()) {
 
 test('Tools presents Character Studio among the large tools before quick and creator cards', async () => {
   const source = readFileSync(root + 'ToolsMarketingHubPage.tsx', 'utf8');
-  assert.ok(source.indexOf('<section id="workshops"') < source.indexOf('<CreatorToolsCollection'));
+  assert.ok(source.indexOf('<section id="departments"') > 0 && source.indexOf('<section id="departments"') < source.indexOf('<CreatorToolsCollection'));
   const f = await mountToolFixture(`import {ToolboxCatalogue} from './src/components/tools/ToolboxCatalogue';function App(){return <ToolboxCatalogue locale="en"/>}`, {
     'next/image': stubs['next/image'],
     'next/link': `import React from 'react';export default ({prefetch,...p})=>React.createElement('a',p)`,
@@ -70,11 +73,16 @@ test('Tools presents Character Studio among the large tools before quick and cre
     './tools-catalogue.module.css': 'export default new Proxy({},{get:(_,key)=>key})',
   });
   try {
-    const first = f.w.document.querySelector('ul a');
-    assert.equal(first.getAttribute('href'), '/app/tools/character-builder');
+    const first = f.w.document.querySelector('ul');
+    assert.equal(first.dataset.group, 'planning');
+    assert.deepEqual(Array.from(first.querySelectorAll('a'), (link: any) => link.getAttribute('href')), [
+      '/app/tools/storyboard', '/app/tools/character-builder', '/app/tools/character-builder?mode=recast', // Camera angles (Fal only) are hidden on Keyvo.
+    ]);
     assert.match(first.textContent, /Character Studio/);
+    assert.ok(first.querySelector('a[href="/app/tools/character-builder"] img'));
     // Keyvo hides the fal-backed quick tools, so the media filter and the quick-tool cards are not rendered.
     assert.equal([...f.w.document.querySelectorAll('button')].some((b: any) => b.textContent === 'Video'), false);
+    assert.equal(f.w.document.querySelector('input[type="search"]'), null);
     assert.equal(f.w.document.querySelector('a[href="/app/tools/upscale?kind=video"]'), null);
   } finally { await f.close(); }
 });

@@ -14,6 +14,7 @@ export type ModelFamilyDefinition = {
   label: string;
   navLabel: string;
   brandId?: string;
+  cover?: { src: string; width: number; height: number };
   defaultModelSlug?: string;
   routeAliases?: string[];
   aliases?: string[];
@@ -65,7 +66,7 @@ const MODEL_FAMILY_SOURCES = [
     navLabel: 'Kling 3.0 Omni',
     brandId: 'kling',
     defaultModelId: 'kling-o3-pro',
-    modelOrderIds: ['kling-v4', 'kling-v4-flash', 'kling-3-turbo-pro', 'kling-3-turbo-standard', 'kling-o3-pro', 'kling-o3-standard', 'kling-o3-4k', 'kling-3-pro', 'kling-3-standard', 'kling-3-4k', 'kling-2-6-pro', 'kling-2-5-turbo'],
+    modelOrderIds: ['kling-v4-5-preview', 'kling-v4', 'kling-v4-flash', 'kling-3-turbo-pro', 'kling-3-turbo-standard', 'kling-o3-pro', 'kling-o3-standard', 'kling-o3-4k', 'kling-3-pro', 'kling-3-standard', 'kling-3-4k', 'kling-2-6-pro', 'kling-2-5-turbo'],
     routeAliases: [
       'kling-3-turbo-pro',
       'kling-3-turbo-standard',
@@ -192,6 +193,17 @@ const MODEL_FAMILY_SOURCES = [
       stage: 'indexed',
       showInNav: true,
     },
+  },
+  {
+    id: 'magi',
+    label: 'MAGI',
+    navLabel: 'MAGI',
+    brandId: 'magi',
+    defaultModelId: 'magi-2',
+    routeAliases: ['magi-2'],
+    prefixes: ['magi', 'sand-ai/magi'],
+    cover: { src: '/assets/models/magi-family-paper-funicular.webp', width: 1280, height: 721 },
+    examplesPage: { stage: 'indexed', showInNav: true },
   },
   {
     id: 'happywan',

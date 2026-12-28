@@ -1,7 +1,8 @@
 import type { Metadata } from 'next';
 import { buildExpectedVideoCanonicalUrl } from '@/lib/video-seo-canonical';
 import { watchPageMeta } from './bundled-fallback-detail';
-import { FALLBACK_THUMB, TITLE_SUFFIX, isRenderable, parseAspectRatio, toAbsoluteUrl, type WatchPageData } from './video-watch-page-utils';
+import { isBundledFallbackVideo } from '@/server/videos-bundled-fallback';
+import { FALLBACK_THUMB, TITLE_SUFFIX, buildMetaTitle, isRenderable, parseAspectRatio, toAbsoluteUrl, type WatchPageData } from './video-watch-page-utils';
 
 export function buildVideoWatchMetadata(page: WatchPageData | null, id: string): Metadata {
   const canonical = page?.isEligible ? page.signals.canonicalUrl : buildExpectedVideoCanonicalUrl(page?.video.id ?? id);
@@ -16,7 +17,12 @@ export function buildVideoWatchMetadata(page: WatchPageData | null, id: string):
   }
 
   const { video, signals, isEligible } = page;
-  const { metaTitle, description } = watchPageMeta(video, signals);
+  // Bundled examples keep their Chinese title; other videos may advertise their prompt in the title.
+  const fallback = watchPageMeta(video, signals);
+  const metaTitle = isBundledFallbackVideo(video)
+    ? fallback.metaTitle
+    : buildMetaTitle(signals.metaTitle, isEligible && Boolean(signals.promptText?.trim()));
+  const { description } = fallback;
   const thumbnail = toAbsoluteUrl(video.thumbUrl) ?? FALLBACK_THUMB;
   const videoUrl = toAbsoluteUrl(video.videoUrl) ?? canonical;
   const aspect = parseAspectRatio(signals.aspectRatio ?? video.aspectRatio);

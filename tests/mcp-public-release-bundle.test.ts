@@ -21,7 +21,14 @@ import test, { after } from 'node:test';
 
 const root = process.cwd();
 const builder = resolve(root, 'scripts/build-maxvideoai-plugin-release.mjs');
-const source = resolve(root, 'plugins/maxvideoai');
+const keyvoSource = resolve(root, 'plugins/maxvideoai');
+// Keyvo replaces the plugin README with a source-only notice. The retained upstream archive contract runs on a copy that
+// carries the archived upstream README; the last test builds the checked-in source.
+const sourceCopy = mkdtempSync(join(realpathSync(tmpdir()), 'maxvideoai-upstream-source-'));
+const source = join(sourceCopy, 'maxvideoai');
+cpSync(keyvoSource, source, { recursive: true });
+cpSync(resolve(root, 'docs/marketing/upstream-maxvideoai/PLUGIN-README.md'), join(source, 'README.md'));
+after(() => rmSync(sourceCopy, { recursive: true, force: true }));
 // Exercise the retained upstream archive contract, not a new Keyvo plugin release.
 // Upstream provenance revisions are not commits of the Keyvo repository, so the draft-editorial ancestor gate
 // is satisfied with a temporary copy whose revisions point at this checkout's HEAD.
@@ -294,6 +301,22 @@ test('release builder exports the exact deterministic public surface with checks
   assert.equal(version, readFileSync(join(source, 'VERSION'), 'utf8').trim());
   assert.equal(codex.version, version);
   assert.equal(claude.version, version);
+  // Readers following a downloaded release must install its own immutable tag.
+  // Source guides and the public website can still point at an earlier release.
+  const ref = `v${version}`;
+  for (const name of ['README.md', 'docs/codex.md']) {
+    const guide = readFileSync(join(bundleRoot, name), 'utf8');
+    assert.deepEqual(guide.match(/^codex plugin marketplace add camgraphe\/maxvideoai-plugin --ref \S+$/gm),
+      [`codex plugin marketplace add camgraphe/maxvideoai-plugin --ref ${ref}`], name);
+    assert.ok(guide.includes(`https://github.com/camgraphe/maxvideoai-plugin/releases/tag/${ref}`), name);
+    const tags = [...guide.matchAll(/github\.com\/camgraphe\/maxvideoai-plugin\/(?:releases\/tag|blob)\/(v[\d.]+)/g)];
+    assert.ok(tags.length && tags.every(tag => tag[1] === ref), name);
+  }
+  const discovery = readFileSync(join(bundleRoot, 'docs/discovery.md'), 'utf8');
+  assert.match(discovery, /\[VERSION\]\(\.\.\/VERSION\)/);
+  assert.doesNotMatch(discovery, /Package version: .?\d+\.\d+\.\d+/i);
+  assert.equal(JSON.parse(readFileSync(join(bundleRoot, 'server.json'), 'utf8')).version, version);
+  assert.equal(readFileSync(join(bundleRoot, 'CHANGELOG.md'), 'utf8').split('\n').find(line => line.startsWith('## ')), `## ${version}`);
   assert.equal(codex.skills, './skills/');
   assert.equal(codex.mcpServers, './.mcp.json');
   assert.equal(codex.license, 'BUSL-1.1');
@@ -369,6 +392,39 @@ test('asset-manifest validation remains portable for a copied source fixture', (
 
   const result = runBuilder(fixture, join(temporary, 'out'), manifest);
   assert.equal(result.status, 0, result.stderr || result.stdout);
+});
+
+test('a publication fails closed when the registry version or either installation command drifts', t => {
+  const dir = mkdtempSync(join(safeTemporaryRoot, 'maxvideoai-release-target-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const fixture = join(dir, 'source');
+  cpSync(source, fixture, { recursive: true });
+  const serverFile = join(fixture, 'server.json');
+  const original = readFileSync(serverFile, 'utf8');
+  writeFileSync(serverFile, JSON.stringify({ ...JSON.parse(original), version: '0.0.0' }));
+  const mismatched = runBuilder(fixture, join(dir, 'wrong-version'));
+  assert.notEqual(mismatched.status, 0);
+  assert.match(mismatched.stderr, /server\.json.*version/);
+  writeFileSync(serverFile, original);
+  const output = join(dir, 'verified');
+  const valid = runBuilder(fixture, output);
+  assert.equal(valid.status, 0, valid.stderr || valid.stdout);
+  const manifest = join(output, 'maxvideoai-plugin', 'checksums.json');
+  const originalDigest = sha256(manifest);
+  for (const name of ['README.md', 'docs/codex.md']) {
+    const file = join(fixture, name);
+    const content = readFileSync(file, 'utf8');
+    writeFileSync(file, content.replace(/--ref v[\d.]+/, '--ref main'));
+    const unpinned = runBuilder(fixture, join(dir, 'wrong-ref'));
+    assert.notEqual(unpinned.status, 0, name);
+    assert.match(unpinned.stderr, /installation command/);
+    writeFileSync(file, content.replace(/releases\/tag\/v[\d.]+/, 'releases/tag/main'));
+    const untagged = runBuilder(fixture, output);
+    assert.notEqual(untagged.status, 0, name);
+    assert.match(untagged.stderr, /links must match/);
+    assert.equal(sha256(manifest), originalDigest, 'validation precedes output cleanup');
+    writeFileSync(file, content);
+  }
 });
 
 test('release builder preserves non-empty output directories it does not own', (t) => {
@@ -1002,4 +1058,14 @@ test('marketplace version must match when the schema carries one', (t) => {
   const result = runBuilder(fixture, join(temporary, 'out'), version03ManifestFixture(temporary));
   assert.notEqual(result.status, 0, 'mismatched marketplace version unexpectedly passed');
   assert.match(`${result.stderr}\n${result.stdout}`, /marketplace.*version.*0\.3\.0/i);
+});
+
+test('the checked-in Keyvo source builds with its source-only README and no installation pin', (t) => {
+  const temporary = mkdtempSync(join(safeTemporaryRoot, 'keyvo-plugin-source-'));
+  t.after(() => rmSync(temporary, { recursive: true, force: true }));
+  const result = runBuilder(keyvoSource, join(temporary, 'out'));
+  assert.equal(result.status, 0, result.stderr || result.stdout);
+  const readme = readFileSync(join(temporary, 'out', 'maxvideoai-plugin', 'README.md'), 'utf8');
+  assert.match(readme, /^# Keyvo /);
+  assert.doesNotMatch(readme, /codex plugin marketplace add/);
 });

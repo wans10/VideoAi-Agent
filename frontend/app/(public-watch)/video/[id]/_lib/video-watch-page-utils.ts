@@ -1,3 +1,4 @@
+import { WATCH_BRAND_SUFFIX, watchSearchTitle } from '@/lib/seo/watch-prompt';
 import { isArchivedGenerationModel, archivedGenerationMessage } from '@/lib/model-generation-policy';
 import { SITE_ORIGIN } from '@/lib/siteOrigin';
 import type { getVideoWatchPageDataById } from '@/server/video-seo';
@@ -11,20 +12,14 @@ export const FALLBACK_THUMB = `${SITE}/og/brand-2026-09-25.png`;
 export const FALLBACK_POSTER = `${SITE}/og/brand-2026-09-25.png`;
 export const TITLE_SUFFIX = ' — Keyvo';
 
-const TRAILING_BRAND_SUFFIX = /\s+[—-]\s*MaxVideo\s*AI\s*$/i;
-
-export function normalizeTitlePrimary(primary: string) {
-  let normalized = primary.trim();
-  while (TRAILING_BRAND_SUFFIX.test(normalized)) {
-    normalized = normalized.replace(TRAILING_BRAND_SUFFIX, '').trim();
-  }
-  return normalized;
+/** Stored titles may already end with either brand. */
+export function normalizeTitlePrimary(title: string) {
+  return title.trim().replace(/(?:\s+[—-]\s*(?:Keyvo|MaxVideo\s*AI))+$/i, '').trim();
 }
 
-export function buildMetaTitle(primary: string) {
-  const normalizedPrimary = primary ? normalizeTitlePrimary(primary) : '';
-  const safePrimary = normalizedPrimary.length ? normalizedPrimary : 'Video example';
-  return `${safePrimary}${TITLE_SUFFIX}`;
+export function buildMetaTitle(primary: string, offersPrompt = false) {
+  // The shared helper appends the upstream brand; watch titles carry Keyvo's.
+  return watchSearchTitle(normalizeTitlePrimary(primary), offersPrompt).replace(WATCH_BRAND_SUFFIX, TITLE_SUFFIX);
 }
 
 export function toDurationIso(seconds?: number | null): string {

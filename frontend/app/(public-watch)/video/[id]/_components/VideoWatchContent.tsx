@@ -1,17 +1,12 @@
+import { PageUpdate } from '@/components/seo/PageUpdate';
+import { resolveVideoSitemapDates } from '@/server/sitemaps/video-dates';
 import Link from 'next/link';
 import { Suspense } from 'react';
 import { cookies } from 'next/headers';
 import { ExampleReaderContent } from '@/components/examples/ExampleReaderContent';
-import { readerCopy } from '@/components/examples/example-reader-copy';
 import styles from '@/components/examples/example-reader-styles';
 import { buildExampleWatchDetail, type ExampleWatchDetailContext } from '@/server/example-watch-detail-loader';
-import { isBundledFallbackVideo } from '@/server/videos-bundled-fallback';
-import {
-  BUNDLED_FALLBACK_LOCALE,
-  bundledFallbackReaderCopy,
-  localizeBundledBreadcrumbs,
-  localizeBundledFallbackDetail,
-} from '../_lib/bundled-fallback-detail';
+import { resolveWatchReader } from '../_lib/bundled-fallback-detail';
 import type { ExampleWatchDetail } from '@/lib/example-watch-detail';
 import { buildOptimizedPosterUrl } from '@/lib/media-helpers';
 import { LOCALE_COOKIE } from '@/lib/i18n/constants';
@@ -20,6 +15,7 @@ import { localizeMarketingPathname } from '@/lib/i18n/marketing-locale-switch';
 import { videoWatchCopy } from '../_lib/video-watch-copy';
 import { FALLBACK_POSTER, FALLBACK_THUMB, SITE, serializeJsonLd, toAbsoluteUrl, toDurationIso, type WatchPageData } from '../_lib/video-watch-page-utils';
 import { DeferredVideoWatchRelatedExamples, VideoWatchRelatedExamples } from './VideoWatchRelatedExamples';
+import { VideoWatchGuides } from './VideoWatchGuides';
 import { VideoUnavailableState } from './VideoUnavailableState';
 
 type Props = { page: WatchPageData; quoteContext?: ExampleWatchDetailContext; deferRelated?: boolean; review?: never }
@@ -33,21 +29,25 @@ export async function VideoWatchContent({ page, quoteContext, deferRelated = fal
   const locale = resolveCookieLocale(cookieStore.get(LOCALE_COOKIE)?.value, cookieStore.get('NEXT_LOCALE')?.value);
   const copy = videoWatchCopy(locale);
   if (!builtDetail) return <VideoUnavailableState backHref={localizeMarketingPathname(page?.signals.parentPath ?? '/examples', locale)}/>;
-  // A bundled example (no database job behind it) is a Chinese-language page without the hand-offs that need one.
-  const bundled = page ? isBundledFallbackVideo(page.video) : false;
-  const detail = bundled ? localizeBundledFallbackDetail(builtDetail) : builtDetail;
-  const readerLocale = bundled ? BUNDLED_FALLBACK_LOCALE : locale;
-  const readerText = bundled ? bundledFallbackReaderCopy(readerCopy(readerLocale)) : readerCopy(readerLocale);
+  const { bundled, detail, readerLocale, readerText, pageBreadcrumbs } = resolveWatchReader(builtDetail, page, locale);
+  const eligiblePath = page?.isEligible ? new URL(page.signals.canonicalUrl).pathname : null;
   const playbackPoster = page
     ? buildOptimizedPosterUrl(page.video.thumbUrl ?? FALLBACK_POSTER, { width: 1200, quality: 72 }) ?? page.video.thumbUrl ?? FALLBACK_POSTER
     : detail.posterUrl;
-  const breadcrumbs = page?.signals.breadcrumbs
-    ? (bundled ? localizeBundledBreadcrumbs(page.signals.breadcrumbs, detail.engineLabel) : page.signals.breadcrumbs)
-    : [
-      { label: 'Home', href: '/' }, { label: 'Examples', href: '/examples' },
-      { label: 'HappyWan', href: '/examples/happywan' }, { label: detail.title },
-    ];
-  const videoJsonLd = page?.isEligible
+  const breadcrumbs = pageBreadcrumbs ?? [
+    { label: 'Home', href: '/' }, { label: 'Examples', href: '/examples' },
+    { label: 'HappyWan', href: '/examples/happywan' }, { label: detail.title },
+  ];
+  const dates = page?.isEligible ? resolveVideoSitemapDates(page.entry ?? {}, page.video) : null;
+  const webPageJsonLd = page?.isEligible && dates?.lastModified ? {
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    '@id': page.signals.canonicalUrl,
+    url: page.signals.canonicalUrl,
+    name: page.signals.title,
+    dateModified: dates.lastModified,
+  } : null;
+  const videoJsonLd = page?.isEligible && dates?.publicationDate
     ? {
         '@context': 'https://schema.org',
         '@type': 'VideoObject',
@@ -56,7 +56,7 @@ export async function VideoWatchContent({ page, quoteContext, deferRelated = fal
         name: page.signals.videoObjectName,
         description: page.signals.metaDescription,
         thumbnailUrl: [toAbsoluteUrl(page.video.thumbUrl) ?? FALLBACK_THUMB],
-        uploadDate: new Date(page.entry?.publishedAt ?? page.video.createdAt).toISOString(),
+        uploadDate: dates.publicationDate,
         duration: toDurationIso(page.signals.durationSec ?? page.video.durationSec),
         contentUrl: toAbsoluteUrl(page.video.videoUrl) ?? page.video.videoUrl ?? page.signals.canonicalUrl,
         publisher: {
@@ -85,7 +85,7 @@ export async function VideoWatchContent({ page, quoteContext, deferRelated = fal
     : null;
 
 
-  return <div className="mx-auto w-full max-w-[1440px] px-0 pb-16 pt-4 sm:px-6">
+  return <div className={`${styles.watchPage} mx-auto w-full max-w-[1440px] px-0 pb-16 pt-4 sm:px-6`}>
     {playbackPoster && <link rel="preload" as="image" href={playbackPoster} fetchPriority="high" />}
     <nav aria-label={bundled ? '面包屑导航' : copy.breadcrumb} className="mb-4 flex flex-wrap items-center gap-2 px-5 text-xs text-text-secondary sm:px-0">
       {breadcrumbs.map((crumb,index) => <span key={`${crumb.label}-${index}`}>
@@ -96,8 +96,19 @@ export async function VideoWatchContent({ page, quoteContext, deferRelated = fal
     <article className={`${styles.dialog} ${styles.standalone}`}>
       <ExampleReaderContent detail={{...detail,posterUrl:playbackPoster}} copy={readerText} locale={readerLocale} headingLevel="h1" bundledExample={bundled}/>
     </article>
+    {dates?.lastModified && (
+      <p className="mt-3 px-5 sm:px-0">
+        <PageUpdate
+          day={dates.lastModified}
+          locale={locale}
+          subject={dates.lastModified === dates.publicationDate?.slice(0, 10) ? 'published' : 'page'}
+        />
+      </p>
+    )}
+    {eligiblePath && <VideoWatchGuides locale={locale} path={eligiblePath} />}
     {page && (deferRelated ? <Suspense fallback={null}><DeferredVideoWatchRelatedExamples page={page} locale={locale}/></Suspense>
       : page.related.length > 0 && <div className="mt-8 px-5 sm:px-0"><VideoWatchRelatedExamples related={page.related} locale={locale}/></div>)}
+    {webPageJsonLd && <script type="application/ld+json" dangerouslySetInnerHTML={{__html:serializeJsonLd(webPageJsonLd)}}/>}
     {videoJsonLd && <script id={`video-jsonld-${detail.id}`} type="application/ld+json" dangerouslySetInnerHTML={{__html:serializeJsonLd(videoJsonLd)}}/>}
     {breadcrumbJsonLd && <script id={`video-breadcrumb-jsonld-${detail.id}`} type="application/ld+json" dangerouslySetInnerHTML={{__html:serializeJsonLd(breadcrumbJsonLd)}}/>}
   </div>;

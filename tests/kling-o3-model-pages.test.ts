@@ -1,3 +1,4 @@
+import './helpers/keyvo-unfiltered-catalog';
 import assert from 'node:assert/strict';
 import './helpers/keyvo-compare-links-open';
 import { readFileSync } from 'node:fs';
@@ -257,6 +258,7 @@ test('Kling marketing family includes ready V4 while keeping current Turbo and t
   assert.equal(getExampleFamilyPrimaryModelSlug('kling'), 'kling-o3-pro');
 
   assert.deepEqual(getExampleFamilyCurrentModelSlugs('kling'), [
+    'kling-v4-5-preview',
     'kling-v4',
     'kling-v4-flash',
     'kling-3-turbo-pro',
@@ -268,7 +270,8 @@ test('Kling marketing family includes ready V4 while keeping current Turbo and t
     'kling-3-standard',
     'kling-3-4k',
   ]);
-  assert.deepEqual(getExampleFamilyModelSlugs('kling').slice(0, 10), [
+  assert.deepEqual(getExampleFamilyModelSlugs('kling').slice(0, 11), [
+    'kling-v4-5-preview',
     'kling-v4',
     'kling-v4-flash',
     'kling-3-turbo-pro',

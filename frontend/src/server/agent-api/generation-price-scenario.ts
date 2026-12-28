@@ -1,4 +1,8 @@
+import { isGptImage26EngineId } from '@/lib/image/gptImage26';
+import { getDefaultResolution } from '@/lib/image/inputSchema';
+import { studioGpt26Resolution } from '@/lib/studio/image-defaults';
 import { editOutputSeconds, editSourceAspect } from '@/lib/video-edit-output-defaults';
+import { videoResolutionHeight } from '@/lib/video-resolution-height';
 import { videoInheritsSourceFraming } from '@/lib/video-workflow-capabilities';
 import { resolveActiveVideoInputField } from '@/lib/video-input-schema';
 import { resolveVideoOperationEngine } from '@/lib/video-operation';
@@ -9,7 +13,7 @@ import type { Mode } from '@/types/engines';
 import { AgentApiError, type AgentApiErrorCode } from './errors';
 import type { GenerationActor } from './generation-actor';
 import { GenerationCapabilityError, validateCanonicalGenerationCapabilities } from './generation-capability-validation';
-import { GenerationNormalizationError, normalizeGenerationRequest, orderedGenerationReferenceRole } from './generation-normalization';
+import { GenerationNormalizationError, klingV45GenerationDefaults, normalizeGenerationRequest, orderedGenerationReferenceRole } from './generation-normalization';
 import { readGenerationPricing, GenerationPriceLookupError, type GenerationPricingReadDependencies } from './generation-pricing-read';
 import type { GenerationPriceComparisonInput, GenerationPriceOption } from './generation-price-comparison';
 import type { CanonicalGenerationRequest } from './generation-types';
@@ -17,6 +21,7 @@ import type { AgentPublicGenerationEngine } from './model-catalog';
 import { projectAgentModelModeDetails } from './model-details';
 import { getAgentModelEditorialSummary } from './model-editorial-policy';
 import { getAgentModelGuidance } from './model-guidance';
+import type { createComparisonReferenceChecks } from './comparison-reference-checks';
 import type { ResolvedReference } from './reference-types';
 
 export function comparisonEngine(candidate: AgentPublicGenerationEngine, input: GenerationPriceComparisonInput) {
@@ -75,18 +80,12 @@ function scenarioFailure(error: unknown, validated: boolean): ScenarioFailure {
   if (error instanceof GenerationNormalizationError) return {code: 'PARAMETER_INVALID', incompatible: true, priceLookup: false};
   if (!(error instanceof AgentApiError)) throw error;
   return {code: error.code, priceLookup: error instanceof GenerationPriceLookupError,
+    ...(!validated && error.code === 'REFERENCE_INVALID'
+      ? {validation:{field:'references',reason:'reference_invalid'}} : {}),
     incompatible: !validated && !error.retryable && ['PARAMETER_INVALID','REFERENCE_INVALID','REFERENCE_REQUIRED'].includes(error.code)};
 }
 
-// These are native video delivery tiers, filtered against the current model/mode capabilities.
-// Image sizing, inferred framing and separate Draft/final workflows have different semantics.
-export function videoResolutionHeight(resolution: unknown): number {
-  if (typeof resolution !== 'string') return 0;
-  if (/^\d{3,4}p$/i.test(resolution)) return Number.parseInt(resolution, 10);
-  if (/^2k$/i.test(resolution)) return 1440;
-  if (/^4k$/i.test(resolution)) return 2160;
-  return 0;
-}
+export { videoResolutionHeight };
 
 /** One primary and its independently verified variants for each currency. */
 function resolutionOptionsByCurrency(prices: GenerationPriceOption[]): GenerationPriceOption[] {
@@ -109,7 +108,7 @@ function resolutionOptionsByCurrency(prices: GenerationPriceOption[]): Generatio
 
 export async function priceComparisonScenario(
   scenario: Scenario, input: GenerationPriceComparisonInput, base: CanonicalGenerationRequest,
-  references: readonly ResolvedReference[], actor: GenerationActor, estimatedAt: string, deps: GenerationPricingReadDependencies,
+  referencesFor: ReturnType<typeof createComparisonReferenceChecks>, actor: GenerationActor, estimatedAt: string, deps: GenerationPricingReadDependencies,
 ): Promise<{options: GenerationPriceOption[]} | {failure: ScenarioFailure}> {
   const modelId = scenario.candidate.engine.id;
   try {
@@ -122,13 +121,21 @@ export async function priceComparisonScenario(
         throw new GenerationCapabilityError("audio");
       delete settings.audio;
     }
+    const references = await referencesFor(modelId, operation);
     const defaults: Record<string, unknown> = {
       resolution: details.resolutions.find(
         (value) => value !== "auto" && value !== "custom",
       ),
       aspectRatio: defaultAspectRatio(details.aspectRatios, references),
+      ...klingV45GenerationDefaults(modelId, base.mode),
     };
-    if (input.studioEdit && base.mode === 'v2v') {
+    // An initial OAuth comparison can include both source-timed and requested-length
+    // edits. Use the same disclosed defaults as Studio, never replacing explicit settings.
+    if (base.mode === 'v2v' && (input.studioEdit || (actor.authMethod === 'oauth' && !scenario.baseline
+      // Like validateVideoModeCaps, preserve Kling 4's optional source timing.
+      && modelId !== 'kling-v4' && details.durationPolicy === 'requested'
+      && settings.durationSec === undefined && settings.durationOption === undefined
+      && references.some(ref => ref.role === 'source' && ref.mediaKind === 'video')))) {
       const source = references.find(ref => ref.role === 'source' && ref.mediaKind === 'video');
       defaults.aspectRatio = videoInheritsSourceFraming(candidate.engine, 'v2v') ? undefined :
         editSourceAspect(details.aspectRatios, source?.width ?? null, source?.height ?? null);
@@ -147,18 +154,31 @@ export async function priceComparisonScenario(
       if (setting.default !== null)
         defaults[setting.key] = setting.default;
     }
-    if (!scenario.baseline && input.modelOrder === 'lowest_price' && base.surface === 'video') {
+    const studioRecommendation=actor.authMethod==='studio-session' && input.modelOrder==='recommended';
+    if (!scenario.baseline && (input.modelOrder === 'lowest_price' || studioRecommendation) && base.surface === 'video') {
       const field = (candidateFieldIds: string[]) => resolveActiveVideoInputField({
         inputSchema: candidate.engine.inputSchema, mode: base.mode as Mode, candidateFieldIds,
       })?.default;
       if (details.audio === 'optional') {
         const audio = field(['generate_audio', 'audio']);
         // Bind a concrete sound setting for comparison, including the native control's default.
-        defaults.audio = typeof audio === 'boolean' ? audio : true;
+        if (typeof audio === 'boolean') defaults.audio = audio;
+        else if (!studioRecommendation) defaults.audio = true;
       }
       const fps = Number(field(['fps']));
-      if (details.fps.includes(fps)) defaults.fps = fps;
-      else if (details.fps.length === 1) defaults.fps = details.fps[0];
+      if (!studioRecommendation) {
+        if (details.fps.includes(fps)) defaults.fps = fps;
+        else if (details.fps.length === 1) defaults.fps = details.fps[0];
+      }
+    }
+    if (actor.authMethod === 'studio-session' && (base.mode === 't2i' || base.mode === 'i2i') && isGptImage26EngineId(modelId)) {
+      const ratio = settings.aspectRatio ?? 'auto';
+      if (typeof ratio !== 'string') throw new GenerationCapabilityError('aspectRatio');
+      const resolution = studioGpt26Resolution(details.resolutions, settings, ratio, getDefaultResolution(candidate.engine, base.mode));
+      if (!resolution) throw new GenerationCapabilityError('resolution');
+      defaults.resolution = resolution;
+      delete settings.aspectRatio;
+      delete defaults.aspectRatio;
     }
     for (const [key, value] of Object.entries(defaults))
       if (

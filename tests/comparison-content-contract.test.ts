@@ -129,7 +129,7 @@ function loadGenericMetadataFallbacks(locale: (typeof LOCALES)[number]): Record<
 
 test('comparison documents are dynamically discovered with unique identities and required locales', () => {
   const files = contentFiles();
-  assert.equal(files.length, 84); // Includes five HappyWan comparisons (en/fr/es only; comparison routes 404 on Keyvo).
+  assert.equal(files.length, 96); // Includes five HappyWan comparisons (en/fr/es only; comparison routes 404 on Keyvo).
   const identities = new Set<string>();
 
   for (const fileName of files) {

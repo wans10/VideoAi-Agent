@@ -1,3 +1,4 @@
+import { toolDirectory } from '../frontend/src/components/tools/tool-directory';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -436,7 +437,7 @@ test('Angle lead sections consume semantic theme colors instead of light palette
     ['--angle-proof-output-border', '#dca797', 'rgb(201 163 106 / 60%)'],
     ['--angle-proof-output-shadow', '0 30px 80px rgba(41,39,36,0.08)', '0 30px 80px rgb(0 0 0 / 36%), inset 0 1px 0 rgb(255 255 255 / 4%)'],
     ['--angle-proof-media-placeholder', '#e8e0d4', '#2b2723'],
-    ['--angle-workflow-number', '#777169', '#909baa'],
+    ['--angle-workflow-number', '#6a645d', '#909baa'],
     ['--angle-workflow-soft-accent', '#f5e4dd', '#20345f'],
   ] as const) {
     assert.ok(pageBlock.includes(`${token}: ${lightValue};`), `${token} should use its specified studio light value`);
@@ -603,7 +604,10 @@ test('Angle reduced motion neutralizes Orbit controls and hover transforms expli
 test('existing marketing surfaces link to Angle with descriptive localized intent', () => {
   const hub = readFileSync(join(root, 'frontend/src/components/tools/ToolsMarketingHubPage.tsx'), 'utf8');
   const prepLinks = readFileSync(join(root, 'frontend/app/(localized)/[locale]/(marketing)/models/[slug]/_lib/model-page-prep-links.ts'), 'utf8');
-  assert.match(hub, /\/tools\/angle/);
+  // Keyvo's department hub lists Angle itself, and only while the tool has a provider.
+  assert.match(hub, /id: 'angle', href: '\/tools\/angle'/);
+  assert.match(hub, /\.filter\(department => !isKeyvoToolDisabled\(department\.id\)\)/);
+  assert.equal(toolDirectory('en').find(tool => tool.id === 'angle')?.guide, '/tools/angle');
   assert.match(prepLinks, /Change the camera angle before video/);
   assert.match(prepLinks, /Changer l’angle de caméra avant la vidéo/);
   assert.match(prepLinks, /Cambiar el ángulo de cámara antes del video/);

@@ -1,6 +1,7 @@
 import { isRuntimeModelPagePublished, resolveRuntimePublicSlug } from '@/config/model-runtime';
 import type { ExampleWatchDetail } from '@/lib/example-watch-detail';
-import type { ReaderCopy } from '@/components/examples/example-reader-copy';
+import { readerCopy, type ReaderCopy } from '@/components/examples/example-reader-copy';
+import type { AppLocale } from '@/i18n/locales';
 import { bundledExamplePromptHref } from '@/server/keyvo-example-eligibility';
 import { isBundledFallbackVideo } from '@/server/videos-bundled-fallback';
 import { buildMetaTitle, type WatchPageData } from './video-watch-page-utils';
@@ -55,6 +56,21 @@ export function localizeBundledBreadcrumbs(
   const last = trail[trail.length - 1];
   if (last?.label === engineLabel) return [...trail.slice(0, -1), { label: engineLabel }];
   return [...trail, { label: engineLabel }];
+}
+
+/** What the reader shows. A bundled example (no database job behind it) is a Chinese page without the hand-offs that need one. */
+export function resolveWatchReader(built: ExampleWatchDetail, page: WatchPageData | undefined, locale: AppLocale) {
+  const bundled = page ? isBundledFallbackVideo(page.video) : false;
+  const pageBreadcrumbs = page?.signals.breadcrumbs;
+  if (!bundled) return { bundled, detail: built, readerLocale: locale, readerText: readerCopy(locale), pageBreadcrumbs };
+  const detail = localizeBundledFallbackDetail(built);
+  return {
+    bundled,
+    detail,
+    readerLocale: BUNDLED_FALLBACK_LOCALE as AppLocale,
+    readerText: bundledFallbackReaderCopy(readerCopy(BUNDLED_FALLBACK_LOCALE)),
+    pageBreadcrumbs: pageBreadcrumbs && localizeBundledBreadcrumbs(pageBreadcrumbs, detail.engineLabel),
+  };
 }
 
 /** Title and description of a watch page; a bundled example uses model + Chinese prompt instead of the English template. */

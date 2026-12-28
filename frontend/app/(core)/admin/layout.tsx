@@ -1,3 +1,6 @@
+import './curation.css';
+import './moderation.css';
+import './commerce.css';
 import type { ReactNode } from 'react';
 import type { Metadata } from 'next';
 import { notFound, redirect } from 'next/navigation';
@@ -9,6 +12,8 @@ import '@/styles/videoai-admin.css';
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
+  title: { default: 'Administration', template: '%s · Admin Keyvo' },
+  description: 'Administration de Keyvo',
   robots: {
     index: false,
     follow: false,

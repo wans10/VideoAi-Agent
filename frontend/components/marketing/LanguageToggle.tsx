@@ -18,7 +18,7 @@ import { UIIcon } from '@/components/ui/UIIcon';
 const FLAG_MAP: Record<Locale, string> = {
   en: '🇺🇸',
   fr: '🇫🇷',
-  es: '🇪🇸',
+  es: '🌎',
   zh: '🇨🇳',
 };
 
@@ -168,7 +168,7 @@ function LanguageToggleControl({ variant = 'select' }: { variant?: LanguageToggl
                   <span aria-hidden>{displayFor(option.locale as Locale)}</span>
                   <span>{option.label}</span>
                 </span>
-                {isActive ? <span className="text-xs text-text-muted">Active</span> : null}
+                {isActive ? <span className="text-xs text-text-muted">{locale === 'es' ? 'Activo' : 'Active'}</span> : null}
               </button>
             );
           })}

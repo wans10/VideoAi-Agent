@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
+import { localizePathFromEnglish } from '../frontend/lib/i18n/paths';
 
 import scores from '../data/benchmarks/engine-scores.v1.json' with { type: 'json' };
 import compareHubConfig from '../frontend/config/compare-hub.json' with { type: 'json' };
@@ -108,7 +109,7 @@ test('bounded discovery retains both H3 variants and Seedance 2.5 alongside Happ
     [
       // HappyWan leads as upstream (Bailian since 2026-12-10); Keyvo does not offer seedance-2-5-flash (registry-only).
       { key: 'happywan', badge: 'new' },
-      { key: 'kling-v4-flash', badge: 'new' },
+      { key: 'kling-v4-flash', badge: undefined },
       { key: 'kling-v4', badge: undefined },
       { key: 'minimax-h3', badge: undefined },
       { key: 'minimax-h3-max', badge: undefined },
@@ -125,9 +126,9 @@ test('bounded discovery retains both H3 variants and Seedance 2.5 alongside Happ
   assert.ok(MARKETING_NAV_COMPARE.some(({ key }) => key === 'minimax-h3-vs-seedance-2-5'));
 
   const popular = getPopularComparisons();
-  assert.equal(compareHubConfig.popularComparisons.length, 51, 'planned comparison inventory (upstream 2026-11-22 and 2026-12 add six popular pairs; Keyvo hides the pages, not the inventory)');
-  assert.deepEqual(popular.slice(0, 2).map(({ slug }) => slug), ['happywan-vs-seedance-2-5', 'minimax-h3-vs-seedance-2-5'],
-    'upstream order without the FLUX 3 Max pair, which is hidden on Keyvo');
+  assert.equal(compareHubConfig.popularComparisons.length, 63, 'planned comparison inventory (upstream 2026-11-22 and 2026-12 add six popular pairs; Keyvo hides the pages, not the inventory)');
+  assert.deepEqual(popular.slice(0, 3).map(({ slug }) => slug), ['happywan-vs-seedance-2-5', 'kling-v4-vs-wan-3', 'minimax-h3-vs-seedance-2-5'],
+    'upstream order without the Seedance 2.6, MAGI-2, FLUX 3 Max and Kling 4.5 Preview pairs, which are hidden on Keyvo');
 
   const buckets = new Map(getUseCaseBuckets().map((bucket) => [bucket.id, bucket.pairs]));
   // The image-to-video bucket only surfaced the H3 vs Veo pair, which is hidden on Keyvo.
@@ -145,7 +146,17 @@ test('H3 is fully linked from the six required Best For decision pages', () => {
   for (const slug of REQUIRED_BEST_FOR) {
     const page = pages.get(slug);
     assert.ok(page, `${slug} Best For page`);
-    assert.ok(page.topPicks?.includes('minimax-h3'), `${slug} should rank H3`);
+    if (slug === 'reference-to-video') {
+      // The reference guide covers H3 in its 4K workflow, outside the six ranked models.
+      assert.equal(page.topPicks?.includes('minimax-h3'), false);
+      for (const locale of LOCALES) {
+        const source = readFileSync(path.join(REPO_ROOT, 'content', locale, 'best-for', `${slug}.mdx`), 'utf8');
+        assert.ok(source.includes(`[MiniMax H3](${localizePathFromEnglish(locale, '/models/minimax-h3')})`));
+        assert.ok(source.includes(`](${COMPARISON_PREFIX[locale]}/minimax-h3-vs-seedance-2-5)`));
+      }
+    } else {
+      assert.ok(page.topPicks?.includes('minimax-h3'), `${slug} should rank H3`);
+    }
     // The authored 4K list is upstream's and links H3 only through its Veo pair, which Keyvo hides at read time.
     const authoredH3Pairs = [...COMPARISONS, ...HIDDEN_COMPARISONS] as readonly string[];
     assert.ok(

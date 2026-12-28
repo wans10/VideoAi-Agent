@@ -680,6 +680,11 @@ function validatePackageVersions(source, version) {
     }
   }
 
+  if (versionAtLeast(version, '0.3.10')) {
+    const server = JSON.parse(readFileSync(join(source, 'server.json'), 'utf8'));
+    if (server.version !== version) fail(`server.json version does not match maxvideoai@${version}`);
+  }
+
   const marketplaceName = '.claude-plugin/marketplace.json';
   const marketplace = JSON.parse(readFileSync(join(source, marketplaceName), 'utf8'));
   if (Object.hasOwn(marketplace, 'version') && marketplace.version !== version) {
@@ -695,6 +700,33 @@ function validatePackageVersions(source, version) {
   if (Object.hasOwn(marketplacePlugin, 'version') && marketplacePlugin.version !== version) {
     fail(`${marketplaceName} maxvideoai plugin version does not match maxvideoai@${version}`);
   }
+}
+
+// The source guides offer the last verified public release. The mirror and ZIP
+// must install their own immutable release even when the website still lags.
+function releaseInstallationGuides(source, version) {
+  const guides = new Map();
+  if (!versionAtLeast(version, '0.3.10')) return guides;
+
+  const prefix = 'codex plugin marketplace add camgraphe/maxvideoai-plugin';
+  const tag = `v${version}`;
+  for (const name of ['README.md', 'docs/codex.md']) {
+    const guide = readFileSync(join(source, name), 'utf8');
+    const commands = guide.split('\n').filter((line) => line.trimStart().startsWith(prefix));
+    // Keyvo's plugin README describes the source only and offers no installation, so there is no pin to rewrite.
+    if (name === 'README.md' && commands.length === 0 && guide.startsWith('# Keyvo ')) continue;
+    const pin = commands[0]?.slice(prefix.length).match(/^ --ref (v\d+\.\d+\.\d+)$/)?.[1];
+    if (commands.length !== 1 || !pin) fail(`${name} needs exactly one pinned installation command`);
+
+    const links = /(https:\/\/github\.com\/camgraphe\/maxvideoai-plugin\/(?:releases\/tag|blob)\/)([^/)\s]+)/g;
+    const tagged = [...guide.matchAll(links)];
+    if (!tagged.some(([, base]) => base.endsWith('/releases/tag/')) || tagged.some(([, , ref]) => ref !== pin)) {
+      fail(`${name} links must match the pinned installation command`);
+    }
+    const updated = guide.replace(commands[0], `${prefix} --ref ${tag}`).replace(links, `$1${tag}`);
+    guides.set(name, updated);
+  }
+  return guides;
 }
 
 const CRC_TABLE = Array.from({ length: 256 }, (_, number) => {
@@ -782,6 +814,7 @@ function main() {
   const assetRecords = loadAssetManifest(assetManifest);
   inspectSource(source, publicFiles, assetRecords);
   validatePackageVersions(source, version);
+  const guides = releaseInstallationGuides(source, version);
 
   prepareOutput(out);
   const bundleRoot = join(out, 'maxvideoai-plugin');
@@ -789,7 +822,8 @@ function main() {
   for (const name of publicFiles) {
     const destination = join(bundleRoot, name);
     mkdirSync(dirname(destination), { recursive: true });
-    copyFileSync(join(source, name), destination);
+    if (guides.has(name)) writeFileSync(destination, guides.get(name));
+    else copyFileSync(join(source, name), destination);
   }
 
   const checksums = Object.fromEntries(

@@ -1,4 +1,5 @@
-import { isOpenAIDirectImageEngineId, openAIImageModelSlugForEngineId } from '@/lib/image/gptImage26';
+import { directOpenAIImageModel } from '@/server/images/openai-image-model';
+import { isGptImage25EngineId } from '@/lib/image/gptImage2';
 import { getRuntimeModelById } from '../../../config/model-runtime';
 import { videoOperationEndpoint } from '@/lib/video-operation';
 import { hasKlingCredentials } from '@/server/video-providers/kling-direct/credentials';
@@ -240,9 +241,8 @@ function resolveAgentGenerationModeOperationExecutability(
     }
   }
 
-  if (engine.providerMeta?.provider === 'openai_images') {
-    if (!isOpenAIDirectImageEngineId(engine.id) || !['t2i', 'i2i'].includes(mode)
-      || engine.providerMeta.modelSlug !== openAIImageModelSlugForEngineId(engine.id)) return { executable: false, reason: 'profile_invalid' };
+  if (engine.providerMeta?.provider === 'openai_images' || isGptImage25EngineId(engine.id)) {
+    if (!directOpenAIImageModel(engine) || !['t2i', 'i2i'].includes(mode)) return { executable: false, reason: 'profile_invalid' };
     if (getRuntimeModelById(engine.id)?.publication.app.published !== true) return { executable: false, reason: 'provider_disabled' };
     return credentialDecision(configured(environment.openaiApiKey ?? providerEnv.OPENAI_API_KEY)
       && ['S3_BUCKET','S3_REGION','S3_ACCESS_KEY_ID','S3_SECRET_ACCESS_KEY'].every(key => configured(providerEnv[key])));
@@ -282,7 +282,7 @@ function resolveAgentGenerationModeOperationExecutability(
         return { executable: false, reason: routingPlan.reason === 'vertex_not_configured'
           ? 'provider_credentials_missing' : 'provider_disabled' };
       }
-      if (routingPlan.kind === 'luma_agents_unavailable') {
+      if (routingPlan.kind === 'luma_agents_unavailable' || routingPlan.kind === 'sand_ai_unavailable') {
         return { executable: false, reason: 'provider_disabled' };
       }
       if (routingPlan.kind === 'kling_direct_unavailable') {
@@ -297,6 +297,10 @@ function resolveAgentGenerationModeOperationExecutability(
         // MiniMax engines on MiniMax's own API keep the llmhub job provider but need only the MiniMax key.
         return credentialDecision(configured(providerEnv.LLMHUB_API_KEY)
           || isMinimaxOfficialEngineRoute(engine.id, providerEnv));
+      }
+      if (routingPlan.kind === 'sand_ai_primary') {
+        return credentialDecision(configured(providerEnv.SAND_API_KEY)
+          && ['S3_BUCKET', 'S3_REGION', 'S3_ACCESS_KEY_ID', 'S3_SECRET_ACCESS_KEY'].every(key => configured(providerEnv[key])));
       }
       if (routingPlan.kind === 'fal_only') {
         return credentialDecision(configured(environment.falApiKey));

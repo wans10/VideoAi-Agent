@@ -76,11 +76,10 @@ test('model menus share the localized launch badges with none on comparisons', (
     .filter(({ badge }) => badge === 'new')
     .map(({ key }) => key);
 
-  // Upstream badges three launch models (HappyWan, Seedance 2.5 Flash, Kling 4.0 Flash). Keyvo offers HappyWan on
-  // Bailian (2026-12-10) and keeps Seedance 2.5 Flash's model page unpublished.
+  // Upstream badges three launch models (MAGI-2, HappyWan, Seedance 2.5 Flash). Keyvo offers HappyWan on
+  // Bailian (2026-12-10), hides MAGI-2 and keeps Seedance 2.5 Flash's model page unpublished.
   assert.deepEqual(badgedEntries, [
     'happywan',
-    'kling-v4-flash',
   ]);
   assert.deepEqual(FOOTER_MODELS.filter(item => item.badge).map(item => item.key), badgedEntries);
 
@@ -103,6 +102,10 @@ test('model menus share the localized launch badges with none on comparisons', (
   for (const [locale, label] of Object.entries(expectedLabels)) {
     const dictionary = JSON.parse(readFileSync(`frontend/messages/${locale}.json`, 'utf8'));
     assert.equal(dictionary.nav.badges.new, label);
+    assert.equal(dictionary.nav.dropdown.models.items['magi-2'], 'MAGI-2');
+    assert.equal(dictionary.nav.dropdown.examples.items.magi, 'MAGI');
+    assert.equal(dictionary.nav.dropdown.models.items.happywan, 'HappyWan Standard');
+    assert.equal(dictionary.nav.dropdown.examples.items.happywan, 'HappyWan');
   }
 
   assert.equal(MARKETING_NAV_DROPDOWNS.compare?.items.some(({ badge }) => badge === 'new'), false);
@@ -247,7 +250,8 @@ test('marketing footer projects the current bounded model menu instead of a seco
 });
 
 test('marketing footer leads with the Keyvo-offered launch models and keeps their capacities', () => {
-  // FLUX 3 Max, Veo 3.1 (admin tier), LTX 2.5 Pro and Seedance 2.5 Flash (page unpublished) are hidden on Keyvo.
+  // MAGI-2, FLUX 3 Max, Veo 3.1 (admin tier), LTX 2.5 Pro and Seedance 2.5 Flash (page unpublished) are hidden on Keyvo.
+  // Kling 4.0 Flash and MiniMax keep the slots upstream handed to MAGI-2.
   // The footer is a select() over the Keyvo-filtered navigation projection, so only offered models survive.
   assert.deepEqual(FOOTER_MODELS.map(item => item.key), [
     'happywan', 'kling-v4-flash', 'kling-v4', 'minimax-h3', 'seedance-2-5', 'wan-3',
@@ -288,9 +292,17 @@ test('model pages do not prefetch every linked route while their hero media is l
 });
 
 test('marketing footer renders neither Best-For use cases nor popular comparisons under the Keyvo policy', () => {
-  const source = marketingFooterSource;
+  // Upstream's flagged cinematic footer keeps the two lists, empty while comparisons are hidden on Keyvo.
+  const start = marketingFooterSource.indexOf('  if (navigation.guides) {');
+  const end = marketingFooterSource.indexOf('\n  }\n', start);
+  assert.ok(start > 0 && end > start);
+  const cinematic = marketingFooterSource.slice(start, end);
+  assert.match(cinematic, /const compareHidden = isKeyvoCompareHidden\(\);/);
+  assert.match(cinematic, /const comparisonLinks: FooterLink\[\] = compareHidden \? \[\] : \[/);
+  assert.match(cinematic, /const useCaseLinks: FooterLink\[\] = compareHidden \? \[\] : \[/);
+  const source = marketingFooterSource.slice(0, start) + marketingFooterSource.slice(end);
   assert.doesNotMatch(source, /comparisonLinks|useCaseLinks|useCasesTitle|comparisonsTitle/);
-  assert.doesNotMatch(source, /MARKETING_NAV_BEST_FOR_HUB|MARKETING_NAV_BEST_FOR_USE_CASES/);
+  assert.doesNotMatch(marketingFooterSource, /MARKETING_NAV_BEST_FOR_HUB|MARKETING_NAV_BEST_FOR_USE_CASES/);
 });
 
 test('marketing brand mark is decorative alongside the visible wordmark', () => {
@@ -301,7 +313,10 @@ test('marketing brand mark is decorative alongside the visible wordmark', () => 
 });
 
 test('marketing footer no longer renders comparison links under the Keyvo policy', () => {
-  assert.doesNotMatch(marketingFooterSource, /FOOTER_COMPARISONS|ai-video-engines'/);
+  assert.doesNotMatch(marketingFooterSource, /FOOTER_COMPARISONS/);
+  // The only comparison href sits in the flagged cinematic list that compareHidden empties.
+  assert.equal(marketingFooterSource.split("ai-video-engines'").length, 2);
+  assert.match(marketingFooterSource, /comparisonLinks: FooterLink\[\] = compareHidden \? \[\] : \[[^;]*href: '\/ai-video-engines' \},\n    \];/);
   assert.doesNotMatch(marketingFooterSource, /seedance-1-5-pro|ltx-2-3/);
 });
 

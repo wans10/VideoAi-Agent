@@ -6,6 +6,7 @@ type DetailDictionary = {
   tools: Record<CreatorToolId, Detail>;
   photoMode: string; videoMode: string; mineral: string; light: string;
   comparisonNote: string; continuationTitle: string; continuationBody: string;
+  productEdit: { title: string; lead: string; link: string; preview: string };
   captionContinuation: string; media: string; studio: string; export: string;
 };
 
@@ -53,6 +54,7 @@ const en: DetailDictionary = {
   mineral: 'Mineral setting', light: 'Light studio',
   comparisonNote: 'Two art directions to explore. Still presentation images, not a before-and-after tool result.',
   continuationTitle: 'Keep creating, in one place.',
+  productEdit: { title: 'Making a full ad?', lead: 'Find the new shot in Media.', link: 'Edit it together with your other clips in Studio', preview: 'Preview' },
   continuationBody: 'Find the result in Media. Add it to a film in Studio, or download it.',
   captionContinuation: 'Keep your editable captions in the subtitle library. Download SRT or VTT, or use a saved revision in Studio.',
   media: 'Media', studio: 'Studio', export: 'Export',
@@ -102,6 +104,7 @@ const fr: DetailDictionary = {
   mineral: 'Décor minéral', light: 'Studio de lumière',
   comparisonNote: 'Deux directions artistiques à explorer. Images fixes de présentation, pas un avant-après produit par l’outil.',
   continuationTitle: 'Continuez là où vous créez.',
+  productEdit: { title: 'Vous préparez une publicité ?', lead: 'Votre nouveau plan est dans Médias.', link: 'Montez-le avec vos autres plans dans Studio', preview: 'Aperçu' },
   continuationBody: 'Retrouvez le résultat dans Médias. Ajoutez-le à un film dans Studio ou téléchargez-le.',
   captionContinuation: 'Retrouvez vos textes modifiables dans la bibliothèque de sous-titres. Téléchargez un SRT ou VTT, ou utilisez une révision enregistrée dans Studio.',
   media: 'Médias', studio: 'Studio', export: 'Export',
@@ -111,9 +114,9 @@ const es: DetailDictionary = {
   tools: {
     'video-focus-fix': { action: 'Corregir el enfoque', title: 'Recupera detalle en tu plano', intro: 'Elige un fragmento corto y compara la nitidez de las dos versiones durante la reproducción.', steps: ['Elige un plano', 'Ajusta la intensidad', 'Compara y guarda'], artAlt: 'Una mujer en un andén, desenfocada a la izquierda y nítida a la derecha, en una ilustración dividida.' },
     subtitles: {
-      action: 'Subtitular mi vídeo',
+      action: 'Subtitular mi video',
       title: 'Tus palabras. Tu estilo.',
-      intro: 'Corrige un nombre. Dale espacio a una frase. Elige subtítulos que formen parte de tu vídeo.',
+      intro: 'Corrige un nombre. Dale espacio a una frase. Elige subtítulos que formen parte de tu video.',
       steps: ['Empieza por la voz', 'Afina cada frase', 'Elige el formato'],
       artAlt: 'Imagen de presentación: una mujer con abrigo rojo habla junto a un observatorio frente al mar al atardecer.',
     },
@@ -132,9 +135,9 @@ const es: DetailDictionary = {
       artAlt: 'Imagen de presentación: una zapatilla azul y cromada en un cañón rojo con formas metálicas fluidas.',
     },
     'product-video-editor': {
-      action: 'Editar mi vídeo de producto',
+      action: 'Editar mi video de producto',
       title: 'Otro universo para tu plano.',
-      intro: 'Explora un cambio de escenario, luz o estilo. Compara todo el fragmento editado con tu vídeo original.',
+      intro: 'Explora un cambio de escenario, luz o estilo. Compara todo el fragmento editado con tu video original.',
       steps: ['Selecciona el fragmento', 'Define la dirección', 'Mira las dos versiones'],
       artAlt: 'Imagen de presentación: una zapatilla azul y cromada rodeada de luz dorada y columnas reflectantes.',
     },
@@ -146,11 +149,12 @@ const es: DetailDictionary = {
       artAlt: 'Imagen de presentación: una persona baila con tela verde lima en un espacio arquitectónico rojo y escultural.',
     },
   },
-  photoMode: 'Empieza con un retrato fijo. Añade una grabación de voz para crear un vídeo en el que hable.',
+  photoMode: 'Empieza con un retrato fijo. Añade una grabación de voz para crear un video en el que hable.',
   videoMode: 'Empieza con un rostro grabado. Adapta los labios a una nueva voz usando dos fragmentos de igual duración.',
   mineral: 'Escenario mineral', light: 'Estudio de luz',
   comparisonNote: 'Dos direcciones artísticas para explorar. Imágenes fijas de presentación, no un antes y después creado por la herramienta.',
   continuationTitle: 'Sigue creando, en un solo lugar.',
+  productEdit: { title: '¿Estás creando un anuncio?', lead: 'Encontrarás la nueva toma en Medios.', link: 'Móntala con tus otros clips en Studio', preview: 'Vista previa' },
   continuationBody: 'Encuentra el resultado en Medios. Añádelo a una película en Studio o descárgalo.',
   captionContinuation: 'Conserva tus textos editables en la biblioteca de subtítulos. Descarga SRT o VTT, o utiliza una revisión guardada en Studio.',
   media: 'Medios', studio: 'Studio', export: 'Export',
@@ -200,6 +204,7 @@ const zh: DetailDictionary = {
   mineral: '矿物质场景', light: '光影影棚',
   comparisonNote: '两种可供探索的艺术方向。均为展示用静态图，并非工具生成的前后对比。',
   continuationTitle: '继续创作，一站完成。',
+  productEdit: { title: '在做完整的广告？', lead: '新镜头已保存到媒体库。', link: '在 Studio 中与其他片段一起剪辑', preview: '预览' },
   continuationBody: '在“素材”中找到结果。可将其添加到 Studio 的影片中，或直接下载。',
   captionContinuation: '可编辑的字幕保存在字幕库中。下载 SRT 或 VTT，或在 Studio 中使用已保存的修订版本。',
   media: '素材', studio: 'Studio', export: '导出',

@@ -22,7 +22,7 @@ const LONG_WAIT_COPY = {
 const PRIVATE_VIDEO_DELIVERY_COPY = {
   en: 'Retrieving the video',
   fr: 'Récupération de la vidéo',
-  es: 'Recuperando el vídeo',
+  es: 'Recuperando el video',
   zh: '正在获取视频',
 };
 function duration(seconds: number) {

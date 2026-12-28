@@ -14,6 +14,8 @@ const KEYVO_FAL_TOOL_IDS: ReadonlySet<string> = new Set([
   'fix-blur',
   'smooth-motion',
   'angle',
+  // Public guide to the four finishing repairs above.
+  'video-restoration',
 ]);
 
 export function isKeyvoToolDisabled(toolId: string | null | undefined): boolean {
@@ -139,12 +141,30 @@ export function isKeyvoAudioRequestAllowed(request: {
     && !request.hasReference;
 }
 
-/** True for a workspace or public path that belongs to a hidden tool or to the audio workspace. */
+/**
+ * The upstream Academy is authored in English, French and Spanish only and teaches tools and assistants Keyvo does not
+ * offer (MCP, Fal finishing tools, hidden models). Its pages, downloads and every link to them are hidden. To reopen,
+ * write the zh lessons in lib/academy first, then flip this to false.
+ */
+export const KEYVO_ACADEMY_HIDDEN: boolean = true;
+
+/** KEYVO_ACADEMY_FULL_UI=1 is for tests that exercise the upstream Academy; it is never set in production. */
+export function isKeyvoAcademyHidden(): boolean {
+  try {
+    if (process.env.KEYVO_ACADEMY_FULL_UI === '1') return false;
+  } catch {
+    // A plain browser bundle has no `process`; the constant applies.
+  }
+  return KEYVO_ACADEMY_HIDDEN;
+}
+
+/** True for a workspace or public path that belongs to a hidden tool, to the Academy or to the audio workspace. */
 export function isKeyvoHiddenFeaturePath(href: string | null | undefined): boolean {
   if (typeof href !== 'string') return false;
   const path = href.split(/[?#]/)[0] ?? '';
   const tool = /^(?:\/[a-z]{2})?(?:\/app)?\/tools\/([a-z-]+)\/?$/.exec(path);
-  if (tool) return isKeyvoToolDisabled(tool[1]);
+  if (tool) return tool[1] === 'recast' ? isKeyvoRecastHidden() : isKeyvoToolDisabled(tool[1]);
+  if (/^(?:\/[a-z]{2})?\/academy(?:\/|$)/.test(path)) return isKeyvoAcademyHidden();
   // Public navigation keeps audio out; only the in-app menu offers voice over (components/app/app-navigation.ts),
   // and the audio page and API answer 404 until MiniMax Speech is configured (isKeyvoAudioWorkspaceDisabled).
   return isKeyvoAudioDisabled() && /^(?:\/[a-z]{2})?\/app\/audio(?:\/|$)/.test(path);

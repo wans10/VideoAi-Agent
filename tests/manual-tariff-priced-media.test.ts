@@ -20,6 +20,10 @@ test('real generation zero media counts and unused source metadata resolve the c
     const context = { ...scenario.context, referenceImageCount: scenario.context.referenceImageCount ?? 0,
       inputImageCount: scenario.context.inputImageCount ?? 0, inputVideoDurationSec: scenario.context.inputVideoDurationSec ?? 0 };
     assert.deepEqual(project(context).selector, scenario.selector, scenario.id);
+    if (scenario.modelId === 'kling-v4-5-preview') {
+      assert.throws(() => project({ ...context, inputVideoDurationSec: 3.25 }), /Unsupported Kling 4.5 Preview tariff selection/, scenario.id);
+      continue;
+    }
     // MiniMax-H3 / H3-Max reference mode bills owned reference-video seconds (Keyvo 2026-11-13), like Wan 3.
     if (!['gemini-omni-flash', 'wan-3', 'wan-3-prime', 'kling-v4', 'kling-v4-flash', 'minimax-h3', 'minimax-h3-max', 'happywan', 'happywan-prime'].includes(scenario.modelId)
       && !supportsSeedanceInputTariff(scenario.modelId,scenario.selector.mode,scenario.selector.billingInputType)) {

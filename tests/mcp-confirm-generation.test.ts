@@ -102,6 +102,45 @@ test('confirmation rejects an older payable quote with an unsupported reference 
   assert.equal(captures.providerCalls, 0);
 });
 
+test('confirmation rejects an older Veo quote with the same frame before reserving credits', async () => {
+  const entry = listFalEngines().find((engine) => engine.id === 'veo-3-1-fast');
+  assert.ok(entry);
+  const candidate: AgentPublicGenerationEngine = {
+    engine: entry.engine, surface: 'video', publicModes: ['fl2v'],
+    modeCaps: { fl2v: entry.modes.find((mode) => mode.mode === 'fl2v')!.ui },
+  };
+  const first: ResolvedReference = {
+    assetId: 'shared-frame', role: 'first_frame', mediaKind: 'image',
+    storageUrl: 'https://cdn.maxvideoai.com/private/frame.png',
+    mimeType: 'image/png', width: 1920, height: 1080, durationSec: null,
+  };
+  const resolved: ResolvedReference[] = [first, { ...first, role: 'last_frame' }];
+  const request: CanonicalGenerationRequest = {
+    ...videoRequest, engineId: entry.id, mode: 'fl2v',
+    settings: { ...videoRequest.settings, durationSec: 4, audio: false },
+    references: resolved.map(({ assetId, role }) => ({ kind: 'asset', assetId, role })),
+  };
+  const catalogRevision = computeGenerationCatalogRevision([candidate]);
+  const quote = quoteFor(request, { catalogRevision });
+  const stored = { ...quote, pricingSnapshot: buildGenerationPricingSnapshot({
+    priceCents: quote.priceCents, currency: 'USD',
+    membershipTier: 'member', pricingSnapshot: canonicalPricing(quote.priceCents),
+  }, request, catalogRevision, membership, resolved) };
+  const { dependencies, captures } = baseDependencies(request, {
+    lockOwnedQuote: async () => ({ quote: stored, databaseNow: NOW }),
+    listPublicEngines: async () => [candidate],
+    resolveGenerationReferences: async () => resolved,
+  });
+
+  await assert.rejects(confirmGeneration({ quoteId: QUOTE_ID, confirmed: true }, principal, dependencies),
+    (error: unknown) => error instanceof AgentApiError
+      && error.code === 'REFERENCE_INVALID' && /different image.*last.frame/i.test(error.message));
+  for (const event of ['pricing', 'spending', 'reserve_video', 'claim_quote']) {
+    assert.equal(captures.events.includes(event), false, event);
+  }
+  assert.equal(captures.providerCalls, 0);
+});
+
 test('confirmation pricing preserves the prepared ModelArk extension video-input tier', async () => {
   const entry = listFalEngines().find((candidate) => candidate.id === 'seedance-2-5');
   assert.ok(entry);
@@ -1758,3 +1797,33 @@ for (const authMethod of ['studio-session', 'toolbox-session'] as const) {
     assert.equal(captures.providerCalls, 1);
   });
 }
+
+test('image admission waits outside the confirmation transaction and revalidates the quote before a single charge', async () => {
+  let checks = 0;
+  const { dependencies, captures } = baseDependencies(imageRequest, {
+    requestImageSlot: async (_tx, engineId, userId) => {
+      assert.equal(engineId, imageRequest.engineId);
+      assert.equal(userId, USER_ID);
+      return ++checks === 1 ? { kind: 'image_wait', delayMs: 1 } : null;
+    },
+  });
+  assert.deepEqual(await confirmGeneration({ quoteId: QUOTE_ID, confirmed: true }, principal, dependencies), expectedRecovery(imageRequest));
+  for (const event of ['transaction','lock_quote','restriction','pricing','spending']) {
+    assert.equal(captures.events.filter(e => e === event).length, 2);
+  }
+  for (const event of ['reserve_image','claim_quote','provider']) assert.equal(captures.events.filter(e => e === event).length, 1);
+});
+
+test('queue overflow or quote expiry during a wait cannot claim, debit or submit an MCP image', async () => {
+  for (const expired of [false, true]) {
+    let locks = 0;
+    const { dependencies, captures } = baseDependencies(imageRequest, {
+      lockOwnedQuote: async () => ({ quote: quoteFor(imageRequest), databaseNow: ++locks === 1 ? NOW : new Date(NOW.getTime() + 86400000) }),
+      requestImageSlot: async () => ({ kind:'image_wait', delayMs: expired ? 1 : 90000 }),
+    });
+    await expectAgentError(confirmGeneration({ quoteId: QUOTE_ID, confirmed: true }, principal, dependencies), expired ? 'QUOTE_EXPIRED' : 'RATE_LIMITED');
+    assert.equal(captures.events.includes('reserve_image'), false);
+    assert.equal(captures.events.includes('claim_quote'), false);
+    assert.equal(captures.providerCalls, 0);
+  }
+});

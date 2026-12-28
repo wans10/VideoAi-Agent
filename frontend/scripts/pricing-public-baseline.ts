@@ -90,15 +90,38 @@ async function main(): Promise<void> {
   const happyWanLaunch = JSON.parse(await readFile(
     new URL('../../tests/fixtures/happywan-public-projections-2026-12-07.json', import.meta.url), 'utf8',
   )) as { rows: typeof rows };
-  const happyWanPublicIds = ['happywan', 'happywan-prime'].flatMap(engineId => [
+  const videoLaunchPublicIds = (engineId: string) => [
     ...['member', 'plus', 'pro'].map(tier => `estimator:${engineId}:${tier}:default`),
     `json-ld:${engineId}:offer`, `model-page:${engineId}:default`,
     ...['10s-1080p', '10s-1080p-audio', '10s-720p', '4k-route', '5s-720p', '8s-1080p', 'entry-route']
       .map(preset => `pricing-hub-video:${engineId}:${preset}`),
-  ]);
+  ];
+  const { getRuntimeModelById } = await import('../config/model-runtime');
+  const seedance26 = JSON.parse(await readFile(
+    new URL('../../tests/fixtures/seedance-26-public-projections-2026-12-17.json', import.meta.url), 'utf8',
+  )) as { rows: typeof rows };
+  const expected26 = ['seedance-2-6', 'seedance-2-6-flash'].flatMap(videoLaunchPublicIds);
+  if (!isDeepStrictEqual(seedance26.rows, expected26.map(id => ({
+    id, surface: id.split(':')[0], engineId: id.split(':')[1], status: 'unavailable',
+  })))) throw new Error('Seedance 2.6 offline projections cannot advertise a price without a tariff.');
+  const released26 = seedance26.rows.filter(row => getRuntimeModelById(row.engineId)?.publication.pricing.published);
+  const happyWanPublicIds = ['happywan', 'happywan-prime'].flatMap(videoLaunchPublicIds);
   if (!isDeepStrictEqual(happyWanLaunch.rows, happyWanPublicIds.map(id => ({
     id, surface: id.split(':')[0], engineId: id.split(':')[1], status: 'unavailable',
   })))) throw new Error('HappyWan public prices require an active customer tariff.');
+  const magiLaunch = JSON.parse(await readFile(
+    new URL('../../tests/fixtures/magi-2-public-projections-2026-12-12.json', import.meta.url), 'utf8',
+  )) as { rows: typeof rows };
+  const magiPublicIds = videoLaunchPublicIds('magi-2');
+  if (!isDeepStrictEqual(magiLaunch.rows, magiPublicIds.map(id => ({
+    id, surface: id.split(':')[0], engineId: 'magi-2', status: 'unavailable',
+  })))) throw new Error('MAGI-2 public prices require an active customer tariff.');
+  const klingV45Launch = JSON.parse(await readFile(
+    new URL('../../tests/fixtures/kling-v4-5-preview-public-projections-2026-12-22.json', import.meta.url), 'utf8',
+  )) as { rows: typeof rows };
+  if (!isDeepStrictEqual(klingV45Launch.rows, videoLaunchPublicIds('kling-v4-5-preview').map(id => ({
+    id, surface: id.split(':')[0], engineId: 'kling-v4-5-preview', status: 'unavailable',
+  })))) throw new Error('Kling 4.5 Preview public prices require an active customer tariff.');
   const nanoBanana3Launch = JSON.parse(await readFile(
     new URL('../../tests/fixtures/nano-banana-3-public-projections-2026-12-09.json', import.meta.url), 'utf8',
   )) as { rows: typeof rows };
@@ -381,7 +404,7 @@ async function main(): Promise<void> {
   // Approved archive sunsets: remove purchasable surfaces and invalidate Product offers.
   // Keep the pre-archive fixtures intact as historical pricing evidence.
   const expectedWithLaunch = [...expected, ...launchAdditions.rows, ...fluxMaxLaunch.rows, ...nano21Launch.rows, ...seedreamLaunch.rows.filter(row => row.engineId !== 'seedream-5-0-flash'), ...seedanceFlash.rows.filter(row => !['json-ld', 'model-page'].includes(row.surface)), // Keyvo: the flash model page is unpublished (no zh content), so it has no page or Offer rows
-    ...happyWanLaunch.rows, ...nanoBanana3Launch.rows, ...novemberImageAdmission.rows, ...novemberMarketing.rows, ...klingPublicDiscovery.rows, ...klingPricingDiscovery.rows, ...klingImageLaunch.rows, ...keyvoQwenLaunch.rows].map((row) => {
+    ...released26, ...happyWanLaunch.rows, ...magiLaunch.rows, ...klingV45Launch.rows, ...nanoBanana3Launch.rows, ...novemberImageAdmission.rows, ...novemberMarketing.rows, ...klingPublicDiscovery.rows, ...klingPricingDiscovery.rows, ...klingImageLaunch.rows, ...keyvoQwenLaunch.rows].map((row) => {
     const repair = customerOfferRepairs.get(row.id);
     if (!repair) return row;
     if (row.surface !== 'json-ld' || row.status !== 'exact' || row.customerTotalCents !== repair.previousCents) {

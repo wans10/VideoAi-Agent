@@ -4,7 +4,7 @@ import path from 'node:path';
 import test from 'node:test';
 
 import { locales } from '../frontend/i18n/locales';
-import { BRAND_SOCIAL_IMAGE, modelSocialImage, pageSocialImage, socialPreviewPages } from '../frontend/lib/seo/social-preview-images';
+import { BRAND_SOCIAL_IMAGE, homeSocialPreview, modelSocialImage, pageSocialImage, socialPreviewPages } from '../frontend/lib/seo/social-preview-images';
 import { readImageDimensions, validateImageDecode } from '../scripts/register-github-asset.mjs';
 
 const root = process.cwd();
@@ -34,6 +34,7 @@ test('every social card Keyvo resolves decodes at 1200 by 630', async () => {
 test('tool previews are real, bounded 1316 by 820 captures with fresh cache keys', () => {
   const source = readFileSync(path.join(root, 'frontend/src/components/tools/landing/tool-workspace-assets.ts'), 'utf8');
   for (const name of ['angle', 'background-removal', 'character-builder', 'upscale']) {
+    // Keyvo keeps its own v2 captures of the Chinese interface; upstream's v3/v4 show its English product.
     const file = `/assets/tools/redesign/${name}-workspace-v2.webp`;
     assert.match(source, new RegExp(file.replaceAll('.', '\\.')));
     assert.deepEqual(webpSize(file), [1316, 820], file);

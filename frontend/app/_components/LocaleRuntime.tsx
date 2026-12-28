@@ -42,7 +42,7 @@ export async function LocaleRuntime({ children, locale, clientMessageNamespaces 
       </I18nProvider>
       {process.env.VERCEL === '1' ? <VercelAnalytics /> : null}
       <AnalyticsScripts vercelEnabled={process.env.VERCEL === '1'} />
-      <CookieBanner />
+      <CookieBanner cinemaHome={process.env.MAXVIDEOAI_HOME_HERO === 'v3'} />
       <JsonLd json={orgSchema} />
       <JsonLd json={websiteSchema} />
     </>

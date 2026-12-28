@@ -13,7 +13,7 @@ const requests = {
   ],
   es: [
     { label: 'Tengo una foto', prompt: 'Anima mi foto con un movimiento de cámara suave.' },
-    { label: 'Tengo un clip en mi ordenador', prompt: 'Tengo un clip en mi ordenador. Quiero añadirle subtítulos para que se pueda ver sin sonido.' },
+    { label: 'Tengo un video en mi computadora', prompt: 'Tengo un video en mi computadora. Quiero agregarle subtítulos para que se entienda sin sonido.' },
   ],
   zh: [
     { label: '我有一张照片', prompt: '用缓慢的镜头运动让我的照片动起来。' },

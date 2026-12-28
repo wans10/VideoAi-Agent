@@ -151,7 +151,8 @@ test('the pricing audit reports the reviewed Gemini refresh and Keyvo official l
   });
   assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
   // 48 Keyvo official list price rows (2026-11-13) 8 Nano Banana 2 / Lite official-list-100 rows (2026-11-14) and 16 Veo 3.1 / Fast / Lite and Gemini Omni Flash official-list-100 rows (2026-11-15; the GPT Image 2.5 launch additions are regenerated at the new price).
-  assert.match(result.stdout, /72 approved changes; 0 mismatches/u);
+  // The 73rd is upstream's background-removal approval: the Bria v3 video export at $0.05 per started second, x2 for the fixed 10-second product quote.
+  assert.match(result.stdout, /201 matches; 73 approved changes; 0 mismatches/u);
 });
 
 test('the real offline audit CLI replays every frozen Pika row while current admission remains closed', async () => {
@@ -188,8 +189,8 @@ test('the real offline audit CLI replays every frozen Pika row while current adm
   });
   assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
   const matrix = JSON.parse(result.stdout) as Matrix;
-  // Keyvo's 72 reviewed official-list changes (48 + 8 + 16, see the canonical-shadow test below) are approved changes, not matches.
-  assert.deepEqual(matrix.summary, { scenarios: 274, matches: 202, approvedChanges: 72, mismatches: 0, compatibilityProfiles: 4 });
+  // Keyvo's 72 reviewed official-list changes (48 + 8 + 16) and upstream's background-removal change (see the canonical-shadow test below) are approved changes, not matches.
+  assert.deepEqual(matrix.summary, { scenarios: 274, matches: 201, approvedChanges: 73, mismatches: 0, compatibilityProfiles: 4 });
   assert.deepEqual(new Set(matrix.rows.map(row => row.scenarioId)), new Set(frozen.map(row => row.scenarioId)));
   for (const expected of historicalPika) {
     const actual = matrix.rows.find(row => row.scenarioId === expected.scenarioId)!;
@@ -254,7 +255,7 @@ test('canonical shadow quotes match frozen outputs except the Omni 1.2 refresh a
   assert.equal(keyvoAdmin.length, 16);
   assert.ok(keyvoAdmin.every((row) => row.deltaCents < 0 && row.fieldDeltas.marginCents?.canonical === 0), 'official-list-100 admin rows');
   assert.deepEqual([...new Set(keyvoAdmin.map((row) => row.engineId))].sort(), ['gemini-omni-flash', 'veo-3-1', 'veo-3-1-fast', 'veo-3-1-lite']);
-  assert.equal(matrix.summary.approvedChanges, 48 + 8 + 16);
+  assert.equal(matrix.summary.approvedChanges, 48 + 8 + 16 + 1, 'the last one is the upstream background-removal quote');
   assert.equal(matrix.summary.mismatches, 0);
   assert.deepEqual(
     matrix.rows
@@ -323,8 +324,31 @@ test('canonical shadow quotes match frozen outputs except the Omni 1.2 refresh a
         deltaCents: -3,
         status: 'approved-change',
       },
+      {
+        scenarioId: 'tool:background-removal:default',
+        currentTotalCents: 9,
+        canonicalTotalCents: 100,
+        deltaCents: 91,
+        status: 'approved-change',
+      },
     ]
   );
+});
+
+test('a one-cent change to the approved video cutout quote still fails the audit', async () => {
+  const { buildPricingAuditMatrixFromOutputs } = await import('../frontend/src/lib/pricing-audit/matrix.ts');
+  const { APPROVED_PRICING_AUDIT_CHANGES } = await import('../frontend/src/lib/pricing-audit/approved-changes.ts');
+  type BaselineRow = Parameters<typeof buildPricingAuditMatrixFromOutputs>[0][number];
+  const baseline = readFixtureRows<BaselineRow>(fixturePath).find(row => row.scenarioId === 'tool:background-removal:default');
+  assert.ok(baseline);
+  for (const cents of [99, 101]) {
+    const changed = {
+      ...baseline, engineId: 'background-removal', policySource: 'versioned' as const, policyRuleId: 'default',
+      vendorSubtotalCents: cents, customerTotalCents: cents,
+    };
+    const audit = buildPricingAuditMatrixFromOutputs([baseline], [changed], undefined, APPROVED_PRICING_AUDIT_CHANGES);
+    assert.equal(audit.rows[0]?.status, 'mismatch');
+  }
 });
 
 test('canonical audit delegates to the explicit historical projector without changing the live admin default', () => {

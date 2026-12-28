@@ -28,7 +28,7 @@ export const BLOG_SLUG_MAP = buildSlugMap('blog');
 export const localeDateMap: Record<AppLocale, string> = {
   en: 'en-US',
   fr: 'fr-FR',
-  es: 'es-ES',
+  es: 'es-419',
   zh: 'zh-CN',
 };
 
@@ -38,6 +38,12 @@ export const BLOG_TITLE_OVERRIDES: Partial<Record<string, Partial<Record<AppLoca
     fr: 'Sora 2 prompts séquencés vidéo IA – Blog Keyvo',
     es: 'Sora 2 prompts secuenciales para video IA – Blog Keyvo',
     zh: 'Sora 2 分镜提示词：节奏、声音与品牌元素 — Keyvo 博客',
+  },
+};
+
+export const BLOG_DESCRIPTION_OVERRIDES: Partial<Record<string, Partial<Record<AppLocale, string>>>> = {
+  'ai-product-ads-chatgpt-blender': {
+    fr: 'Une étiquette, deux pubs IA. Téléchargez les scènes Blender, le brief GPT-6.3 Astra et les prompts HappyWan. Consultez le coût par plan sur Keyvo.',
   },
 };
 
@@ -65,8 +71,8 @@ const BLOG_NEXT_STEPS: Partial<Record<string, Record<AppLocale, ArticleNextStep>
     },
     es: {
       eyebrow: 'Siguiente paso',
-      title: 'Dale un personaje reconocible a tu próximo vídeo',
-      body: 'Crea y guarda su identidad en Character Studio, explora otro look y elige su movimiento en Recast.',
+      title: 'Usa el mismo personaje en tu próximo video',
+      body: 'Guarda el personaje en Character Studio, prueba otro estilo y usa Recast para darle el movimiento de tu video.',
       links: [
         { href: '/app/tools/character-builder', label: 'Crear mi personaje' },
         { href: '/blog/generador-de-fichas-de-personaje-con-ia', label: 'Leer la guía de fichas de personaje' },
@@ -111,14 +117,14 @@ const BLOG_NEXT_STEPS: Partial<Record<string, Record<AppLocale, ArticleNextStep>
     es: {
       eyebrow: 'Siguiente paso',
       title: 'Crea un personaje que puedas reutilizar',
-      body: 'El retrato, la ficha y los nuevos looks quedan vinculados a tu personaje guardado. Lleva la imagen aprobada a Recast para crear un vídeo.',
+      body: 'El retrato, la ficha y las variaciones se guardan con tu personaje. Elige la imagen que prefieras y úsala en Recast para crear un video.',
       links: [
         { href: '/app/tools/character-builder', label: 'Crear mi personaje' },
         {
           href: '/blog/como-crear-personajes-de-ia-coherentes-en-imagenes-y-video',
           label: 'Leer la guía general de consistencia',
         },
-        { href: '/app/tools/character-builder?mode=recast', label: 'Crear un vídeo Recast' },
+        { href: '/app/tools/character-builder?mode=recast', label: 'Crear un video con Recast' },
       ],
     },
     zh: {
@@ -316,6 +322,7 @@ export function formatBlogPostDate(locale: AppLocale, date: string) {
     month: 'long',
     day: 'numeric',
     year: 'numeric',
+    timeZone: 'UTC',
   }).format(new Date(date));
 }
 

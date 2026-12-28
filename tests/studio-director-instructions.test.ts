@@ -92,10 +92,22 @@ test('director sends creative purpose, current help and live quote rules with it
       assert.match(instructions,/check.*explain.*only.*read-only/i);
       assert.match(instructions,/never.*timeline_edit.*test.*support/i);
       assert.match(instructions,/editorialGuidance/);
+      assert.match(instructions,/priorityByMode \(1 first\)/);
+      assert.match(instructions,/Once fulfilled, stop without a follow-up/);
       assert.match(instructions,/reviewStatus/);
       assert.match(instructions,/Vary.*shot.*subject.*continuity/);
-      assert.match(instructions,/Keyvo.*exact live quotes/i);
+      assert.match(instructions,/Keyvo live quotes\/pricing_read\/pricing_compare only/);
       assert.doesNotMatch(instructions,/MaxVideoAI/);
+      assert.match(instructions,/approved music-video track\/excerpt.*no truncation\/substitute/i);
+      assert.match(instructions,/exact beats need measured timings/i);
+      if (enabled) {
+        assert.match(instructions,/sung takes.*keep each take’s audio with its picture/i);
+        assert.match(instructions,/never double vocals.*guide/i);
+        assert.match(instructions,/honor the chosen recording.*only if unclear/i);
+        assert.match(instructions,/background music.*preserving voice/i);
+      } else {
+        assert.doesNotMatch(instructions,/sung takes|free audio lane|available audio lane/i);
+      }
       const audioTool = params.tools?.find((tool) => tool.type === 'function' && tool.name === 'audio_prepare');
       if (enabled) {
         assert.ok(audioTool?.type === 'function');
@@ -108,7 +120,8 @@ test('director sends creative purpose, current help and live quote rules with it
       assert.match(instructions,/competitor|provider prices/i);
       assert.match(instructions,/Projects opens/);
       assert.doesNotMatch(instructions,/My projects/);
-      assert.match(instructions,/Milo modes.*Lite: GPT-6 Luna\/high.*Standard: GPT-6\.1 Terra\/high.*Max: GPT-6\.1 Sol\/xhigh.*Studio assistance/);
+      assert.match(instructions,/Milo modes.*Lite: prompts\/tools.*Standard: scripts\/shots.*Max: continuity\/pacing.*Studio assistance/);
+      assert.doesNotMatch(instructions,/Milo modes[^\n]*\b(?:Astra|Terra|Luna|Sol|GPT)\b/i);
       assert.match(instructions,/monthly free credits.*before purchased/);
       assert.match(instructions,/purchase debits.*once.*usage consumes.*credits/);
       assert.match(instructions,/Lite.*no monthly quota.*one active message/);

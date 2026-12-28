@@ -1,3 +1,5 @@
+import { klingV45PresetInputs } from './helpers/kling-v4-5-preview-launch-presets';
+import { seedance26PresetInputs, seedance26PricingIds } from './helpers/seedance-26-launch-presets';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
@@ -8,6 +10,7 @@ import {
   buildPricingHubData, getExactVideoPresetInput, getImagePricePresetInput, VIDEO_PRICE_PRESETS,
 } from '../frontend/app/(localized)/[locale]/(marketing)/pricing/_lib/pricingHubData';
 
+const expectedModelRequests = 171 + seedance26PresetInputs.length + klingV45PresetInputs.length;
 const key = (input: PublicModelQuoteInput) => JSON.stringify(Object.entries(input).sort(([a], [b]) => a.localeCompare(b)));
 const exact = (amountCents: number): PublicModelQuote => ({
   status: 'exact', amountCents, currency: 'USD', revision: 'controlled-current', scenarioLabel: 'Current scenario',
@@ -33,8 +36,10 @@ const HAPPYWAN_QUOTES = 10;
 const VIDEO_QUOTES = 72 - 4 - 3 - 1 + 1 - 9 - 11 + 1 + 2 + HAPPYWAN_QUOTES;
 const T2I_IMAGE_QUOTES = 7 - 2 + 1 + 2 + KLING_IMAGE_T2I_QUOTES;
 const MODEL_QUOTES = VIDEO_QUOTES + T2I_IMAGE_QUOTES;
-// Keyvo 2026-11-14: the Character Builder rows quote the Seedream image price, so the two fixed Character products (draft/final) are no longer quoted: 12 -> 10 product quotes, 21 -> 19 other quotes.
-const TOTAL_QUOTES = MODEL_QUOTES + 19;
+// Keyvo 2026-11-14: the Character Builder rows quote the Seedream image price, so the two fixed Character products (draft/final) are no longer quoted: 12 -> 10 product quotes.
+// 2026-12-29: upstream's audio table compares a Quality and an Eco setup for six uses: 9 -> 12 audio quotes.
+const OTHER_QUOTES = 12 + 10;
+const TOTAL_QUOTES = MODEL_QUOTES + OTHER_QUOTES;
 const other = {
   audio: async () => ({ totalCents: 432, currency: 'USD' }),
   product: async () => ({ totalCents: 543, currency: 'USD' }),
@@ -73,7 +78,7 @@ test('a hub quotes each authored exact input once through at most eight distinct
     });
     await flush();
     assert.equal(requests.length, 8, 'the initial batch must remain bounded');
-    assert.equal(audioCalls + productCalls, 19, 'independent other reads progress while model quotes remain held');
+    assert.equal(audioCalls + productCalls, OTHER_QUOTES, 'independent other reads progress while model quotes remain held');
     while (gates.length) {
       gates.shift()!();
       await flush();
@@ -100,7 +105,7 @@ test('a hub quotes each authored exact input once through at most eight distinct
     assert.equal(requests.filter((input) => input.mode === 't2i').length, T2I_IMAGE_QUOTES);
     assert.equal(requests.length + audioCalls + productCalls, TOTAL_QUOTES);
     assert.equal(maximum, 8);
-    assert.equal(audioCalls, 9);
+    assert.equal(audioCalls, 12);
     assert.equal(productCalls, 10);
     for (const row of data.video.rows) for (const preset of VIDEO_PRICE_PRESETS) {
       if (base.video.rows.find((candidate) => candidate.id === row.id)!.quotes[preset.id].status === 'exact') {
@@ -185,7 +190,7 @@ test('eight model and four other quotes overlap until all model workers stop, th
   assert.deepEqual(held.active, { model: 0, other: 12 }, 'slow other work gets the complete budget after the last model worker');
   while (held.others.length) { held.others.shift()!.resolve(); await flush(); }
   const data = await pending;
-  assert.deepEqual(held.calls, { model: MODEL_QUOTES, other: 19 });
+  assert.deepEqual(held.calls, { model: MODEL_QUOTES, other: OTHER_QUOTES });
   assert.deepEqual(held.maximum, { model: 8, other: 12, total: 12 });
   assert.deepEqual(held.active, { model: 0, other: 0 });
   assert.ok(data.otherSurfaces.imageRows.every(row => row.standardImage === '$7.77' && row.highQualityImage === '$7.77'),
@@ -211,13 +216,13 @@ test('early model rejection retains its original error and holds extra other wor
   // Late other errors retain their localized fallback and must remain observed after hub rejection.
   while (held.others.length) { held.others.shift()!.reject(new Error('late other failure')); await flush(); }
   assert.deepEqual(held.maximum, { model: 8, other: 12, total: 12 });
-  assert.deepEqual(held.calls, { model: MODEL_QUOTES, other: 19 });
+  assert.deepEqual(held.calls, { model: MODEL_QUOTES, other: OTHER_QUOTES });
   let models = 0, others = 0;
   const recovered = await buildCurrentPricingHubData('fr', async () => { models++; return exact(321); }, {
     audio: async () => { others++; return { totalCents: 432, currency: 'USD' }; },
     product: async () => { others++; return { totalCents: 543, currency: 'USD' }; },
   });
   assert.equal(models, MODEL_QUOTES, 'the next request retries all distinct model inputs');
-  assert.equal(others, 19, 'the next request retries all other inputs');
+  assert.equal(others, OTHER_QUOTES, 'the next request retries all other inputs');
   assert.ok(recovered.otherSurfaces.imageRows.every(row => /3,21/.test(row.standardImage)));
 });

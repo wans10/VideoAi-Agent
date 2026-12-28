@@ -64,6 +64,7 @@ export const zhPayAsYouGoContent = {
     models: {
       'flux-3-max': { family: 'FLUX 3', title: 'FLUX 3 Max 用于关键帧引导的场景', body: '从文字或图片构建场景，用关键帧引导其推进，或基于已有片段创作。生成前请核对所选模式与报价。' },
       'minimax-h3': { family: 'MiniMax H3', title: 'MiniMax H3 用于参考素材与原生音频', body: '带入图片或视频参考来引导场景。可对比其原生 768P、2K 和 4K 选项；参考视频可能改变价格。' },
+      'kling-v4-5-preview': { family: 'Kling', title: 'Kling 4.5 Preview 用于先试后选', body: '用文字或首帧图片，以 480p 草稿试做 3–45 秒带声音的视频，生成后即可查看。要把整条镜头做成 1080p 正片，请在该镜头显示的截止时间前确认。也可以直接生成 1080p。' },
       'kling-v4': { family: 'Kling', title: 'Kling 4.0 用于分镜规划与视觉参考', body: '规划 3–30 秒的场景，为每个镜头设置提示词和时长，用图片或视频主体引导，或编辑已有片段。输出为 720p 或 1080p；原生音频通过提示词控制。' },
       'gemini-omni-flash': { family: 'Google Gemini', title: 'Gemini Omni Flash 1.2 用于快速多模态创作', body: '在注重快速迭代、原生音频或多镜头导演指令时，使用 Gemini Omni Flash 1.2 进行文本、图像、视频及参考引导的生成。' },
       'kling-3-turbo-pro': { family: 'Kling 3.0 Turbo', title: 'Kling 3.0 Turbo Pro 用于细腻的 1080p 输出', body: '追求平滑自然的 1080p 动态、产品细节、图像引导及多镜头连贯序列时选择 Turbo Pro。' },
@@ -198,6 +199,7 @@ export const zhPayAsYouGoContent = {
     items: {
       'flux-3-max': { query: 'flux 3 max price', title: 'FLUX 3 Max 价格', body: '先对比一次简短的文生视频测试，再查看你的关键帧、参考素材和最终设置对应的报价。' },
       'minimax-h3': { query: 'minimax h3 price', title: 'MiniMax H3 价格', body: '此示例使用受支持的原生分辨率。对比模型时，请保持时长、分辨率和参考输入一致。' },
+      'kling-v4-5-preview': { query: 'Kling 4.5 Preview 价格', title: '一条 480p 草稿多少钱？', body: '每条 480p 草稿单独计价。要完成某一条，需要按其完整时长另行确认 1080p 报价。例如试三条草稿并完成一条，需支付三条草稿和一条正片的费用。' },
       'seedance-2-5-flash': { query: 'seedance 2.5 flash 价格', title: 'Seedance 2.5 Flash 价格', body: '请查看时长、分辨率、音频与参考输入对应的当前报价。视频输入会影响计费时长；Flash 生成与标准版 Seedance 原生 Draft 分开计价。' },
       'seedance-2-5': { query: 'seedance 2.5 price', title: 'Seedance 2.5 价格', body: '查看你的场景所需价格，包括时长、分辨率与参考素材。草稿与最终生成分别报价。' },
       'kling-v4': { query: 'kling 4.0 price', title: 'Kling 4.0 按工作流定价', body: '请查看所选工作流、输出时长与分辨率。参考与编辑工作流中，提供的视频时长也会影响报价；请在相同输入下对比。' },
@@ -246,6 +248,7 @@ export const zhPayAsYouGoContent = {
       'minimax-h3': 'MiniMax H3 原生分辨率测试',
       'seedance-2-5-flash': 'Seedance 2.5 Flash 短场景',
       'seedance-2-5': 'Seedance 2.5 短场景',
+      'kling-v4-5-preview': 'Kling 4.5 Preview · 480p 有声草稿',
       'kling-v4': 'Kling 4.0 文生视频场景',
       'gemini-omni-flash': 'Gemini Omni Flash 1.1 多模态测试',
       'kling-3-turbo-pro': 'Kling 3.0 Turbo Pro 1080p 测试',

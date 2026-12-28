@@ -2,8 +2,8 @@ import type { ExampleGalleryVideo } from '@/components/examples/ExamplesGalleryG
 import type { AppLocale } from '@/i18n/locales';
 import type { CurrentExamplePrice } from '@/server/current-example-price';
 import { formatCurrentExamplePrice } from '@/lib/current-example-price-display';
-import { getHappyWanPublicWatchIdentity } from '@/lib/happywan-public-watch-identities';
-import { buildVideoWatchPath } from '@/lib/video-seo-canonical';
+import { galleryCaptionTitle } from '@/lib/public-watch-identities';
+import { galleryWatchPath } from '@/lib/examples/gallery-watch-path';
 
 import { buildExamplePosterProjection } from '@/lib/media-helpers';
 import { getExampleFamilyDescriptor, getExampleNavFamilyIds } from '@/lib/model-families';
@@ -273,6 +273,7 @@ function buildClientVideo({
   const descriptor = canonicalEngineId ? resolveFilterDescriptor(canonicalEngineId, engineMeta) : null;
   const modelSlug = engineMeta?.modelSlug ?? (descriptor ? ENGINE_MODEL_LINKS[descriptor.id.toLowerCase()] : null);
   const modelHref = modelSlug ? buildModelHref(locale, modelSlug) : null;
+  const sourcePromptExcerpt = formatPromptExcerpt(video.promptExcerpt?.trim() || video.prompt?.trim() || '') || null;
   const promptDisplay =
     locale === 'en'
       ? formatPromptExcerpt(video.promptExcerpt || video.prompt || 'Keyvo render')
@@ -285,14 +286,14 @@ function buildClientVideo({
 
   return {
     id: video.id,
-    href: video.previewReviewHref ?? buildVideoWatchPath(video.id),
-    title: getHappyWanPublicWatchIdentity(video.id)?.title,
+    href: video.previewReviewHref ?? galleryWatchPath(video.id),
+    title: galleryCaptionTitle(video.id, sourcePromptExcerpt),
     engineLabel: (video.engineLabel || engineMeta?.label) ?? 'Engine',
     engineIconId: engineMeta?.id ?? canonicalEngineId ?? video.engineId ?? 'engine',
     engineBrandId: engineMeta?.brandId,
     priceLabel: formatCurrentExamplePrice(currentPrice, locale),
     prompt: promptDisplay,
-    sourcePromptExcerpt: formatPromptExcerpt(video.promptExcerpt?.trim() || video.prompt?.trim() || '') || null,
+    sourcePromptExcerpt,
     promptFull: locale === 'en' ? video.prompt ?? null : null,
     aspectRatio: video.aspectRatio ?? null,
     outputWidth: video.outputWidth,

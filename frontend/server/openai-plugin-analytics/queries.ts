@@ -1,12 +1,16 @@
 // Parameters start with the published OAuth client, inclusive start and exclusive end.
 // Activity and production then take excluded account IDs. The journey takes an already filtered cohort.
-// The account/status reads stay visible in tool totals but cannot activate a creative journey.
-const meaningful = "tool_name <> 'get_account_status' AND tool_name !~ '_status$'";
+// Account, consent and polling are observable prerequisites, not creative activation or recovery.
+const meaningful = "tool_name NOT IN ('get_account_status','review_reference_rights','record_reference_choice','get_studio_export') AND tool_name !~ '_status$'";
 
+// $5 classifies configured admin accounts independently of the $4 exclusion filter.
+// A legacy row or installation without the optional diagnostic column yields NULL.
 export const ACTIVITY_SQL = `
 WITH events AS MATERIALIZED (
- SELECT id, event_type, user_id, tool_name, outcome, error_code, created_at
- FROM mcp_audit_events WHERE oauth_client_id = $1 AND created_at >= $2 AND created_at < $3
+ SELECT id, event_type, user_id, tool_name, outcome, error_code, engine_id, created_at,
+        coalesce(user_id = ANY($5::text[]),false) AS internal,
+        CASE WHEN event_type='tool_call' AND outcome='failure' THEN to_jsonb(e)->>'diagnostic_code' END AS diagnostic
+ FROM mcp_audit_events e WHERE oauth_client_id = $1 AND created_at >= $2 AND created_at < $3
    AND (user_id IS NULL OR user_id <> ALL($4::text[]))
 ), tools AS (
  SELECT tool_name AS name, count(*) AS calls, count(DISTINCT user_id) AS accounts,
@@ -15,6 +19,35 @@ WITH events AS MATERIALIZED (
 ), errors AS (
  SELECT tool_name AS tool, coalesce(error_code, 'UNKNOWN') AS code, count(*) AS calls, count(DISTINCT user_id) AS accounts
  FROM events WHERE event_type = 'tool_call' AND outcome = 'failure' GROUP BY 1,2
+), failure_details AS (
+ SELECT tool_name AS tool, coalesce(error_code, 'UNKNOWN') AS code, diagnostic, internal, engine_id AS model,
+        max(created_at) AS "lastAt", count(*) AS calls, count(DISTINCT user_id) AS accounts
+ FROM events WHERE event_type='tool_call' AND outcome='failure' GROUP BY 1,2,3,4,5
+), checks AS (
+ SELECT user_id,id,created_at,outcome,error_code,tool_name,
+   max(created_at) FILTER(WHERE tool_name='review_reference_rights' AND outcome='success') OVER prior AS rights_at,
+   max(created_at) FILTER(WHERE tool_name='get_account_status' AND outcome='success') OVER prior AS account_at
+ FROM events WHERE event_type='tool_call' AND user_id IS NOT NULL AND tool_name IN
+   ('review_reference_rights','get_account_status','import_reference_files','create_reference_upload_link',
+    'prepare_generation','prepare_audio_generation')
+ WINDOW prior AS (PARTITION BY user_id ORDER BY created_at,id ROWS BETWEEN UNBOUNDED PRECEDING AND 1 PRECEDING)
+), first_attempts AS (
+ SELECT DISTINCT ON (user_id,step) step,outcome,error_code,created_at,
+   CASE WHEN step='references' THEN rights_at ELSE account_at END AS check_at,
+   CASE WHEN step='references' THEN 'REFERENCE_RIGHTS_REQUIRED' ELSE 'ZERO_CREDIT_BALANCE' END AS blocker
+ FROM (SELECT checks.*, CASE WHEN tool_name IN ('import_reference_files','create_reference_upload_link')
+       THEN 'references' ELSE 'preparation' END AS step
+       FROM checks WHERE tool_name NOT IN ('review_reference_rights','get_account_status')) attempts
+ ORDER BY user_id,step,created_at,id
+), first_steps AS (
+ SELECT step,count(*) AS accounts,
+   CASE WHEN step='references' AND NOT EXISTS (
+     SELECT 1 FROM events WHERE event_type='tool_call' AND tool_name='review_reference_rights'
+   ) THEN NULL ELSE count(*) FILTER(WHERE check_at >= created_at - interval '30 minutes') END AS checked,
+   count(*) FILTER(WHERE outcome='success') AS succeeded,
+   count(*) FILTER(WHERE outcome='failure' AND error_code=blocker) AS blocked,
+   count(*) FILTER(WHERE outcome='failure' AND error_code IS DISTINCT FROM blocker) AS other
+ FROM first_attempts GROUP BY step
 ), tool_stream AS (
  SELECT user_id, tool_name, outcome, created_at, id,
         min(created_at) FILTER (WHERE outcome='success') OVER (
@@ -55,10 +88,14 @@ SELECT jsonb_build_object(
  'initialized', count(DISTINCT user_id) FILTER (WHERE event_type='connection_initialized' AND outcome='success'),
  'active', count(DISTINCT user_id) FILTER (WHERE event_type='tool_call' AND outcome='success' AND ${meaningful}),
  'calls', count(*) FILTER (WHERE event_type='tool_call'),
+ 'internalCalls', count(*) FILTER (WHERE event_type='tool_call' AND internal),
+ 'internalFailures', count(*) FILTER (WHERE event_type='tool_call' AND outcome='failure' AND internal),
+ 'failureDetails', (SELECT coalesce(jsonb_agg(to_jsonb(d) ORDER BY calls DESC,tool,code,internal,diagnostic,model), '[]') FROM failure_details d),
  'failures', count(*) FILTER (WHERE event_type='tool_call' AND outcome='failure'),
  'recent', count(DISTINCT user_id) FILTER (WHERE event_type='tool_call' AND outcome='success' AND ${meaningful}
                                           AND created_at >= $3::timestamptz - interval '15 minutes'),
  'technical', count(*) FILTER (WHERE event_type='tool_call' AND NOT (${meaningful})),
+ 'firstSteps',(SELECT coalesce(jsonb_agg(to_jsonb(first_steps) ORDER BY step DESC),'[]') FROM first_steps),
  'friction',(SELECT to_jsonb(friction) FROM friction),
  'zeroBalance',(SELECT to_jsonb(zero_balance) FROM zero_balance),
  'tools', (SELECT coalesce(jsonb_agg(to_jsonb(tools) ORDER BY calls DESC,name), '[]') FROM tools),

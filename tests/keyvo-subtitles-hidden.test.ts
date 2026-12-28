@@ -27,22 +27,12 @@ test('no creator marketing path is offered to sitemap or discovery', () => {
   assert.equal(isCreatorPublicPathAvailable('/tools'), true);
 });
 
-test('the /app/tools catalogue shows no creator cards and no empty "Create and edit" group', async () => {
-  const { build } = await import('esbuild');
-  const { resolve } = await import('node:path');
-  const { createRequire } = await import('node:module');
-  // The section imports a CSS module, so bundle it with the empty CSS loader like the other DOM tests.
-  const compiled = await build({ entryPoints: [resolve('frontend/src/components/tools/CreatorCatalogueSection.client.tsx')], bundle: true, write: false, platform: 'node', format: 'cjs', jsx: 'automatic', tsconfig: 'frontend/tsconfig.json', packages: 'external', loader: { '.css': 'empty', '.module.css': 'empty' } });
-  const module = { exports: {} as { default: React.ComponentType<{ locale: string; filter: string }> } };
-  const requireFromRepo = createRequire(resolve('frontend/package.json'));
-  const React = requireFromRepo('react') as typeof import('react');
-  const { renderToStaticMarkup } = requireFromRepo('react-dom/server') as typeof import('react-dom/server');
-  new Function('module', 'exports', 'require', compiled.outputFiles[0].text)(module, module.exports, requireFromRepo);
-  const CreatorCatalogueSection = module.exports.default;
+test('the /app/tools directory lists no creator card and no hidden finishing tool', async () => {
+  const { toolDirectory } = await import('../frontend/src/components/tools/tool-directory');
   for (const locale of ['zh', 'en']) {
     for (const filter of ['all', 'image', 'video', 'audio'] as const) {
-      const html = renderToStaticMarkup(React.createElement(CreatorCatalogueSection, { locale, filter }));
-      assert.equal(html, '', `${locale}/${filter}`);
+      const ids = toolDirectory(locale, filter).map(item => item.id);
+      for (const id of CREATOR_TOOL_IDS) assert.equal((ids as string[]).includes(id), false, `${locale}/${filter}/${id}`);
     }
   }
 });

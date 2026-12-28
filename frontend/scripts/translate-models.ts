@@ -6,6 +6,7 @@ import crypto from 'node:crypto';
 import dotenv from 'dotenv';
 import fg from 'fast-glob';
 import OpenAI from 'openai';
+import { latinAmericanSpanish } from './_lib/translation-language';
 import pLimit from 'p-limit';
 import { locales as APP_LOCALES, localePathnames, type AppLocale } from '@/i18n/locales';
 import { buildSlugMap } from '@/lib/i18nSlugs';
@@ -34,7 +35,7 @@ type FlatRecord = Record<string, string>;
 const TARGET_LOCALES: TargetLocale[] = ['fr', 'es', 'zh'];
 const TARGET_LABELS: Record<TargetLocale, string> = {
   fr: 'French (France)',
-  es: 'Spanish (Spain)',
+  es: latinAmericanSpanish,
   zh: 'Simplified Chinese (China)',
 };
 const MODEL = process.env.OPENAI_MODEL || 'gpt-5-mini';

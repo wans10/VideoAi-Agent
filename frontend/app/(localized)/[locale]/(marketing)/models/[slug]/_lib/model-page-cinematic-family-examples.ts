@@ -3,12 +3,12 @@ import type { AppLocale } from '@/i18n/locales';
 import { HAPPYWAN_GALLERY_REVIEW_MEDIA_PREFIX, HAPPYWAN_GALLERY_REVIEW_WATCH_PREFIX, isHappyWanGalleryReviewWatchPath } from '@/lib/happywan-gallery-review-paths';
 import { EXAMPLE_OPENING_RATIO_TOLERANCE, getAspectRatioFromDimensions, getAspectRatioNumber, parseAspectRatio } from '@/lib/aspect';
 import { HAPPYWAN_ASPECT_RATIOS, isHappyWanEngineId, type HappyWanEngineId } from '@/lib/happywan';
-import { getHappyWanPublicWatchIdentity } from '@/lib/happywan-public-watch-identities';
+import { getPublicWatchIdentity } from '@/lib/public-watch-identities';
 import { deriveShortPromptLabel } from '@/lib/image-alt';
 import { REVIEWED_HAPPYWAN_EXAMPLE } from '@/lib/marketing-media';
 import { isStablePublicMediaUrl, normalizeMediaUrl } from '@/lib/media';
 import { findGalleryVideoPreset } from '@/lib/video/gallery-presets';
-import { buildVideoWatchPath } from '@/lib/video-seo-canonical';
+import { galleryWatchPath } from '@/lib/examples/gallery-watch-path';
 import { listExampleFamilyPage, type GalleryVideo } from '@/server/videos';
 import { readHappyWanReviewFamilyPage } from '@/server/happywan-gallery-review';
 import type { CinematicGalleryItem } from './model-page-cinematic-gallery';
@@ -37,7 +37,7 @@ export function buildHappyWanFamilyExampleItems(videos: GalleryVideo[], modelSlu
     }
 
     const preset = reviewHref ? null : findGalleryVideoPreset(video.engineId, video.prompt);
-    const releaseTitle = getHappyWanPublicWatchIdentity(video.id)?.title;
+    const releaseTitle = getPublicWatchIdentity(video.id)?.title;
     const title = reviewHref ? video.promptExcerpt : releaseTitle ?? preset?.title ?? deriveShortPromptLabel(video.promptExcerpt, locale);
     const duration = video.durationSec > 0 ? video.durationSec + (locale === 'en' ? 's' : ' s') : null;
     const frame = getAspectRatioFromDimensions(video.outputWidth, video.outputHeight) ?? parseAspectRatio(video.aspectRatio);
@@ -51,7 +51,7 @@ export function buildHappyWanFamilyExampleItems(videos: GalleryVideo[], modelSlu
       posterUrl,
       videoUrl,
       hasAudio: video.hasAudio,
-      href: reviewHref ?? buildVideoWatchPath(video.id),
+      href: reviewHref ?? galleryWatchPath(video.id),
       aspectRatio,
       metadata: [video.engineLabel, duration, aspectRatio].filter(Boolean).join(' · '),
     }];

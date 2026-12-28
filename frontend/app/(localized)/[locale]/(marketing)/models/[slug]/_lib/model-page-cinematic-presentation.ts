@@ -11,6 +11,8 @@ export function buildModelCinematicPresentation(
   examples: ModelExamplesContent,
   editorialImages: ModelEditorialImage[],
   locale: AppLocale,
+  cinematicGallery?: Parameters<typeof buildCinematicPresentation>[4],
+  publicGallery?: Parameters<typeof buildCinematicPresentation>[5],
 ) {
-  return buildCinematicPresentation(parseModelCinematicContent(cinematic, modelSlug), examples, editorialImages, locale);
+  return buildCinematicPresentation(parseModelCinematicContent(cinematic, modelSlug), examples, editorialImages, locale, cinematicGallery, publicGallery);
 }

@@ -30,7 +30,8 @@ test('native chat timeline, persistent app themes and mobile chat access ('+brow
     await database.pool.query('ALTER TABLE app_jobs ADD COLUMN status text');
     for(let index=0;index<2;index++) await database.pool.query(`INSERT INTO media_assets(id,public_id,user_id,kind,url,mime_type,status,original_name,metadata) VALUES($1,$2,$3,'image',$4,'image/webp','ready',$5,'{}'::jsonb)`,[`20000000-0000-4000-8000-00000000000${index+5}`,referenceIds[index],STUDIO_FIXTURE_OWNERS[0],referenceUrls[index],index?'Night shift':'Watch study']);
   }});
-  let browser: Awaited<ReturnType<typeof startStudioConnectedBrowserFixture>> | undefined;
+  type Session = ReturnType<typeof runtime.auth.createSession>;
+  let browser: Awaited<ReturnType<typeof startStudioConnectedBrowserFixture<Session>>> | undefined;
   let diagnose = async () => ({});
   try {
     await runtime.database.pool.query('DELETE FROM user_roles');
@@ -107,11 +108,67 @@ test('native chat timeline, persistent app themes and mobile chat access ('+brow
     const auxiliary = new Map([['/api/member-status',{tier: 'Member'}],['/api/wallet',{balance: 0,balanceCents: 0,currency: 'USD'}],['/api/admin/access',{ok: false}],['/api/legal/reconsent',{ok: true,needsReconsent: false,documents: []}],['/api/legal/cookies/version',{ok: true,version: 'native-timeline',publishedAt: null}],['/api/legal/cookies',{ok: true,version: 'native-timeline'}]]);
     for (const [path,json] of auxiliary) await page.route(runtime.browserOrigin+path,route => route.fulfill({json}));
     const url = runtime.browserOrigin+'/app/studio/conversation/'+project.projectId;
+    // A mobile edit dispatches a write, then the client reloads the committed projection.
+    // Keep the 5s gesture and DOM budgets separate from the existing 30s API budget.
+    // A preview poll already in flight cannot satisfy this edit's read.
+    async function saveTimelineEdit(kind:'remove'|'move', previous:number, gesture:()=>Promise<void>) {
+      const endpoint=runtime.browserOrigin+'/api/studio/projects/'+project.projectId+'/conversation-timeline';
+      const started=Date.now();
+      const evidence:Record<string,unknown>={kind,previous};
+      if(reloadEvidence) reloadEvidence.edit=evidence;
+      type Request=import('@playwright/test').Request;
+      const isWrite=(request:Request)=>request.method()==='POST'&&request.url()===endpoint;
+      const writes=new Set<Request>();
+      const reads=new Set<Request>();
+      let acknowledged=false;
+      const track=(request:Request)=>{
+        if(isWrite(request)){
+          writes.add(request);
+          Object.assign(evidence,{sentMs:Date.now()-started,writes:writes.size});
+        }else if(acknowledged&&request.method()==='GET'&&request.url()===endpoint+'?preview=1'){
+          reads.add(request);
+        }
+      };
+      page.on('request',track);
+      try {
+        const sent=page.waitForRequest(isWrite,{timeout:5000});
+        const saved=page.waitForResponse(response=>{
+          if(!writes.has(response.request()))return false;
+          acknowledged=true;
+          Object.assign(evidence,{savedMs:Date.now()-started,status:response.status()});
+          return true;
+        },{timeout:30000});
+        const refreshed=page.waitForResponse(response=>reads.has(response.request()),{timeout:30000});
+        const [request,write,read]=await Promise.all([sent,saved,refreshed,gesture()]);
+        assert.equal(writes.size,1);
+        assert.equal(write.request(),request);
+        const command=request.postDataJSON();
+        assert.equal(command.edit.kind,kind);
+        assert.equal(command.expectedRevision,previous);
+        assert.deepEqual(await Promise.all([write.finished(),read.finished()]),[null,null]);
+        assert.equal(write.status(),200);
+        assert.equal(read.status(),200);
+        const [receipt,projection]=await Promise.all([write.json(),read.json()]);
+        assert.equal(receipt.ok,true);
+        assert.equal(receipt.result.changed,true);
+        assert.equal(receipt.result.projectId,project.projectId);
+        assert.equal(receipt.result.revision,previous+1);
+        assert.equal(projection.ok,true);
+        assert.equal(projection.result.data.projectId,project.projectId);
+        assert.equal(projection.result.data.revision,previous+1);
+        const stored=await runtime.database.pool.query('SELECT revision FROM studio_projects WHERE id=$1',[project.projectId]);
+        assert.equal(Number(stored.rows[0].revision),previous+1);
+        Object.assign(evidence,{readMs:Date.now()-started,revision:previous+1});
+      } finally {
+        page.off('request',track);
+      }
+    }
     async function reloadWorkspace(reason: string) {
       phase = reason;
       // DOMContentLoaded precedes the owned React readers. Only requests from
       // the new document can satisfy this gate; an old polling response cannot.
       const startedAt = Date.now();
+      const readBudgetMs = 30_000;
       const historyUrl = runtime.browserOrigin+'/api/studio/projects/'+project.projectId+'/image-conversation';
       const timelineUrl = runtime.browserOrigin+'/api/studio/projects/'+project.projectId+'/conversation-timeline?preview=1';
       const requests = new Map<import('@playwright/test').Request,number>();
@@ -136,14 +193,24 @@ test('native chat timeline, persistent app themes and mobile chat access ('+brow
       try {
         // Keep the fixture's existing response budget and subsequent 5s DOM
         // assertions. Do not retry the reload or replace the real API reads.
-        const historyRead=page.waitForResponse(response=>requests.has(response.request())&&response.url()===historyUrl,{timeout:30000});
-        const timelineRead=page.waitForResponse(response=>requests.has(response.request())&&response.url()===timelineUrl,{timeout:30000});
+        const historyRead=page.waitForResponse(response=>requests.has(response.request())&&response.url()===historyUrl,{timeout:readBudgetMs});
+        const timelineRead=page.waitForResponse(response=>requests.has(response.request())&&response.url()===timelineUrl,{timeout:readBudgetMs});
         const [,historyResponse,timelineResponse]=await Promise.all([page.reload({waitUntil:'domcontentloaded'}),historyRead,timelineRead]);
         assert.deepEqual(await Promise.all([historyResponse.finished(),timelineResponse.finished()]),[null,null]);
         const [history,timeline]=await Promise.all([historyResponse.json(),timelineResponse.json()]);
         Object.assign(reloadEvidence,{history:{status:historyResponse.status(),ok:history.ok,projectId:history.result?.projectId},timeline:{status:timelineResponse.status(),ok:timeline.ok,projectId:timeline.result?.data?.projectId,revision:timeline.result?.data?.revision,items:timeline.result?.items?.map((item:{id:string;startSec:number})=>({id:item.id,startSec:item.startSec}))}});
         assert.equal(historyResponse.status(),200);assert.equal(history.ok,true);assert.equal(history.result.projectId,project.projectId);
         assert.equal(timelineResponse.status(),200);assert.equal(timeline.ok,true);assert.equal(timeline.result.data.projectId,project.projectId);
+        // A refresh after the history load can supersede an earlier preview.
+        // Wait for this document to render the owned revision within the same
+        // read budget. Keep the 5s assertions on clip count and content separate.
+        const revision = timeline.result.data.revision;
+        assert.ok(Number.isSafeInteger(revision), 'Expected a numeric timeline revision.');
+        const remaining = readBudgetMs - (Date.now() - startedAt);
+        assert.ok(remaining > 0, 'Timeline reads exceeded the workspace reload budget.');
+        await expect(page.getByLabel('Film timeline', {exact: true}))
+          .toHaveAttribute('data-revision', String(revision), {timeout: remaining});
+        reloadEvidence.renderedAtMs = Date.now() - startedAt;
         return timeline;
       } finally {
         page.off('request',onRequest);page.off('framenavigated',onNavigation);page.off('response',onResponse);page.off('requestfinished',onFinished);page.off('requestfailed',onFailed);

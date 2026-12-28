@@ -1,5 +1,7 @@
 import type { KlingElementState } from '@/components/KlingElementsBuilder';
 import type { Mode } from '@/types/engines';
+import { isKlingV45EngineId } from '@/lib/kling-v4-5-preview-controls';
+import { klingTakeFrameError } from './workspace-kling-v45';
 import type { ReferenceAsset } from './workspace-assets';
 
 const ACTIVE_FIELDS: Partial<Record<Mode, readonly string[]>> = {
@@ -35,6 +37,7 @@ export function getWorkspaceKlingV4MediaError({ mode, inputAssets, klingElements
   klingElements: KlingElementState[];
   locale?: string;
 }): string | null {
+  if (isKlingV45EngineId(engineId)) return klingTakeFrameError(mode, inputAssets, locale);
   const flash = engineId === 'kling-v4-flash';
   if (flash && (!['t2v','i2v','ref2v'].includes(mode) || inputAssets.end_image_url?.some(Boolean) || inputAssets.video_url?.some(Boolean))) return 'Flash supports creation with an opening image or references; remove the final frame or Modify source.';
   if (mode !== 'ref2v') return null;
@@ -44,7 +47,7 @@ export function getWorkspaceKlingV4MediaError({ mode, inputAssets, klingElements
   const subjectAssets = klingElements.flatMap((element) =>
     [element.frontal, ...element.references, element.video].filter(Boolean));
   if (flash && referenceAssets.length + subjectAssets.length > 15) return localized('Flash accepts at most 15 originals, including subject views.', 'Flash accepte au plus 15 originaux, vues des sujets comprises.', 'Flash admite hasta 15 originales, incluidas las vistas de sujetos.');
-  if (flash && klingElements.some(element => element.video?.durationSec && element.video.durationSec > 8.05)) return localized('Flash video subjects must be 3–8 seconds.', 'Les sujets vidéo Flash doivent durer 3 à 8 secondes.', 'Los sujetos de vídeo Flash deben durar entre 3 y 8 segundos.');
+  if (flash && klingElements.some(element => element.video?.durationSec && element.video.durationSec > 8.05)) return localized('Flash video subjects must be 3–8 seconds.', 'Les sujets vidéo Flash doivent durer 3 à 8 secondes.', 'Los sujetos de video Flash deben durar entre 3 y 8 segundos.');
   const flatImageCount = referenceAssets.filter(asset => asset?.kind === 'image').length;
   const flatVideoCount = referenceAssets.filter(asset => asset?.kind === 'video').length;
   if (flatImageCount > 10) return localized(
@@ -55,7 +58,7 @@ export function getWorkspaceKlingV4MediaError({ mode, inputAssets, klingElements
   if (flatVideoCount > 5) return localized(
     'Kling 4.0 allows up to five flat reference videos.',
     'Kling 4.0 accepte cinq vidéos de référence.',
-    'Kling 4.0 admite cinco vídeos de referencia.',
+    'Kling 4.0 admite cinco videos de referencia.',
   );
   const knownVideoSeconds = [...referenceAssets, ...subjectAssets].reduce((sum, asset) =>
     sum + (asset?.kind === 'video' && typeof asset.durationSec === 'number' && Number.isFinite(asset.durationSec) ? asset.durationSec : 0), 0);
@@ -63,7 +66,7 @@ export function getWorkspaceKlingV4MediaError({ mode, inputAssets, klingElements
     return localized(
       `Kling reference videos and video subjects share a ${flash ? 20 : 30}-second total limit.`,
       `Les vidéos de référence et les sujets vidéo partagent une limite totale de ${flash ? 20 : 30} secondes.`,
-      `Los vídeos de referencia y los sujetos de vídeo comparten un límite total de ${flash ? 20 : 30} segundos.`,
+      `Los videos de referencia y los sujetos de video comparten un límite total de ${flash ? 20 : 30} segundos.`,
     );
   }
   return null;

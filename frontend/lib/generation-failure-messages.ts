@@ -1,3 +1,5 @@
+import { imageQueueFailure } from './image-queue-messages';
+import { CONTENT_POLICY_VIOLATION, GENERATION_SERVICE_ERROR } from './video-failure-codes';
 import { findGenerationIssue, generationIssues } from './generation-issue-guidance';
 import { getSeedanceFailureMessage } from './seedance-failure-messages';
 import { getWanImageFailureMessage } from './wan-image-failure-messages';
@@ -12,7 +14,7 @@ const copy = {
     refund: 'Refund',
     duration: 'A reference video exceeds the input limit of 15 seconds. Shorten or replace the reference video before trying again. Changing the output duration does not shorten the reference video.',
     combined: 'The combined duration of the reference videos exceeds the input limit of 15 seconds. Shorten or remove a reference video before trying again.',
-    safety: 'This request was blocked by safety checks. Review the prompt and any reference images, video, or audio before trying again.',
+    safety: 'This request was blocked by safety checks. The model did not specify which part was flagged. Review the prompt and any reference images, video, or audio before trying again.',
     googleSafety: 'Google blocked this request during safety checks. Review the prompt and reference media before trying again.',
     googleImageOutputBlocked: 'Google blocked the generated image during its moderation checks.',
     googleImageRequestBlocked: 'Google stopped image generation during its moderation checks.',
@@ -70,7 +72,7 @@ const copy = {
     refund: 'Remboursement',
     duration: 'Une vidéo de référence dépasse la limite d’entrée de 15 secondes. Raccourcissez ou remplacez cette vidéo avant de réessayer. Modifier la durée de sortie ne raccourcit pas la vidéo de référence.',
     combined: 'La durée cumulée des vidéos de référence dépasse la limite d’entrée de 15 secondes. Raccourcissez ou retirez une vidéo de référence avant de réessayer.',
-    safety: 'Cette demande a été bloquée par les contrôles de sécurité. Vérifiez le prompt et les images, vidéos ou fichiers audio de référence avant de réessayer.',
+    safety: 'Le modèle a refusé cette demande lors des contrôles de sécurité, sans préciser quel élément a été signalé. Vérifiez le prompt et les images, vidéos ou fichiers audio de référence avant de réessayer.',
     googleSafety: 'Google a refusé cette demande lors de ses contrôles de modération. Vérifiez le prompt et les médias de référence avant de réessayer.',
     googleImageOutputBlocked: 'Google a bloqué l’image générée lors de ses contrôles de modération.',
     googleImageRequestBlocked: 'Google a interrompu la génération lors de ses contrôles de modération.',
@@ -97,28 +99,28 @@ const copy = {
   es: {
     outputImage: 'Una imagen generada ha sido bloqueada por los controles de seguridad. Cambia el prompt antes de intentarlo de nuevo.',
     refund: 'Reembolso',
-    duration: 'Un vídeo de referencia supera el límite de entrada de 15 segundos. Recorta o sustituye ese vídeo antes de intentarlo de nuevo. Cambiar la duración de salida no acorta el vídeo de referencia.',
-    combined: 'La duración total de los vídeos de referencia supera el límite de entrada de 15 segundos. Recorta o elimina un vídeo de referencia antes de intentarlo de nuevo.',
-    safety: 'Esta solicitud ha sido bloqueada por los controles de seguridad. Revisa el prompt y las imágenes, los vídeos o el audio de referencia antes de intentarlo de nuevo.',
+    duration: 'Un video de referencia supera el límite de entrada de 15 segundos. Recorta o sustituye ese video antes de intentarlo de nuevo. Cambiar la duración de salida no acorta el video de referencia.',
+    combined: 'La duración total de los videos de referencia supera el límite de entrada de 15 segundos. Recorta o elimina un video de referencia antes de intentarlo de nuevo.',
+    safety: 'El modelo ha rechazado esta solicitud en los controles de seguridad sin indicar qué elemento se ha marcado. Revisa el prompt y las imágenes, los videos o el audio de referencia antes de intentarlo de nuevo.',
     googleSafety: 'Google ha rechazado esta solicitud durante sus controles de moderación. Revisa el prompt y los medios de referencia antes de intentarlo de nuevo.',
     googleImageOutputBlocked: 'Google bloqueó la imagen generada durante sus controles de moderación.',
     googleImageRequestBlocked: 'Google detuvo la generación de la imagen durante sus controles de moderación.',
-    googleImageRefunded: 'El importe se ha devuelto a tu monedero.',
-    unverified: 'No hemos podido verificar la duración de un vídeo de referencia. Vuelve a subirlo antes de generar.',
+    googleImageRefunded: 'El monto se ha devuelto a tu billetera.',
+    unverified: 'No hemos podido verificar la duración de un video de referencia. Vuelve a subirlo antes de generar.',
     measured: 'Duración medida: {duration} segundos.',
     noCharge: 'No se han descontado créditos.',
     connection: 'Se interrumpió la conexión con el servicio del modelo, por lo que la generación no se completó. Vuelve a intentarlo más tarde.',
     timeout: 'La conexión con el servicio del modelo ha expirado, por lo que la generación no se completó. Vuelve a intentarlo más tarde.',
-    referenceDownload: 'El modelo de vídeo no pudo descargar la imagen de referencia. Vuelve a seleccionarla o súbela antes de intentarlo de nuevo.',
+    referenceDownload: 'El modelo de video no pudo descargar la imagen de referencia. Vuelve a seleccionarla o súbela antes de intentarlo de nuevo.',
     referenceLink: 'Este enlace de referencia no se puede utilizar. Importa el archivo original en Keyvo antes de preparar una nueva solicitud.',
     imageSmall: 'La imagen de referencia es demasiado pequeña. Utiliza una imagen con al menos 256 píxeles por lado antes de intentarlo de nuevo.',
     imageRatio: 'La imagen de referencia es demasiado ancha o alta. Recórtala o añade márgenes para obtener una relación de ancho/alto entre 0,4 y 2,5 antes de intentarlo de nuevo.',
-    modeUnavailable: 'Este modo de edición de vídeo no está disponible actualmente. Elige otro modelo o contacta con soporte.',
+    modeUnavailable: 'Este modo de edición de video no está disponible actualmente. Elige otro modelo o contacta con soporte.',
     start: 'Keyvo no ha podido iniciar este renderizado. Elige otro modelo o contacta con soporte con el identificador de la solicitud si el problema persiste.',
     generic: 'Keyvo no ha podido completar este renderizado. Contacta con soporte con el identificador de la solicitud si el problema persiste.',
     promptBlocked: 'El prompt ha sido bloqueado por los controles de seguridad. Cambia el prompt antes de intentarlo de nuevo.',
     referenceBlocked: 'Una imagen de referencia ha sido bloqueada por los controles de seguridad. Sustituye esa imagen antes de intentarlo de nuevo.',
-    videoBlocked: 'Los controles de seguridad han bloqueado un vídeo de referencia. Sustitúyelo antes de volver a intentarlo.',
+    videoBlocked: 'Los controles de seguridad han bloqueado un video de referencia. Sustitúyelo antes de volver a intentarlo.',
     audioBlocked: 'Los controles de seguridad han bloqueado un archivo de audio de referencia. Sustitúyelo antes de volver a intentarlo.',
     image: 'imagen',
     images: 'imágenes',
@@ -174,6 +176,10 @@ export function getGeneratedImageFailureMessage(message: string | null | undefin
 /** Project known refund reasons without changing any ledger fields or inventing a refund. */
 export function localizeGenerationRefundDescription(description: string | null, locale: string, failureCode?: string | null): string | null {
   if (!description) return description;
+  if (description === 'Voice Over refund' && failureCode) {
+    const reason = getKnownGenerationFailureMessage({ failureCode });
+    if (reason) description = `Refund Voice Over - ${reason}`;
+  }
   const match = description.match(/^Refund (.+?)(?: - (\d+)s| - (\d+) images?)? - (.+)$/);
   if (!match) return description;
   // A field-level refusal does not establish why a model blocked the reference.
@@ -231,10 +237,17 @@ export function getKnownGenerationFailureMessage(params: {
   message?: string | null;
   locale?: string;
 }): string | null {
+  const language = localeKey(params.locale);
+  if (params.failureCode === CONTENT_POLICY_VIOLATION) return copy[language].safety;
+  if (params.failureCode === GENERATION_SERVICE_ERROR) return generationIssues.service[language];
+  const typedInput = getInputFailureMessage({ failureCode: params.failureCode, locale: params.locale });
+  if (typedInput) return typedInput;
   const seedance = getSeedanceFailureMessage(params);
   if (seedance) return seedance;
   const wanImage = getWanImageFailureMessage(params.message, params.locale);
   if (wanImage) return wanImage;
+  const queueFailure = imageQueueFailure(params.message, params.locale);
+  if (queueFailure) return queueFailure;
   const googleImage = localizeGoogleImageModerationMessage(params.message, params.locale);
   if (googleImage) return googleImage;
   const alibaba = getAlibabaFailureMessage(params.message, params.locale);
@@ -247,7 +260,7 @@ export function getKnownGenerationFailureMessage(params: {
   if (outputImage) return outputImage;
   const text = copy[localeKey(params.locale)];
   const message = params.message?.trim() ?? '';
-  if (params.failureCode === 'moderation') return text.safety;
+  if (params.failureCode === 'moderation' || message === CONTENT_POLICY_VIOLATION) return text.safety;
   const inputFailure = getInputFailureMessage(params);
   if (inputFailure) return inputFailure;
   if (params.failureCode === 'output_video_blocked') return generationIssues.outputVideo[localeKey(params.locale)];

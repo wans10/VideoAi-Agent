@@ -80,6 +80,7 @@ export async function POST(req: NextRequest) {
       userId,
       body,
       walletReservation: 'reserve',
+      queueSignal: req.signal,
       jobSurface,
       isAdminForDirectProvider,
       customerTariffRevision: req.headers.get(CUSTOMER_TARIFF_REVISION_HEADER),

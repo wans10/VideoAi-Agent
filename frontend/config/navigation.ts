@@ -1,5 +1,6 @@
 import { STUDIO_NAV_LINKS, STUDIO_NAV_DROPDOWNS } from './studio-navigation';
 import { isKeyvoHiddenFeaturePath } from './keyvo-disabled-features';
+import { isKeyvoStoryboardGuideHidden } from './keyvo-model-visibility';
 import { getReleasedCreatorToolIds } from '@/lib/toolbox/creator-availability';
 import { getMcpPublicIntegrationIds, getMcpIntegration } from '@/lib/mcp-integration-registry';
 import type { LocalizedLinkHref } from '@/i18n/navigation';
@@ -32,6 +33,8 @@ export type MarketingNavSection = {
 };
 
 export type MarketingNavDropdown = {
+  panel?: import('./cinema-dropdowns').CinemaPanel;
+  triggerLabel?: string;
   items: MarketingNavItem[];
   sections?: MarketingNavSection[];
   desktopColumns?: 1 | 2;
@@ -93,7 +96,7 @@ const bestForLink = (usecase?: string): LocalizedLinkHref =>
         pathname: '/ai-video-engines/best-for',
       };
 
-const toolLink = (slug: 'character-builder' | 'angle' | 'upscale' | 'background-removal'): LocalizedLinkHref => ({
+const toolLink = (slug: 'storyboard' | 'character-builder' | 'angle' | 'upscale' | 'background-removal'): LocalizedLinkHref => ({
   pathname: `/tools/${slug}`,
 });
 
@@ -109,9 +112,10 @@ const docLink = (slug: string): LocalizedLinkHref => ({
 
 // Editorial promotion. Publication and canonical identity remain registry-owned.
 const MODEL_MENU_CANDIDATES: readonly LabeledSlug[] = [
+  { slug: 'magi-2', label: 'MAGI-2', badge: 'new' },
   { slug: 'happywan', label: 'HappyWan Standard', badge: 'new' },
   { slug: 'seedance-2-5-flash', label: 'Seedance 2.5 Flash', badge: 'new' },
-  { slug: 'kling-v4-flash', label: 'Kling 4.0 Flash', badge: 'new' },
+  { slug: 'kling-v4-flash', label: 'Kling 4.0 Flash' },
   { slug: 'kling-v4', label: 'Kling 4.0' },
   { slug: 'flux-3-max', label: 'FLUX 3 Max' },
   { slug: 'minimax-h3', label: 'MiniMax H3' },
@@ -120,27 +124,22 @@ const MODEL_MENU_CANDIDATES: readonly LabeledSlug[] = [
   { slug: 'kling-3-pro', label: 'Kling 3 Pro' },
   { slug: 'veo-3-1', label: 'Veo 3.1' },
   { slug: 'ltx-2-5-pro', label: 'LTX 2.5 Pro' },
-  { slug: 'ltx-2-5-fast', label: 'LTX 2.5 Fast' },
   { slug: 'wan-3', label: 'Wan 3' },
   { slug: 'wan-3-prime', label: 'Wan 3 Prime' },
   { slug: 'happy-horse-1-1', label: 'Happy Horse 1.1' },
 ];
 
-export function buildMarketingModelMenu(models: readonly RuntimeModelEntry[]): LabeledSlug[] {
+function publishedModelMenuEntries(models: readonly RuntimeModelEntry[], candidates: readonly LabeledSlug[]): LabeledSlug[] {
   const bySlug = new Map(models.map((model) => [model.slug, model]));
   const byId = new Map(models.map((model) => [model.id, model]));
-  const visibleCandidates = MODEL_MENU_CANDIDATES
+  return candidates
     .filter(({ slug }) => {
       const model = bySlug.get(slug);
       if (!model?.publication.model.published || !model.publication.model.indexable || model.lifecycle === 'retired' || model.lifecycle === 'deep_legacy') return false;
       if (model.lifecycle !== 'legacy' || !model.successorId) return true;
       const successor = byId.get(model.successorId);
       return !successor?.publication.model.published || !successor.publication.model.indexable;
-    });
-  // Launch cards add slots while preserving existing model discovery.
-  const capacity = 11 + visibleCandidates.filter(({ slug }) => ['kling-v4', 'kling-v4-flash', 'seedance-2-5-flash'].includes(slug)).length;
-  return visibleCandidates
-    .slice(0, capacity)
+    })
     .map((item) => {
       const model = bySlug.get(item.slug);
       return {
@@ -150,7 +149,27 @@ export function buildMarketingModelMenu(models: readonly RuntimeModelEntry[]): L
     });
 }
 
+export function buildMarketingModelMenu(models: readonly RuntimeModelEntry[]): LabeledSlug[] {
+  const visibleCandidates = publishedModelMenuEntries(models, MODEL_MENU_CANDIDATES);
+  const capacity = 11 + visibleCandidates.filter(({ slug }) => ['kling-v4', 'kling-v4-flash', 'seedance-2-5-flash'].includes(slug)).length;
+  return visibleCandidates.slice(0, capacity);
+}
+
 const MODEL_MENU = buildMarketingModelMenu(listRuntimeModels());
+
+// Keep the classic two-column directory bounded. These entries appear once in
+// its additional section and move to the front of the cinema navigation.
+export function buildMarketingVideoReleases(models: readonly RuntimeModelEntry[]): MarketingNavItem[] {
+  return publishedModelMenuEntries(models, [
+    { slug: 'kling-v4-5-preview', label: 'Kling 4.5 Preview' },
+    { slug: 'seedance-2-6', label: 'Seedance 2.6' },
+    { slug: 'seedance-2-6-flash', label: 'Seedance 2.6 Flash' },
+  ]).map(({ slug, label, brandId }) => ({
+    key: slug, label, href: modelLink(slug), brandId,
+    badge: models.find(model => model.slug === slug)?.publication.app.launchBadge,
+  }));
+}
+export const MARKETING_VIDEO_RELEASES = buildMarketingVideoReleases(listRuntimeModels());
 
 const AVAILABLE_EXAMPLE_FAMILY_IDS = getExampleNavFamilyIds();
 
@@ -163,12 +182,16 @@ const EXAMPLES_MENU: LabeledSlug[] = orderExamplesHubFamilyIds(AVAILABLE_EXAMPLE
     brandId: family.brandId,
   }));
 
-const PRIORITY_EXAMPLE_FAMILIES = ['happywan', 'ltx', 'kling', 'seedance', 'wan', 'veo', 'hailuo'];
+// Where MAGI is not offered, MiniMax (hailuo) keeps the menu slot that upstream handed to it.
+const PRIORITY_EXAMPLE_FAMILIES = ['magi', 'happywan', 'ltx', 'kling', 'seedance', 'wan', 'veo',
+  ...(EXAMPLES_MENU.some((item) => item.slug === 'magi') ? [] : ['hailuo'])];
 const PRIORITY_EXAMPLES = PRIORITY_EXAMPLE_FAMILIES.flatMap(id => EXAMPLES_MENU.filter(item => item.slug === id));
 const OTHER_EXAMPLES = EXAMPLES_MENU.filter(item => !PRIORITY_EXAMPLE_FAMILIES.includes(item.slug));
 const FOOTER_EXAMPLES_MENU: LabeledSlug[] = [...PRIORITY_EXAMPLES, ...OTHER_EXAMPLES];
 
-const COMPARE_MENU: LabeledSlug[] = [
+const COMPARE_MENU: Array<LabeledSlug & { replaces?: string }> = [
+  { slug: 'kling-v4-5-preview-vs-seedance-2-6', label: 'Kling 4.5 Preview vs Seedance 2.6', replaces: 'wan-3-vs-wan-3-prime' },
+  { slug: 'kling-v4-vs-kling-v4-5-preview', label: 'Kling 4.0 vs Kling 4.5 Preview', replaces: 'seedance-2-5-vs-wan-3' },
   { slug: 'happywan-vs-seedance-2-5', label: 'HappyWan vs Seedance 2.5' },
   { slug: 'happywan-vs-wan-3', label: 'HappyWan vs Wan 3' },
   { slug: 'seedance-2-5-vs-seedance-2-5-flash', label: 'Seedance 2.5 vs Flash' },
@@ -220,7 +243,15 @@ export const MARKETING_FOOTER_EXAMPLES: MarketingNavItem[] = FOOTER_EXAMPLES_MEN
 
 export function buildMarketingCompareMenu(models: readonly RuntimeModelEntry[]): LabeledSlug[] {
   const isPublishedComparisonSlug = createPublishedComparisonSlugLookup(models);
-  const published = COMPARE_MENU.filter(({ slug }) => isPublishedComparisonSlug(slug));
+  // Keep the classic menu bounded. Both earlier pairs remain in the cinema
+  // recommendations where indexable, and return here if a release is withdrawn.
+  const replaced = new Set<string>();
+  const published: LabeledSlug[] = [];
+  for (const { replaces, ...item } of COMPARE_MENU) {
+    if (replaced.has(item.slug) || !isPublishedComparisonSlug(item.slug)) continue;
+    published.push(item);
+    if (replaces) replaced.add(replaces);
+  }
   const capacity = 10 + published.filter(({ slug }) => ['kling-v4-vs-kling-v4-flash', 'seedance-2-5-vs-seedance-2-5-flash'].includes(slug)).length;
   return published.slice(0, capacity);
 }
@@ -275,19 +306,22 @@ export const MARKETING_COMPARE_DECISION_GUIDES_SECTION: MarketingNavSection = {
 };
 
 const MARKETING_NAV_TOOLS_AUTHORED: MarketingNavItem[] = [
-  { key: 'studio', icon: 'cinema', label: 'Studio', href: '/studio', emphasized: true, description: 'Your creative workspace with AI.' },
+  { key: 'video', icon: 'cinema', label: 'Create a video', href: '/app' },
+  { key: 'image', icon: 'image', label: 'Create an image', href: '/app/image' },
+  { key: 'audio', icon: 'audio', label: 'Create audio', href: '/app/audio' },
+  { key: 'studio', icon: 'cinema', label: 'Studio', href: '/app/studio', emphasized: true, description: 'Your creative workspace with AI.' },
+  { key: 'storyboard', icon: 'cinema', label: 'Storyboard', href: toolLink('storyboard') },
   { key: 'character-builder', icon: 'character', label: 'Character Studio', href: toolLink('character-builder') },
   { key: 'angle', icon: 'angle', label: 'Change Camera Angle', href: toolLink('angle') },
   { key: 'upscale', icon: 'upscale', label: 'AI Upscale', href: toolLink('upscale') },
   { key: 'background-removal', icon: 'cutout', label: 'Video Background Remover', href: toolLink('background-removal') },
   ...getReleasedCreatorToolIds().map((id): MarketingNavItem => ({ key: id, icon: 'guides', label: id.replace(/-/g, ' '), href: { pathname: `/tools/${id}` } })),
-  { key: 'image', icon: 'image', label: 'Generate image', href: '/app/image' },
-  { key: 'audio', icon: 'audio', label: 'Generate audio', href: '/app/audio' },
 ];
 
-// Tools and audio without a provider on this deployment are not offered.
+// Tools and audio without a provider on this deployment are not offered, nor is the guide to an administrator-only tool.
 export const MARKETING_NAV_TOOLS: MarketingNavItem[] = MARKETING_NAV_TOOLS_AUTHORED.filter(
-  (item) => !isKeyvoHiddenFeaturePath(typeof item.href === 'string' ? item.href : item.href.pathname),
+  (item) => !isKeyvoHiddenFeaturePath(typeof item.href === 'string' ? item.href : item.href.pathname)
+    && !(item.key === 'storyboard' && isKeyvoStoryboardGuideHidden()),
 );
 
 export const MARKETING_NAV_WORKFLOWS: MarketingNavItem[] = [
@@ -329,7 +363,7 @@ export const MARKETING_NAV_DROPDOWNS: Partial<Record<string, MarketingNavDropdow
     intro: 'Capabilities, examples and prices. Choose what your project needs.',
     sections: [{
       key: 'moreModels', titleKey: 'nav.dropdown.moreModels', titleFallback: 'More creative possibilities',
-      items: [
+      items: MARKETING_VIDEO_RELEASES.concat([
         {slug:'kling-3-turbo-pro',label:'Kling 3 Turbo Pro'},
         {slug:'nano-banana-3',label:'Nano Banana 3',icon:'image' as const},
         {slug:'gpt-image-2-6-flare',label:'GPT Image 2.6 Flare',icon:'image' as const},
@@ -342,7 +376,7 @@ export const MARKETING_NAV_DROPDOWNS: Partial<Record<string, MarketingNavDropdow
         if (!model) return [];
         const brandId = !icon && model.family ? getModelFamilyDefinition(model.family)?.brandId : undefined;
         return [{key:slug,label,href:modelLink(slug),icon,brandId}];
-      }),
+      })),
     }],
     allHref: { pathname: '/models' },
     allLabelKey: 'nav.dropdown.allModels',

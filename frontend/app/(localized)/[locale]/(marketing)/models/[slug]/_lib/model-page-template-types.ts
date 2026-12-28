@@ -27,7 +27,9 @@ type BaseModelPagePricingPreset = {
 };
 
 export type ModelPageVideoPricingPreset = BaseModelPagePricingPreset & {
+  takeRole?: 'draft' | 'full';
   seconds: number;
+  aspectRatio?: string;
   resolution: Extract<Resolution, '480p' | '512P' | '540p' | '720p' | '768P' | '1080p' | '1440p' | '2K' | '4k' | '4K'>;
   audio?: boolean;
   mode?: Mode;
