@@ -1,3 +1,240 @@
+## 18 December 2026 — Recovering a missing frame in ChatGPT
+
+In an observed image-to-video flow, comparison needed a frame, then an import
+needed permission. After consent the host imported the image and compared
+again. The second call omitted a previously supplied aspect ratio. The audit
+cannot tell whether that change was intentional.
+
+For a directory comparison with `frameImageRequired` or a preparation with
+`add_frame_image`, keep the `REFERENCE_REQUIRED` failure and the original
+structured constraint details. Explain how to estimate before upload where
+supported. Reuse an existing image first. For files needed only for a paid
+render, check the account and pause at zero. Check the current rights receipt
+before a new import and wait for consent if needed. Mention these operations
+only when enabled. The server never executes these steps on the user's behalf.
+
+Keep the frame recovery types independent of the MCP server composition.
+The preflight route reads the distribution profile through OAuth. Its import
+graph must stay free of attachment processing and storage, even through types.
+
+`nextAction.requestedSettings` repeats only recognized duration, resolution,
+aspect ratio and sound requirements. The shared comparison settings helper
+owns the existing diagnostic allowlist. Preserve an explicit false audio flag
+and omit unknown or null values. This reminder is incomplete by design.
+Revalidate all original constraints with the chosen image. Ask about conflicts.
+No prompt, asset identifier or free-form value is copied into this reminder.
+Other errors and the direct MCP profile retain their existing handling.
+
+SDK tests cover both languages, upload and paid-generation gates, lossless
+text fallback and a synthetic owned-frame retry through the price comparator.
+They cannot establish which steps a host will choose. A read-only budget
+check separately verified a five-second silent square clip with a declared
+starting frame and no transfer. No quote or generation was submitted.
+
+Compared with `50ac8a2a5`, the tool declarations and schemas are unchanged.
+With all capabilities enabled, the directory exposes 48 tools, 1,959 UTF-8
+instruction bytes and a longest description of 1,974 bytes. The direct profile
+exposes 47 tools, 1,990 instruction bytes and a 1,962-byte maximum. The price
+comparison descriptions remain 1,928 and 1,743 bytes respectively. No
+metadata fingerprint or packaged plugin change is needed.
+
+## 18 December 2026 — Discovering an edit with a photo guide
+
+Derive `referenceImages` from the active required and optional image fields
+of each public mode. Use the same engine-mode aliases as the detail response.
+Some video editors accept a source plus a photo. Text, audio and extension
+modes may also have optional images. Do not copy an image field across modes.
+Only descriptors without an input schema fall back to conventional mode names.
+
+`list_models` filters by capability. In `recommend_models` the absence of a
+photo permits an optional guide. A required guide still rules out that mode.
+Check explicit IDs and exclusions after filtering. Preserve existing model
+availability, input validation, pricing and the preference for HappyWan in
+compatible open edits. The filter cannot enable a new mode or provider.
+
+The local parity test compares both filter values to model details with
+provider gates and with all current schemas available offline. In a separate
+production read before the fix, 16 of 19 editing modes listed an image guide
+but only two appeared in the filtered list. Those counts can change with
+deployment settings. Compare sets from the same host rather than fixing the
+numbers in a test.
+
+## 18 December 2026 — Initial estimates for one text-to-video clip
+
+For an initial price, put explicit constraints in `settings`. Leave
+`baselineSettings` null. Use the latter with `baselineModelId` when comparing
+a new configuration against an earlier one. Resolve model IDs from the catalog.
+An unavailable named model still fails and OAuth clients get discovery guidance.
+Do not substitute a different model or treat a comparison as a paid quote.
+
+The OpenAI directory adapter can recover one narrow input shape seen in
+failure diagnostics. One video candidate in `t2v`, no references, no
+lowest-price search, empty target settings and exactly `durationSec`,
+`aspectRatio` and `audio` on the original identify a single configuration
+when the original model is absent or identical. Forward those three values
+to the existing validator and pricing path once. Keep an explicit budget,
+a false audio value and the requested model. All other cases retain the
+existing baseline semantics. The direct adapter keeps those semantics for
+every case. Replays use synthetic prompts, values and prices. The observed
+field names alone cannot prove recovery of a particular live request.
+
+With all capabilities enabled, the directory exposes 48 tools with 1,959
+instruction bytes and 1,928 bytes for the comparison description. The direct
+profile exposes 47 with 1,990 and 1,743 bytes respectively. The longest
+descriptions remain 1,974 and 1,962 UTF-8 bytes. The SDK comparison found
+identical instructions, other tools, input structure, output schemas and
+annotations. Only the directory adds the account check to the tool description.
+Both profiles clarify the three input descriptions for `settings`,
+`baselineSettings` and `candidateModelIds`. These three changes move the
+direct policy fingerprint from `371a2ff66f3d1e51a6fc38e9400eb1416342d51417a6077c458b267a32dc0934`
+to `038c01c8f08a3d42ca3bbbcb319bcf1940ffbfa13da811a614b8f6b0fddae71d`.
+Curated choices and expected arguments are unchanged. Verify host behavior
+separately after the directory refreshes the tool definitions.
+
+## 18 December 2026 — MCP SDK 1.32.3 and request limits
+
+Keep the exact SDK pin in sync with `tests/mcp-dependencies.test.ts`. The
+request reader enforces 128 KiB during streaming even with a missing or
+incorrect Content-Length. The underlying SDK transport gets the same cap.
+When we supply `parsedBody` the reader still owns this check.
+
+The SDK's optional `maxToolInputElements` counts object members and array
+items before tool schema validation. We set 32,768 for both profiles to
+leave room for subtitle word IDs and large project estimates. A four-proposal
+budget with fourteen lines per proposal and seventy reference roles per
+line must reach the estimator. An oversized argument within the byte cap
+must stop earlier and count as `PARAMETER_INVALID`. Skip detailed schema
+diagnostics on this path so the audit never revalidates the rejected payload.
+Keep raw arguments and validation details out of the audit.
+
+An in-memory comparison of SDK 1.29.0 and 1.32.3 with every capability on
+produced identical serialized tool lists and instructions for each profile.
+The OpenAI directory exposed 48 tools, with 1,959 UTF-8 bytes of instructions
+and a longest description of 1,974 bytes. Direct exposed 47 tools, with
+1,990 and 1,962 bytes respectively. Live feature switches still determine
+which tools a connection receives. The check does not exercise host routing.
+
+## 18 December 2026 — ChatGPT planning, render readiness and references
+
+For a paid render, the directory asks the host to check the connected account
+before collecting files just for that render. Standalone imports, planning and
+price comparisons do not require a wallet check. The host should check reference
+permissions before the first authorized transfer and wait for the connected
+person's choice. The server continues to enforce permissions and ownership.
+An issued upload capability does not prove that the file reached the library.
+
+At zero credits, the directory account response suggests a prompt, script or
+shot plan. A separate available trial remains bound to its live preset. If a
+validated wallet request reaches image, video or audio preparation at zero,
+the existing failure includes a customer cost estimate, reconstructed using
+only validated cents and currency. No quote is saved. The estimate cannot be
+confirmed and never authorizes rendering. The response retains the published
+error shape and the ZERO_CREDIT_BALANCE audit signal. No payment destination,
+private settings or source identifiers enter this continuation. Lower observed
+preparation failures alone may reflect earlier balance checks. Measure follow-up
+planning, quotes and completed jobs separately.
+
+In an open OAuth image-to-video comparison, a viable candidate missing an image
+can request that image even if another candidate rejects the duration. Preserve
+conflicts on named candidates. A role-only estimate uses calculate_project_budget
+when the model permits it. Actual comparisons and quotes still require the assets.
+The directory also accepts a redundant 0,1 list index on exactly two distinct
+owned-asset inputs in first_frame, last_frame order. Strip the indices before
+the same role, ownership and price checks. Other nonzero fixed-frame slots still
+fail. Ordered guide slots and stored quote hashes are unchanged.
+
+Audio corrections use known field names and fixed instructions. Both MCP
+profiles expose a compact `settingsGuide` from the shared variant controls
+without changing the revision bound to Audio quotes. When the live mode
+reports `prompt.required: false`, a script can be sent without a separate
+description. Omitting that description produces the same canonical empty
+string as before. Other modes still require a prompt.
+Recast distinguishes an unavailable source, a range, capacity limits and
+passage preparation failures.
+The adapter never exposes a worker exception. Unknown errors stay internal.
+
+The 0.3.31 directory package opens with photo selection, a creator-style product
+ad and a three-minute project budget. Its planning skill offers a visual board
+after a written storyboard. Image generation retains its own quote and approval.
+The generic package candidate is 0.3.10. The directory OAuth binding is unchanged.
+Both planning skills answer in the user's language. For an opening, use one
+concrete action from the brief. If the product is unspecified, ask what it
+does. Distinguish several photos guiding a single performance from a sequence
+of shots. Retain a requested silence, framing, dialogue language or named model.
+
+The existing Modify review ranks HappyWan first for compatible open edits.
+When the surface is video, `source_edit` defaults to `v2v` if the client
+omits the mode. Explicit modes, including `extend`, remain authoritative.
+In `recommend_models`, `audio: false` allows engines with a real off switch
+as well as those without generated sound. Original sound needs a separate
+check. Similarly, `referenceImages: false` permits optional guides but
+excludes mandatory images. One executable mode must satisfy the full
+request. The mode details supply the requirements. The returned flags
+still describe support. The raw `list_models` filters retain their exact
+capability semantics.
+
+Read `source_video` timing from the mode. Check a supplied clip length
+against the source video's published minimum and maximum. Do not prescribe
+an integer length on a fractional source. A ratio describing the original
+clip is not a request for a new canvas. For example, to keep a 9:16 shot,
+omit the ratio filter and check `inheritsSourceFraming` in the mode details.
+The field comes from the same framing policy used to expose settings.
+Keep a requested change of framing explicit and discuss a compatible edit or
+reframe before quoting. Never silently remove a conflicting requirement.
+
+For an open speaking character, product or social clip with stills and
+generated audio in `ref2v`, apply the current workspace order to break ties
+after explicit preferences and task fit. The mode can expose
+`imageOnlyBudgetRole` for a photo-only estimate. See the mode coverage and
+pricing guides. Actual comparisons and generation still require owned inputs.
+A continuation returns a new segment. Pricing two takes does not assemble them.
+
+Both discovery tools filter by the duration required from a single clip.
+Never filter the catalog by a film total when the user allows several takes.
+Convert a mixed length to seconds and price the ends of a range separately.
+A continuous shot cannot silently become several cuts. The estimate sums
+generated seconds before editing. Include any overlaps in the production
+budget and count them once for screen time. The 210-second regression uses
+five 42-second takes or four 45-second takes plus one 30-second take.
+
+The audit allowlist covers all 48 tools. Use the first transfer and preparation
+measures in the admin guide to separate early checks from successful requests.
+A challenge, a link or a permission receipt alone does not establish a render.
+An empty native import reports a failure. A partial batch preserves usable files.
+After a successful audit insert, `[mcp:input]` joins the row by audit ID.
+It reports batch counts and server handling time for native transfers, and
+allowlisted public modes and field names for invalid Audio or budget requests.
+A null count means that the service did not return a batch. This time excludes
+authentication, client transfer and host rendering. Do not equate it with the
+host's p95 or log raw validation issues, identifiers, private links or scripts.
+
+Local directory SDK discovery measured 1,959 UTF-8 bytes with all 48 tools
+enabled and 1,892 for the 27-tool fixture. Image/video preparation measured
+1,943 bytes, audio preparation 1,876, price comparison 1,903 and the largest
+descriptor 1,974. Tests exercise every instruction gate combination and require
+explicit effect annotations on all 48 tools.
+
+For a single recommendation, lead with its fit. Reserve alternatives for
+requests or a meaningful tradeoff. An estimate, a quote and approval stay
+separate. A silent opening needs a visual change. A faceless ad can still
+have a voiceover. The paired French and English cases in the plugin evals
+directory check these distinctions in fresh conversations. Their structure
+test does not measure host behavior.
+
+Reviewed the direct collector's planning and generation skills, budget and reference guidance,
+recommendation description, budget role, comparison and preparation schemas
+and source timing instructions. Its 18-tool fixture has 1,544 instruction bytes.
+The new policy fingerprint is
+`371a2ff66f3d1e51a6fc38e9400eb1416342d51417a6077c458b267a32dc0934`.
+Reverting just the model-details description and the aspect ratio input
+guidance for listing, recommendation, price comparison and preparation
+reproduces `2f9e75ad9ee376e8e76cc8401af1a33f1eb26156f996e90877d2d86214af0309`.
+Earlier steps covered optional audio and guides, the video edit default,
+the two clip-length filter descriptions and the budget planning reference.
+The 70 expected decisions, 39 checks and fixture contract are unchanged.
+These results are local. Verify the deployed server, OpenAI scan, package
+approval, installed version and fresh host behavior separately.
+
 ## 9 December 2026 — Nano Banana 3 source candidate
 
 The existing MCP tools and plugin workflow use live model facts. The Nano

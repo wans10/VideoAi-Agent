@@ -842,10 +842,14 @@ The pricing landing page promotes three exact, eligible matrix highlights into
 `PricingQuickStart`: 5s 720p, 10s 1080p and 10s 1080p with audio. The existing
 `buildVideoHighlights` owner supplies each formatted price, engine and row anchor.
 The hero never recalculates prices or loads a browser estimator. Featured highlights
-are removed from the supporting strip to avoid duplicate choices; unavailable exact
-quotes stay in the matrix's existing fallback presentation. Labels and the indicative
-USD/live-quote explanation are authored in the three locale message files.
-`tests/pricing-quick-start.test.ts` locks matrix parity and the server boundary.
+are removed from the supporting strip to avoid duplicate choices. When
+`MAXVIDEOAI_PUBLIC_PAGES=v3`, an unavailable scenario keeps its reserved place
+after streaming. It shows the preset duration, resolution, audio setting and a
+localized in-app quote notice. It has no price, model, link or analytics event.
+The legacy view keeps unavailable scenarios in the supporting strip. Neither
+view changes how the matrix handles missing quotes. The locale messages explain
+the USD prices and the in-app check. `tests/pricing-quick-start.test.ts` and
+`tests/marketing-visual-refresh.test.ts` cover parity and partial availability.
 `buildCurrentPricingHubData` groups identical authored video/image quote inputs
 within each hub construction before its eight-worker queue starts. One current
 canonical result updates every matching matrix cell, retaining each cell's note,
@@ -1651,6 +1655,13 @@ submitted video slot and the primary source in Edit and Extend. Edit bills the
 exact source length as output, including fractions. Extend bills the selected
 length of the new segment. The input-video total and output duration have
 independent 45-second limits. Image and audio references do not add charges.
+
+For a project estimate only, `priceProjectBudgetLine` accepts 1–50 declared
+stills in HappyWan or HappyWan Prime Reference mode. The pricing basis has
+zero video input seconds and an explicit `images_only` assumption. This path
+does not measure files, persist a quote or authorize generation. General
+references and mixtures cannot establish that assumption. Leave the line
+unpriced when timing is unknown. All actual quotes use the owned-media path.
 
 Fal catalog rates at 480p/720p/1080p are USD 0.05/0.10/0.20 per second for
 both Standard quantities. Prime output is USD 0.068/0.14/0.28 and Prime input

@@ -1,3 +1,7 @@
+import { withLegacyGenerationFailures } from '@/server/legacy-generation-failures';
+import { getKnownGenerationFailureMessage, localizeGenerationRefundDescription } from '@/lib/generation-failure-messages';
+import { generationIssues } from '@/lib/generation-issue-guidance';
+import { getVideoFailureCodeFromSettingsSnapshot } from '@/lib/video-failure-codes';
 import { isNativeGenerationPlatform } from '@/server/agent-api/native-generation-platform';
 import { transactionSelectForCurrentSchema } from './projection';
 import { receiptVideoPurchase } from './video-purchase';
@@ -7,7 +11,7 @@ import { MCP_CLIENT_FAMILIES, type McpClientFamily } from '@/server/mcp/client-f
 import { isMiloPackTransaction } from '@/lib/admin/transaction-review';
 import { normalizeMediaUrl } from '@/lib/media';
 import { ensureBillingSchema } from '@/lib/schema';
-import { getUserIdentity } from '@/server/supabase-admin';
+import { adminPageEmails } from '../admin-page-emails';
 import { coerceNumber, isRefundablePaymentStatus, normalizeCurrency } from './normalizers';
 import type { AdminTransactionRecord, RawTransactionRow, TransactionAnomalies } from './types';
 
@@ -37,6 +41,11 @@ export function mapAdminTransactionRow(
   fallbackClient?: McpClientFamily,
 ): AdminTransactionRecord {
   const type = row.type as AdminTransactionRecord['type'];
+  const failed = row.job_status === 'failed';
+  const jobMessage = failed
+    ? getKnownGenerationFailureMessage({ failureCode: row.job_failure_code, message: row.job_message }) ?? generationIssues.unspecified.en
+    : row.job_message;
+  const automatic = failed && type === 'refund' && row.refund_reason_code === 'auto_render_failure_refund';
   const isMiloPack = isMiloPackTransaction({ billingProductKey: row.billing_product_key, jobId: row.job_id });
   const jobExists = Boolean(
     row.job_status || row.job_payment_status || row.job_engine_label || row.job_video_url || row.job_thumb_url,
@@ -47,6 +56,8 @@ export function mapAdminTransactionRow(
 
   return {
     ...(row.job_purchase === undefined ? {} : { videoPurchase: row.job_purchase && !isMiloPack ? receiptVideoPurchase(row.job_purchase) : null }),
+    ...(row.wallet_funded == null ? {} : { walletFunded: row.wallet_funded }),
+    ...(row.credit_reversal == null ? {} : { creditReversal: row.credit_reversal }),
     receiptId: row.receipt_id,
     userId: row.user_id,
     userEmail,
@@ -56,8 +67,8 @@ export function mapAdminTransactionRow(
     ...(row.stripe_payment_cents != null && row.stripe_payment_currency
       ? { stripePayment: { amountCents: coerceNumber(row.stripe_payment_cents), currency: row.stripe_payment_currency } }
       : {}),
-    description: row.description,
-    refundReason: type === 'refund' ? refundReason(row.refund_reason_code, row.refund_note) : null,
+    description: automatic ? localizeGenerationRefundDescription(row.description, 'en', row.job_failure_code) : row.description,
+    refundReason: type === 'refund' ? refundReason(row.refund_reason_code, automatic ? null : row.refund_note) : null,
     billingProductKey: row.billing_product_key ?? null,
     jobId: row.job_id,
     jobStatus: row.job_status,
@@ -72,10 +83,10 @@ export function mapAdminTransactionRow(
     isStudioGeneration: row.is_studio_generation,
     isCreateGeneration: row.is_create_generation,
     confirmationPlatform: isNativeGenerationPlatform(row.confirmation_platform) ? row.confirmation_platform : null,
-    jobCreatedAt: row.job_created_at,
+    jobCreatedAt: row.job_created_at ? new Date(row.job_created_at).toISOString() : null,
     jobProgress: row.job_progress ?? null,
-    jobMessage: row.job_message,
-    createdAt: row.created_at,
+    jobMessage,
+    createdAt: new Date(row.created_at).toISOString(),
     hasRefund: row.has_refund,
     latestChargeId: row.latest_charge_id,
     isLatestCharge,
@@ -95,40 +106,32 @@ export async function fetchAdminTransactions(limit = 100): Promise<AdminTransact
 }
 
 export async function hydrateTransactionRows(rows: RawTransactionRow[]): Promise<AdminTransactionRecord[]> {
-  const uniqueUserIds = Array.from(
-    new Set(rows.map((row) => row.user_id).filter((value): value is string => Boolean(value))),
-  );
-  const userEmailMap = new Map<string, string | null>();
   const unresolvedClientIds = new Set(rows.flatMap((row) =>
     row.mcp_oauth_client_id && !row.mcp_client_family ? [row.mcp_oauth_client_id] : [],
   ));
   const authMetadata = process.env.SUPABASE_SERVICE_ROLE_KEY && unresolvedClientIds.size
     ? readMcpAuthMetadata([], [...unresolvedClientIds])
     : null;
-  if (uniqueUserIds.length && process.env.SUPABASE_SERVICE_ROLE_KEY) {
-    await Promise.all(
-      uniqueUserIds.map(async (userId) => {
-        const identity = await getUserIdentity(userId);
-        userEmailMap.set(userId, identity?.email ?? null);
-      }),
-    );
-  }
-
+  const userEmailMap = await adminPageEmails(rows.map(row => row.user_id));
   const metadata = await authMetadata;
   const clients = new Map(metadata?.clients.map((client) => [client.oauth_client_id, client.family]));
-  return rows.map((row) => mapAdminTransactionRow(
-    row,
+  const failures = await withLegacyGenerationFailures(rows.map(row => ({
+    job_id: row.job_id, user_id: row.user_id, message: row.job_message, status: row.job_status,
+    settings_snapshot: { providerFailure: { failureCode: row.job_failure_code } },
+  })));
+  return rows.map((row, index) => mapAdminTransactionRow(
+    { ...row, job_failure_code: getVideoFailureCodeFromSettingsSnapshot(failures[index].settings_snapshot) },
     row.user_id ? (userEmailMap.get(row.user_id) ?? null) : null,
     row.mcp_oauth_client_id ? clients.get(row.mcp_oauth_client_id) : undefined,
   ));
 }
 
-export async function fetchTransactionAnomalies(): Promise<TransactionAnomalies> {
+export async function fetchTransactionAnomalies(options: { readOnly?: boolean } = {}): Promise<TransactionAnomalies> {
   if (!process.env.DATABASE_URL) {
     return { largeRefunds: [], frequentRefundUsers: [], invalidCharges: [] };
   }
 
-  await ensureBillingSchema();
+  if (!options.readOnly) await ensureBillingSchema();
   const [largeRefundRows, frequentRefundRows, invalidChargeRows] = await Promise.all([
     query<{
       id: number;

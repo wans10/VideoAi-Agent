@@ -3,6 +3,7 @@ import {readFileSync} from 'node:fs';
 import {join} from 'node:path';
 import test from 'node:test';
 import {chromium} from '@playwright/test';
+import {cinemaHeader} from '../frontend/config/cinema-navigation';
 import {MARKETING_NAV_DROPDOWNS,MARKETING_SITE_NAV_LINKS} from '../frontend/config/navigation';
 import {createMarketingNavigationBrowserFixture} from './helpers/marketing-navigation-browser-fixture';
 
@@ -154,5 +155,95 @@ test('the first examples entry opens the complete localized gallery on desktop a
         } finally { await page.close(); }
       }
     }
+  } finally { await browser.close(); await fixture.close(); }
+});
+
+test('Tools opens with the three direct creation links on desktop and mobile in each language', async () => {
+  const browser = await chromium.launch();
+  const targets = ['/app', '/app/image', '/app/audio'];
+  try {
+    for (const [locale, labels] of [
+      ['en', ['Create a video', 'Create an image', 'Create audio']],
+      ['fr', ['Créer une vidéo', 'Créer une image', 'Créer de l’audio']],
+      ['es', ['Crear un video', 'Crear una imagen', 'Crear audio']],
+    ] as const) {
+      const fixture = await createMarketingNavigationBrowserFixture({ navigation: cinemaHeader(locale) });
+      const page = await browser.newPage({ reducedMotion: 'reduce' });
+      try {
+        fixture.releaseHydration();
+        for (const mobile of [false, true]) {
+          await page.setViewportSize(mobile ? { width: 390, height: 844 } : { width: 1280, height: 800 });
+          await page.goto(fixture.url + (locale === 'en' ? '/' : '/' + locale));
+          await page.waitForFunction(() => !!(window as any).__fixtureHydrated);
+          if (mobile) {
+            await page.locator('header .marketing-menu-invoker').click();
+            assert.deepEqual(await page.locator('.marketing-menu-create a').evaluateAll(nodes => nodes.map(n => n.getAttribute('href'))), targets);
+            await page.locator('summary[aria-controls="mobile-tools-panel"]').click();
+          } else {
+            await page.locator('button[aria-controls="marketing-tools-dropdown"]').press('ArrowDown');
+            await page.keyboard.press('Tab');
+            assert.equal(await page.locator(':focus').getAttribute('href'), '/app');
+          }
+          const panel = page.locator(mobile ? '#mobile-tools-panel .fly-panel' : '#marketing-tools-dropdown .fly-panel');
+          await panel.waitFor();
+          const links = await panel.locator('a').evaluateAll(nodes => nodes.map(n => [n.textContent, n.getAttribute('href')]));
+          assert.deepEqual(links.slice(0, 3), labels.map((label, i) => [label, targets[i]]));
+          assert.equal(await panel.locator('a[href^="/app"]').count(), 3);
+          await panel.locator('a[href="/app"]').click();
+          assert.equal(new URL(page.url()).pathname, '/app');
+          await panel.waitFor({ state: 'hidden' });
+          assert.deepEqual(await page.evaluate(() => (window as any).__fixtureHydrationErrors), []);
+        }
+      } finally { await page.close(); await fixture.close(); }
+    }
+  } finally { await browser.close(); }
+});
+
+test('published editorial menus keep the same destinations before hydration, on desktop and in the mobile submenus', async () => {
+  const navigation = cinemaHeader('en');
+  const fixture = await createMarketingNavigationBrowserFixture({ navigation });
+  const browser = await chromium.launch();
+  try {
+    const page = await browser.newPage({ viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce' });
+    await page.route('https://**/*', route => route.abort());
+    await page.goto(fixture.url, { waitUntil: 'commit' });
+    const panels = page.locator('.marketing-mega-menu[data-editorial]');
+    await panels.last().waitFor({ state: 'attached' });
+    assert.equal(await panels.count(), 5);
+    assert.equal(await panels.locator('img,svg,.marketing-entry-picto').count(), 0);
+    const before = await panels.evaluateAll(nodes => nodes.map(node =>
+      [...node.querySelectorAll('a')].map(link => link.getAttribute('href')).sort()));
+    fixture.releaseHydration();
+    await page.waitForFunction(() => !!(window as any).__fixtureHydrated);
+    const keys = ['models', 'examples', 'compare', 'tools', 'connect'];
+    for (const [index, key] of keys.entries()) {
+      const trigger = page.locator(`button[aria-controls="marketing-${key}-dropdown"]`);
+      const panel = panels.nth(index);
+      await trigger.focus();
+      await page.keyboard.press('ArrowDown');
+      await panel.waitFor({ state: 'visible' });
+      assert.equal(await panel.locator('.fly-list').count(), key === 'connect' ? 2 : 3);
+      assert.equal(await panel.locator('.fly-feature img').count(), key === 'connect' ? 2 : 1);
+      assert.equal(await panel.locator('.fly-feature img[alt=""][aria-hidden="true"]').count(), key === 'connect' ? 2 : 1);
+      assert.equal(await panel.locator('.fly-all').count(), 1);
+      assert.deepEqual(await panel.locator('a').evaluateAll(nodes => nodes.map(n => n.getAttribute('href')).sort()), before[index]);
+      assert.equal(await panel.evaluate(n => n.scrollWidth - n.clientWidth), 0);
+      await page.keyboard.press('Tab');
+      assert.ok(await panel.evaluate(n => n.contains(document.activeElement)));
+      await page.keyboard.press('Escape');
+      assert.equal(await trigger.evaluate(n => n === document.activeElement), true);
+    }
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.locator('header .marketing-menu-invoker').click();
+    for (const [index, key] of keys.entries()) {
+      const section = page.locator(`details[data-menu-section="${key}"]`);
+      await section.locator('summary').click();
+      await section.locator('.fly-panel').waitFor();
+      assert.equal(await section.locator('.fly-back').isVisible(), true);
+      assert.deepEqual(await section.locator('a').evaluateAll(nodes => nodes.map(n => n.getAttribute('href')).sort()), before[index]);
+      await section.locator('.fly-back').click();
+      await section.locator('.fly-panel').waitFor({ state: 'detached' });
+    }
+    assert.deepEqual(await page.evaluate(() => (window as any).__fixtureHydrationErrors), []);
   } finally { await browser.close(); await fixture.close(); }
 });

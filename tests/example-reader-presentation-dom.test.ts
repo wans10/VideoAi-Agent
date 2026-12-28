@@ -80,6 +80,17 @@ test('reader shows current original-model prices without historical charges and 
     const matching = { ...detail, quotes: detail.quotes.map(quote => ({ ...quote, settings, changed: [] })) };
     await act(async () => root.render(React.createElement(ExampleReaderContent, { detail: matching, copy: readerCopy('en'), locale: 'en', headingLevel: 'h1' })));
     assert.equal(doc.querySelector('.video-reader-comparisonNote'), null, 'identical proposals do not display an irrelevant adaptations explanation');
+    assert.ok(doc.body.textContent?.includes(readerCopy('en').identical));
+    for (const locale of ['en', 'fr', 'es'] as const) {
+      const copy = readerCopy(locale);
+      const proposal = { ...matching, textOnlyProposal: true } satisfies ExampleWatchDetail;
+      await act(async () => root.render(React.createElement(ExampleReaderContent, { detail: proposal, copy, locale, headingLevel: 'h1' })));
+      assert.equal(doc.querySelector('.video-reader-comparisonNote')?.textContent, copy.proposedNote);
+      assert.ok(doc.querySelector('.video-reader-recorded')?.textContent?.includes(copy.proposed));
+      assert.ok([...doc.querySelectorAll('article')].every(quote => quote.textContent?.includes(copy.proposed)));
+      assert.ok(!doc.body.textContent?.includes(copy.identical), 'a text-only proposal omits the original inputs');
+      assert.ok(doc.querySelector('a[href="/app?recreate=first"]'));
+    }
     const adapted = { ...matching, quotes: matching.quotes.map(quote => quote.original ? { ...quote, settings: { ...settings, durationSec: 10, resolution: '720p' }, changed: ['durationSec', 'resolution'] as const } : quote) } as ExampleWatchDetail;
     await act(async () => root.render(React.createElement(ExampleReaderContent, { detail: adapted, copy: readerCopy('en'), locale: 'en', headingLevel: 'h1' })));
     assert.ok(doc.querySelector('.video-reader-recorded')?.textContent?.includes('10 s · 720p · 16:9'), 'headline identifies the priced proposal rather than the original render settings');
@@ -88,9 +99,10 @@ test('reader shows current original-model prices without historical charges and 
     assert.equal(doc.querySelector('.video-reader-comparisonNote')?.textContent, readerCopy('en').proposedNote);
     assert.ok([...doc.querySelectorAll('article')].every(quote => quote.textContent?.includes('Suggested video settings')), 'unknown originals must not claim matching settings');
 
-    const privateDetail = { ...detail, privatePreview: true, watchHref: '/video/hwr_' + '1'.repeat(32) } satisfies ExampleWatchDetail;
+    const privateDetail = { ...detail, context: { ...detail.context, promptBreakdown: "Hidden note" }, privatePreview: true, watchHref: '/video/hwr_' + '1'.repeat(32) } satisfies ExampleWatchDetail;
     const privateCopy = readerCopy('fr');
     await act(async () => root.render(React.createElement(ExampleReaderContent, { detail: privateDetail, copy: privateCopy, locale: 'fr' })));
+    assert.doesNotMatch(doc.body.textContent ?? '', /Hidden note/);
     const watchLink = [...doc.links].find(link => link.textContent === privateCopy.watch);
     assert.equal(watchLink?.getAttribute('href'), privateDetail.watchHref);
     assert.equal(doc.querySelector('#example-reader-prompt')?.textContent, privateDetail.prompt);

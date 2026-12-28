@@ -62,6 +62,14 @@ export const REFERENCE_WORKFLOW_VISUALS = [
 ] as const;
 
 export const HERO_VIDEO_ORDER = ['happywan', 'seedance-2-5', 'wan-3', 'kling-v4', 'minimax-h3'] as const;
+// Kept separate so the legacy reel and its first-paint image remain unchanged.
+export const CINEMA_OPENING = {
+  id: 'sunny-side-up-home',
+  fps: 24,
+  frames: 1179,
+  videoSrc: 'https://media.maxvideoai.com/editorial/public/home-cinema/de722adecfd2ff153b08c4b50d0d6e5cb877e6261192aad80cd11084e7724286.mp4',
+} as const;
+
 export const HOME_HERO_IMAGE_URL = '/assets/home/home-hero-reference.webp';
 
 export const HERO_VIDEO_MODE_LABELS: Record<string, string> = {

@@ -4,7 +4,7 @@ import { formatAdminReportingTime } from '../frontend/lib/admin/reporting-window
 import { buildEmptyMetrics, resolveRange } from '../frontend/server/admin-metrics/admin-metrics-helpers';
 import { aggregateChartPoints, chartLabelIndices } from '../frontend/app/(core)/admin/insights/_lib/insights-chart-model';
 import { formatDay, formatMonth } from '../frontend/app/(core)/admin/insights/_lib/insights-formatters';
-import { buildInsightsHref, resolveComparison, resolveCustomDays, resolveGranularity } from '../frontend/app/(core)/admin/insights/_lib/insights-navigation';
+import { buildInsightsHref, resolveComparison, resolveCustomDays, resolveFocusParam, resolveGranularity } from '../frontend/app/(core)/admin/insights/_lib/insights-navigation';
 import { buildRecentLedgerRows } from '../frontend/app/(core)/admin/insights/_lib/insights-revenue-helpers';
 import type { ChartPoint } from '../frontend/app/(core)/admin/insights/_lib/insights-types';
 
@@ -16,6 +16,14 @@ test('custom insights periods remain bounded before they reach metric queries', 
   assert.equal(resolveRange('custom', 45).days, 45);
   assert.equal(resolveRange('custom', 999).days, 30);
   assert.equal(resolveRange('7d', 45).days, 7);
+});
+
+test('chart labels stay within the series for empty, single and two-point charts', () => {
+  for (const limit of [3, 5, 8]) {
+    assert.deepEqual(chartLabelIndices(0, limit), []);
+    assert.deepEqual(chartLabelIndices(1, limit), [0]);
+    assert.deepEqual(chartLabelIndices(2, limit), [0, 1]);
+  }
 });
 
 test('7-day totals preserve counts and alignment including a partial final bucket', () => {
@@ -48,6 +56,13 @@ test('Insights labels Madrid calendar buckets across the end of summer time', ()
 });
 
 test('chart choices survive metric and period navigation', () => {
+  const automatic = buildInsightsHref({ range: '24h', excludeAdmin: true });
+  assert.equal(new URL(automatic, 'https://maxvideoai.com').searchParams.has('focus'), false);
+  assert.equal(resolveFocusParam(undefined), undefined);
+  assert.equal(resolveFocusParam('unknown'), undefined);
+  assert.equal(resolveFocusParam(['active', 'signups']), 'signups');
+  const signups = buildInsightsHref({ range: '24h', excludeAdmin: true, focus: 'signups' });
+  assert.equal(new URL(signups, 'https://maxvideoai.com').searchParams.get('focus'), 'signups');
   const href = buildInsightsHref({
     range: 'custom', days: 45, excludeAdmin: true, focus: 'charges', grain: 'weekly', compare: false,
   });

@@ -12,8 +12,8 @@ import { localePathnames, type AppLocale } from '@/i18n/locales';
 import { getExampleFamilyDescriptor, getExampleFamilyPrimaryModelSlug } from '@/lib/model-families';
 import { quoteCurrentExamplePrices, type CurrentExamplePrice } from '@/server/current-example-price';
 import { formatCurrentExamplePrice } from '@/lib/current-example-price-display';
-import { getHappyWanPublicWatchIdentity } from '@/lib/happywan-public-watch-identities';
-import { buildVideoWatchPath } from '@/lib/video-seo-canonical';
+import { getPublicWatchIdentity } from '@/lib/public-watch-identities';
+import { galleryWatchPath } from '@/lib/examples/gallery-watch-path';
 
 export const dynamic = 'force-dynamic';
 
@@ -134,8 +134,8 @@ function toExampleCard(video: GalleryVideo, locale: AppLocale, currentPrice?: Cu
   const modelHref = modelSlug ? buildModelHref(locale, modelSlug) : null;
   return {
     id: video.id,
-    href: video.previewReviewHref ?? buildVideoWatchPath(video.id),
-    title: getHappyWanPublicWatchIdentity(video.id)?.title,
+    href: video.previewReviewHref ?? galleryWatchPath(video.id),
+    title: getPublicWatchIdentity(video.id)?.title,
     engineLabel: (video.engineLabel || engineMeta?.label) ?? 'Engine',
     engineIconId: engineMeta?.id ?? canonicalEngineId ?? video.engineId ?? 'engine',
     engineBrandId: engineMeta?.brandId,

@@ -1,5 +1,69 @@
 [
   {
+    "engineId": "happywan",
+    "strengths": [
+      "Text, frame-guided and reference-led video, source edits and continuation.",
+      "A presenter can speak to camera while demonstrating a product or moving through a setting supplied as a separate image."
+    ],
+    "bestFor": ["reference_guided", "source_edit", "product_video", "character_scene", "social_video"],
+    "considerations": [
+      "Use a portrait to guide identity and a separate image for the setting. Use an opening frame only when that exact composition should start the shot.",
+      "For a spoken demonstration, time a line to one visible gesture. Let a small camera move follow it, then return to eye contact. Review speech and lip sync before adding titles.",
+      "To join takes, match the outgoing gesture and framing to the next opening. Check the voice across the cut.",
+      "For alternate edits, start from the same original clip. Name the change and specify what to preserve, such as the face, action and timing."
+    ],
+    "evidenceUrls": ["https://maxvideoai.com/models/happywan"],
+    "reviewedAt": "2026-12-18"
+  },
+  {
+    "engineId": "happywan-prime",
+    "strengths": ["A HappyWan option for guided motion and edits of an existing clip."],
+    "bestFor": ["source_edit","reference_guided"],
+    "considerations": ["For edits, preserve the original framing and timing. For continuation, describe the new action after the last visible motion."],
+    "evidenceUrls": ["https://maxvideoai.com/models/happywan-prime"],
+    "reviewedAt": "2026-12-14"
+  },
+  {
+    "engineId": "kling-v4",
+    "strengths": ["Subject-led video direction, reference-guided motion and source edits."],
+    "bestFor": ["character_scene","multi_shot","reference_guided","source_edit"],
+    "considerations": ["Bind each subject to its supplied references. Keep camera movement distinct from character actions and use only supported shot controls."],
+    "evidenceUrls": ["https://maxvideoai.com/models/kling-v4"],
+    "reviewedAt": "2026-12-14"
+  },
+  {
+    "engineId": "flux-3-max",
+    "strengths": ["Video direction with opening and closing frames or timed visual anchors."],
+    "bestFor": ["reference_guided","cinematic_story"],
+    "considerations": ["Keep anchors in chronological order. Describe the motion between them and check the supported timing units."],
+    "evidenceUrls": ["https://maxvideoai.com/models/flux-3-max"],
+    "reviewedAt": "2026-12-14"
+  },
+  {
+    "engineId": "kling-image-v4",
+    "strengths": ["Reference-led image creation and editing."],
+    "bestFor": ["reference_guided","source_edit"],
+    "considerations": ["Give each image a distinct role and specify which subject details and lettering should stay unchanged."],
+    "evidenceUrls": ["https://maxvideoai.com/models/kling-image-v4"],
+    "reviewedAt": "2026-12-14"
+  },
+  {
+    "engineId": "seedream",
+    "strengths": ["Create still concepts and refine a source composition before animation."],
+    "bestFor": ["reference_guided","conversational_refine"],
+    "considerations": ["State which features to preserve across edits and keep the requested text literal."],
+    "evidenceUrls": ["https://maxvideoai.com/models/seedream"],
+    "reviewedAt": "2026-12-14"
+  },
+  {
+    "engineId": "seedream-5-5",
+    "strengths": ["Image creation and editing with visual guides."],
+    "bestFor": ["reference_guided","source_edit"],
+    "considerations": ["Describe the composition first, then assign each reference a specific purpose."],
+    "evidenceUrls": ["https://maxvideoai.com/models/seedream-5-5"],
+    "reviewedAt": "2026-12-14"
+  },
+  {
     "engineId": "gpt-image-2-5-flare",
     "strengths": ["Image creation and reference-guided editing."],
     "bestFor": ["reference_guided", "conversational_refine"],
@@ -372,5 +436,23 @@
       "https://maxvideoai.com/ai-video-engines/seedance-2-5-vs-seedance-2-5-flash"
     ],
     "reviewedAt": "2026-11-15"
+  },
+  {
+    "engineId": "magi-2",
+    "strengths": [
+      "Multi-shot scenes of 4 to 30 whole seconds at 1080p and 25 fps with optional native sound.",
+      "Direct cuts and dialogue in the prompt, anchor the first and last frames, or guide an edit with mixed references."
+    ],
+    "bestFor": ["cinematic_story", "multi_shot", "reference_guided", "source_edit", "native_audio"],
+    "considerations": [
+      "Use an opening frame alone or with an end frame. Use a separate reference workflow for up to 10 images, 5 videos and 5 audio clips.",
+      "Video and audio each have a separate 30-second total. A source edit consumes one video slot and its duration counts toward the video limit.",
+      "Check identity after each cut, especially in fast edits. Scores are editorial estimates from preview outputs and external tests. Use the current quote for pricing."
+    ],
+    "evidenceUrls": [
+      "https://maxvideoai.com/models/magi-2",
+      "https://maxvideoai.com/benchmarks#review-magi-2"
+    ],
+    "reviewedAt": "2026-12-12"
   }
 ]

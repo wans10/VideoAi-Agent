@@ -4,6 +4,7 @@ import { PublicVideoAnalytics } from '@/components/analytics/PublicVideoAnalytic
 import { useState } from 'react';
 import { ArrowUpRight, Check, ChevronDown, ChevronLeft, ChevronRight, Copy, Film, Volume2, VolumeX, X } from 'lucide-react';
 import { EngineIcon } from '@/components/ui/EngineIcon';
+import { dispatchAnalyticsEvent } from '@/lib/analytics-client';
 import { copyTextToClipboard } from '@/lib/clipboard';
 import { SITE_ORIGIN } from '@/lib/siteOrigin';
 import type { ExampleWatchDetail } from '@/lib/example-watch-detail';
@@ -52,6 +53,9 @@ export function ExampleReaderContent({ detail, copy, locale, navigation, onClose
   };
   const copyPrompt = async (button: HTMLButtonElement) => {
     const copied = await copyTextToClipboard(detail.prompt);
+    if (copied && !detail.privatePreview) {
+      dispatchAnalyticsEvent('cta_click', { cta_name: 'copy_prompt', cta_location: 'example_reader' });
+    }
     if (button.isConnected) button.focus({ preventScroll: true });
     setCopyStatus(copied ? 'copied' : 'error');
   };
@@ -59,7 +63,8 @@ export function ExampleReaderContent({ detail, copy, locale, navigation, onClose
   const portrait = width / height < 1;
   const originalModel = detail.quotes.find(quote => quote.original);
   const resolution = detail.requestedResolution ?? detail.scenario?.resolution;
-  const comparisonNote = !detail.scenario ? copy.proposedNote : detail.quotes.some(quote => quote.changed.length > 0) ? copy.compareNote : null;
+  const isProposal = !detail.scenario || detail.textOnlyProposal;
+  const comparisonNote = isProposal ? copy.proposedNote : detail.quotes.some(quote => quote.changed.length > 0) ? copy.compareNote : null;
   const referenceHeading = detail.references.some(reference => reference.kind === 'video' || reference.kind === 'audio') ? copy.mediaSources : copy.sources;
 
   return <>
@@ -76,10 +81,14 @@ export function ExampleReaderContent({ detail, copy, locale, navigation, onClose
               {resolution && <span>{resolution}</span>}
               <span>{detail.hasAudio ? <Volume2 size={14}/> : <VolumeX size={14}/>} {detail.hasAudio ? copy.audio : copy.silent}</span>
             </p>
+            {detail.inputPrice && <p className={styles.recorded}>
+              <span>{copy.currentPrice}</span><strong>{price(detail.inputPrice.amountCents, detail.inputPrice.currency)}</strong>
+              <span>{copy.priceNote}</span>
+            </p>}
             {originalModel && <p className={styles.recorded}>
               <span>{copy.currentPrice} · {copy.priceBasis}</span><strong>{price(originalModel.amountCents, originalModel.currency)}</strong>
               <span>{originalModel.settings.durationSec} s · {originalModel.settings.resolution} · {originalModel.settings.aspectRatio} · {originalModel.settings.audio ? copy.audio : copy.silent}</span>
-              {(!detail.scenario || originalModel.changed.length > 0) && <span>{!detail.scenario ? copy.proposed : copy.adjusted}</span>}
+              {(isProposal || originalModel.changed.length > 0) && <span>{isProposal ? copy.proposed : copy.adjusted}</span>}
             </p>}
           </div>
         </header>
@@ -101,13 +110,19 @@ export function ExampleReaderContent({ detail, copy, locale, navigation, onClose
           </div>}
         </section>
         {(!detail.privatePreview || detail.prompt) && <section className={styles.prompt} aria-labelledby="example-reader-prompt-title">
-          <div className={styles.promptHeading}><SectionHeading id="example-reader-prompt-title">{copy.prompt}</SectionHeading>
+          <div className={styles.promptHeading}><SectionHeading id="example-reader-prompt-title">{
+            detail.privatePreview || !detail.prompt?.trim() ? copy.prompt : <>{copy.originalPrompt} · {detail.engineLabel}</>
+          }</SectionHeading>
             <button type="button" className={styles.copyButton} onClick={event => void copyPrompt(event.currentTarget)}>
               {copyStatus === 'copied' ? <Check size={15}/> : <Copy size={15}/>} {copyStatus === 'copied' ? copy.copied : copy.copy}
             </button>
           </div>
           <p id="example-reader-prompt" className={expanded ? styles.promptExpanded : styles.promptText}>{detail.prompt}</p>
           <button type="button" className={styles.expand} onClick={() => setExpanded(value => !value)} aria-expanded={expanded} aria-controls="example-reader-prompt">{expanded ? copy.collapse : copy.expand}<ChevronDown size={14}/></button>
+          {!detail.privatePreview && detail.context.promptBreakdown && <details className={styles.promptGuide}>
+            <summary>{copy.promptGuide}</summary>
+            <p>{detail.context.promptBreakdown}</p>
+          </details>}
           <p role="status" className={copyStatus === 'error' ? styles.copyStatus : 'sr-only'}>{copyStatus === 'copied' ? copy.copied : copyStatus === 'error' ? copy.copyError : ''}</p>
           {copyStatus === 'error' && <textarea className={styles.copyFallback} aria-label={copy.manualCopy} value={detail.prompt} readOnly onFocus={event => event.currentTarget.select()}/>}
         </section>}
@@ -122,7 +137,7 @@ export function ExampleReaderContent({ detail, copy, locale, navigation, onClose
         })}</div></section>}
         {!detail.privatePreview && <VideoWatchShare watchUrl={new URL(detail.watchHref, SITE_ORIGIN).toString()} locale={locale}/>}
       </aside>
-      <section className={styles.comparison} aria-labelledby="example-reader-comparison-title">
+      {!detail.inputPrice && <section className={styles.comparison} aria-labelledby="example-reader-comparison-title">
         <div className={styles.comparisonHeading}>
           <SectionHeading id="example-reader-comparison-title">{copy.compare}</SectionHeading>
           {detail.quotes.length > 0 && <>
@@ -140,13 +155,13 @@ export function ExampleReaderContent({ detail, copy, locale, navigation, onClose
               ['durationSec', `${quote.settings.durationSec} s`], ['resolution', quote.settings.resolution],
               ['aspectRatio', quote.settings.aspectRatio], ['audio', quote.settings.audio ? copy.audio : copy.silent],
             ] as const).map(([key, label]) => <span key={key} data-adjusted={quote.changed.includes(key) || undefined}>{label}</span>)}</p>
-            <p className={styles.settingsStatus} data-adjusted={quote.changed.length > 0 || undefined}>{!detail.scenario ? copy.proposed : quote.changed.length ? copy.adjusted : copy.identical}</p>
+            <p className={styles.settingsStatus} data-adjusted={quote.changed.length > 0 || undefined}>{isProposal ? copy.proposed : quote.changed.length ? copy.adjusted : copy.identical}</p>
           </div>
           <div className={styles.quotePrice}><strong className={styles.price}>{price(quote.amountCents, quote.currency)}</strong><span>{copy.estimate}</span></div>
           <a className={styles.quoteCta} href={quote.href} aria-label={`${copy.use} · ${quote.label}`} data-analytics-event={detail.privatePreview ? undefined : 'cta_click'} data-analytics-cta-name="compare_example_model" data-analytics-cta-location="example_reader"><span className={styles.ctaFull}>{copy.use}</span><span className={styles.ctaCompact}>{copy.useShort}</span><ArrowUpRight size={15}/></a>
         </article>)}</div> : <p className={styles.note}>{copy.unavailable}</p>}
         {detail.quotes.length > 0 && <p className={styles.footnote}>{copy.textOnly} {copy.priceNote}</p>}
-      </section>
+      </section>}
     </div>
     <ExampleReaderContext context={detail.context} detail={detail} locale={locale}/>
   </>;

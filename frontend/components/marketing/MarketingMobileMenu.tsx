@@ -1,5 +1,5 @@
 'use client';
-
+import { EditorialDropdown } from './EditorialDropdown';
 import clsx from 'clsx';
 import { useEffect, useState, type RefObject } from 'react';
 import { useMarketingMenuFocus } from './useMarketingMenuFocus';
@@ -9,7 +9,7 @@ import { Link } from '@/i18n/navigation';
 import { LanguageToggle } from '@/components/marketing/LanguageToggle';
 import { Button } from '@/components/ui/Button';
 import { UIIcon } from '@/components/ui/UIIcon';
-import { MarketingNavEntryContent } from '@/components/marketing/MarketingNavEntryContent';
+import { integrationLabel, MarketingNavEntryContent } from '@/components/marketing/MarketingNavEntryContent';
 import type { MarketingHeaderNavigation } from '@/config/public-marketing-navigation';
 import { buildLoginHref } from '@/lib/auth-entry-href';
 import { useI18n } from '@/lib/i18n/I18nProvider';
@@ -30,20 +30,9 @@ type MarketingMobileMenuProps = {
   onClose: () => void;
   onSignOut: () => void;
 };
-
 export function MarketingMobileMenu({
-  cta,
-  dropdowns,
-  generateLabel,
-  isAuthenticated,
-  links,
-  login,
-  menuId,
-  menuRef,
-  pathname,
-  t,
-  onClose,
-  onSignOut,
+  cta, dropdowns, generateLabel, isAuthenticated, links, login, menuId,
+  menuRef, pathname, t, onClose, onSignOut,
 }: MarketingMobileMenuProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [staticMenu, setStaticMenu] = useState(false);
@@ -108,7 +97,7 @@ export function MarketingMobileMenu({
           {links.map((item) => {
             const dropdown = dropdowns[item.key];
             const Icon = MENU_ICONS[item.key] ?? Plug;
-            const label = t(`nav.linkLabels.${item.key}`, item.key);
+            const label = dropdown?.triggerLabel ?? t(`nav.linkLabels.${item.key}`, item.key);
             if (!dropdown) {
               return (
                 <Link prefetch={false}
@@ -120,7 +109,7 @@ export function MarketingMobileMenu({
                     pathname === item.href ? 'bg-surface-2 text-text-primary' : 'bg-transparent'
                   )}
                 >
-                  <span className="marketing-menu-icon" aria-hidden="true">{decorateMenu ? <UIIcon icon={Icon} size={18} /> : null}</span><span>{label}{item.key === 'connect' ? <span className="marketing-mcp-tag">MCP</span> : null}</span>
+                  <span className="marketing-menu-icon" aria-hidden="true">{decorateMenu ? <UIIcon icon={Icon} size={18} /> : null}</span><span>{label}{item.key === 'connect' ? <span className="marketing-mcp-tag">{dropdowns[item.key]?.triggerLabel ? t('nav.badges.new', 'New') : 'MCP'}</span> : null}</span>
                 </Link>
               );
             }
@@ -134,19 +123,27 @@ export function MarketingMobileMenu({
             const panelId = `mobile-${item.key}-panel`;
             const isOpen = Boolean(mobileDropdownOpen[item.key]);
             return (
-              <details key={item.key} className="marketing-menu-group" data-menu-section={item.key}
-                onToggle={event => { const open = event.currentTarget.open; setMobileDropdownOpen(previous => ({ ...previous, [item.key]: open })); }}>
+              <details key={item.key} className="marketing-menu-group" data-menu-section={item.key} data-drill={dropdown.panel && isOpen ? true : undefined}
+                onToggle={event => {
+                  const open = event.currentTarget.open;
+                  if (dropdown.panel) menuRef.current?.scrollTo({ top: 0 });
+                  setMobileDropdownOpen(previous => ({ ...previous, [item.key]: open }));
+                }}>
                 <summary
                   className="marketing-menu-row w-full text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   aria-controls={panelId}
                 >
-                  <span className="marketing-menu-icon" aria-hidden="true">{decorateMenu ? <UIIcon icon={Icon} size={18} /> : null}</span><span className="flex-1">{label}{item.key === 'connect' ? <span className="marketing-mcp-tag">MCP</span> : null}</span>
+                  {dropdown.panel && isOpen && <span className="fly-back">{locale === 'fr' ? 'Tous les menus' : locale === 'es' ? 'Todos los menús' : 'All menus'}</span>}
+                  <span className="marketing-menu-icon" aria-hidden="true">{decorateMenu ? <UIIcon icon={Icon} size={18} /> : null}</span><span className="flex-1">{label}{item.key === 'connect' ? <span className="marketing-mcp-tag">{dropdowns[item.key]?.triggerLabel ? t('nav.badges.new', 'New') : 'MCP'}</span> : null}</span>
                   <span className="marketing-menu-chevron" aria-hidden="true" />
                 </summary>
                   <div id={panelId} className="marketing-menu-subnav flex flex-col gap-1 text-sm text-text-secondary">
+                    {dropdown.panel && isOpen ? <EditorialDropdown menuKey={item.key} dropdown={dropdown} panel={dropdown.panel}
+                      locale={locale} t={t} visible mobile onClose={onClose} /> : <>
                     {!dropdown.mobileAllLinkAfterItems ? allLink : null}
                     {isOpen ? dropdown.items.map((entry) => {
-                      const entryLabel = t<string>(`nav.dropdown.${item.key}.items.${entry.key}`, entry.label) ?? entry.label;
+                      const translated = t<string>(`nav.dropdown.${item.key}.items.${entry.key}`, entry.label) ?? entry.label;
+                      const entryLabel = dropdown.triggerLabel && entry.key === 'chatgpt' ? integrationLabel(translated, locale) : translated;
                       const badgeLabel = entry.badge ? t<string>(`nav.badges.${entry.badge}`, entry.badge) : undefined;
                       return (
                         <Link prefetch={false}
@@ -170,7 +167,6 @@ export function MarketingMobileMenu({
                       const sectionLabel = section.titleKey
                         ? t(section.titleKey, section.titleFallback ?? section.key)
                         : (section.titleFallback ?? label);
-
                       return (
                         <div key={section.key} className="mt-2 border-t border-hairline pt-2">
                           {!section.hideTitle && sectionLabel ? (
@@ -194,6 +190,7 @@ export function MarketingMobileMenu({
                         </div>
                       );
                     }) : null}
+                    </>}
                   </div>
               </details>
             );

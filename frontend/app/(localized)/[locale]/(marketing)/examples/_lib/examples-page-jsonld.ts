@@ -1,7 +1,7 @@
 import type { AppLocale } from '@/i18n/locales';
 import { getBreadcrumbLabels } from '@/lib/seo/breadcrumbs';
-import { getHappyWanPublicWatchIdentity } from '@/lib/happywan-public-watch-identities';
-import { buildVideoWatchPath } from '@/lib/video-seo-canonical';
+import { getPublicWatchIdentity } from '@/lib/public-watch-identities';
+import { galleryWatchPath } from '@/lib/examples/gallery-watch-path';
 import { ENGINE_META, SITE, buildLocalizedExampleLabel, resolveEngineLinkId } from './examples-route-utils';
 import type { listExamplesPage } from '@/server/videos';
 
@@ -114,11 +114,11 @@ function buildExamplesItemListElements({
     const engineKey = canonicalEngineId?.toLowerCase() ?? video.engineId?.toLowerCase() ?? '';
     const engineMeta = engineKey ? ENGINE_META.get(engineKey) : null;
     const engineLabel = (video.engineLabel || engineMeta?.label) ?? canonicalEngineId ?? 'Engine';
-    const detailPath = buildVideoWatchPath(video.id);
+    const detailPath = galleryWatchPath(video.id);
     const absoluteUrl = `${SITE}${detailPath}`;
     const fallbackLabel = `MaxVideoAI example ${video.id}`;
     const name =
-      getHappyWanPublicWatchIdentity(video.id)?.title ?? (locale === 'en'
+      getPublicWatchIdentity(video.id)?.title ?? (locale === 'en'
         ? video.promptExcerpt || video.prompt || `${engineLabel} video example` || fallbackLabel
         : buildLocalizedExampleLabel(locale, engineLabel, video.aspectRatio ?? null, video.durationSec));
     return {

@@ -53,7 +53,11 @@ them executable:
 - `t2v`: text to video;
 - `i2v`: image to video, including an optional final frame when supported;
 - `ref2v`: image, video, and audio reference generation as allowed by the model;
-- `fl2v`: required first and last frames;
+- `fl2v`: required, distinct first and last frames. After ownership checks,
+  reject a repeated asset or the same controlled URL before pricing and again
+  before reserving credits for a pending quote. Preserve the exact signed query.
+  This matches the submission check across all field aliases. The optional
+  closing image on `i2v` follows its own rules;
 - `v2v`: source-video editing with supported references;
 - `r2v`: one or more ordered reference videos;
 - `extend`: ordered source-video extension;
@@ -120,8 +124,12 @@ variants accept up to 50 images and 10 audio clips, with independent 45-second
 totals for video and audio. Exact preparation and confirmation measure owned
 originals and count every submitted video occurrence. Modify uses the exact
 source duration. Extend requests 2–45 new seconds and returns the continuation.
-Project budget lines carry reference roles only. For the three modes that may
-use video inputs, use `prepare_generation` with the actual owned references.
+Project budget lines carry reference roles only. For a photo-only `ref2v`
+estimate, read the mode's `imageOnlyBudgetRole` in `get_model_details` and
+pass `reference_image` once per still. Generated sound does not add an audio
+input. An unspecified `reference` cannot establish a zero input-video total.
+Other references, Modify and Extend require the actual owned assets for pricing.
+Never pass a budget-only role to comparison or generation.
 
 ## Specialized workflows still closed
 

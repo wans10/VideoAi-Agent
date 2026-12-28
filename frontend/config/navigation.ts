@@ -30,6 +30,8 @@ export type MarketingNavSection = {
 };
 
 export type MarketingNavDropdown = {
+  panel?: import('./cinema-dropdowns').CinemaPanel;
+  triggerLabel?: string;
   items: MarketingNavItem[];
   sections?: MarketingNavSection[];
   desktopColumns?: 1 | 2;
@@ -112,9 +114,10 @@ const docLink = (slug: string): LocalizedLinkHref => ({
 
 // Editorial promotion. Publication and canonical identity remain registry-owned.
 const MODEL_MENU_CANDIDATES: readonly LabeledSlug[] = [
+  { slug: 'magi-2', label: 'MAGI-2', badge: 'new' },
   { slug: 'happywan', label: 'HappyWan Standard', badge: 'new' },
   { slug: 'seedance-2-5-flash', label: 'Seedance 2.5 Flash', badge: 'new' },
-  { slug: 'kling-v4-flash', label: 'Kling 4.0 Flash', badge: 'new' },
+  { slug: 'kling-v4-flash', label: 'Kling 4.0 Flash' },
   { slug: 'kling-v4', label: 'Kling 4.0' },
   { slug: 'flux-3-max', label: 'FLUX 3 Max' },
   { slug: 'minimax-h3', label: 'MiniMax H3' },
@@ -123,7 +126,6 @@ const MODEL_MENU_CANDIDATES: readonly LabeledSlug[] = [
   { slug: 'kling-3-pro', label: 'Kling 3 Pro' },
   { slug: 'veo-3-1', label: 'Veo 3.1' },
   { slug: 'ltx-2-5-pro', label: 'LTX 2.5 Pro' },
-  { slug: 'ltx-2-5-fast', label: 'LTX 2.5 Fast' },
   { slug: 'wan-3', label: 'Wan 3' },
   { slug: 'wan-3-prime', label: 'Wan 3 Prime' },
   { slug: 'happy-horse-1-1', label: 'Happy Horse 1.1' },
@@ -166,7 +168,7 @@ const EXAMPLES_MENU: LabeledSlug[] = orderExamplesHubFamilyIds(AVAILABLE_EXAMPLE
     brandId: family.brandId,
   }));
 
-const PRIORITY_EXAMPLE_FAMILIES = ['happywan', 'ltx', 'kling', 'seedance', 'wan', 'veo', 'hailuo'];
+const PRIORITY_EXAMPLE_FAMILIES = ['magi', 'happywan', 'ltx', 'kling', 'seedance', 'wan', 'veo'];
 const PRIORITY_EXAMPLES = PRIORITY_EXAMPLE_FAMILIES.flatMap(id => EXAMPLES_MENU.filter(item => item.slug === id));
 const OTHER_EXAMPLES = EXAMPLES_MENU.filter(item => !PRIORITY_EXAMPLE_FAMILIES.includes(item.slug));
 const FOOTER_EXAMPLES_MENU: LabeledSlug[] = [...PRIORITY_EXAMPLES, ...OTHER_EXAMPLES];
@@ -288,14 +290,15 @@ const MARKETING_COMPARE_PLATFORMS_SECTION: MarketingNavSection = {
 };
 
 export const MARKETING_NAV_TOOLS: MarketingNavItem[] = [
+  { key: 'video', icon: 'cinema', label: 'Create a video', href: '/app' },
+  { key: 'image', icon: 'image', label: 'Create an image', href: '/app/image' },
+  { key: 'audio', icon: 'audio', label: 'Create audio', href: '/app/audio' },
   { key: 'studio', icon: 'cinema', label: 'Studio', href: '/studio', emphasized: true, description: 'Your creative workspace with AI.' },
   { key: 'character-builder', icon: 'character', label: 'Character Studio', href: toolLink('character-builder') },
   { key: 'angle', icon: 'angle', label: 'Change Camera Angle', href: toolLink('angle') },
   { key: 'upscale', icon: 'upscale', label: 'AI Upscale', href: toolLink('upscale') },
   { key: 'background-removal', icon: 'cutout', label: 'Video Background Remover', href: toolLink('background-removal') },
   ...getReleasedCreatorToolIds().map((id): MarketingNavItem => ({ key: id, icon: 'guides', label: id.replace(/-/g, ' '), href: { pathname: `/tools/${id}` } })),
-  { key: 'image', icon: 'image', label: 'Generate image', href: '/app/image' },
-  { key: 'audio', icon: 'audio', label: 'Generate audio', href: '/app/audio' },
 ];
 
 export const MARKETING_NAV_WORKFLOWS: MarketingNavItem[] = [
@@ -322,8 +325,8 @@ export const MARKETING_NAV_ASSISTANTS: MarketingNavItem[] = getMcpPublicationSta
 const MARKETING_RESOURCES_SECTION: MarketingNavSection = {
   key: 'resources', titleKey: 'nav.dropdown.resourcesTitle', titleFallback: 'Guides & resources',
   items: [
-    {key:'blog', label:'Blog', href:'/blog', icon:'docs'},
     {key:'get-started', label:'Getting started', href:docLink('get-started'), icon:'guides'},
+    {key:'blog', label:'Blog', href:'/blog', icon:'docs'},
   ],
 };
 
