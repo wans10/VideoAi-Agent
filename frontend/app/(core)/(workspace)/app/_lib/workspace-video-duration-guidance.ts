@@ -1,4 +1,4 @@
-import { isSeedance25EngineId } from '@/lib/seedance-model-variants';
+import { isSeedance25Or26EngineId } from '@/lib/seedance-model-variants';
 import { isHappyWanEngineId } from '@/lib/happywan';
 import type { EngineCaps, Mode, PreflightResponse } from '@/types/engines';
 import { listActiveVideoInputFields } from '@/lib/video-input-schema';
@@ -19,10 +19,10 @@ const copy = {
     output: 'La vidéo source et la durée générée totalisent {duration} s. {engine} accepte {limit} s maximum au total. Raccourcissez la vidéo source ou réduisez la durée générée, puis réessayez.',
   },
   es: {
-    single: 'Este vídeo dura {duration} s. {engine} acepta vídeos de origen de hasta {limit} s. Recórtalo a {limit} s o menos y selecciona el vídeo recortado.',
-    exclusive: 'Este vídeo dura {duration} s. {engine} requiere vídeos de origen de menos de {limit} s. Recórtalo a menos de {limit} s y selecciona el vídeo recortado.',
-    combined: 'Los vídeos seleccionados suman {duration} s. {engine} acepta hasta {limit} s en total. Recorta o elimina un clip y selecciona los vídeos recortados.',
-    output: 'El vídeo de origen y la duración generada suman {duration} s. {engine} acepta hasta {limit} s en total. Recorta el vídeo de origen o reduce la duración generada e inténtalo de nuevo.',
+    single: 'Este video dura {duration} s. {engine} acepta videos de origen de hasta {limit} s. Recórtalo a {limit} s o menos y selecciona el video recortado.',
+    exclusive: 'Este video dura {duration} s. {engine} requiere videos de origen de menos de {limit} s. Recórtalo a menos de {limit} s y selecciona el video recortado.',
+    combined: 'Los videos seleccionados suman {duration} s. {engine} acepta hasta {limit} s en total. Recorta o elimina un clip y selecciona los videos recortados.',
+    output: 'El video de origen y la duración generada suman {duration} s. {engine} acepta hasta {limit} s en total. Recorta el video de origen o reduce la duración generada e inténtalo de nuevo.',
   },
 };
 
@@ -71,7 +71,7 @@ export function getWorkspaceVideoDurationGuidance({ engine, mode, inputAssets, o
       if (typeof limit === 'number' && limit > 0 && asset.durationSec > limit) {
         return message('single', asset.durationSec, limit);
       }
-      const key = isHappyWanEngineId(engine.id) || (isSeedance25EngineId(engine.id) && mode === 'extend')
+      const key = isHappyWanEngineId(engine.id) || (isSeedance25Or26EngineId(engine.id) && mode === 'extend')
         ? String(durations.size) : asset.url ?? asset.id;
       durations.set(key, asset.durationSec);
     }

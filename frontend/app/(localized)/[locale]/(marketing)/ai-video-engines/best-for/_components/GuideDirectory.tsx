@@ -1,3 +1,5 @@
+import { PageUpdate } from '@/components/seo/PageUpdate';
+import { publicPageDate } from '@/lib/seo/public-dates';
 import Image from 'next/image';
 import { ArrowUpRight, ArrowRight } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
@@ -14,7 +16,7 @@ const intro = text(
   'Choisissez ce que vous voulez faire. Pour chaque projet, retrouvez les modèles adaptés, un premier essai et les points à vérifier avant de payer.',
   'Elige qué quieres hacer. Encuentra los modelos adecuados, una primera prueba y los detalles que conviene revisar antes de pagar.'
 );
-const directory = ['magi-2', 'seedance-2-5', 'happywan', 'wan-3', 'kling-v4', 'minimax-h3', 'veo-3-1',
+const directory = ['seedance-2-6', 'happywan', 'kling-v4', 'seedance-2-5', 'magi-2', 'wan-3', 'minimax-h3', 'veo-3-1',
   'seedance-2-5-flash', 'kling-o3-pro', 'flux-3', 'luma-ray-3-2'];
 
 export function GuideDirectory({ locale, guides, copy }: {
@@ -29,6 +31,7 @@ export function GuideDirectory({ locale, guides, copy }: {
         <h1>{copy.title}</h1>
         <div>
           <p>{intro[locale]}</p>
+          <div><PageUpdate subject="guide" day={publicPageDate('/ai-video-engines/best-for', locale)} locale={locale} /></div>
           <Link href="/ai-video-engines" prefetch={false}>{copy.chooseCta} <ArrowRight size={17} aria-hidden /></Link>
         </div>
       </header>

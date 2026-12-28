@@ -103,7 +103,7 @@ test('Seedance 2.0 decision data returns localized hero, links, features, cards,
   assert.equal(en.features.length, 6);
   assert.deepEqual(
     en.decisionCards.map((card) => card.title),
-    ['Discover the latest Seedance 2.5', 'Seedance 2.0 or Fast?', 'Upgrading from Seedance 1.5?', 'Need prompt examples?']
+    ['Try Seedance 2.5 Draft', 'Seedance 2.0 or Fast?', 'Upgrading from Seedance 1.5?', 'Need prompt examples?']
   );
   assert.deepEqual(
     en.referenceWorkflows.map((workflow) => workflow.title),
@@ -216,7 +216,7 @@ test('Seedance 2.0 Mini returns lower-cost batch decision data without overclaim
   for (const decision of [en, fr, es]) {
     const text = visibleDecisionText(decision);
 
-    assert.match(text, /lower-cost|cost-performance|value|batch|coût réduit|valeur|lot|menor coste|valor|lotes/i);
+    assert.match(text, /lower-cost|cost-performance|value|batch|coût réduit|valeur|lot|menor costo|valor|lotes/i);
     assert.match(text, /480p/i);
     assert.match(text, /720p/i);
     assert.match(text, /4-15|4 à 15|4 a 15/i);

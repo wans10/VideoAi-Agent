@@ -1,3 +1,4 @@
+import { prepareStoryboardOperation } from './storyboard-operation';
 import { isKlingImageV4EngineId } from '@/lib/image/kling-image-v4';
 import { NANO21_ENGINE_ID, normalizeNano21Settings, assertNano21UnsupportedFields, assertNano21Scenario } from '@/lib/nano-banana-2-1';
 import { NANO_BANANA_3_ENGINE_ID, normalizeNanoBanana3Settings } from '@/lib/image/nano-banana-3';
@@ -19,11 +20,13 @@ import {
 } from '@/app/api/images/utils';
 import {
   parseGptImage2SizeKey,
+  isGptImage25EngineId,
   isGptImageFamilyEngineId,
   resolveGptImage2AutoInputImageSize,
   validateGptImage2CustomImageSize,
   type GptImage2ImageSize,
 } from '@/lib/image/gptImage2';
+import { prepareGpt25Payload } from './openai-image-25';
 import { STORYBOARD_EDIT_SOURCE, STORYBOARD_INCLUDED_PAYMENT_STATUS } from '@/lib/storyboard-pricing';
 import { isLumaAgentsImageEngineId } from '@/lib/luma-agents';
 import { buildResponseFromExistingJob } from './existing-image-job-response';
@@ -39,7 +42,10 @@ import { prepareImageGenerationReferences } from './image-generation-references'
 import { copyGeneratedImagesToStorage } from './image-output-storage';
 import { executeDirectImageProviderIfAvailable } from './image-direct-provider-execution';
 import { assertGoogleVertexImageAvailable } from './google-vertex-image-execution';
-import { normalizeImageGenerationMetadata, normalizeOptionalBoolean, resolveImageEnumSetting, resolveImageGenerationOutputSettings } from './image-generation-normalization';
+import {
+  normalizeImageGenerationMetadata, normalizeOptionalBoolean, resolveImageEnumSetting,
+  resolveImageGenerationOutputSettings, resolveImageMaskUrl, resolveImageSeed,
+} from './image-generation-normalization';
 import {
   executeImageProviderWithLumaAgentsDirectFallback,
   lumaAgentsImageDirectEnabled,
@@ -74,6 +80,7 @@ export async function executeImageGeneration({
   billingQuantityMultiplier = 1,
   isAdminForDirectProvider = false,
   customerTariffRevision,
+  queueSignal,
 }: ExecuteImageGenerationOptions): Promise<ImageGenerationResponse> {
   const recovered = await prepareImageGenerationAccounting({ userId, body: requestedBody, walletReservation,
     preReservedInitialState, trustedQuotedBilling });
@@ -160,27 +167,20 @@ export async function executeImageGeneration({
     providerImageSize = customSizeResult.size;
   }
 
-  const normalizedSeed =
-    getImageInputField(engine, 'seed', mode) && typeof body.seed === 'number' && Number.isFinite(body.seed)
-      ? Math.round(body.seed)
-      : null;
+  const normalizedSeed = resolveImageSeed(engine, mode, body.seed);
   const { outputFormat, quality, background, style } = resolveImageGenerationOutputSettings({
     engine, mode, body, extras: engineResponseExtras,
   });
 
-  const maskUrlField = getImageInputField(engine, 'mask_url', mode);
-  const maskUrl =
-    maskUrlField && typeof body.maskUrl === 'string' && body.maskUrl.trim().length ? body.maskUrl.trim() : null;
-  if (maskUrl && !/^https?:\/\//i.test(maskUrl)) {
-    fail(
-      mode,
-      'invalid_mask_url',
-      'Mask URL must be an absolute URL (https://...).',
-      400,
-      { url: maskUrl },
-      engineResponseExtras
-    );
-  }
+  const storyboardOperation = await prepareStoryboardOperation({
+    userId, body, urls: combinedImageUrls, facts: storedAssetInfoByUrl, jobSurface, outputSize: customImageSize,
+    outputFormat, prompt, engineId: engine.id,
+  });
+  const maskUrl = resolveImageMaskUrl(engine, mode, body.maskUrl, engineResponseExtras);
+  const gpt25Payload = isGptImage25EngineId(engine.id) ? await prepareGpt25Payload({
+    userId, engine, mode, prompt: effectivePrompt, numImages, resolution, customImageSize,
+    quality, outputFormat, background, referenceUrls: combinedImageUrls, maskUrl,
+  }) : undefined;
 
   const requestedThinking = engine.id === NANO_BANANA_3_ENGINE_ID
     ? normalizeNanoBanana3Settings(body).thinkingLevel
@@ -206,16 +206,9 @@ export async function executeImageGeneration({
     normalizeOptionalBoolean(body.limitGenerations) === true;
   const watermark = false;
   const includedKlingFirstFrameParentJobId = await resolveIncludedKlingFirstFrameParentJobId({
-    userId,
-    jobId,
-    mode,
-    engineId: engine.id,
-    jobSurface,
-    source: body.source,
-    metadata: requestMetadata,
-    resolution,
-    quality,
-    referenceImageCount: combinedImageUrls.length,
+    userId, jobId, mode, engineId: engine.id,
+    jobSurface, source: body.source, metadata: requestMetadata,
+    resolution, quality, referenceImageCount: combinedImageUrls.length,
   });
 
   let pricingResult: Awaited<ReturnType<typeof resolveImageGenerationPricingSnapshot>>;
@@ -225,6 +218,7 @@ export async function executeImageGeneration({
       editReferenceSize: storyboardBillingIdentity && body.source === STORYBOARD_EDIT_SOURCE
         ? resolveGptImage2AutoInputImageSize(combinedImageUrls.map((url) => storedAssetInfoByUrl.get(url)))
         : null,
+      storyboardPatch: storyboardOperation.patch,
       complexity: gpt26?.complexity,
       combinedImageCount: combinedImageUrls.length,
       enableWebSearch, thinkingLevel, ...(nano21 ?? {}), numImages, billingProductKey, billingQuantityMultiplier,
@@ -262,6 +256,7 @@ export async function executeImageGeneration({
         numImages,
         resolution,
         ...(customImageSize ? { customImageSize } : {}),
+        ...(storyboardOperation.patch?.render ? { storyboardSelection: storyboardOperation.patch.render } : {}),
         ...(characterReferences.length ? { characterReferenceCount: characterReferences.length } : {}),
         ...(resolvedAspectRatio ? { aspectRatio: resolvedAspectRatio } : {}),
         ...(normalizedSeed != null ? { seed: normalizedSeed } : {}),
@@ -270,7 +265,7 @@ export async function executeImageGeneration({
         ...(background ? { background } : {}),
         ...(gpt26 ? { complexity: gpt26.complexity } : {}),
         ...(style ? { style } : {}),
-        ...(maskUrl ? { maskUrl } : {}),
+        ...(maskUrl && !gpt25Payload ? { maskUrl } : {}),
         ...(enableWebSearch ? { enableWebSearch } : {}),
         ...(thinkingLevel ? { thinkingLevel } : {}),
         ...(limitGenerations ? { limitGenerations } : {}),
@@ -323,6 +318,8 @@ export async function executeImageGeneration({
         imageUrls: normalizedImageUrls,
         characterReferences,
         metadata: requestMetadata,
+        storyboardSequence: storyboardOperation.sequence,
+        storyboardScript: storyboardOperation.script,
         membershipTier,
         visibility,
         indexable,
@@ -387,7 +384,7 @@ export async function executeImageGeneration({
         walletReservation,
         walletChargeMode,
         includedPaymentStatus: STORYBOARD_INCLUDED_PAYMENT_STATUS,
-      });
+      }, { engineId: engine.id, signal: queueSignal });
 
       if (initialJobState.kind === 'created' && shouldEnsurePreferredCurrency) {
         await ensureUserPreferredCurrency(userId, DISPLAY_CURRENCY_LOWER).catch((error) => {
@@ -418,6 +415,8 @@ export async function executeImageGeneration({
       let klingQueueSubmissionStarted = false;
 
       const directProviderResponse = await executeDirectImageProviderIfAvailable({
+        gpt25Payload,
+        ...(storyboardOperation.patch ? { storyboardPatch: storyboardOperation.patch } : {}),
         ...(nano21 ?? {}),
         ...(gpt26 ? { outputCompression: gpt26.outputCompression, complexity: gpt26.complexity, background: gpt26.background, customImageSize: gpt26.customImageSize, preparedReferenceUrls: preparedOpenAIReferenceUrls } : {}),
         billingProductKey,

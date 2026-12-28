@@ -6,11 +6,19 @@ import mcpPublication from '../frontend/config/mcp-publication.json' with { type
 import { buildModelFamilyDefinitions } from '../frontend/config/model-families.ts';
 import type { ModelLaunchReadinessEntry } from '../frontend/config/model-launch-readiness-schema.ts';
 import { listRuntimeModels, type RuntimeModelEntry } from '../frontend/config/model-runtime.ts';
+import { versionChoices } from '../frontend/lib/compare-hub/version-choices';
 import {
   buildLlmsModelDiscoveryProjection,
   buildLlmsText,
   P1_PRIMARY_COMPARISONS,
 } from '../frontend/lib/seo/llms-text.ts';
+
+test('llms.txt links directly to the canonical watch page inventory once', () => {
+  const text = buildLlmsText(mcpPublication);
+  const target = '](https://maxvideoai.com/sitemap-video-pages.xml)';
+  assert.equal(text.split(target).length - 1, 1);
+  assert.ok(text.includes('](https://maxvideoai.com/examples)'));
+});
 
 const P1_IDS = [
   'gemini-omni-flash',
@@ -132,6 +140,9 @@ test('default llms output includes priority models once and drops the stale Sora
   ]) {
     assert.ok(text.includes(`](https://maxvideoai.com/ai-video-engines/${slug})`), slug);
   }
+  for (const { slug, en } of versionChoices) {
+    assert.ok(text.includes(`](https://maxvideoai.com/ai-video-engines/${slug}) - ${en}\n`), slug);
+  }
   const urls = [...text.matchAll(/\]\((https:\/\/[^)]+)\)/g)].map((match) => match[1]);
   assert.equal(new Set(urls).size, urls.length, 'source links must not be duplicated');
 });
@@ -190,4 +201,19 @@ test('model discovery names the new video families without losing the source pag
   assert.equal(filtered.currentModels.some(({ id }) => id === 'magi-2'), false);
   assert.equal(filtered.families.some(({ id }) => id === 'magi'), false);
   assert.equal(filtered.primaryComparisons.some(({ slug }) => slug.split('-vs-').includes('magi-2')), false);
+});
+
+test('each reference guide has one canonical discovery link with a description specific to the edition', () => {
+  const links = buildLlmsText(mcpPublication).split('\n').filter(line => line.includes('/best-for/reference-to-video'));
+  assert.equal(links.length, 3);
+  const variants = [
+    ['/ai-video-engines', 'before and after'],
+    ['/fr/comparatif', 'les références des films'],
+    ['/es/comparativa', 'las referencias de cada video'],
+  ];
+  for (const [prefix, detail] of variants) {
+    const matches = links.filter(line => line.includes('](https://maxvideoai.com' + prefix + '/best-for/reference-to-video)'));
+    assert.equal(matches.length, 1, prefix);
+    assert.ok(matches[0].includes(detail), prefix);
+  }
 });

@@ -1,6 +1,6 @@
 {
   "version": "v1",
-  "last_updated": "2026-12-12",
+  "last_updated": "2026-12-23",
   "method": "manual-v1-internet-calibrated-with-platform-pricing",
   "scores": [
     {
@@ -227,6 +227,38 @@
       "speedStability": 7.2,
       "pricing": 8.5,
       "last_updated": "2026-04-06"
+    },
+    {
+      "modelSlug": "seedance-2-6",
+      "editorialOverall": 9.2,
+      "fidelity": 8.4,
+      "visualQuality": 9.2,
+      "motion": 8.9,
+      "consistency": 8.5,
+      "anatomy": 8.5,
+      "textRendering": 7.4,
+      "lipsyncQuality": 8.7,
+      "sequencingQuality": 9,
+      "controllability": 8.7,
+      "speedStability": 6.9,
+      "pricing": 7,
+      "last_updated": "2026-12-19",
+      "reviewStatus": "editorial-estimated",
+      "evidenceFile": "seedance-2-6-evidence.v1.json",
+      "reviewNote": "MaxVideoAI editorial launch grade for multi-shot filmmaking. Individual criteria retain the assessments from the original clips and quotes.",
+      "reviewConfidence": {
+        "fidelity": "medium",
+        "visualQuality": "medium",
+        "motion": "medium",
+        "consistency": "medium",
+        "anatomy": "medium",
+        "textRendering": "low",
+        "lipsyncQuality": "low",
+        "sequencingQuality": "medium",
+        "controllability": "medium",
+        "speedStability": "low",
+        "pricing": "medium"
+      }
     },
     {
       "modelSlug": "seedance-2-5",
@@ -687,6 +719,38 @@
         "textRendering": "low",
         "lipsyncQuality": "very-low",
         "sequencingQuality": "low",
+        "controllability": "medium",
+        "speedStability": "low",
+        "pricing": "medium"
+      }
+    },
+    {
+      "modelSlug": "kling-v4-5-preview",
+      "editorialOverall": 9.2,
+      "fidelity": 8.9,
+      "visualQuality": 9.3,
+      "motion": 8.8,
+      "consistency": 8.4,
+      "anatomy": 8.3,
+      "textRendering": 6.5,
+      "lipsyncQuality": 8.7,
+      "sequencingQuality": 9.5,
+      "controllability": 8.6,
+      "speedStability": 7.2,
+      "pricing": 8.2,
+      "last_updated": "2026-12-23",
+      "reviewStatus": "editorial-estimated",
+      "evidenceFile": "kling-v4-5-preview-evidence.v1.json",
+      "reviewNote": "Editorial launch grade for multi-shot filmmaking with native sound. The eleven criteria describe the original 480p samples.",
+      "reviewConfidence": {
+        "fidelity": "medium",
+        "visualQuality": "medium",
+        "motion": "medium",
+        "consistency": "medium",
+        "anatomy": "medium",
+        "textRendering": "low",
+        "lipsyncQuality": "low",
+        "sequencingQuality": "medium",
         "controllability": "medium",
         "speedStability": "low",
         "pricing": "medium"

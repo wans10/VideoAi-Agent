@@ -165,7 +165,7 @@ export function providerComparisonInputFromScenario(input: {
     aspectRatio: tokenEstimate?.aspectRatio ?? seedance15AspectRatio ?? aspectRatio,
     step: input.context?.workflowStep ?? 'normal',
     billingInputType,
-    audio: typeof scenario.input.audio === 'boolean'
+    audio: scenario.engineId === 'kling-v4-5-preview' ? true : typeof scenario.input.audio === 'boolean'
       ? scenario.input.audio
       : seedance15AudioDefault === 'true' ? true : seedance15AudioDefault === 'false' ? false : undefined,
     videoTokens: tokenEstimate?.tokenCount ?? seedance15Tokens,
@@ -239,6 +239,8 @@ const VIDEO_PROFILES = {
   'seedance-2-0-mini': 'mini',
   'seedance-2-5': 'seedance25',
   'seedance-2-5-flash': 'seedance25Flash',
+  'seedance-2-6': 'seedance26',
+  'seedance-2-6-flash': 'seedance26Flash',
 } as const;
 
 function amountUsd(tokens: number, rateUsdPer1kTokens: number): number {

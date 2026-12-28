@@ -21,6 +21,9 @@ export const MOBILE_REEL_PROFILE_VERSION = 'public-reel-v1';
 export type PublicVideoProfileVersion = typeof PUBLIC_VIDEO_PROFILE_VERSION | typeof MOBILE_REEL_PROFILE_VERSION;
 const reel = profileConfig.mobileReel;
 export const MAX_DOWNLOAD_BYTES = 64 * 1024 * 1024;
+// A two-minute guide can ship with a larger pre-staged local master.
+// Neither network reads nor encoded profiles inherit this allowance.
+const MAX_LOCAL_GUIDE_BYTES = 80 * 1024 * 1024;
 export const DOWNLOAD_TIMEOUT_MS = 120_000;
 export const PROCESS_TIMEOUT_MS = 180_000;
 
@@ -83,8 +86,10 @@ export type MediaProbe = {
   videoFrameCount: number;
   cadence: FrameCadenceProbe;
   frameRate: Rational;
-  videoCodec: 'h264';
-  pixelFormat: 'yuv420p';
+  videoCodec: 'h264' | 'hevc';
+  pixelFormat: 'yuv420p' | 'yuv420p10le';
+  colorSpace?: 'bt709';
+  colorPrimaries?: 'bt709';
   sampleAspectRatio: Rational;
   colorTransfer: string | null;
   rotationDegrees: number;
@@ -325,9 +330,19 @@ function buildCadenceProbe(framesInput: unknown, frameRate: Rational, includeKey
   };
 }
 
+// Only released guide paths use the longer probe budget and the caption-enabled CDN prefix.
+function guideMediaDirectory(originalUrl?: string): string | undefined {
+  return originalUrl?.match(/^https:\/\/media\.maxvideoai\.com\/(academy-media\/[a-z0-9][a-z0-9-]{0,62}\/\d{2})\/film\.mp4$/)?.[1];
+}
+
+export function renditionPrefix(originalUrl: string) {
+  const guide = guideMediaDirectory(originalUrl);
+  return guide ? `${guide}/renditions` : 'marketing/video-renditions';
+}
+
 export function parseFfprobeJson(
   input: string | unknown,
-  options: { audioPacketPayloadSha256?: string | null; includeKeyframes?: boolean } = {}
+  options: { audioPacketPayloadSha256?: string | null; includeKeyframes?: boolean; originalUrl?: string } = {}
 ): MediaProbe {
   let parsed: { streams?: unknown; format?: unknown; frames?: unknown };
   try {
@@ -342,8 +357,11 @@ export function parseFfprobeJson(
   const videos = streams.filter((stream) => stream.codec_type === 'video');
   if (videos.length !== 1) throw new Error('Expected exactly one video stream');
   const video = videos[0]!;
-  if (video.codec_name !== 'h264') throw new Error('Only H.264 input is supported');
-  if (video.pix_fmt !== 'yuv420p') throw new Error('Only yuv420p input is supported');
+  // Permit 10-bit HEVC only for measured SDR originals. Delivery is always AVC.
+  const hevc = video.codec_name === 'hevc' && video.pix_fmt === 'yuv420p10le'
+    && video.color_transfer === 'bt709' && video.color_space === 'bt709' && video.color_primaries === 'bt709';
+  if (!hevc && video.codec_name !== 'h264') throw new Error('Expected H.264 or SDR BT.709 10-bit HEVC');
+  if (!hevc && video.pix_fmt !== 'yuv420p') throw new Error('Only yuv420p H.264 input is supported');
   if ([video.color_primaries, video.color_space].some((value) => typeof value === 'string' && value.toLowerCase().includes('bt2020'))) {
     throw new Error('HDR color characteristics are unsupported');
   }
@@ -380,7 +398,8 @@ export function parseFfprobeJson(
     };
   }
   const durationSeconds = parseFinitePositive(video.duration, 'video stream duration');
-  if (durationSeconds > 60) throw new Error('Video duration exceeds the 60-second measurement limit');
+  const maxDuration = guideMediaDirectory(options.originalUrl) ? 120 : 60;
+  if (durationSeconds > maxDuration) throw new Error(`Video duration exceeds the ${maxDuration}-second measurement limit`);
   return {
     width,
     height,
@@ -390,8 +409,9 @@ export function parseFfprobeJson(
     videoFrameCount: cadence.frameCount,
     cadence,
     frameRate,
-    videoCodec: 'h264',
-    pixelFormat: 'yuv420p',
+    videoCodec: hevc ? 'hevc' : 'h264',
+    pixelFormat: hevc ? 'yuv420p10le' : 'yuv420p',
+    ...(hevc ? { colorSpace: 'bt709' as const, colorPrimaries: 'bt709' as const } : {}),
     sampleAspectRatio,
     colorTransfer,
     rotationDegrees,
@@ -476,7 +496,8 @@ export function validatePreparedRendition(
     Math.abs(source.videoStartSeconds - output.videoStartSeconds) > 0.001
   ) throw new Error('Rendition frame timeline changed');
   if (Math.abs(source.durationSeconds - output.durationSeconds) > 0.15) throw new Error('Rendition duration changed');
-  if (source.videoCodec !== output.videoCodec || output.videoCodec !== 'h264' || output.pixelFormat !== 'yuv420p') {
+  if ((!isAvc(source) && !isSdrHevcOriginal(source)) || !isAvc(output)
+    || (source.videoCodec === 'hevc' && output.colorTransfer !== source.colorTransfer)) {
     throw new Error('Rendition video format is unsupported');
   }
   if (!output.decodeOk) throw new Error('Rendition decode check failed');
@@ -584,8 +605,17 @@ export function validatePublicVideoSources(sources: PublicVideoSource[]): void {
   }
 }
 
-export function assertProbeShape(probe: MediaProbe): void {
-  if (!probe || probe.videoCodec !== 'h264' || probe.pixelFormat !== 'yuv420p') throw new Error('Invalid measured probe');
+function isAvc(probe: MediaProbe) {
+  return probe.videoCodec === 'h264' && probe.pixelFormat === 'yuv420p';
+}
+
+function isSdrHevcOriginal(probe: MediaProbe) {
+  return probe.videoCodec === 'hevc' && probe.pixelFormat === 'yuv420p10le'
+    && probe.colorTransfer === 'bt709' && probe.colorSpace === 'bt709' && probe.colorPrimaries === 'bt709';
+}
+
+export function assertProbeShape(probe: MediaProbe, role: 'original' | 'rendition' = 'rendition'): void {
+  if (!probe || (!isAvc(probe) && !(role === 'original' && isSdrHevcOriginal(probe)))) throw new Error('Invalid measured probe');
   if (![probe.width, probe.height, probe.durationSeconds, probe.containerDurationSeconds, probe.videoFrameCount, probe.frameRate?.numerator, probe.frameRate?.denominator].every((value) => Number.isFinite(value) && Number(value) > 0)) {
     throw new Error('Invalid measured probe values');
   }
@@ -667,7 +697,8 @@ async function verifyMeasuredFile(
   expectedSha256: string,
   expectedProbe: MediaProbe,
   label: string,
-  measureFile: (filePath: string) => Promise<MediaProbe>
+  measureFile: (filePath: string) => Promise<MediaProbe>,
+  maximumBytes = MAX_DOWNLOAD_BYTES
 ): Promise<void> {
   let metadata;
   try {
@@ -675,7 +706,7 @@ async function verifyMeasuredFile(
   } catch {
     throw new Error(`${label} file is missing`);
   }
-  if (!metadata.isFile() || metadata.size <= 0 || metadata.size > MAX_DOWNLOAD_BYTES) {
+  if (!metadata.isFile() || metadata.size <= 0 || metadata.size > maximumBytes) {
     throw new Error(`${label} file has invalid bounded size`);
   }
   if (metadata.size !== expectedBytes) throw new Error(`${label} file byte size differs from checkpoint`);
@@ -702,7 +733,7 @@ export async function publishPreparedCheckpoints(
       signal: AbortSignal;
     }) => Promise<{ key: string; url: string }>;
     readRemote: (url: string, maximumBytes: number) => Promise<Buffer>;
-    measureFile: (filePath: string, includeKeyframes?: boolean) => Promise<MediaProbe>;
+    measureFile: (filePath: string, includeKeyframes?: boolean, originalUrl?: string) => Promise<MediaProbe>;
     now?: () => Date;
     uploadTimeoutMs?: number;
   }
@@ -725,10 +756,11 @@ export async function publishPreparedCheckpoints(
     }
     assertAllowedPublicMp4Url(checkpoint.original.url);
     assertSha256(checkpoint.original.sha256, 'Prepared source hash');
-    assertProbeShape(checkpoint.original.probe);
+    assertProbeShape(checkpoint.original.probe, 'original');
     await verifyMeasuredFile(
       checkpoint.original.path, checkpoint.original.bytes, checkpoint.original.sha256,
-      checkpoint.original.probe, `${checkpoint.assetId} source`, dependencies.measureFile
+      checkpoint.original.probe, `${checkpoint.assetId} source`, file => dependencies.measureFile(file, false, checkpoint.original.url),
+      guideMediaDirectory(checkpoint.original.url) ? MAX_LOCAL_GUIDE_BYTES : MAX_DOWNLOAD_BYTES
     );
     for (const profile of ['desktop', 'mobile'] as const) {
       const prepared = checkpoint.renditions[profile];
@@ -740,7 +772,7 @@ export async function publishPreparedCheckpoints(
       assertProbeShape(prepared.probe);
       await verifyMeasuredFile(
         prepared.path, prepared.bytes, prepared.sha256, prepared.probe,
-        `${checkpoint.assetId} ${profile}`, file => dependencies.measureFile(file, Boolean(chapters))
+        `${checkpoint.assetId} ${profile}`, file => dependencies.measureFile(file, Boolean(chapters), checkpoint.original.url)
       );
       validatePreparedRendition({
         sourceBytes: checkpoint.original.bytes,
@@ -775,7 +807,8 @@ export async function publishPreparedCheckpoints(
       if (data.byteLength !== prepared.bytes || actualHash !== prepared.sha256) {
         throw new Error(`Prepared ${checkpoint.assetId} ${profile} file differs from checkpoint`);
       }
-      const key = `marketing/video-renditions/${checkpoint.original.sha256}/${prepared.profileVersion}/${profile}/${prepared.sha256}.mp4`;
+      const prefix = renditionPrefix(checkpoint.original.url);
+      const key = `${prefix}/${checkpoint.original.sha256}/${prepared.profileVersion}/${profile}/${prepared.sha256}.mp4`;
       const url = `https://media.maxvideoai.com/${key}`;
       const controller = new AbortController();
       const timeoutMs = Math.min(dependencies.uploadTimeoutMs ?? 120_000, 180_000);

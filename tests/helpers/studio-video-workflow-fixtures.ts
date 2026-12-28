@@ -6,6 +6,7 @@ import type {ResolvedReference} from '../../frontend/src/server/agent-api/refere
 import type {StudioMediaIntent} from '../../frontend/lib/studio/conversation-media-contract';
 import {resolveVideoOperationEngine,usesOperationReferenceSettlement} from '../../frontend/lib/video-operation';
 import {isLumaRay2EngineId} from '../../frontend/src/lib/luma-ray2';
+import {isSeedance26EngineId} from '../../frontend/lib/seedance-model-variants';
 import {isHappyWanEngineId} from '../../frontend/lib/happywan';
 
 export const workflowActor={authMethod:'studio-session' as const,userId:'10000000-0000-4000-8000-000000000200',projectId:'workflow-project',clientId:null};
@@ -34,12 +35,12 @@ export function workflowAction(candidate:AgentPublicGenerationEngine,mode:Canoni
   const settings=details.settings.filter(s=>s.default!==null&&s.type!=='multi_prompt'&&!['durationSec','resolution','aspectRatio','documentUrl','webpageUrl'].includes(s.key)).map(s=>({name:s.key,value:s.default}));
   if(['flux-3-max','flux-3','flux-3-draft'].includes(candidate.engine.id)&&mode==='ref2v')settings.push({name:'keyframeIndexes',value:'0'});
   const derived=mode==='a2v'||mode==='reframe'&&candidate.engine.id!=='luma-ray-3-2'||mode==='v2v'&&isLumaRay2EngineId(candidate.engine.id);
-  if(!sourceOperation&&!(isHappyWanEngineId(candidate.engine.id)&&mode==='v2v'))settings.push({name:'durationSec',value:derived?6:details.duration?.options?.[0]??details.duration?.range?.min??5});
+  if(!sourceOperation&&!((isHappyWanEngineId(candidate.engine.id)||isSeedance26EngineId(candidate.engine.id))&&mode==='v2v'))settings.push({name:'durationSec',value:derived?6:details.duration?.options?.[0]??details.duration?.range?.min??5});
   settings.push({name:'resolution',value:mode==='v2v'&&isLumaRay2EngineId(candidate.engine.id)?candidate.engine.resolutions.find(r=>r!=='auto')!:details.resolutions[0]});
   if(details.aspectRatios.length&&!sourceOperation)settings.push({name:'aspectRatio',value:details.aspectRatios.includes('16:9')?'16:9':details.aspectRatios[0]});
   if(operation==='h3-recast')pairs.push(['image','reference']);
   if(sourceOperation)for(let i=settings.length-1;i>=0;i--)if(['durationSec','durationOption','fps','audio','aspectRatio'].includes(settings[i].name))settings.splice(i,1);
-  return {operation,action:'video.prepare',reply:'Review this exact media quote.',prompt:operation==='flux-draft-enhance'||operation==='ltx23-reframe'?'':'Continue the cinematic action with restrained motion.',aspectRatio:'16:9',source:null,modelId:candidate.engine.id,mode:mode as never,settings,outputCount:1,references:pairs.map(([kind,role])=>({ref:{type:'asset',assetId:workflowReference(kind,role,undefined,candidate.engine.id).assetId,kind},role,slot:null}))};
+  return {operation,action:'video.prepare',reply:'Review this exact media quote.',prompt:operation==='flux-draft-enhance'||operation==='ltx23-reframe'?'':'Continue the cinematic action with restrained motion.',aspectRatio:details.aspectRatios.includes('16:9')?'16:9':null,source:null,modelId:candidate.engine.id,mode:mode as never,settings,outputCount:1,references:pairs.map(([kind,role])=>({ref:{type:'asset',assetId:workflowReference(kind,role,undefined,candidate.engine.id).assetId,kind},role,slot:null}))};
 }
 export function workflowResolved(request:CanonicalGenerationRequest,action:Extract<StudioMediaIntent,{action:'video.prepare'}>):ResolvedReference[]{return request.references.map(reference=>{
   const selection=action.references!.find(r=>r.ref.type==='asset'&&reference.kind==='asset'&&r.ref.assetId===reference.assetId&&r.role===reference.role)!;

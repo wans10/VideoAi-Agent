@@ -27,7 +27,8 @@
     "model:generate:write": "node scripts/generate-model-roster.mjs --write",
     "model:check": "node scripts/validate-model-roster.mjs",
     "model:registry:generate": "node scripts/generate-model-runtime.mjs --write",
-    "model:registry:check": "tsx --tsconfig frontend/tsconfig.json scripts/validate-model-registry.ts && node scripts/generate-model-runtime.mjs && pnpm engine:catalog -- --check && pnpm model:generate",
+    "model:registry:check": "tsx --tsconfig frontend/tsconfig.json scripts/validate-model-registry.ts && node scripts/generate-model-runtime.mjs && pnpm engine:catalog -- --check && pnpm model:generate && pnpm model:comparisons --summary",
+    "model:comparisons": "tsx --tsconfig frontend/tsconfig.json scripts/launch-comparisons.ts",
     "model:launch-assets:check": "tsx --tsconfig frontend/tsconfig.json scripts/generate-model-launch-assets.ts",
     "model:launch-assets:generate": "tsx --tsconfig frontend/tsconfig.json scripts/generate-model-launch-assets.ts --write",
     "model:p0-launch-assets:check": "pnpm model:launch-assets:check",
@@ -85,6 +86,8 @@
     "cwv:crux": "node scripts/performance/export-crux.mjs",
     "cwv:vercel": "node scripts/performance/export-vercel.mjs",
     "cwv:check": "tsx --tsconfig frontend/tsconfig.json --test tests/cwv-audit-parity.test.ts tests/lighthouse-render-document.test.ts tests/crux-export.test.ts tests/vercel-cwv-export.test.ts tests/public-page-timing.test.ts tests/compare-loading-performance.test.ts",
+    "seo:gallery-links": "tsx --tsconfig frontend/tsconfig.json scripts/seo/gallery-links.mjs",
+    "seo:discovery": "tsx --tsconfig frontend/tsconfig.json scripts/seo/public-discovery.ts",
     "seo:public:check": "tsx --tsconfig frontend/tsconfig.json scripts/seo/check-public-pages.mjs",
     "audio-generation:worker": "pnpm --prefix frontend run audio-generation:worker",
     "audio-generation:worker:once": "pnpm --prefix frontend run audio-generation:worker:once"

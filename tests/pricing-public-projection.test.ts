@@ -82,6 +82,14 @@ test('public pricing baseline exhaustively covers eligible catalog and public su
   assert.equal(klingImageLaunch.rows.length, 9);
   assert.ok(klingImageLaunch.rows.every(row => row.engineId === 'kling-image-v4'
     && row.status === 'unavailable' && row.customerTotalCents === undefined));
+  const seedance26 = JSON.parse(
+    readFileSync('tests/fixtures/seedance-26-public-projections-2026-12-17.json', 'utf8')
+  ) as PublicProjectionFixture;
+  for (const id of ['seedance-2-6','seedance-2-6-flash']) {
+    const launchRows = seedance26.rows.filter(row => row.engineId === id);
+    assert.equal(launchRows.length, 12);
+    assert.ok(launchRows.every(row => row.status === 'unavailable' && row.customerTotalCents === undefined));
+  }
   const happyWanLaunch = JSON.parse(
     readFileSync('tests/fixtures/happywan-public-projections-2026-12-07.json', 'utf8'),
   ) as PublicProjectionFixture;
@@ -90,6 +98,12 @@ test('public pricing baseline exhaustively covers eligible catalog and public su
   ) as PublicProjectionFixture;
   assert.equal(magiLaunch.rows.length, 12);
   assert.ok(magiLaunch.rows.every(row => row.engineId === 'magi-2' && row.status === 'unavailable' && row.customerTotalCents === undefined));
+  const klingV45Launch = JSON.parse(
+    readFileSync('tests/fixtures/kling-v4-5-preview-public-projections-2026-12-22.json', 'utf8'),
+  ) as PublicProjectionFixture;
+  assert.equal(klingV45Launch.rows.length, 12);
+  assert.ok(klingV45Launch.rows.every(row => row.engineId === 'kling-v4-5-preview'
+    && row.status === 'unavailable' && row.customerTotalCents === undefined));
   const nanoBanana3Launch = JSON.parse(
     readFileSync('tests/fixtures/nano-banana-3-public-projections-2026-12-09.json', 'utf8'),
   ) as PublicProjectionFixture;
@@ -128,7 +142,7 @@ test('public pricing baseline exhaustively covers eligible catalog and public su
   }
   assert.equal(novemberMarketing.rows.length, 28);
   assert.ok(novemberMarketing.rows.every(row => row.status === 'unavailable' && row.customerTotalCents === undefined));
-  const rows = [...fixture.rows, ...launch.rows, ...fluxMaxLaunch.rows, ...nano21Launch.rows, ...seedreamLaunch.rows, ...seedanceFlash.rows, ...happyWanLaunch.rows, ...magiLaunch.rows, ...nanoBanana3Launch.rows, ...klingPublicDiscovery.rows, ...klingPricingDiscovery.rows, ...novemberImages.rows, ...novemberMarketing.rows, ...klingImageLaunch.rows];
+  const rows = [...fixture.rows, ...launch.rows, ...fluxMaxLaunch.rows, ...nano21Launch.rows, ...seedreamLaunch.rows, ...seedanceFlash.rows, ...seedance26.rows, ...happyWanLaunch.rows, ...magiLaunch.rows, ...klingV45Launch.rows, ...nanoBanana3Launch.rows, ...klingPublicDiscovery.rows, ...klingPricingDiscovery.rows, ...novemberImages.rows, ...novemberMarketing.rows, ...klingImageLaunch.rows];
   const ids = rows.map((row) => row.id);
   assert.equal(new Set(ids).size, ids.length, 'public projection scenario ids must be unique');
 
@@ -238,7 +252,9 @@ test('public pricing baseline ignores machine-specific pricing environment overr
     },
   });
   assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
-  assert.match(result.stdout, /current \(713 rows\)/);
+  const additions = listFalEngines().filter(entry => ['seedance-2-6','seedance-2-6-flash'].includes(entry.id)
+    && entry.surfaces.pricing.includeInEstimator).length;
+  assert.ok(result.stdout.includes('current (' + (725 + 12 * additions) + ' rows)'), result.stdout);
 });
 
 test('Character Studio static rows retire only four fixed prices and require a current native quote', async () => {

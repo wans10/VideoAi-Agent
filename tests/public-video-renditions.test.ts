@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdtemp, readFile, rm, truncate, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
@@ -11,7 +11,9 @@ import {
   checkPublicVideoState,
   hashAdtsPacketPayloads,
   inspectMp4TopLevelBoxes,
+  assertProbeShape,
   parseFfprobeJson,
+  renditionPrefix,
   parsePublicVideoRenditionOptions,
   persistActivatedState,
   publishPreparedCheckpoints,
@@ -177,6 +179,30 @@ test('ffprobe parsing rejects malformed and unsupported display media', () => {
     ],
     format: { duration: '5' },
   })), /AAC/);
+});
+
+test('ten-bit HEVC with explicit SDR BT.709 is eligible only as an original, with H.264 playback', () => {
+  const film = { codec_type:'video', codec_name:'hevc', pix_fmt:'yuv420p10le', color_space:'bt709', color_transfer:'bt709',
+    color_primaries:'bt709', width:1920, height:1080, avg_frame_rate:'24/1', duration:'1', sample_aspect_ratio:'1:1' };
+  const measure = (overrides = {}) => parseFfprobeJson({ streams:[{ ...film, ...overrides }], format:{ duration:'1' },
+    frames:Array.from({ length:24 }, (_, i) => ({media_type:'video',best_effort_timestamp_time:(i/24).toFixed(6)})) });
+  const hevc = { ...measure(), decodeOk:true, fastStart:true };
+  assert.equal(hevc.videoCodec, 'hevc');
+  assert.equal(hevc.pixelFormat, 'yuv420p10le');
+  const output = { ...hevc, videoCodec:'h264' as const, pixelFormat:'yuv420p' as const };
+  assertProbeShape(hevc, 'original');
+  assert.throws(() => assertProbeShape(hevc));
+  assert.throws(() => assertProbeShape({ ...hevc, colorTransfer:null }, 'original'));
+  assert.throws(() => assertProbeShape({ ...hevc, pixelFormat:'yuv420p' }, 'original'));
+  const check = (sourceProbe: MediaProbe, outputProbe: MediaProbe) =>
+    validatePreparedRendition({ sourceBytes:1000, outputBytes:700, sourceProbe, outputProbe }, 'desktop');
+  check(hevc, output);
+  assert.throws(() => check(hevc, hevc));
+  assert.throws(() => check(hevc, { ...output, colorTransfer:null }));
+  for (const change of [{color_transfer:'smpte2084'}, {color_space:'bt2020nc'}, {color_primaries:'bt2020'},
+    {color_transfer:undefined}, {pix_fmt:'yuv420p12le'}, {codec_name:'av1'}, {codec_name:'h264'}]) {
+    assert.throws(() => measure(change));
+  }
 });
 
 test('ffprobe parsing rejects unsupported and variable cadence and uses the video stream timeline', () => {
@@ -753,6 +779,73 @@ test('publishing remeasures every source and output before the first upload', as
       measureFile: async () => sourceProbe,
     } as Parameters<typeof publishPreparedCheckpoints>[3]), /source file/);
     assert.equal(uploads, 0);
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});
+
+test('only edition-scoped guide originals allow a two-minute probe and use caption-enabled delivery paths', () => {
+  const url = 'https://media.maxvideoai.com/academy-media/guide-v1/12/film.mp4';
+  const measure = (duration: number, originalUrl: string) => parseFfprobeJson({
+    streams: [{
+      codec_type: 'video', codec_name: 'h264', width: 1920, height: 1080, pix_fmt: 'yuv420p',
+      avg_frame_rate: '24/1', sample_aspect_ratio: '1:1', duration: String(duration), start_time: '0',
+    }],
+    format: { duration: String(duration) },
+    frames: Array.from({ length: 24 * duration }, (_, i) => ({
+      media_type: 'video', best_effort_timestamp_time: (i / 24).toFixed(6),
+    })),
+  }, { originalUrl });
+  assert.equal(measure(120, url).durationSeconds, 120);
+  assert.throws(() => measure(121, url), /120-second/);
+  assert.equal(renditionPrefix(url), 'academy-media/guide-v1/12/renditions');
+  for (const other of [SOURCE_URL, url + '?x', url.replace('guide-v1', '..'), url.replace('film.mp4', 'test.mp4'),
+    url.replace('media.maxvideoai.com', 'other.example')]) {
+    assert.equal(renditionPrefix(other), 'marketing/video-renditions');
+    assert.throws(() => measure(61, other), /60-second/);
+  }
+});
+
+test('only locally staged guide masters can exceed the 64 MiB delivery limit, and never above 80 MiB', async () => {
+  const directory = await mkdtemp(path.join(tmpdir(), 'rendition-guide-size-'));
+  try {
+    const sourcePath = path.join(directory, 'source.mp4');
+    const outputPath = path.join(directory, 'mobile.mp4');
+    await writeFile(sourcePath, Buffer.alloc(1000));
+    await writeFile(outputPath, Buffer.alloc(800, 1));
+    const guideUrl = 'https://media.maxvideoai.com/academy-media/guide-v1/12/film.mp4';
+    const checkpoint: PreparedCheckpoint = {
+      schemaVersion: 1, assetId: 'academy-12', role: 'public-demo', profileVersion: 'public-demo-v1',
+      original: {
+        url: guideUrl, path: sourcePath, bytes: 1000, probe: sourceProbe,
+        sha256: '541b3e9daa09b20bf85fa273e5cbd3e80185aa4ec298e765db87742b70138a53',
+      },
+      renditions: {
+        mobile: {
+          profileVersion: 'public-demo-v1', path: outputPath, bytes: 800, probe: outputProbe, sha256: OUTPUT_SHA,
+        },
+      },
+      omissions: [], failures: [],
+    };
+    const empty: PublishedManifest = { schemaVersion: 1, profileVersion: 'public-demo-v1', entries: [] };
+    const publish = () => publishPreparedCheckpoints([checkpoint], empty, 'test only', {
+      upload: async () => { throw new Error('unexpected upload'); },
+      readRemote: async () => { throw new Error('unexpected read'); },
+      measureFile: async () => sourceProbe,
+    });
+    // These sparse files deliberately fail the very next checkpoint size check.
+    const MiB = 1024 * 1024;
+    await truncate(sourcePath, 80 * MiB);
+    await assert.rejects(publish, /source file byte size differs from checkpoint/);
+    await truncate(sourcePath, 80 * MiB + 1);
+    await assert.rejects(publish, /source file has invalid bounded size/);
+    await truncate(sourcePath, 64 * MiB + 1);
+    checkpoint.original.url = SOURCE_URL;
+    await assert.rejects(publish, /source file has invalid bounded size/);
+    checkpoint.original.url = guideUrl;
+    await truncate(sourcePath, 1000);
+    await truncate(outputPath, 64 * MiB + 1);
+    await assert.rejects(publish, /mobile file has invalid bounded size/);
   } finally {
     await rm(directory, { recursive: true, force: true });
   }

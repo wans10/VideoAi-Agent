@@ -18,11 +18,92 @@ The native Create route uses the runtime flag `PROMPT_ASSISTANCE_ENABLED`. An an
 
 `usePromptAssistanceTransport` owns the account/workflow lifecycle. Versioned sessionStorage records contain the active UUID, unresolved identity, unsent message and locally edited proposal. They do not contain the transcript or reference URLs. The snapshot rebuilds conversation history; SHA-256 of the canonical current draft protects suggestion application after model/settings/reference changes. Loading is read-only. Scope changes and aborts fence late callbacks.
 
+### Web drafts during model and reference changes
+
+A reference can change the active workflow after the attachment appears. Within one account and surface, Image Create/Edit and Video Create/References/Keyframes carry the unsent message across that transition. An optional local `draftId` identifies copies of the same draft in the tab's existing workflow records. On return, the current text wins for matching IDs, including an empty field after Clear or Send. A different saved message stays in place and the incoming text is available separately. Older records without an ID remain readable. Changing models from a separate source workflow copies text into an empty destination without linking independent drafts.
+
+Only text follows the selection. The previous suggestion is available for manual reuse while mounted. Conversation, submission, review and generation permissions remain scoped to their original context. The local ID never enters an assistance request. See `tests/prompt-assistance-draft-journey-browser.test.ts` and `tests/prompt-assistance-session-browser.test.ts`.
+
+### Settings review and session recovery
+
 For qualified settings review, Send captures a bounded baseline before the message POST: original request identity, canonical draft digest, hard-context digest and known scalar settings. That proof survives a reload while the reply is pending. Restoration checks the same request's read-only status and terminal proposal text against the session snapshot before validating the captured context; a text-less reply cannot lend its proof to an older working suggestion. Hard-context changes revoke the pending proof as well as completed proof, and local epochs fence late digest writes. Completed local proposal persistence replaces the pending baseline. Missing, corrupt, legacy or mismatched evidence never gains review permission from the current draft. This path neither repeats a model call nor changes Apply/Undo or reviewable-control ownership.
 
 The same tab restores its active chat after reload. There is no history picker or cross-device recovery. New chat rotates only the active conversation and analysis scope; the manual editor, model, settings and references remain. Exhausted/expired chats retain their replies and suggestion for review until explicit New chat. An unsent retry message survives that transition. Pending exchanges or reference analyses block reset, including their persisted identities before the recovery component mounts.
 
 Deployed legacy clients used broad surface scopes. On first encounter, only their unresolved exchange or analysis identities cross into the new storage. They are settled under the original IDs without importing a mixed transcript or permitting new messages against that old scope. The user then starts a new workflow chat. Recovery never automatically dispatches another model call or repeats an analysis confirmation.
+
+## Storyboard Maker
+
+A single `image:storyboard` session handles story, visual direction,
+selection, dialogue, sound and the timed prompt in Storyboard Maker.
+`StoryboardSceneMilo.client.tsx` uses the existing Create composer,
+reference picker and transcript with its optional inline conversation
+enabled. Only the current reviewed cut appears in the thread. Apply
+changes text or prepares an edit for review. It never submits media.
+The composer shows the selected shot and its current time range just
+above the message. Changing the selection keeps the unsent message.
+The optional thread help slot opens a localized guide in place of the
+transcript. It preserves the mounted conversation, current proposal,
+message and price. Opening help issues no request. The default help link
+remains in place on other surfaces.
+Plan the rest prepares a request scoped to the missing shots. The user
+can edit or discard it before sending. The response is still a proposal.
+Show a valid list directly in the transcript with the current cut ranges
+and a single approval action. Never write these rows into the storyboard
+before approval. If there is already a renderable draft, the secondary
+creation action indicates that it would use the current version without
+the proposed changes. After approval, position the transcript on the resulting
+document or the priced correction fields. The user's timeline stays put.
+For a new project, retire the active draft and create a fresh session.
+Continue, model changes, attachments, retiming and 16:9 / 9:16 switches
+stay in the conversation. The historical `image:storyboard-voice` and
+`video:storyboard` scopes remain readable. Other workspaces retain their
+composer and recovery behavior.
+
+`storyboard.editor` describes the current state, format, duration, selection,
+cues, video preset (including `universal`), sound, resolution, prompt if
+available, planned boards and offset. Validate it against the grid, active
+cut boundaries and orientation. Single-board times start at zero. The film
+clock is computed during export, outside the assistant. The guide in
+`frontend/src/server/prompt-assistance/app-guide.ts` handles questions,
+vertical staging, dialogue coverage, an action and its consequence,
+continuity and the handoff to Create. The assistant must disclose missing
+visual evidence whenever it matters.
+
+Only typed library assets and job outputs enter `draft.references`. The
+server resolves ownership when assembling the context and again before
+loading vision images. Slot zero is the generated board during review or
+the preceding board during continuation. Other images identify the cast,
+setting, objects or look. The blank mask never enters chat. For an explicit
+public example the editor sends a bounded illustration key. The server
+maps its count and orientation to a known local WebP. No client-supplied
+path is fetched. The usual `NEXT_PUBLIC_PROMPT_ASSISTANCE_LIVE` and
+`PROMPT_ASSISTANCE_PERCEPTION_ENABLED` switches, size limits and approval
+rules still apply. A metadata-only turn supplies no image pixels.
+
+`storyboard.editor.linkedBoards` supplies the two closest available sheets
+in the active sequence, in order, with their local cuts, offsets, aspect
+ratios, actions and cues. A linked sheet references a verified input slot
+or a known example. A previous board in slot zero stays there. The other
+sheets are conversation context only. Only the immediately preceding
+board carries into the next image request alongside the creator's chosen
+references. When opening a saved project outside the recent list, resolve
+up to two missing ancestors by their stored owner-scoped job IDs. Never
+infer a reference from a URL or join across a missing board.
+
+`storyboard-conversation.ts` checks a replacement before the Apply action.
+Without a selection, numbered visual rows must cover the current count
+in order. With a selection, use exactly those shot numbers in ascending
+order. Keep the original numbering even for a single shot. The reader
+also accepts a complete list from an older conversation and applies only
+the selected rows. Each visual direction has a 150-character limit.
+Audio uses one
+`AUDIO 3 | speaker | spoken words | sound` or `SILENCE 3` line per affected
+shot. Blank audio fields clear a cue. A replacement video prompt must keep
+the exact bracketed times and cells and all unselected shot lines. Invalid
+or stale suggestions remain reviewable. The one-board transfer limit is
+2,400 characters. See [Storyboard](storyboard-workspace.md) for combined
+prompts, price ownership and saving.
 
 ## Language
 

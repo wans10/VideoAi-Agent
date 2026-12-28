@@ -1,0 +1,73 @@
+/* One contact sheet throughout planning. The reserved reading area keeps
+   long directions, dialogue and timecodes outside the reference frames. */
+.layout {
+  --gap: clamp(6px, 1.8cqh, 15px);
+  --read: clamp(56px, 13cqh, 84px);
+  width: 100%; height: 100%; min-width: 0; min-height: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: var(--gap); color: var(--sb-text);
+}
+.grid {
+  display: grid; grid-template-columns: repeat(var(--columns), minmax(0, 1fr)); gap: var(--gap);
+  width: min(96%, calc((100cqh - var(--read) - var(--gap) * var(--rows) - 6px) * var(--span) + (var(--columns) - 1) * var(--gap)));
+}
+.grid article { min-width: 0; container-type: inline-size; }
+.grid button {
+  position: relative; display: flex; flex-direction: column; align-items: flex-start; justify-content: center;
+  width: 100%; min-width: 0; aspect-ratio: var(--ratio); overflow: hidden;
+  border: 1px dashed color-mix(in srgb, var(--sb-soft) 39%, transparent);
+  border-radius: 8px; background: color-mix(in srgb, var(--sb-field) 56%, transparent);
+  text-align: left; color: var(--sb-soft);
+}
+.grid button[data-written=true] {
+  background: var(--sb-field); border: 1px solid var(--line); color: var(--sb-text);
+}
+.grid b {
+  display: block; font-size: clamp(14px, 10cqw, 28px); font-weight: 525; margin: auto;
+  font-variant-numeric: tabular-nums; line-height: 1.2; color: var(--sb-soft);
+}
+.grid svg { position: absolute; top: 6px; right: 7px; color: var(--sb-ink); }
+.grid button:hover, .grid button[aria-current=step] { border-color: var(--sb-ink); }
+.grid button[aria-pressed=true] {
+  border: 1px solid var(--sb-ink); box-shadow: 0 0 0 1px var(--sb-ink);
+  background: color-mix(in srgb, var(--sb-tint) 62%, var(--sb-field));
+}
+.grid [aria-pressed=true] b, .grid [aria-current=step] b { color: var(--sb-ink); font-weight: 650; }
+.grid span { display: none; }
+@container (min-width: 136px) {
+  .grid button[data-written=true] { justify-content: flex-start; padding: clamp(7px, 5cqw, 16px); gap: 5px; }
+  .grid [data-written=true] b { font-size: 12px; margin: 0; }
+  .grid span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; font-size: clamp(13px, 6cqw, 17px); line-height: 1.3; overflow: hidden; overflow-wrap: anywhere; }
+}
+@container (min-width: 181px) { .grid span { -webkit-line-clamp: 3; } }
+@container (min-width: 258px) { .grid span { -webkit-line-clamp: 4; } }
+@container (min-width: 94px) {
+  .layout[data-portrait=true] .grid [data-written=true] { justify-content: flex-start; padding: 9px; gap: 6px; }
+  .layout[data-portrait=true] .grid [data-written=true] b { margin: 0; font-size: 12px; }
+  .layout[data-portrait=true] .grid span {
+    display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical;
+    font-size: clamp(13px, 9cqw, 16px); line-height: 1.35; overflow-wrap: anywhere; overflow: hidden;
+  }
+}
+.read {
+  height: var(--read); flex: none; width: min(96%, 670px);
+  overflow: auto; scrollbar-width: thin; text-align: center; overflow-wrap: anywhere;
+  font-size: 14px; line-height: 1.45; color: var(--sb-text); text-wrap: pretty;
+}
+.read strong { display: block; font-size: 12px; color: var(--sb-ink); font-variant-numeric: tabular-nums; }
+.read[data-empty=true] { color: var(--sb-soft); padding-top: 6px; }
+.read em { display: block; color: var(--sb-soft); }
+.layout[data-focused=true] .read { height: auto; max-height: 94%; font-size: clamp(18px, 3cqw, 30px); }
+.layout[data-focused=true] .read strong { margin-bottom: 12px; font-size: 15px; }
+@media (max-width: 880px) {
+  .layout { --gap: 9px; --read: 76px; height: auto; }
+  .grid { width: min(100%, calc(50dvh * var(--span))); }
+  .layout[data-portrait=true] .grid { width: min(100%, calc(54dvh * var(--span))); }
+  .layout[data-focused=true] .read { max-height: 48dvh; padding: 26px 0; }
+}
+.start {
+  display: inline-flex; align-items: center; gap: 6px; color: var(--sb-ink);
+  min-height: 32px; border-radius: 6px; padding: 2px 6px; font-weight: 560;
+}
+.start:hover { background: var(--sb-shadow); }
+[data-storyboard-maker]:has([data-inline-review]) .start { visibility: hidden; }

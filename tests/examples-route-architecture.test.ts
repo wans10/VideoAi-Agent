@@ -1,9 +1,12 @@
 import assert from 'node:assert/strict';
+import { getRuntimeModelById } from '../frontend/config/model-runtime';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import test from 'node:test';
 
 import { getModelFamilyDefinition } from '../frontend/config/model-families.ts';
+import published from '../frontend/config/gallery-public-links.json';
+import { galleryWatchPath } from '../frontend/lib/examples/gallery-watch-path.ts';
 import { getExampleModelLanding } from '../frontend/lib/examples/modelLanding.ts';
 import { getExampleFamilyCurrentModelSlugs, getExampleFamilyModelSlugs } from '../frontend/lib/model-families.ts';
 import { buildSeoMetadata } from '../frontend/lib/seo/metadata.ts';
@@ -164,7 +167,10 @@ test('Seedance family opening stays stable while keeping 2.5 guidance and histor
   assert.match(landing.metaDescription, /^Explore Seedance video examples from current and earlier versions/);
   assert.equal(landing.heroTitle, 'Seedance video examples and prompts');
   assert.match(landing.intro, /Each Seedance video/);
-  assert.match(landing.summary, /^Seedance 2\.5 supports 4–30 second videos up to 1080p/);
+  const newExamples = ['seedance-2-6', 'seedance-2-6-flash']
+    .filter(id => getRuntimeModelById(id)?.publication.examples.published);
+  assert.ok(landing.summary);
+  assert.match(landing.summary, /Seedance 2\.5 supports 4–30 second videos up to 4K/);
   assert.match(landing.summary, /Earlier 1\.5 Pro videos remain labeled, although new 1\.5 generations are closed/);
   assert.doesNotMatch(landing.intro, /every example|all examples.*2\.5/i);
   assert.equal(family.defaultModelSlug, 'seedance-2-0');
@@ -176,6 +182,7 @@ test('Seedance family opening stays stable while keeping 2.5 guidance and histor
     'seedance-2-0-fast',
     'dreamina-seedance-2-0-mini',
     'seedance-1-5-pro',
+    ...newExamples,
   ]);
   assert.deepEqual(getExampleFamilyCurrentModelSlugs('seedance').slice(0, 3), [
     'seedance-2-5',
@@ -201,10 +208,13 @@ test('Seedance family opening stays stable while keeping 2.5 guidance and histor
     assert.match(localizedLanding.metaDescription, /Seedance/);
     assert.match(localizedLanding.heroTitle, /Seedance/);
     assert.match(localizedLanding.intro, localizedLeadPatterns[locale]);
-    assert.match(localizedLanding.summary, /^Seedance 2\.5/);
+    assert.ok(localizedLanding.summary);
+    assert.match(localizedLanding.summary, newExamples.length ? /^Seedance 2\.6/ : /^Seedance 2\.5/);
+    assert.match(localizedLanding.summary, /Seedance 2\.5/);
+    assert.equal(localizedLanding.summary.includes('2.6 Flash'), newExamples.includes('seedance-2-6-flash'));
     assert.match(localizedLanding.heroSubtitle, /earlier|histor|anteriores/i);
     assert.match(
-      [localizedLanding.intro, localizedLanding.summary, localizedLanding.strengthsLimits].join(' '),
+      [localizedLanding.intro, localizedLanding.summary, ...localizedLanding.sections.map(section => section.body)].join(' '),
       /1080p/i,
     );
 
@@ -405,7 +415,12 @@ test('public_routes_keep_seo_and_media_owners', () => {
   assert.match(pageSource, /listExamplesPage/);
   assert.match(pageViewSource, /ExamplesJsonLdScripts/);
   const galleryPaths = readFileSync(join(root, 'frontend/lib/examples/gallery-watch-path.ts'), 'utf8');
-  assert.match(galleryPaths, /return buildVideoWatchPath\(id, gallerySlugs\.get\(id\)\)/);
+  assert.match(galleryPaths, /return buildVideoWatchPath\(id,/);
+  const watchEntries = Object.entries(published.watchSlugs);
+  assert.ok(watchEntries.length > 0);
+  for (const [id, slug] of watchEntries) {
+    assert.equal(galleryWatchPath(id), `/video/${encodeURIComponent(slug)}`);
+  }
   assert.match(jsonLdSource, /const detailPath = galleryWatchPath\(video\.id\)/);
   assert.match(pageDataSource, /href: video\.previewReviewHref \?\? galleryWatchPath\(video\.id\)/);
   const examplesApi = readFileSync(join(root, 'frontend/app/api/examples/route.ts'), 'utf8');

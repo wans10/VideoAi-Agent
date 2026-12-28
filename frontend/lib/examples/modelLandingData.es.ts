@@ -1,6 +1,39 @@
 import { getEvergreenExampleFamilyCopy } from './family-overview';
 import type { CanonicalExampleModelSlug, LocalizedModelDescriptor } from '@/lib/examples/modelLandingTypes';
 
+function seedanceFaq(starter = {
+  question: '¿Con qué modelo Seedance debería empezar para ejemplos y pruebas de prompt?',
+  answer:
+    'Elige Seedance 2.5 para el modo Draft y las referencias mixtas. Seedance 2.0 también ofrece 4K. Usa Fast para probar variantes y Mini para trabajar en serie.',
+}) {
+  return [
+    {
+      question: '¿Todos los ejemplos de Seedance de esta página se generaron con Seedance 2.5?',
+      answer:
+        'No. La galería conserva las etiquetas exactas de los renders Seedance 2.5, Seedance 2.0, Fast, Mini y los antiguos renders 1.5 Pro para comparar el modelo utilizado. Las nuevas generaciones 1.5 están cerradas.',
+    },
+    starter,
+    {
+      question: '¿Qué ajustes afectan más al precio de un video Seedance?',
+      answer:
+        'La duración, el audio generado y el uso de un video fuente son los factores que más influyen en el precio. Mantén estos ajustes alineados al comparar rutas.',
+    },
+  ];
+}
+
+export const ES_SEEDANCE_26 = {
+  standard: 'Seedance 2.6 ofrece 720p, 1080p y 4K.',
+  flash: 'Seedance 2.6 Flash ofrece 720p y 1080p.',
+  promptPatterns: 'Una boxeadora entra entre aplausos. En lugar de la campana suena una pelota de ping-pong. Saca su abuela. Oculta la red hasta el primer bote.',
+  strengthsLimits: 'Con la gama 2.6 puedes crear un plano de 4 a 30 segundos en 16:9 o 9:16, con o sin sonido. Parte de un texto, anima una imagen o fija también el último fotograma. Combina referencias visuales y sonoras, edita un plano o prolóngalo. El modo borrador y la resolución 480p no están disponibles.',
+  flash25Summary: 'Seedance 2.5 Flash ofrece 480p y 720p. La versión estándar de 2.5 también admite el modo borrador.',
+  flash25Limits: 'Seedance 2.5 Flash admite hasta 10 imágenes, 5 videos y 5 referencias de audio, incluso audio solo. Permite exportar en MP4 o MOV.',
+  faq: seedanceFaq({
+    question: '¿Cómo probar el tiempo de reacción con la gama 2.6?',
+    answer: 'Repite el mismo prompt con 14 segundos en 16:9 y 1080p con sonido. Compara el primer bote, el golpe de la abuela y la mirada de la boxeadora.',
+  }),
+};
+
 export const ES_SEEDANCE_FLASH_ADDITION = {
   summary: 'Seedance 2.5 Flash crea videos de 4 a 30 segundos en 480p o 720p. Para usar 1080p o pasar del borrador al video final con Draft, elige la versión estándar de 2.5.',
   promptPatterns: 'Con Flash, define la función de cada imagen, video o audio de referencia. Describe las acciones en orden, luego el movimiento de cámara y el sonido. Si editas o extiendes un video, indica cuál es el original.',
@@ -10,11 +43,19 @@ export const ES_SEEDANCE_FLASH_ADDITION = {
 
 // Se aplica tras validar la publicación y los medios de la familia Kling.
 export const ES_KLING_V4_ADDITION = {
-  summary: 'Kling 4.0 añade escenas de 3 a 30 segundos en 720p o 1080p, un prompt y duración por plano, referencias de sujetos con imágenes o videos y un modo separado de edición de video fuente. Los ejemplos anteriores de Kling conservan su modelo original y sus ajustes.',
+  summary: 'Kling 4.0 genera escenas de 3 a 30 segundos en 720p, 1080p o 4K SDR. Define la duración de cada plano, incorpora referencias visuales o edita un video existente.',
   promptPatterns: 'En Kling 4.0, elige un solo prompt o describe cada plano con su duración. Define el papel de cada referencia y dirige diálogos, ambiente y efectos en el prompt. El plan de varios planos no se aplica a la edición de video.',
-  strengthsLimits: 'Kling 4.0 está limitado a 720p y 1080p en este flujo; no hereda las opciones 4K de otras variantes Kling. El audio nativo no tiene interruptor. Revisa el papel de las referencias y cada corte antes de reutilizar los ajustes.',
-  faq: [{ question: '¿Cómo comparo Kling 4.0 con ejemplos anteriores de Kling?', answer: 'Conserva el nombre del modelo, el prompt y los ajustes de cada clip original. Kling 4.0 ofrece generación de 3 a 30 segundos, prompts con duración por plano, referencias visuales y edición de video fuente en 720p o 1080p. Los modelos anteriores tienen sus propios límites. Compara los clips completos con ajustes equivalentes y revisa un nuevo presupuesto antes de generar.' }],
+  strengthsLimits: 'Kling 4.0 genera sonido en cada escena. Revisa el papel de cada referencia y la continuidad entre planos antes de reutilizar los ajustes.',
+  faq: [{ question: '¿Cómo comparo Kling 4.0 con ejemplos de versiones anteriores?', answer: 'Identifica el modelo, el prompt y los ajustes originales de cada video. Con Kling 4.0, usa la misma duración y elige 720p, 1080p o 4K SDR. Revisa el precio actual con los mismos ajustes antes de generar.' }],
 } satisfies Pick<LocalizedModelDescriptor, 'summary' | 'promptPatterns' | 'strengthsLimits' | 'faq'>;
+
+export const ES_KLING_V45_ADDITION = {
+  summary: 'Kling 4.5 Preview genera videos de 3 a 45 segundos con sonido a partir de texto o de una imagen inicial. Prueba el ritmo en modo Draft a 480p y finaliza la toma que elijas en 1080p.',
+  promptPatterns: 'Con Kling 4.5 Preview, describe la acción, los cortes y el sonido en un solo prompt. Prueba con «Una repartidora en bicicleta derrapa bajo una cortina metálica que se cierra. Al oír el golpe, cambia a un plano de su hermano atrapando el paquete». Escucha el golpe al comparar las tomas.',
+  strengthsLimits: 'Kling 4.5 Preview admite una imagen inicial y otra final. La primera define el formato. La versión final incluye todos los planos de la toma. Para cambiar la acción o el ritmo, genera otra toma.',
+  pricingNotes: 'Un video público en 480p muestra el resultado de Kling 4.5 Preview. Solo puedes finalizar en 1080p un borrador de tu cuenta que siga disponible. Revísalo de inmediato y confirma la segunda cotización antes de la hora límite de la toma. Generar directamente en 1080p evita el costo del borrador.',
+  faq: [{ question: '¿Puedo finalizar un solo plano de un borrador de 45 segundos de Kling 4.5 Preview?', answer: 'La versión final abarca los 45 segundos. Si quieres elegir una toma distinta para cada plano, genera los planos por separado. Revisa la hora límite del borrador que elegiste, confirma el precio de la versión en 1080p y revisa el resultado. Algunos detalles pueden variar.' }],
+} satisfies Pick<LocalizedModelDescriptor, 'summary' | 'promptPatterns' | 'strengthsLimits' | 'pricingNotes' | 'faq'>;
 
 export const ES_KLING_V4_FLASH_ADDITION = {
   summary: "Kling 4.0 Flash añade escenas de 3 a 20 segundos a 720p desde texto, una imagen inicial o referencias visuales. Su galería presenta secuencias nativas de varios planos con diálogos.",
@@ -213,29 +254,13 @@ export const ES_MODEL_DATA: Partial<Record<CanonicalExampleModelSlug, LocalizedM
   },
   seedance: {
     ...getEvergreenExampleFamilyCopy('es', 'Seedance'),
-    summary: "Seedance 2.5 permite crear videos de 4 a 30 segundos hasta 1080p, con audio generado, referencias, edición y extensión. Seedance 2.0 sigue disponible en 4K. Usa Fast para probar variantes y Mini para producir una serie a menor costo. Aún puedes ver los ejemplos de 1.5 Pro, aunque ya no se pueden crear videos con esa versión.",
+    summary: "Seedance 2.5 permite crear videos de 4 a 30 segundos hasta 4K, con audio generado, referencias, edición y extensión. Seedance 2.0 sigue disponible en 4K. Usa Fast para probar variantes y Mini para producir una serie a menor costo. Aún puedes ver los ejemplos de 1.5 Pro, aunque ya no se pueden crear videos con esa versión.",
     promptPatterns:
       'Para Seedance 2.5, define una acción principal, la dirección de cámara y el papel de cada referencia antes de añadir detalles de escena. Mantén la misma estructura de prompt al comparar 2.5 con Seedance 2.0, Fast o Mini.',
     strengthsLimits:
-      'Usa Seedance 2.5 cuando importen una mayor duración, el audio generado, las referencias mixtas, la edición o la extensión. En MaxVideoAI, este modelo admite salida horizontal, cuadrada y vertical en 480p, 720p o 1080p; conserva Seedance 2.0 cuando necesites 4K.',
+      'Seedance 2.5 admite referencias mixtas, edición y extensión. Según el modo, elige 480p, 720p, 1080p o 4K. Usa el modo Draft para comprobar el ritmo antes del render final.',
     pricingNotes: "La duración, el audio y los archivos que uses pueden cambiar el precio. Consulta el precio actual estimado en la ficha cuando esté disponible. Después, revisa la cotización para tus ajustes en el estudio.",
-    faq: [
-      {
-        question: '¿Todos los ejemplos de Seedance de esta página se generaron con Seedance 2.5?',
-        answer:
-          'No. La galería conserva las etiquetas exactas de los renders Seedance 2.5, Seedance 2.0, Fast, Mini y los antiguos renders 1.5 Pro para comparar el modelo utilizado. Las nuevas generaciones 1.5 están cerradas.',
-      },
-      {
-        question: '¿Con qué modelo Seedance debería empezar para ejemplos y pruebas de prompt?',
-        answer:
-          'Empieza con Seedance 2.5 para el modelo principal actual hasta 1080p. Usa Seedance 2.0 para necesidades de 4K, Fast para borradores más rápidos y Mini para variantes repetibles por lotes.',
-      },
-      {
-        question: '¿Qué ajustes afectan más al precio de un video Seedance?',
-        answer:
-          'La duración, el audio generado y el uso de un video fuente son los factores que más influyen en el precio. Mantén estos ajustes alineados al comparar rutas.',
-      },
-    ],
+    faq: seedanceFaq(),
   },
   ltx: {
     ...getEvergreenExampleFamilyCopy('es', 'LTX'),
@@ -352,7 +377,7 @@ export const ES_MODEL_DATA: Partial<Record<CanonicalExampleModelSlug, LocalizedM
     "intro": "Explora videos de FLUX 3 y FLUX 3 Draft con sus prompts originales, ajustes y fuentes. Ambos ofrecen texto a video, animación de una imagen inicial, transiciones entre primer y último fotograma y un flujo Extend separado para continuar un clip. Draft permite explorar en 720p; FLUX 3 estándar tiene su propia opción de mayor resolución. FLUX 3 Max es una variante posentrenada de FLUX 3 Video de Black Forest Labs, con audio generado opcional, clips de 5 a 20 segundos, fotogramas clave temporizados y salida 720p o 1080p reescalada. Cada video conserva el modelo exacto que lo generó. Compara los controles y la cotización actual del modelo elegido antes de crear un nuevo clip.",
     "promptPatterns": "Describe una escena clara: un sujeto, una acción física, un movimiento de cámara y un final. Para imagen a video, explica qué se mueve mientras mantienes la composición inicial. Para unir un primer y un último fotograma, utiliza imágenes compatibles y describe el movimiento entre ambas. Con el audio de Max activado, identifica al hablante, escribe sus palabras entre comillas y describe el ambiente sonoro. Ajusta la longitud del diálogo a la duración. Revisa el resultado completo, incluidos movimiento, manos, reflejos y sonido.",
     "strengthsLimits": "Compara Max, estándar y Draft con el mismo brief y evalúa cada resultado por separado. Un clip Draft o estándar no demuestra la calidad de Max. Las imágenes guían la toma, sin garantizar identidad o geometría perfectas. Max ofrece audio opcional y 1080p mediante reescalado. Estándar y Draft tienen sus propios controles, incluido el flujo Extend separado. Consulta la página del modelo elegido para conocer los límites de entrada y los ajustes disponibles. FLUX 3 estándar y Draft también aceptan 1–10 fotogramas indexados. FAST Edit pertenece solo a FLUX 3 estándar a 720p y hereda duración, encuadre y audio del origen. Enhance exige tu propio Draft nativo elegible y una caché emparejada verificada; un MP4 público o un resultado Draft Extend no la aporta. Enhance tiene su cotización separada y no se transfiere a Max.",
-    "pricingNotes": "La cotización depende del modelo, la duración, la resolución y el modo. Revisa el precio antes de generar y conserva los mismos ajustes al comparar dos modelos. El importe mostrado en MaxVideoAI es el precio al cliente; una promoción del proveedor no promete un descuento equivalente al cliente.",
+    "pricingNotes": "La cotización depende del modelo, la duración, la resolución y el modo. Revisa el precio antes de generar y conserva los mismos ajustes al comparar dos modelos. El monto mostrado en MaxVideoAI es el precio al cliente; una promoción del proveedor no promete un descuento equivalente al cliente.",
     "faq": [
       {
         "question": "¿Qué videos se generaron con FLUX 3 Max?",

@@ -9,6 +9,8 @@ import { JSDOM } from 'jsdom';
 import { fileURLToPath } from 'node:url';
 
 import { getRuntimeModelById } from '../frontend/config/model-runtime';
+import { getHubComparisonSlugsForSitemap } from '../frontend/lib/compare-hub/data';
+import { getIndexableComparisonSlugs } from '../frontend/lib/compare-hub/indexation';
 import { ModelArchivePage } from '../frontend/app/(localized)/[locale]/(marketing)/models/[slug]/_components/ModelArchivePage';
 import { parseModelArchiveContent } from '../frontend/app/(localized)/[locale]/(marketing)/models/[slug]/_lib/model-page-archive-content';
 import { buildModelArchiveMetadata } from '../frontend/app/(localized)/[locale]/(marketing)/models/[slug]/_lib/model-page-archive-metadata';
@@ -412,8 +414,15 @@ test('rendered Pika archives preserve localized URLs and history without generat
         assert.ok(links.some(link => link.getAttribute('href') === '/app/library'));
         const examplesHref = { en: '/examples/pika', fr: '/fr/galerie/pika', es: '/es/galeria/pika' }[locale];
         assert.ok(links.some(link => link.getAttribute('href') === examplesHref));
+        const comparisonPrefix = { en: '/ai-video-engines/', fr: '/fr/comparatif/', es: '/es/comparativa/' }[locale];
+        const expectedComparisons = getIndexableComparisonSlugs(locale, getHubComparisonSlugsForSitemap())
+          .filter(pair => pair.split('-vs-').includes(model.slug))
+          .map(pair => `${comparisonPrefix}${pair}`).sort();
+        assert.ok(expectedComparisons.length > 0);
+        const archivedLinks = [...document.querySelectorAll<HTMLAnchorElement>('details[data-archived-comparisons] a[href]')];
+        assert.deepEqual(archivedLinks.map(link => link.getAttribute('href')).sort(), expectedComparisons);
         assert.deepEqual(links.map(link => link.getAttribute('href')).sort(), [
-          '/app/library', examplesHref,
+          '/app/library', examplesHref, ...expectedComparisons,
           ...archive.alternatives.map(alternative => `${prefix}${getRuntimeModelById(alternative.modelId)!.slug}`),
         ].sort());
         assert.equal(links.some(link => /\/app(?:\/image)?(?:\?|$)/.test(link.getAttribute('href') ?? '')), false,
@@ -1097,7 +1106,7 @@ test('migrated template visible copy avoids route cannibalization claims', () =>
     );
     assert.doesNotMatch(
     visibleDecisionText(localizedLuma),
-      /audio native|audio natif|audio nativo|lower-cost iteration|iteración de menor coste|current default|route actuelle par défaut/i,
+      /audio native|audio natif|audio nativo|lower-cost iteration|iteración de menor costo|current default|route actuelle par défaut/i,
       `Luma Ray 2 ${locale} copy should stay legacy/edit-route focused without audio or Flash-current positioning`
     );
     assert.match(
@@ -1182,7 +1191,7 @@ test('Seedance 2.0 Mini content JSON is localized and keeps Mini specs accurate'
   const requiredPatterns = {
     en: /lower-cost|batch|value|video editing|extension/i,
     fr: /coût réduit|lots?|valeur|édition vidéo|prolongation/i,
-    es: /menor coste|lotes?|valor|edición de video|extensión/i,
+    es: /menor costo|lotes?|valor|edición de video|extensión/i,
   } as const;
 
   for (const locale of LOCALES) {
@@ -1258,7 +1267,7 @@ test('existing Seedance content links to Mini only as a lower-cost batch value a
   const requiredMiniPositioning = {
     en: /lower-cost|batch|value/i,
     fr: /coût réduit|batch|valeur|lots?/i,
-    es: /menor coste|batch|valor|lotes?/i,
+    es: /menor costo|batch|valor|lotes?/i,
   } as const;
   const requiredSeedancePositioning = {
     en: /final|polished|high-ceiling|production/i,

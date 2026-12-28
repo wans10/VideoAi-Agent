@@ -1,6 +1,7 @@
 import type { PublicVideoRenditionProfile, PublicVideoRenditionProjection } from '../../lib/public-video-renditions';
 import {
   assertAllowedPublicMp4Url,
+  renditionPrefix,
   assertProbeShape,
   assertSha256,
   MOBILE_REEL_PROFILE_VERSION,
@@ -32,7 +33,7 @@ function validateRendition(
   if (derivativeUrls.has(rendition.url)) throw new Error(`Duplicate or conflicting derivative URL: ${rendition.url}`);
   derivativeUrls.add(rendition.url);
   assertSha256(rendition.sha256, 'Rendition hash');
-  const expectedKey = `marketing/video-renditions/${manifestEntry.original.sha256}/${rendition.profileVersion}/${profile}/${rendition.sha256}.mp4`;
+  const expectedKey = `${renditionPrefix(source.url)}/${manifestEntry.original.sha256}/${rendition.profileVersion}/${profile}/${rendition.sha256}.mp4`;
   if (rendition.storageKey !== expectedKey || rendition.url !== `https://media.maxvideoai.com/${expectedKey}`) {
     throw new Error('Rendition identity conflicts with immutable storage key');
   }
@@ -76,7 +77,7 @@ export function validatePublishedManifestState(manifest: PublishedManifest, sour
     if (entry.original.url !== source.url) throw new Error(`Stale source URL for ${entry.assetId}`);
     if (entry.original.sha256 !== source.sha256) throw new Error(`Stale source hash for ${entry.assetId}`);
     if (!Number.isSafeInteger(entry.original.bytes) || entry.original.bytes <= 0) throw new Error('Invalid original byte size');
-    assertProbeShape(entry.original.probe);
+    assertProbeShape(entry.original.probe, 'original');
     if (!entry.renditions || !entry.pendingRenditions || !Array.isArray(entry.omissions) || !Array.isArray(entry.failures)) {
       throw new Error('Published entry is missing active, pending, omission, or failure state');
     }

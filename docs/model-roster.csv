@@ -12,6 +12,7 @@ seedance-2-0,Seedance 2.0,bytedance,seedance-2-0,seedance,current,,,2.0,availabl
 seedance-2-0-fast,Seedance 2.0 Fast,bytedance,seedance-2-0-fast,seedance,current,,,2.0 Fast,available,logoAllowed,true,true
 seedance-2-5,Seedance 2.5,bytedance,seedance-2-5,seedance,current,,,2.5,available,logoAllowed,true,true
 seedance-2-5-flash,Seedance 2.5 Flash,bytedance,seedance-2-5-flash,seedance,current,,,2.5 Flash,available,logoAllowed,true,true
+seedance-2-6,Seedance 2.6,bytedance,seedance-2-6,seedance,current,,,2.6,available,logoAllowed,true,true
 seedream,Seedream,bytedance,seedream,seedream,current,,,5.0 Lite,available,logoAllowed,true,true
 seedream-5-0-flash,Seedream 5.0 Flash,bytedance,seedream-5-0-flash,seedream,current,,,5.0 Flash,available,logoAllowed,true,true
 seedream-5-0-pro,Seedream 5.0 Pro,bytedance,seedream-5-0-pro,seedream,current,,,5.0 Pro,available,logoAllowed,true,true
@@ -38,6 +39,7 @@ kling-3-turbo-pro,Kling 3.0 Turbo Pro,kling,kling-3-turbo-pro,kling,current,,,3.
 kling-3-turbo-standard,Kling 3.0 Turbo Standard,kling,kling-3-turbo-standard,kling,current,,,3.0 Turbo Standard,limited,logoAllowed,true,true
 kling-v4,Kling 4.0,kling,kling-v4,kling,current,,,4.0,available,logoAllowed,true,true
 kling-v4-flash,Kling 4.0 Flash,kling,kling-v4-flash,kling,current,,,4.0 Flash,available,logoAllowed,true,true
+kling-v4-5-preview,Kling 4.5 Preview,kling,kling-v4-5-preview,kling,current,,,4.5 Preview,available,logoAllowed,true,true
 kling-image-v4,Kling Image 4.0,kling,kling-image-v4,kling,current,,,4.0,available,logoAllowed,true,true
 ltx-2-3-fast,LTX 2.3 Fast,lightricks,ltx-2-3-fast,ltx,legacy,ltx-2-5-fast,ltx-2-5-fast,2.3 Fast,available,logoAllowed,true,true
 ltx-2-3,LTX 2.3 Pro,lightricks,ltx-2-3-pro,ltx,legacy,ltx-2-5-pro,ltx-2-5-pro,Pro,available,logoAllowed,true,true

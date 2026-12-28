@@ -1,5 +1,6 @@
 import type { AppLocale } from '@/i18n/locales';
 import { getPublicEvidenceUrl } from '@/lib/seo/public-evidence-url';
+import { createComparisonLatencyReader } from '@/server/comparison-latency';
 import { fetchPublicBenchmarkLatency } from '@/server/benchmark-lab-metrics';
 import { createScopedCurrentPublicSnapshot } from '@/server/pricing/quote-public';
 import { withPublicPageTiming, withoutPublicPageTiming, type MeasurePublicPagePhase } from '@/server/public-page-timing';
@@ -18,6 +19,8 @@ import {
 } from './compare-page-helpers';
 import type { EngineCatalogEntry } from './compare-page-types';
 import { getComparisonCriteriaCount } from './compare-page-scorecard';
+
+const readComparisonLatency = createComparisonLatencyReader(() => fetchPublicBenchmarkLatency({ includeMedianOnly: true }));
 
 export async function buildCompareRouteData({
   activeLocale,
@@ -38,14 +41,15 @@ export async function buildCompareRouteData({
   const quotePoints = (engine: EngineCaps, durationSec?: number) =>
     computeComparePricingPoints(engine, durationSec, undefined, currentSnapshot);
   const [latency, scores, keySpecs, leftPricingDisplay, rightPricingDisplay] = await Promise.all([
-    measure('benchmark', () => fetchPublicBenchmarkLatency()),
+    measure('benchmark', readComparisonLatency),
     measure('scores', () => loadEngineScores()),
     measure('key-specs', () => loadEngineKeySpecs()),
     measure('left-pricing', () => resolvePricingDisplay(left, activeLocale, leftPricingEngine, quotePoints, referenceDuration)),
     measure('right-pricing', () => resolvePricingDisplay(right, activeLocale, rightPricingEngine, quotePoints, referenceDuration)),
   ]);
-  const leftLatency = latency.rows.find((row) => row.engineId === left.engineId) ?? null;
-  const rightLatency = latency.rows.find((row) => row.engineId === right.engineId) ?? null;
+  const deliveryTimes = [...latency.rows, ...(latency.medianOnly ?? [])];
+  const leftLatency = deliveryTimes.find((row) => row.engineId === left.engineId) ?? null;
+  const rightLatency = deliveryTimes.find((row) => row.engineId === right.engineId) ?? null;
   const leftScore = scores.get(left.modelSlug) ?? scores.get(left.engineId) ?? null;
   const rightScore = scores.get(right.modelSlug) ?? scores.get(right.engineId) ?? null;
   const leftKeySpecs =

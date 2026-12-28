@@ -3,7 +3,7 @@ export const esPayAsYouGoContent = {
   metadata: {
     title: 'Generador de video con IA de pago por uso y precio por adelantado',
     description: "Crea videos IA sin suscripción. Compara FLUX 3 Max, MiniMax H3, Kling 4.0 y Seedance 2.5, prepara el prompt con Milo y consulta el precio antes de generar.",
-    imageAlt: 'Vídeo con IA de pago por uso en MaxVideoAI.',
+    imageAlt: 'Video con IA de pago por uso en MaxVideoAI.',
     keywords: ['generador de video con IA de pago por uso', 'generador de video IA sin suscripción', 'precio de video con IA antes de generar', 'comparar LTX 2.5 Wan 3 Grok Imagine FLUX 3', 'precio de Grok Imagine Video', 'precio de FLUX 3 Video'],
   },
   common: {
@@ -20,7 +20,7 @@ export const esPayAsYouGoContent = {
     intro: "Parte de tu idea, elige un modelo y consulta el precio antes de crear el video. Compara FLUX 3 Max, MiniMax H3, Kling 4.0, Seedance 2.5 y más con créditos de pago por uso. ¿Necesitas ayuda con el prompt? Pregunta a Milo.",
     primaryCta: 'Ver cotización del video',
     secondaryCta: 'Ver precios por modelo',
-    trustItems: ['Sin suscripción obligatoria', 'Créditos iniciales desde 10 USD', 'Precio visible antes de generar', 'Fallos del proveedor reembolsados'],
+    trustItems: ['Sin suscripción obligatoria', 'Créditos iniciales desde 10 USD', 'Precio visible antes de generar', 'Recuperas el saldo si hay un fallo técnico'],
     film: { title: "Un clic en California", watch: "Ver el video", posterAlt: "Un cursor gigante apunta al helado rosa que una mujer tiene en la mano." },
     quote: {
       consoleLabel: "Ejemplo de precio para un nuevo clip",
@@ -62,6 +62,7 @@ export const esPayAsYouGoContent = {
     models: {
       "flux-3-max": {"family": "FLUX 3", "title": "FLUX 3 Max para guiar escenas con fotogramas clave", "body": "Parte de texto o imágenes, coloca fotogramas clave para guiar la progresión o trabaja con un clip existente. Revisa el modo seleccionado y la cotización antes de generar."},
       "minimax-h3": {"family": "MiniMax H3", "title": "MiniMax H3 para referencias y audio nativo", "body": "Aporta imágenes o videos de referencia para guiar la escena. Compara sus resoluciones nativas 768P, 2K y 4K; un video de referencia puede cambiar el precio."},
+      'kling-v4-5-preview': { family: 'Kling', title: 'Elige una toma con Kling 4.5 Preview', body: 'Prueba una escena de 3 a 45 segundos con sonido a partir de texto o de una imagen en modo Draft a 480p. Revísala de inmediato. Para finalizar la toma completa en 1080p, confirma antes de la hora límite. También puedes generar directamente en 1080p.' },
       'kling-v4': { family: 'Kling', title: 'Kling 4.0 para planificar planos y referencias visuales', body: 'Planifica una escena de 3 a 30 segundos con un prompt y duración por plano, guíala con imágenes o sujetos de video, o edita un clip existente. Elige 720p, 1080p o 4K SDR. Dirige el audio nativo en el prompt.' },
       'gemini-omni-flash': { family: 'Google Gemini', title: 'Gemini Omni Flash 1.2 para creación multimodal rápida', body: 'Usa Gemini Omni Flash 1.2 con texto, imagen, video y referencias cuando importen la iteración rápida, el audio nativo o la dirección multi-shot.' },
       'kling-3-turbo-pro': { family: 'Kling 3.0 Turbo', title: 'Kling 3.0 Turbo Pro para salida 1080p detallada', body: 'Elige Turbo Pro para movimiento 1080p pulido, detalle de producto, guía por imagen y secuencias multi-shot.' },
@@ -117,7 +118,7 @@ export const esPayAsYouGoContent = {
   subscriptionComparison: {
     higgsfieldLinkLabel: 'Comparar MaxVideoAI y Higgsfield',
     openartLinkLabel: 'Comparar MaxVideoAI y OpenArt',
-    budgetLink: { label: 'Prever el coste de los intentos', slug: 'coste-proyecto-video-ia' },
+    budgetLink: { label: 'Prever el costo de los intentos', slug: 'coste-proyecto-video-ia' },
     header: {
       eyebrow: 'Sin suscripción obligatoria',
       title: 'Pago por uso vs. suscripción',
@@ -198,6 +199,7 @@ export const esPayAsYouGoContent = {
       "minimax-h3": {"query": "precio minimax h3", "title": "Precios de MiniMax H3", "body": "Este ejemplo usa una resolución nativa compatible. Compara modelos con la misma duración, resolución y referencias."},
       "seedance-2-5-flash": {"query": "precio seedance 2.5 flash", "title": "Precios de Seedance 2.5 Flash", "body": "Consulta el presupuesto actual según duración, resolución, audio y referencias. Los videos de entrada afectan a la duración facturable; una generación Flash es distinta de un Draft nativo Seedance estándar."},
       "seedance-2-5": {"query": "precio seedance 2.5", "title": "Precios de Seedance 2.5", "body": "Comprueba el precio de tu escena según duración, resolución y referencias. Las generaciones Draft y finales tienen cotizaciones separadas."},
+      'kling-v4-5-preview': { query: 'precio de Kling 4.5 Preview', title: '¿Cuánto cuesta un borrador en 480p?', body: 'Cada borrador tiene su propio precio. Para finalizar una toma, confirma una cotización por separado para toda su duración en 1080p. Si pruebas tres tomas y finalizas una, pagas los tres borradores y una versión final.' },
       'kling-v4': { query: 'precio de Kling 4.0', title: 'Precio de Kling 4.0 según el modo', body: 'Revisa el modo, la duración de salida y la resolución. En los flujos de referencias y edición, la duración del video aportado también influye en el presupuesto; compara las mismas entradas.' },
       'gemini-omni-flash': { query: 'precio de Gemini Omni Flash 1.2', title: 'Consulta el precio de Gemini Omni Flash 1.2', body: 'Consulta la ruta directa de Google para video multimodal rápido, audio nativo y flujos multi-shot.' },
       'kling-3-turbo-pro': { query: 'precio de Kling 3 Turbo Pro', title: 'Consulta el precio de Kling 3.0 Turbo Pro', body: 'Consulta la ruta Turbo 1080p detallada para generación con texto, imagen y multi-shot.' },
@@ -228,14 +230,14 @@ export const esPayAsYouGoContent = {
     budgetTemplate: "¿Planeas tres intentos? Con una cotización sin cambios de {unitPrice}, tres generaciones completadas consumirían {totalPrice} en créditos de medios.",
     budgetContext: "LTX 2.5 Pro · 10s 720p · audio desactivado.",
     budgetCaveat: "Es una ilustración de presupuesto, no una garantía de obtener el resultado deseado en tres intentos. Los créditos consumidos son distintos de la recarga mínima, que empieza en $10. Otros ajustes o precios requieren una nueva cotización.",
-    studioAssistance: "¿Usas Milo en un generador o en Studio? Standard y Max comparten los créditos de asistencia incluidos y comprados. La generación de medios tiene su propia cotización. Ten en cuenta ambos al planificar tu presupuesto.",
+    studioAssistance: "Los créditos de Milo cubren la ayuda con prompts, guiones y montaje en Create y Studio. Confirmas un precio aparte para generar cada video, imagen o audio.",
     studioLinkLabel: "Abrir Studio",
     creditNotes: {
-      "title": "Validez de los créditos antes de recargar",
+      "title": "¿Cuándo caducan mis créditos?",
       "items": [
         {
           "title": "Créditos de medios comprados",
-          "body": "Los créditos de medios comprados y no usados permanecen en tu monedero entre proyectos, sin suscripción obligatoria. Nuestras condiciones actuales no especifican un plazo de caducidad ni de inactividad para este saldo. Contacta con soporte antes de comprar si necesitas confirmar un periodo de validez."
+          "body": "Los créditos de medios comprados y no usados permanecen en tu billetera entre proyectos, sin suscripción obligatoria. Nuestras condiciones actuales no especifican un plazo de caducidad ni de inactividad para este saldo. Contacta con soporte antes de comprar si necesitas confirmar un periodo de validez."
         },
         {
           "title": "Créditos promocionales, de bonificación y gratuitos",
@@ -243,12 +245,12 @@ export const esPayAsYouGoContent = {
         },
         {
           "title": "Créditos de asistencia de Milo",
-          "body": "Milo Standard y Max comparten 500 créditos de asistencia incluidos por mes natural UTC. Los créditos incluidos no usados no se acumulan. Los paquetes Milo comprados se acumulan sin caducidad ni recarga automática. Cada compra de paquete se confirma y se financia desde tu monedero MaxVideoAI. La generación de medios tiene su propia cotización. Milo Lite no tiene coste adicional de asistencia, sujeto a límites de solicitudes y disponibilidad del servicio."
+          "body": "Standard y Max comparten un saldo en Create y Studio. Los créditos incluidos sin usar caducan al final de cada mes UTC. Los paquetes comprados se acumulan. Lite no consume créditos de Milo, sujeto a límites de uso y disponibilidad."
         }
       ],
       "links": {
         "termsHref": "/es/legal/terms#wallet-credits",
-        "terms": "Condiciones del monedero",
+        "terms": "Condiciones de la billetera",
         "refunds": "Política y solicitud de reembolso (inglés)",
         "support": "Consultar la validez con soporte",
         "studio": "Asistencia de Studio"
@@ -259,6 +261,7 @@ export const esPayAsYouGoContent = {
       "minimax-h3": "Prueba de MiniMax H3 en resolución nativa",
       "seedance-2-5-flash": "Escena corta Seedance 2.5 Flash",
       "seedance-2-5": "Escena corta con Seedance 2.5",
+      'kling-v4-5-preview': 'Kling 4.5 Preview · Draft a 480p con sonido',
       'kling-v4': 'Escena de texto a video con Kling 4.0',
       'gemini-omni-flash': 'Prueba multimodal con Gemini Omni Flash 1.1',
       'kling-3-turbo-pro': 'Prueba 1080p con Kling 3.0 Turbo Pro',
@@ -277,10 +280,10 @@ export const esPayAsYouGoContent = {
     },
   },
   refundPolicy: {
-    short: "Un render terminado consume créditos aunque quieras probar otra dirección creativa. Si hay un fallo técnico, los créditos vuelven a tu monedero.", disclosure: "Condiciones de devolución de créditos y reembolsos",
+    short: "Un render terminado consume créditos aunque quieras probar otra dirección creativa. Si hay un fallo técnico, los créditos vuelven a tu billetera.", disclosure: "Condiciones de devolución de créditos y reembolsos",
     header: {
       title: '¿Qué ocurre si falla una generación?',
-      intro: "Cada generación completada consume créditos. Un resultado completado que no cumple tus expectativas creativas es distinto de un fallo técnico. Las generaciones fallidas se abonan automáticamente a tu saldo. Un abono al monedero no es un reembolso a la tarjeta o cuenta bancaria. Para el reembolso de un pago o de un saldo comprado no usado, solicita una revisión según la política de reembolsos. Cada nuevo intento necesita su propia cotización actual.",
+      intro: "Cada generación completada consume créditos. Un resultado completado que no cumple tus expectativas creativas es distinto de un fallo técnico. Las generaciones fallidas se abonan automáticamente a tu saldo. Un abono a la billetera no es un reembolso a la tarjeta o cuenta bancaria. Para el reembolso de un pago o de un saldo comprado no usado, solicita una revisión según la política de reembolsos. Cada nuevo intento necesita su propia cotización actual.",
     },
     bullets: [
       { icon: 'preview', body: 'Revisas el precio antes de iniciar una generación.' },
@@ -295,7 +298,7 @@ export const esPayAsYouGoContent = {
       { question: '¿Puedo ver el precio del video con IA antes de generar?', answer: 'Sí. La app muestra una cotización en tiempo real según el modelo, la duración, la resolución, el audio y el flujo de trabajo.' },
       { question: '¿Qué modelo de video con IA debería probar primero?', answer: "Parte de tu tarea: texto a video, imagen a video o un flujo compatible con video de entrada. Compara modelos adecuados usando ejemplos y los mismos ajustes, y revisa la cotización exacta antes de generar." },
       { question: '¿Qué ocurre si falla un render?', answer: "Cada generación completada consume créditos. Un resultado completado que no cumple tus expectativas creativas es distinto de un fallo técnico. Las generaciones fallidas se abonan automáticamente a tu saldo." },
-      { question: '¿Es lo mismo que la página de precios?', answer: "Esta página te ayuda a preparar tu primera prueba con créditos. En la página de precios puedes comparar los importes según el modelo y los ajustes." },
+      { question: '¿Es lo mismo que la página de precios?', answer: "Esta página te ayuda a preparar tu primera prueba con créditos. En la página de precios puedes comparar los montos según el modelo y los ajustes." },
     ],
   },
   showcase: {
@@ -317,10 +320,7 @@ export const esPayAsYouGoContent = {
         'job_external_fal_56ea1db8b2c3657977478a1d30c64272758d2b6c': { title: "De noche en la lavandería", useCase: "Un pie marca el ritmo entre dos filas de lavadoras." },
         'job_ff94f180-0a2f-4f2b-acb2-bda8352fa9d9': { title: "Hard Bounce", useCase: "Una pelota naranja marca el ritmo y enlaza los planos." },
         '4b53aad0-11a2-4215-a01a-f9b1913a794f': { title: "La mochila amarilla", useCase: "Un anuncio de producto de cinco segundos a partir de una foto." },
-        'job_78cb3e71-cab5-48e2-9965-9f521ba51c0f': {
-          title: 'Una piloto entre neones',
-          useCase: 'Una piloto, una moto, un túnel de neón. Explora el prompt de esta escena de diez segundos.',
-        },
+        'job_78cb3e71-cab5-48e2-9965-9f521ba51c0f': { title: 'Una piloto entre neones', useCase: 'Una piloto, una moto, un túnel de neón. Explora el prompt de esta escena de diez segundos.' },
       },
       defaultEngineLabel: 'AI video model',
       defaultTitleEngineLabel: 'AI video',
@@ -355,7 +355,7 @@ export const esPayAsYouGoContent = {
     breadcrumbName: 'Generador de video con IA de pago por uso',
     service: {
       name: 'Generador de video con IA de pago por uso',
-      description: 'Genera videos con IA desde texto, imágenes o video sin suscripción, con una cotización antes de generar y reembolso de renders fallidos.',
+      description: 'Genera videos con IA a partir de texto, imágenes o videos sin suscripción. Revisa el precio antes de generar. Si hay un fallo técnico, recuperas el saldo.',
       serviceType: 'Generación de video con IA de pago por uso',
       category: 'Generador de video con IA',
       offer: 'Los créditos iniciales están disponibles sin suscripción recurrente.',

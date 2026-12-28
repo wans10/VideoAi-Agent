@@ -75,7 +75,7 @@ Commercial services retain three domain owners behind a shared category-based Pr
 - `/admin/membership` owns read-only historical membership thresholds, discounts, and audit events;
 - `/admin/billing-products` retains the fixed-product service and compatibility view; the same controls are also available in the Tools category of `/admin/pricing`.
 
-The approved 2026-09-30 workspace adds Video, Image, Audio, Tools and Storyboard category buttons to `/admin/pricing`. `ProductPricingTable.client.tsx` reads the authenticated, no-store `/api/admin/pricing/products` inventory. Audio and Storyboard rows reuse their canonical billing owners; Tools reuse the existing fixed-product and dynamic-tool services. Compact unit/total/margin boxes retain explicit supplier provenance, unknown costs and unavailable current quotes. Audio/Storyboard policy controls appear inline beneath the selected product, with scope/extras collapsed; editing does not switch to the full rule inventory. Audio rule editing is scoped to the selected pack with resolution `audio`; inherited global rules create a scoped draft rather than mutating the global row. Preview scenarios use live Audio facts and all six Storyboard operation/tier combinations; historical audit fixtures remain separate. Finishing candidates without a current qualified quote cannot be edited as executable prices. Dynamic video minimum edits are labeled as minima, with authored multipliers separate.
+The approved 2026-09-30 workspace adds Video, Image, Audio, Tools and Storyboard category buttons to `/admin/pricing`. `ProductPricingTable.client.tsx` reads the authenticated, no-store `/api/admin/pricing/products` inventory. Audio and Storyboard rows reuse their canonical billing owners; Tools reuse the existing fixed-product and dynamic-tool services. Compact unit/total/margin boxes retain explicit supplier provenance, unknown costs and unavailable current quotes. Audio/Storyboard policy controls appear inline beneath the selected product, with scope/extras collapsed; editing does not switch to the full rule inventory. Individual Audio rows scope edits to the selected pack with resolution `audio`. The separate **Prévisualiser Audio ×3** control targets the `audio-generation` engine without a mode or resolution and preserves existing matching pack-specific overrides. It uses the same server preview, locked confirmation, event and rollback path. See the [Audio pricing runbook](pricing-engine.md#one-audio-engine-rule-23-december-2026). Preview scenarios use live Audio facts and all six Storyboard operation/tier combinations; historical audit fixtures remain separate. Finishing candidates without a current qualified quote cannot be edited as executable prices. Dynamic video minimum edits are labeled as minima, with authored multipliers separate.
 
 Membership remains read-only and outside Pricing. Do not add direct-save commercial routes. Pricing and billing products use authorized inventory/history reads and a server-owned `preview → explicit confirmation → immediate apply` mutation protocol. Confirmation recomputes the preview fingerprint inside the transaction boundary before persistence. Membership is retired for mutation: inventory/history remain readable and preview, confirmation, and rollback fail with `410 membership_retired`.
 
@@ -440,8 +440,13 @@ controls. `OverviewPlot.client.tsx` provides mouse, keyboard and touch inspectio
 Today uses the Madrid calendar with 23 or 25 hours at DST transitions. The last
 24 hours always span 24 elapsed hours. Custom ranges cover 2–90 days. Daily and
 weekly charts preserve time bounds and partial intervals. Distinct accounts are
-counted over the requested interval, never by summing daily unique counts. Export
-and detail links use the same period, cutoff and internal activity selection.
+counted over the requested interval, never by summing daily unique counts.
+For multi-day reports, `ActiveAccountSummary` uses `activeAccountStats` on the
+original daily series, including zero days and the partial final day. Divide the
+sum of daily counts by calendar days for daily average, or by distinct accounts
+for mean active days per account (undefined with no accounts). Weekly grouping
+affects only the plot. Compare unrounded values across the same report windows.
+Export and detail links use the same period, cutoff and internal activity selection.
 
 `/admin/insights` owns historical reports and loads only the requested view.
 Daily and wallet tables use the comparison reader. Monthly totals, activation
@@ -803,6 +808,30 @@ Le filtre interne partagé de `frontend/lib/admin/exclusions.ts` s’applique pa
 aux consentements, aux appels, aux devis et aux rendus. `excludeAdmin=0` inclut
 les comptes internes dans la page et dans l’export JSON. Les lectures de Neon et
 de Supabase restent indépendantes en cas de panne.
+
+Les filtres `utcDay` et `utcWeek` couvrent un ou sept jours UTC terminés.
+Le paramètre `date` au format `YYYY-MM-DD` désigne le dernier jour inclus.
+La borne supérieure est le minuit UTC suivant, exclu. Une date absente, invalide
+ou non terminée sélectionne hier. Les périodes glissantes restent en heure de
+Madrid pour l’affichage. Pour le rapprochement avec OpenAI, utiliser
+`?range=utcDay&excludeAdmin=0#erreurs` et choisir la date du portail.
+Les compteurs portent sur les appels authentifiés et identifiés reçus par MCP.
+Le portail peut compter des interruptions absentes du journal serveur.
+Un échec de préparation ou de comparaison ne prouve aucun échec de rendu.
+
+La table distingue les essais internes, le code, la catégorie, le modèle
+identifié et le dernier appel en échec. La comparaison attribue un modèle
+seulement si la demande en désigne un seul sans autre modèle de base.
+Le JSON garde le regroupement historique `errors` et ajoute `failureDetails`.
+Ne pas additionner les comptes par ligne pour obtenir un total distinct.
+
+La migration Neon `117_mcp_failure_diagnostic.sql` ajoute la colonne facultative
+`diagnostic_code` aux seuls échecs d’outils. L’appliquer explicitement avant
+la livraison pour conserver les nouvelles catégories. Les lectures acceptent
+l’ancien schéma et l’écriture historique reste disponible en cas de colonne
+absente. Les catégories sont limitées par `audit-diagnostics.ts` et la base.
+Aucun texte fourni, identifiant de média, lien ou contenu brut ne doit servir
+de catégorie. Les données passées restent inchangées.
 
 Appliquer la fonction Auth de `supabase/auth/openai_plugin_consent_window.sql`
 au projet Supabase du client avant le déploiement du rapport. Le fichier ajoute

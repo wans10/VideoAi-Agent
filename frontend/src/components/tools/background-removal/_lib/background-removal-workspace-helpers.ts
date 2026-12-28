@@ -1,3 +1,4 @@
+import { currencyLocale } from '@/i18n/currency-locale';
 import { mediaReadAccessFields } from '@/lib/library-media-access';
 import { uploadVideoFile } from '@/lib/client-video-upload';
 import { ownedAuthFetch } from '@/lib/owned-auth-fetch';
@@ -59,7 +60,7 @@ export function readBackgroundRemovalVideoMetadata(url: string): Promise<Backgro
 export function formatCurrency(amountCents?: number | null, currency = 'USD', locale?: string): string {
   if (typeof amountCents !== 'number') return '-';
   try {
-    return new Intl.NumberFormat(locale, {
+    return new Intl.NumberFormat(currencyLocale(locale), {
       style: 'currency',
       currency,
     }).format(amountCents / 100);
@@ -123,7 +124,7 @@ export function readBackgroundRemovalControlsFromJob(job: Job): {
   const backgroundColor = controls?.backgroundColor;
 
   return {
-    outputCodec: BACKGROUND_REMOVAL_OUTPUT_CODECS.includes(outputCodec as BackgroundRemovalOutputCodec)
+    outputCodec: BACKGROUND_REMOVAL_OUTPUT_CODECS.some(value => value === outputCodec)
       ? (outputCodec as BackgroundRemovalOutputCodec)
       : undefined,
     backgroundColor: BACKGROUND_REMOVAL_STUDIO_COLORS.includes(backgroundColor as BackgroundRemovalStudioBackgroundColor)
@@ -136,6 +137,7 @@ export function readBackgroundRemovalControlsFromJob(job: Job): {
 export function backgroundRemovalRecentToResult(item: RecentBackgroundRemovalResult): BackgroundRemovalResult {
   return {
     ok: true,
+    transparentWebm: item.transparentWebm,
     jobId: item.job.jobId,
     engineId: 'bria-video-background-removal-v3',
     engineLabel: item.engineLabel,
@@ -160,6 +162,9 @@ export function assetToSourceAsset(asset: NonNullable<MediaLibraryAssetResponse[
   const label = typeof asset.metadata?.label === 'string' ? asset.metadata.label : null;
   return {
     id: asset.id,
+    ...(asset.ref ? { ref: asset.ref } : {}),
+    ...(asset.assetId ? { assetId: asset.assetId } : {}),
+    ...(asset.sourceOutputId ? { sourceOutputId: asset.sourceOutputId } : {}),
     jobId: asset.sourceJobId ?? null,
     url: asset.url,
     name: label ?? asset.id,
@@ -174,11 +179,18 @@ export function assetToSourceAsset(asset: NonNullable<MediaLibraryAssetResponse[
 export function resolveRecentBackgroundRemovalResult(job: Job): RecentBackgroundRemovalResult | null {
   const url = job.videoUrl ?? job.readyVideoUrl ?? null;
   if (!url) return null;
+  const controls = readBackgroundRemovalControlsFromJob(job);
+  const mimeType = inferVideoMimeType(url);
+  const transparentWebm = (controls.outputCodec === 'webm_vp9' || mimeType === 'video/webm') &&
+    (!controls.backgroundColor || controls.backgroundColor === 'Transparent');
+  const thumbUrl = job.thumbUrl ?? job.previewFrame ?? null;
   return {
     job,
     url,
-    thumbUrl: job.thumbUrl ?? job.previewFrame ?? null,
-    mimeType: inferVideoMimeType(url),
+    transparentWebm,
+    // Older JPEG posters can reveal the original scene in both the rail and the player.
+    thumbUrl: transparentWebm && !/\.(?:webp|png)(?:[?#]|$)/i.test(thumbUrl ?? '') ? null : thumbUrl,
+    mimeType,
     createdAt: job.createdAt,
     engineLabel: job.engineLabel,
     totalCents: job.finalPriceCents ?? job.pricingSnapshot?.totalCents ?? null,

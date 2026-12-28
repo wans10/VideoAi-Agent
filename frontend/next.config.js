@@ -24,6 +24,9 @@ const MARKETING_CDN_CACHE_PATHS = [
   '/es/modelos/:path*',
   '/pricing',
   '/models/:path*',
+  '/academy/:lesson([a-z0-9-]+)?',
+  '/fr/academy/:lesson([a-z0-9-]+)?',
+  '/es/academy/:lesson([a-z0-9-]+)?',
 ];
 const CONTENT_GLOBS = [
   '../content/en/blog/**/*',
@@ -130,6 +133,8 @@ const nextConfig = {
     minimumCacheTTL: 604800,
     localPatterns: [
       { pathname: '/assets/**' },
+      { pathname: '/academy-media/*/poster.webp', search: '' },
+      { pathname: '/academy-media/*/reference.png', search: '' },
       { pathname: '/brand/**' },
       { pathname: '/examples/**' },
       { pathname: '/hero/**' },
@@ -164,6 +169,8 @@ const nextConfig = {
   },
   outputFileTracingRoot: repoRoot,
   outputFileTracingIncludes: {
+    '/api/prompt-assistance': ['./public/assets/tools/atelier-v1/high-tide-*.webp'],
+    '/api/cron/prompt-assistance': ['./public/assets/tools/atelier-v1/high-tide-*.webp'],
     '*': [...CONTENT_GLOBS, ...SITEMAP_RUNTIME_GLOBS],
   },
   async redirects() {

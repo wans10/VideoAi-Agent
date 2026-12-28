@@ -6,8 +6,8 @@ import robotsParser from 'robots-parser';
 import { buildRobotsText } from '../frontend/lib/seo/robots-text.ts';
 
 const origin = 'https://maxvideoai.com';
-const agents = ['GPTBot', 'ClaudeBot'];
-const publicExamples = ['/', '/fr', '/es', '/models/wan-3-prime', '/fr/modeles/wan-3-prime', '/es/modelos/wan-3-prime', '/ai-video-engines/gemini-omni-flash-vs-veo-3-1', '/fr/comparatif', '/es/comparativa', '/docs/mcp', '/mcp', '/integrations/claude', '/pricing', '/examples', '/tools/video-background-changer', '/studio', '/llms.txt'];
+const agents = ['GPTBot', 'ClaudeBot', 'anthropic-ai', 'Claude-Web', 'CCBot', 'Bytespider', 'cohere-ai'];
+const publicExamples = ['/academy', '/fr/academy', '/es/academy', '/ai-video-prompt-generator', '/integrations/glama', '/models/seedance-2-6', '/models/kling-v4-5-preview', '/', '/fr', '/es', '/models/wan-3-prime', '/fr/modeles/wan-3-prime', '/es/modelos/wan-3-prime', '/ai-video-engines/gemini-omni-flash-vs-veo-3-1', '/fr/comparatif', '/es/comparativa', '/docs/mcp', '/mcp', '/integrations/claude', '/pricing', '/examples', '/tools/video-background-changer', '/studio', '/llms.txt'];
 const privateExamples = ['/app', '/app/library', '/fr/app', '/es/app', '/api', '/api/engines', '/api/legal/cookies/version', '/oauth', '/oauth/authorize', '/auth/callback', '/login', '/account', '/admin', '/uploads', '/library', '/workspace', '/jobs', '/billing', '/settings', '/connect', '/docs/private', '/docs/private-file', '/fr/docs/private', '/es/docs/private/guide', '/mcp/reference-upload/test-token', '/fr/mcp/reference-upload/test-token', '/es/mcp/reference-upload/test-token', '/s/test-token', '/video/test-private-id', '/v/test-token', '/draft', '/test', '/private/test', '/unknown-public-page', '/tools-private', '/models-private/wan-3-prime', '/docs/mcp-evil', '/pricing-not-public', '/studio/projects/test-private', '/fr/studio/conversation/test-private', '/fr/mcp?next=%2Fapp', '/docs/%6dcp?token=test-private', '/_next/image?url=%2Fapp%2Fprivate.png&w=640&q=75'];
 
 function groupRules(source: string) {
@@ -24,11 +24,6 @@ function groupRules(source: string) {
   flush(); return result;
 }
 const legacyFingerprints = {
-  "anthropic-ai": "879443e3e1a02de5e342c9e43caf27e34b82b0d263b10e357507e1eb34a8c9e2",
-  "Claude-Web": "879443e3e1a02de5e342c9e43caf27e34b82b0d263b10e357507e1eb34a8c9e2",
-  "CCBot": "879443e3e1a02de5e342c9e43caf27e34b82b0d263b10e357507e1eb34a8c9e2",
-  "Bytespider": "879443e3e1a02de5e342c9e43caf27e34b82b0d263b10e357507e1eb34a8c9e2",
-  "cohere-ai": "879443e3e1a02de5e342c9e43caf27e34b82b0d263b10e357507e1eb34a8c9e2",
   "OAI-SearchBot": "72f75b49193b2d10f35b0cb6e393d4045be3f465f55389c685c68ce73bc6352a",
   "ChatGPT-User": "72f75b49193b2d10f35b0cb6e393d4045be3f465f55389c685c68ce73bc6352a",
   "PerplexityBot": "72f75b49193b2d10f35b0cb6e393d4045be3f465f55389c685c68ce73bc6352a",
@@ -43,6 +38,24 @@ const legacyFingerprints = {
 test('approved training agents can read the actual public marketing and documentation targets', () => {
   const robots = robotsParser(`${origin}/robots.txt`, buildRobotsText('public'));
   for (const agent of agents) for (const path of publicExamples) assert.equal(robots.isAllowed(origin + path, agent), true, `${agent}: ${path}`);
+});
+
+test('each public sitemap advertised to crawlers is readable at its exact URL only for training', () => {
+  const robots = robotsParser(`${origin}/robots.txt`, buildRobotsText('public'));
+  const api = robotsParser('https://api.maxvideoai.com/robots.txt', buildRobotsText('protocol'));
+  const files = ['/sitemap.xml', '/sitemap-en.xml', '/sitemap-fr.xml', '/sitemap-es.xml',
+    '/sitemap-models.xml', '/sitemap-video-pages.xml', '/sitemap-video.xml'];
+  assert.deepEqual(robots.getSitemaps().sort(), files.map(path => origin + path).sort());
+  for (const agent of agents) {
+    for (const path of files) {
+      assert.equal(robots.isAllowed(origin + path, agent), true, `${agent}: ${path}`);
+      for (const suffix of ['?token=sample', '/child', '.bak']) {
+        assert.equal(robots.isAllowed(origin + path + suffix, agent), false);
+      }
+      assert.equal(api.isAllowed('https://api.maxvideoai.com' + path, agent), false);
+    }
+    assert.equal(robots.isAllowed(origin + '/sitemap-private.xml', agent), false);
+  }
 });
 
 test('training remains closed for private, API, tokened, unknown and false-prefix targets', () => {
@@ -120,4 +133,28 @@ test('owned by-content media remains outside training rendering exceptions even 
   const owned = 'https://media.maxvideoai.com/user-assets/by-content/' + '0'.repeat(32) + '/' + 'a'.repeat(64) + '.webp';
   const target = '/_next/image?url=' + encodeURIComponent(owned) + '&w=640&q=75';
   assert.equal(isSafeTrainingRenderTarget(target), false);
+});
+
+test('all seven training crawlers can discover only supplied canonical watch pages, never the watch namespace', () => {
+  const film = '/video/a-directors-race-by-the-sea';
+  const excluded = [
+    '/video/unknown-film', '/video/12345678-4321-1234-aabb-0123456789ab', '/video/job-123456',
+    '/video/draft', '/video/finished.mp4', '/video/another/film', '/video/test?token=x',
+    '/video/film%2Fpreview', '/fr/video/title', '/v/shared-film', '/s/share', '/app/movie', '/api/movie',
+  ];
+  const injected = [...excluded.filter(path => path !== '/video/unknown-film').map(path => origin + path),
+    'https://other.invalid/video/unknown-film', origin + '/video/watch\nAllow: /'];
+  const body = buildRobotsText('public', [origin + film, ...injected, origin + film]);
+  assert.equal(body.split('Allow: ' + film + '$').length, 2);
+  const robots = robotsParser(origin + '/robots.txt', body);
+  const withdrawn = robotsParser(origin + '/robots.txt', buildRobotsText('public', []));
+  for (const agent of agents) {
+    assert.equal(robots.isAllowed(origin + film, agent), true, agent);
+    for (const path of [...excluded, film + '/extra', film + '?token=private', film + '-another']) {
+      assert.equal(robots.isAllowed(origin + path, agent), false, agent + ' ' + path);
+    }
+    assert.equal(withdrawn.isAllowed(origin + film, agent), false);
+  }
+  assert.equal(buildRobotsText('protocol', [origin + film]), buildRobotsText('protocol'));
+  assert.ok(Buffer.byteLength(body, 'utf8') < 500_000);
 });

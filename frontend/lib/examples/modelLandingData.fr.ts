@@ -1,6 +1,39 @@
 import { getEvergreenExampleFamilyCopy } from './family-overview';
 import type { CanonicalExampleModelSlug, LocalizedModelDescriptor } from '@/lib/examples/modelLandingTypes';
 
+function seedanceFaq(starter = {
+  question: 'Par quel modèle Seedance commencer pour les exemples et les tests de prompt ?',
+  answer:
+    'Choisissez Seedance 2.5 pour le mode Draft et les références mixtes. Seedance 2.0 propose aussi la 4K. Fast permet de tester des variantes et Mini de créer des séries.',
+}) {
+  return [
+    {
+      question: 'Tous les exemples Seedance de cette page ont-ils été générés avec Seedance 2.5 ?',
+      answer:
+        'Non. La galerie conserve les libellés exacts des rendus Seedance 2.5, Seedance 2.0, Fast, Mini et des anciens rendus 1.5 Pro afin de comparer le modèle réellement utilisé. Les nouvelles générations 1.5 sont fermées.',
+    },
+    starter,
+    {
+      question: 'Quels réglages influencent le plus le prix d’une vidéo Seedance ?',
+      answer:
+        'La durée, l’audio généré et l’utilisation d’une vidéo source influencent le plus le prix. Gardez ces réglages alignés quand vous comparez les modèles.',
+    },
+  ];
+}
+
+export const FR_SEEDANCE_26 = {
+  standard: 'Seedance 2.6 propose le 720p, le 1080p et la 4K.',
+  flash: 'Seedance 2.6 Flash propose le 720p et le 1080p.',
+  promptPatterns: 'Une boxeuse entre sous les acclamations. Au lieu du gong, le rebond d’une balle de ping-pong. Sa grand-mère est au service. Réservez la découverte du filet au premier rebond.',
+  strengthsLimits: 'Avec la gamme 2.6, créez un plan de 4 à 30 secondes en 16:9 ou 9:16, avec ou sans son. Partez d’un texte, animez une image ou fixez aussi la dernière. Combinez des références visuelles et sonores, modifiez un plan ou prolongez-le. Le 480p et le mode brouillon sont indisponibles.',
+  flash25Summary: 'Seedance 2.5 Flash propose le 480p et le 720p. La 2.5 standard permet aussi de travailler en mode brouillon.',
+  flash25Limits: 'Seedance 2.5 Flash accepte jusqu’à 10 images, 5 vidéos et 5 références audio, y compris le son seul. L’export se fait en MP4 ou MOV.',
+  faq: seedanceFaq({
+    question: 'Comment tester le temps de réaction avec la gamme 2.6 ?',
+    answer: 'Gardez le même prompt, 14 secondes en 16:9 et 1080p avec le son. Comparez le premier rebond, le geste de la grand-mère et le regard de la boxeuse.',
+  }),
+};
+
 export const FR_SEEDANCE_FLASH_ADDITION = {
   summary: 'Seedance 2.5 Flash crée des plans de 4 à 30 secondes en 480p ou 720p. Pour le 1080p ou le passage du brouillon au rendu final, choisissez la version 2.5 standard.',
   promptPatterns: 'Avec Flash, donnez un rôle clair à chaque référence image, vidéo ou audio. Décrivez l’action dans l’ordre, puis la caméra et le son. Distinguez le clip source pour modifier ou prolonger une vidéo.',
@@ -10,11 +43,19 @@ export const FR_SEEDANCE_FLASH_ADDITION = {
 
 // Appliqué après validation de la publication et des médias dans la famille Kling.
 export const FR_KLING_V4_ADDITION = {
-  summary: 'Kling 4.0 ajoute des scènes de 3 à 30 secondes en 720p ou 1080p, un prompt et une durée par plan, des références de sujets image ou vidéo et un mode distinct d’édition sur vidéo source. Les exemples Kling précédents gardent leur modèle d’origine et leurs réglages.',
+  summary: 'Kling 4.0 produit des scènes de 3 à 30 secondes en 720p, 1080p ou 4K SDR. Réglez la durée de chaque plan, ajoutez des références visuelles ou modifiez une vidéo existante.',
   promptPatterns: 'Avec Kling 4.0, choisissez un prompt unique ou décrivez chaque plan avec sa durée. Donnez un rôle clair à chaque référence et dirigez les dialogues, ambiances et effets dans le prompt. Le découpage multi-plans ne s’applique pas à l’édition vidéo.',
-  strengthsLimits: 'Kling 4.0 est limité au 720p et au 1080p dans ce parcours ; il ne reprend pas les options 4K des autres variantes Kling. L’audio natif n’a pas d’interrupteur. Vérifiez le rôle des références et chaque raccord avant de reprendre un réglage.',
-  faq: [{ question: 'Comment comparer Kling 4.0 aux exemples Kling précédents ?', answer: 'Conservez le nom du modèle, le prompt et les réglages associés à chaque clip d’origine. Kling 4.0 propose des générations de 3 à 30 secondes, des prompts avec durée par plan, des références visuelles et l’édition d’une vidéo source en 720p ou 1080p. Les versions précédentes ont leurs propres limites. Comparez les clips complets à réglages équivalents et vérifiez un nouveau devis avant de générer.' }],
+  strengthsLimits: 'Kling 4.0 génère du son pour chaque scène. Vérifiez le rôle de chaque référence et les raccords avant de reprendre les réglages.',
+  faq: [{ question: 'Comment comparer Kling 4.0 aux exemples des versions précédentes ?', answer: 'Repérez le modèle, le prompt et les réglages de chaque vidéo. Avec Kling 4.0, conservez la durée et choisissez le 720p, le 1080p ou la 4K SDR. Vérifiez le devis actuel à réglages équivalents avant de générer.' }],
 } satisfies Pick<LocalizedModelDescriptor, 'summary' | 'promptPatterns' | 'strengthsLimits' | 'faq'>;
+
+export const FR_KLING_V45_ADDITION = {
+  summary: 'Kling 4.5 Preview génère des vidéos sonores de 3 à 45 secondes à partir de texte ou d’une image. Testez le rythme avec un brouillon en 480p, puis finalisez la prise retenue en 1080p.',
+  promptPatterns: 'Avec Kling 4.5 Preview, décrivez l’action, les coupes et le son dans un seul prompt. Essayez « Une coursière à vélo dérape sous un rideau métallique qui se ferme. Au claquement du rideau, coupe sur son frère qui rattrape le colis. » Écoutez le claquement pour comparer les prises.',
+  strengthsLimits: 'Avec Kling 4.5 Preview, vous pouvez fournir une image de départ et une image de fin. La première fixe le format. La finalisation porte sur tous les plans de la prise. Pour modifier l’action ou le rythme, créez une autre prise.',
+  pricingNotes: 'Une vidéo publique en 480p illustre le rendu de Kling 4.5 Preview. Seul un brouillon éligible de votre compte peut être finalisé en 1080p. Visionnez-le sans attendre et confirmez le second devis avant l’heure limite affichée sur la prise. Le 1080p direct évite le coût du brouillon.',
+  faq: [{ question: 'Puis-je finaliser un seul plan dans un brouillon de 45 secondes avec Kling 4.5 Preview ?', answer: 'La finalisation porte sur les 45 secondes. Pour choisir une prise différente par plan, générez chaque plan séparément. Vérifiez l’heure limite du brouillon retenu, confirmez le prix du 1080p et contrôlez le rendu. Certains détails peuvent changer.' }],
+} satisfies Pick<LocalizedModelDescriptor, 'summary' | 'promptPatterns' | 'strengthsLimits' | 'pricingNotes' | 'faq'>;
 
 export const FR_KLING_V4_FLASH_ADDITION = {
   summary: "Kling 4.0 Flash ajoute des scènes de 3 à 20 secondes en 720p, depuis du texte, une image de départ ou des références visuelles. Sa galerie présente des séquences multi-plans natives avec dialogues.",
@@ -212,29 +253,13 @@ export const FR_MODEL_DATA: Partial<Record<CanonicalExampleModelSlug, LocalizedM
   },
   seedance: {
     ...getEvergreenExampleFamilyCopy('fr', 'Seedance'),
-    summary: "Seedance 2.5 permet de créer des vidéos de 4 à 30 secondes jusqu’en 1080p, avec audio généré, références, édition et prolongation. Seedance 2.0 reste disponible en 4K. Utilisez Fast pour tester plusieurs variantes et Mini pour limiter le coût d’une série. Les vidéos 1.5 Pro restent visibles. Vous ne pouvez plus en créer avec cette version.",
+    summary: "Seedance 2.5 permet de créer des vidéos de 4 à 30 secondes jusqu’en 4K, avec audio généré, références, édition et prolongation. Seedance 2.0 reste disponible en 4K. Utilisez Fast pour tester plusieurs variantes et Mini pour limiter le coût d’une série. Les vidéos 1.5 Pro restent visibles. Vous ne pouvez plus en créer avec cette version.",
     promptPatterns:
       'Pour Seedance 2.5, décrivez l’action principale, le mouvement de caméra et le rôle de chaque référence avant de détailler le décor. Gardez la même structure de prompt quand vous comparez 2.5 avec Seedance 2.0, Fast ou Mini.',
     strengthsLimits:
-      'Utilisez Seedance 2.5 quand la durée, l’audio généré, les références mixtes, l’édition ou l’extension comptent. Dans MaxVideoAI, ce modèle prend en charge les sorties paysage, carrées et verticales en 480p, 720p ou 1080p ; gardez Seedance 2.0 lorsque la 4K est requise.',
+      'Seedance 2.5 accepte les références mixtes, la retouche et la prolongation. Selon le mode, choisissez le 480p, le 720p, le 1080p ou la 4K. Le mode Draft permet de vérifier le rythme avant le rendu final.',
     pricingNotes: "La durée, le son et les fichiers fournis peuvent modifier le prix. Consultez le tarif actuel estimé sur la fiche lorsqu’il est disponible. Vérifiez ensuite le devis pour vos propres réglages dans le studio.",
-    faq: [
-      {
-        question: 'Tous les exemples Seedance de cette page ont-ils été générés avec Seedance 2.5 ?',
-        answer:
-          'Non. La galerie conserve les libellés exacts des rendus Seedance 2.5, Seedance 2.0, Fast, Mini et des anciens rendus 1.5 Pro afin de comparer le modèle réellement utilisé. Les nouvelles générations 1.5 sont fermées.',
-      },
-      {
-        question: 'Par quel modèle Seedance commencer pour les exemples et les tests de prompt ?',
-        answer:
-          'Commencez par Seedance 2.5 pour la création vidéo jusqu’en 1080p. Utilisez Seedance 2.0 pour les besoins de 4K, Fast pour des brouillons plus rapides et Mini pour des variantes répétables en lot.',
-      },
-      {
-        question: 'Quels réglages influencent le plus le prix d’une vidéo Seedance ?',
-        answer:
-          'La durée, l’audio généré et l’utilisation d’une vidéo source influencent le plus le prix. Gardez ces réglages alignés quand vous comparez les modèles.',
-      },
-    ],
+    faq: seedanceFaq(),
   },
   ltx: {
     ...getEvergreenExampleFamilyCopy('fr', 'LTX'),

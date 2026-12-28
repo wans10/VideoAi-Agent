@@ -1,3 +1,5 @@
+import { generateReferenceSpeech } from './providers/reference-speech';
+import { isElevenVoice, isMinimaxVoice } from '@/lib/audio-generation';
 import { audioWebSubmissionIdentity, readAudioWebSubmission, reserveAudioWebSubmission } from './audio-web-submission';
 import { buildAudioRunReservation, type ReservedAudioRun } from './audio-run-reservation';
 import { detectMediaBufferDuration } from '@/server/media/detect-has-audio';
@@ -10,6 +12,7 @@ import {
 } from '@/lib/audio-generation';
 import { prepareAudioRun, assertAudioProviderConfigured, assertExpectedAudioQuote } from './prepare-audio';
 import { generateSongTrack, generateAmbienceTrack, generateMinimaxVoiceTrack, generateElevenVoiceTrack } from './providers/standalone';
+import { logVoiceRejection } from './providers/voice-rejection';
 import { AudioProviderError } from './providers/error';
 import { isDatabaseConfigured } from '@/lib/db';
 import { ensureBillingSchema } from '@/lib/schema';
@@ -72,7 +75,14 @@ export async function generateAudioRun(params: {
     const replay = await reserveAudioWebSubmission(submission, reservation);
     if (replay) return replay;
   } else await createInitialAudioJob(reservation.initialJob);
-  return executeReservedAudioRun(reservation.execution);
+  return executeReservedAudioRun(reservation.execution).catch(async (error: unknown) => {
+    // Serve the same terminal observation as an idempotent replay, only after reconciliation.
+    if (submission && error instanceof AudioGenerationError && error.code === 'voice_request_rejected') {
+      const result = await readAudioWebSubmission(submission);
+      if (result?.status === 'failed' && result.paymentStatus === 'refunded_wallet') return result;
+    }
+    throw error;
+  });
 }
 
 /** Shared provider execution after a committed wallet/job reservation. It never reserves a second charge. */
@@ -88,8 +98,8 @@ export async function executeReservedAudioRun(params: ReservedAudioRun, options:
     });
     let soundDesign: Awaited<ReturnType<typeof generateSoundDesignTrack>> | null = null;
     let music: Awaited<ReturnType<typeof generateMusicTrack>> | null = null;
-    if (normalized.pack === 'song') music = await generateSongTrack({ prompt: normalized.prompt!, lyrics: normalized.lyrics! });
-    if (normalized.pack === 'ambience_only') soundDesign = await generateAmbienceTrack({ prompt: normalized.prompt!, durationSec });
+    if (normalized.pack === 'song') music = await generateSongTrack({ prompt: normalized.prompt!, lyrics: normalized.lyrics!, soundModel: normalized.soundModel, durationSec });
+    if (normalized.pack === 'ambience_only') soundDesign = await generateAmbienceTrack({ prompt: normalized.prompt!, durationSec, soundModel: normalized.soundModel });
     let voiceTrack: Awaited<ReturnType<typeof generateStandardVoiceTrack>> | null = null;
 
     if (normalized.pack === 'sfx_only' || normalized.pack === 'cinematic' || normalized.pack === 'cinematic_voice') {
@@ -121,6 +131,7 @@ export async function executeReservedAudioRun(params: ReservedAudioRun, options:
         message: normalized.pack === 'music_only' ? 'Generating music track…' : 'Generating music bed…',
       });
       music = await generateMusicTrack({
+        standalone: normalized.pack === 'music_only',
         durationSec,
         mood: normalized.mood!,
         intensity: normalized.intensity,
@@ -138,8 +149,11 @@ export async function executeReservedAudioRun(params: ReservedAudioRun, options:
             ? 'Generating reference voice over…'
             : 'Generating voice over…',
       });
-      voiceTrack = normalized.voiceModel === 'eleven-v4' ? await generateElevenVoiceTrack(normalized) :
-        normalized.voiceModel === 'minimax' ? await generateMinimaxVoiceTrack(normalized) :
+      voiceTrack = normalized.voiceModel === 'seed-1.5' || normalized.voiceModel === 'qwen3-1.7b'
+        ? await generateReferenceSpeech(normalized, normalized.voiceSampleUrl
+          ? await createOwnedMediaReadUrl({ url: normalized.voiceSampleUrl, userId: params.userId, expiresInSeconds: 600 }) : null)
+        : isElevenVoice(normalized.voiceModel) ? await generateElevenVoiceTrack(normalized) :
+        isMinimaxVoice(normalized.voiceModel) ? await generateMinimaxVoiceTrack(normalized) :
         normalized.voiceMode === 'clone' && normalized.voiceSampleUrl
           ? await generateClonedVoiceTrack({
               script: normalized.script,
@@ -244,6 +258,7 @@ export async function executeReservedAudioRun(params: ReservedAudioRun, options:
       videoBuffer = mixed.videoBuffer;
     }
 
+    let waveformPeaks = persistedOriginal?.waveformPeaks;
     let uploadedAudioUrl: string | null = persistedOriginal?.audioUrl ?? null;
     let uploadedAudioMimeType: string | null = persistedOriginal?.mimeType ?? null;
     let uploadedVideoUrl: string | null = null;
@@ -260,6 +275,7 @@ export async function executeReservedAudioRun(params: ReservedAudioRun, options:
         audioBuffer,
       });
       uploadedAudioUrl = uploadedAudio.audioUrl;
+      waveformPeaks = uploadedAudio.waveformPeaks;
       uploadedAudioMimeType = 'audio/mp4';
     }
 
@@ -279,7 +295,7 @@ export async function executeReservedAudioRun(params: ReservedAudioRun, options:
 
     const outputBuffer = audioBuffer ?? videoBuffer;
     const measuredDurationSec = persistedOriginal?.durationSec ?? (outputBuffer ? await detectMediaBufferDuration(outputBuffer, { streamSelector: 'audio' }) : null);
-    const finalSettingsSnapshotJson = buildProviderSnapshot({ ...initialSettingsSnapshot, measuredDurationSec, durationSec: measuredDurationSec ?? durationSec, mediaFacts: measuredDurationSec ? { source: 'probe', durationSec: measuredDurationSec } : null, audioMimeType: uploadedAudioMimeType }, {
+    const finalSettingsSnapshotJson = buildProviderSnapshot({ ...initialSettingsSnapshot, waveformPeaks, measuredDurationSec, durationSec: measuredDurationSec ?? durationSec, mediaFacts: measuredDurationSec ? { source: 'probe', durationSec: measuredDurationSec } : null, audioMimeType: uploadedAudioMimeType }, {
       soundDesign:
         soundDesign
           ? {
@@ -376,6 +392,7 @@ export async function executeReservedAudioRun(params: ReservedAudioRun, options:
       durationSec: measuredDurationSec,
       requestedDurationSec: normalized.durationSec,
       mediaFacts: measuredDurationSec ? { source: 'probe', durationSec: measuredDurationSec } : null,
+      ...(waveformPeaks ? { waveformPeaks } : {}),
       providers: JSON.parse(finalSettingsSnapshotJson).providers,
       pricing: pricingSnapshot,
       paymentStatus: 'paid_wallet',
@@ -387,19 +404,21 @@ export async function executeReservedAudioRun(params: ReservedAudioRun, options:
       throw error;
     }
     const providerFailures = parseProviderFailures(error);
-    const message =
-      error instanceof AudioGenerationError
-        ? error.message
-        : error instanceof Error
-          ? error.message
-          : 'Audio generation failed.';
+    const rejection = error instanceof AudioProviderError && error.role === 'tts' && error.failures.length === 1
+      ? error.failures[0].rejection : undefined;
+    if (rejection) logVoiceRejection(jobId, rejection);
+    const message = rejection ? 'Voice request rejected.'
+      : error instanceof Error ? error.message : 'Audio generation failed.';
+    const failedSettings = rejection
+      ? { ...initialSettingsSnapshot, providerFailure: { failureCode: rejection.failureCode } }
+      : initialSettingsSnapshot;
 
     const failureWon = await failAudioJob(jobId, {
       progress: 0,
       message,
       settingsSnapshotJson:
         providerFailures && providerFailures.length
-          ? buildProviderSnapshot(initialSettingsSnapshot, { failures: providerFailures })
+          ? buildProviderSnapshot(failedSettings, { failures: providerFailures })
           : JSON.stringify(initialSettingsSnapshot),
     });
     if (!failureWon) {
@@ -429,7 +448,7 @@ export async function executeReservedAudioRun(params: ReservedAudioRun, options:
 
     throw new AudioGenerationError(message, {
       status: 502,
-      code: 'audio_generation_failed',
+      code: rejection ? 'voice_request_rejected' : 'audio_generation_failed',
       providerFailures,
     });
   }

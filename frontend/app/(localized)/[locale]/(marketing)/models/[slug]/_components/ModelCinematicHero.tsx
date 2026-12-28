@@ -18,7 +18,8 @@ export function ModelCinematicHero({ presentation, decision, examplesAnchor = '#
   const { content, hero } = presentation;
   const display = presentation.heroDisplay ?? (hero && resolveCinematicHeroDisplay(hero));
   const isVideo = content.variant === 'video';
-  const soundHref = isVideo && hero?.video?.audio ? hero.originalVideoHref : undefined;
+  const watchPage = hero?.editorialReview && hero.watchHref?.startsWith('/video/') ? hero.watchHref : undefined;
+  const soundHref = isVideo && hero?.video?.audio ? watchPage ?? hero.originalVideoHref : undefined;
   const variants = presentation.createFilm || presentation.examples.showModesInExamples
     ? buildCinematicFamilyLinks(content.modelSlug, presentation.locale) : [];
   const framed = !isVideo && Boolean(display && (content.mobileCopyFirst || presentation.imageBriefs));
@@ -33,7 +34,7 @@ export function ModelCinematicHero({ presentation, decision, examplesAnchor = '#
       <Image src={hero.display.url} width={hero.display.width} height={hero.display.height} alt={hero.title} unoptimized={Boolean(presentation.heroDisplay)}
         loading="eager" fetchPriority="high" sizes={`(max-width: 767px) 100vw, ${desktopSizes}`} className="cinema-hero-image" />
     </picture></div> : null;
-  return <section id="top" className={`cinema-hero cinema-hero--${content.variant} cinema-hero--with-overview${display ? '' : ' cinema-hero--briefs'}${framed ? ' cinema-hero--framed' : ''}${copyFirst ? ' cinema-hero--copy-first' : ''}`} aria-labelledby="cinema-model-title">
+  return <section id="top" data-subject-position={hero?.subjectPosition} className={`cinema-hero cinema-hero--${content.variant} cinema-hero--with-overview${display ? '' : ' cinema-hero--briefs'}${framed ? ' cinema-hero--framed' : ''}${copyFirst ? ' cinema-hero--copy-first' : ''}`} aria-labelledby="cinema-model-title">
     {display ? <>
     <link rel="preload" as="image" type="image/avif" media="(max-width: 767px)" imageSrcSet={display.mobile} imageSizes={mobileSizes} fetchPriority="high" />
     <link rel="preload" as="image" type="image/avif" media="(min-width: 768px)" imageSrcSet={display.desktop} imageSizes={desktopSizes} fetchPriority="high" />

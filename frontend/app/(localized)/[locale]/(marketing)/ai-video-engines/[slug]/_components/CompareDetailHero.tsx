@@ -1,20 +1,24 @@
+import { PageUpdate } from '@/components/seo/PageUpdate';
+import type { ReactNode } from 'react';
 import type { AppLocale } from '@/i18n/locales';
 import { getCompareEditorialCopy } from '../_lib/compare-editorial-copy';
 import { ArrowLeft } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
 import type { ComparePageCopy } from '../_lib/compare-page-copy';
 import { formatEngineName, formatTemplate } from '../_lib/compare-page-helpers';
-import type { ComparePageOverride } from '../_lib/compare-page-overrides';
+import type { ComparePagePresentation } from '../_lib/compare-page-overrides-types';
 import type { ComparePricingDisplay, EngineCatalogEntry } from '../_lib/compare-page-types';
 import { formatCompareReferencePrice } from '../_lib/compare-pricing-copy';
 
 type CompareDetailHeroProps = {
   activeLocale: AppLocale;
+  dateModified?: string;
   compareCopy: ComparePageCopy;
   compareHubHref: string;
+  duel?: ReactNode;
   heroIntroTemplate: string;
   left: EngineCatalogEntry;
-  pageOverride?: ComparePageOverride | null;
+  pageOverride?: ComparePagePresentation | null;
   prelaunchNotice: { title: string; body: string } | null;
   pricing: { left: ComparePricingDisplay; right: ComparePricingDisplay };
   right: EngineCatalogEntry;
@@ -24,6 +28,8 @@ export function CompareDetailHero({
   activeLocale,
   compareCopy,
   compareHubHref,
+  dateModified,
+  duel,
   heroIntroTemplate,
   left,
   pageOverride,
@@ -39,23 +45,33 @@ export function CompareDetailHero({
     : null;
   return (
     <>
-      <div className="text-sm text-text-muted">
+      <div className={duel ? 'compare-back is-illustrated' : 'compare-back'}>
         <Link href={compareHubHref} className="inline-flex items-center gap-2 font-semibold text-brand hover:text-brandHover">
           <ArrowLeft className="h-4 w-4" aria-hidden />
           {compareCopy.hero?.back ?? 'Back to comparisons'}
         </Link>
       </div>
-      <header className="compare-opening">
-        <p className="text-xs font-semibold uppercase tracking-micro text-text-muted">
+      {duel}
+      <header className={duel ? 'compare-opening compare-after-duel' : 'compare-opening'}>
+        <p className={duel ? 'sr-only' : 'text-xs font-semibold uppercase tracking-micro text-text-muted'}>
           {compareCopy.hero?.kicker ?? 'Compare engines'}
         </p>
-        <h1 className="mt-3 text-[34px] font-semibold leading-[1.08] tracking-normal text-text-primary sm:text-[46px]">
+        {!duel && <h1 className="mt-3 text-[34px] font-semibold leading-[1.08] tracking-normal text-text-primary sm:text-[46px]">
           <span>{leftName}</span><span className="compare-title-vs"> vs </span><span>{rightName}</span>
-        </h1>
+        </h1>}
         <p className="compare-opening-intro">
           {pageOverride?.decisionSummary ?? copy.intro}
-          {referencePrice ? <> {referencePrice}</> : null}
+          {referencePrice ? <> {referencePrice}</> : null}{' '}
+          <a className="whitespace-nowrap text-sm underline underline-offset-4" href="#sources">
+            {activeLocale === 'es' ? 'Fuentes' : 'Sources'} <span aria-hidden>↓</span>
+          </a>
         </p>
+        {dateModified && (
+          <div className="mt-2 text-xs text-text-secondary">
+            MaxVideoAI <span aria-hidden="true">·</span>{' '}
+            <PageUpdate day={dateModified} locale={activeLocale} subject="comparison" />
+          </div>
+        )}
         {pageOverride?.decisionLinks?.length ? (
           <nav aria-label={activeLocale === 'fr' ? 'Comparatifs associés' : activeLocale === 'es' ? 'Comparativas relacionadas' : 'Related comparisons'} className="compare-decision-links">
             {pageOverride.decisionLinks.map(link => <Link key={link.href} href={link.href}>{link.label}</Link>)}
@@ -63,6 +79,13 @@ export function CompareDetailHero({
         ) : null}
         <details className="compare-context">
           <summary>{copy.context}<span aria-hidden="true"> +</span></summary>
+          {pageOverride?.heroIntro && pageOverride?.generationNotice ? (
+            <p className="font-semibold">{{
+              en: 'Archive · These notes reflect the features, prices and availability at the time of the comparison.',
+              fr: 'Archives · Ces notes décrivent les fonctions, les prix et la disponibilité au moment du comparatif.',
+              es: 'Archivo · Estas notas reflejan las funciones, los precios y la disponibilidad en el momento de la comparativa.',
+            }[activeLocale]}</p>
+          ) : null}
           <p>{formatTemplate(heroIntroTemplate, { left: leftName, right: rightName })}</p>
           {pageOverride?.quickVerdict ? <div><h2>{pageOverride.quickVerdict.title}</h2><p>{pageOverride.quickVerdict.body}</p></div> : null}
       {pageOverride?.topCards?.length ? (

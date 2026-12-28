@@ -1,3 +1,189 @@
+## 27 December 2026 — Comparison and recovery checks (local)
+
+The comparison resolves owned inputs before it measures the originals required
+by each candidate. The same source can have different admission rules for
+HappyWan, Kling and other edits. See `tests/comparison-reference-checks.test.ts`
+for both callers, two or six visual guides, source timing and failed probes.
+A sound setting that agrees with fixed project audio is redundant. A conflicting
+request still needs a decision. For standalone music, recovery can identify both
+missing mood and duration so the assistant can ask a single follow-up.
+
+This change leaves the public plugin package, discovery, tool descriptions,
+schemas, scopes and widgets untouched. The local `pnpm mcp:client:check`
+measured a maximum of 1,991 UTF-8 bytes for instructions across 256 gate
+combinations. It passed 282 tests and skipped one optional package-authoring
+check because the plugin validator was unavailable. The 36 and 34 offline
+selection fixtures use the existing policy. A connected ChatGPT check of the
+deployed candidate is still pending. No generation or external review was run.
+
+## 26 December 2026 — Recovering a completed transcription
+
+Use `result.documentId` and `result.revision` from the creator operation.
+A completed transcription now includes `result.openUrl` for the saved web
+revision, which requires the owner's session. The operation retains its
+OAuth client scope. Account-owned reads and SRT/VTT exports can also resolve
+the stored transcription job ID. Edits use the returned document ID.
+
+The PostgreSQL 17 regression in `tests/subtitles-recovery-postgres.test.ts`
+reproduced `REFERENCE_NOT_FOUND` before the fix. In-memory SDK calls now
+recover the pinned revision on both distribution profiles with spending
+disabled. The three changed descriptions measure 712 bytes for
+`get_creator_tool_operation`, 419 for `get_subtitle_document` and 349 for
+`export_subtitle_text`. Global instructions peak at 1,991 UTF-8 bytes over
+256 gate combinations. Offline `pnpm mcp:client:check` passed 282 tests
+with one skip. This does not certify external host selection or session refresh.
+
+## 25 December 2026 — Milo in MaxVideoAI Desktop
+
+The direct resource accepts a versioned, text-only JSON-RPC extension,
+`com.maxvideoai/milo`, when the normal generation gate is open. It is absent
+from the directory profile and tool discovery. The authenticated OAuth user,
+active grant and verified client binding come from the standard transport.
+A client name conveys no trust. Desktop uses the same account session as quotes.
+It never copies browser cookies or presents that bearer at a mobile route.
+
+Version 1 accepts only `status`, `send`, `result` and `recover`. Each message
+carries an explicit Standard or Max level, the current account revision, offer
+identifier, funding choice and a credit ceiling. These checks complement the
+server ledger. The offer identifier is for concurrency and grants no access.
+A status response contains credit quantities and the active limit without
+wallet receipts or purchase history. The operation has no tools, media,
+top-up, account-setting, edit execution or generation authority. See
+[Milo levels](milo-levels.md#desktop-message-admission) for worker ownership.
+
+Local verification used the SDK over the HTTP handler with fixture identities,
+PostgreSQL 17 and a fixture supplier. `pnpm mcp:client:check` passed 282 tests.
+The maximum global instructions measured 1,991 UTF-8 bytes over 256 combinations.
+The direct transport fixture with generation enabled returned 18 descriptions
+with a maximum of 1,962 bytes. No descriptor or discovery instruction changed.
+These measurements do not certify a third-party host.
+
+## 23 December 2026 — Creator profiles, local candidate
+
+Creator preparation accepts the shared product-photo model enum, including
+Sunburst 2.5. Profile discovery can return `maxVideoFps` alongside the existing
+minimum for performance and retouch profiles. Existing gates, OAuth ownership,
+quote preparation and explicit one-attempt approval still apply. The dedicated
+Recast MCP contract keeps its previous timing and route. No new tool or global
+instruction is needed.
+
+Offline `pnpm mcp:client:check` passed 278 tests. The largest instructions
+were 1,991 UTF-8 bytes over 256 combinations. The unchanged nine descriptions
+in `tools/creator-tools.ts` measured 569, 901, 602, 551, 256, 489, 484, 598
+and 273 bytes in declaration order. This measures tool descriptions separately
+from schema and instruction size. No paid call or external client acceptance
+was part of this check.
+
+## 22 December 2026 — Kling 4.5 Preview discovery
+
+The exact model ID `kling-v4-5-preview` shares the two
+[video modes](mcp-mode-coverage.md) with Studio. The model guidance explains
+how to direct cuts in one prompt and when to choose a draft. The December 23
+editorial score and Create shortlist are specific to this version. They do
+not change the assistant shortlist. Clients can ask for current prices at either
+resolution. Keep draft finalization in Create and the approval flow for
+fresh renders in MCP. The tool descriptors and plugin package are unchanged.
+
+The local contracts in `tests/kling-v4-5-preview-agent.test.ts`,
+`tests/mcp-model-catalog.test.ts` and `tests/mcp-project-budget.test.ts`
+cover prompt limits, owned frames, source framing, quotes and project
+estimates. These checks use the local catalogue and injected pricing
+state. The local metadata check covered 1,024 combinations of capability
+flags per profile. Maximum instructions measured 1,991 UTF-8 bytes for
+direct clients and 1,960 for the directory. With every gate enabled, the
+longest descriptions measured 1,962 and 1,974 bytes respectively. Production
+discovery, host selection and paid generation need separate evidence.
+
+## 19 December 2026 — Seedance 2.6 discovery
+
+The server projects the exact public ID `seedance-2-6` into MCP and Studio.
+The [mode contract](mcp-mode-coverage.md) covers the five video modes. The
+model guidance links to the model, family gallery, benchmark review and
+BytePlus tutorial. Its dated recommendation applies to cinematic sequences.
+Publication and executability are checked separately for each variant.
+The package, tool schemas, descriptions and confirmation rules are unchanged.
+
+The live catalogue returned five executable modes for 2.6. A 30-second
+720p story with still references initially returned 2.5 ahead of 2.6. The
+family filter keeps one version and the existing discovery order favors
+2.5. The 19 December editorial decision changes the Seedance slot for
+`cinematic_story` and `multi_shot` creation only. Prefer 2.6 when both
+versions qualify equally and its exact review is current. Preserve named
+choices, other families, edits, extensions and the default workspace order.
+Explicit cost priorities and budget ceilings keep the existing pricing
+path. For a cost comparison, request current quotes at a shared resolution
+with the same duration, audio and inputs. A request for 4K must retain
+that resolution. Cover both variants together in
+`tests/mcp-model-recommendations.test.ts` so an inactive variant in a
+local fixture cannot mask the production ordering.
+
+The local metadata check covered both profiles and all 1,024 combinations
+of capability flags per profile. Maximum instruction sizes were 1,991 bytes
+for direct clients and 1,960 for the directory. With all gates enabled, the
+longest description was 1,962 and 1,974 bytes respectively. The local
+request tests map owned assets to reference, edit and extend tasks without
+calling the provider. Follow the [live checks](../model-launch/seedance-2-6/README.md)
+after release.
+
+## 18 December 2026 — ChatGPT skill update 0.3.32
+
+The portal confirmed publication of 0.3.32 at 14:39 UTC, replacing 0.3.29.
+The existing MCP connection and all 48 tools stayed active. Both skills
+passed the package checks. The initial French and English exercises
+used the updated skill files as attachments with the live connector. The
+presenter-led example kept each cutaway tied to the same gesture and changed
+only the requested ending. The live budget tool priced one identity portrait
+for a 45-second take with sound in English and two still references for a
+silent six-second take in French. Neither case required an upload, a fixed
+first frame or a paid quote.
+
+The public listing showed 0.3.29 at 14:42 UTC and 0.3.32 by 14:45 UTC.
+Two fresh temporary chats selected MaxVideoAI without attaching skill files.
+All six catalogue and budget calls succeeded. The French brief led with
+HappyWan and revised only seconds 23–30 on request. The initial answer
+offered three lines of dialogue when the brief asked for one. The English
+answer isolated the last 15 seconds for editing and estimated the original
+45-second take with one portrait and no upload. Neither chat requested a
+quote or started a render. The interface did not identify which skill ran.
+
+The generic package has its own
+[installation evidence](../../plugins/maxvideoai/docs/distribution.md).
+
+The directory projection lives in `scripts/build-maxvideoai-openai-directory.mjs`.
+It leaves the generic skills, their CLI guidance and the published MCP surface
+alone. A named video model can still be an estimate-only request. The first
+comparison puts new constraints in `settings`. Only a real baseline carries
+`baselineSettings` and `baselineModelId`. For an estimate without files use a
+supported budget role. For actual inputs reuse owned files, verify rights for
+a requested transfer, and respect a refusal. A missing frame can carry part of
+the earlier brief. Revalidate it against the chosen mode and preserve an
+explicit silent setting.
+
+Keep the English, French and Spanish listing descriptions about the creative
+workflow, the connected account and approval. The portal flagged the pricing
+language in the 0.3.32 draft. Explain amounts, available credits and exact
+quotes in the applicable conversation. Keep estimates available in planning.
+
+For a correction keep the source, target shot and unchanged properties.
+Ask which shot only if it cannot be identified. Test a request to change
+only the last 15 seconds of a 45-second clip. In one English trial the first
+answer suggested editing all 45 seconds. If the opening must stay unchanged,
+leave the first 30 seconds in the timeline and edit only the isolated tail.
+Check the join and the original audio. A prompt cannot guarantee that an edit
+will preserve the other frames. Re-read a saved timeline after
+an uncertain response before considering a retry. The Studio trial UI, chat
+attachments and shot selection controls are outside the directory contract.
+
+Build twice and run `tests/mcp-openai-directory-package.test.ts` and
+`tests/mcp-conversation-evals.test.ts`. Check the paired scripts in a fresh
+host, especially `named-estimate-only`, `targeted-shot`, `ambiguous-shot`,
+`voice-no-render` and `dream-setting-ugc`. A French ChatGPT test on 0.3.29
+introduced unrelated props midway through a presenter-led Short. Check each
+cutaway against the brief and use `requested-subject` as a positive control
+for explicitly requested props. Record tool inputs, unanswered requests and unnecessary
+questions. A ZIP test cannot show that ChatGPT selected the correct skill or
+that customer failures decreased. Server deployment does not publish skills.
+
 ## 18 December 2026 — Recovering a missing frame in ChatGPT
 
 In an observed image-to-video flow, comparison needed a frame, then an import
@@ -153,10 +339,10 @@ Recast distinguishes an unavailable source, a range, capacity limits and
 passage preparation failures.
 The adapter never exposes a worker exception. Unknown errors stay internal.
 
-The 0.3.31 directory package opens with photo selection, a creator-style product
+The 0.3.32 directory package opens with photo selection, a creator-style product
 ad and a three-minute project budget. Its planning skill offers a visual board
 after a written storyboard. Image generation retains its own quote and approval.
-The generic package candidate is 0.3.10. The directory OAuth binding is unchanged.
+The generic package was published as 0.3.10. The directory OAuth binding is unchanged.
 Both planning skills answer in the user's language. For an opening, use one
 concrete action from the brief. If the product is unspecified, ask what it
 does. Distinguish several photos guiding a single performance from a sequence
@@ -1735,3 +1921,95 @@ The comparison descriptor measures 1,736 UTF-8 bytes. The local policy
 fingerprint is `e3bb5390ac6db328bddea11554d4fcbfb3b4d65c7aea2e94ffa6d98153e952a8`.
 After a release, verify both an open resolution and an explicit resolution
 in a new ChatGPT conversation after tool discovery refreshes.
+
+## 22 December 2026 — Audio voice continuity (local candidate)
+
+Both profiles keep the existing three Audio tools and their publication gates.
+Use `list_audio_capabilities` with `mode: "voice_only"` for a new line. An
+authorized recording can limit discovery with `withVoiceSample: true`. For
+a prior Audio job, supply `voiceJobId` and inspect `reuse.identity`.
+Only an exact preset or the original owned sample supplies a speaker identity.
+A direction alone has no stable identity. Supply a new script and its language.
+Use a separate take for each speaker. A video soundtrack replaces audio and
+keeps the existing image stream. It provides no automatic translation or lip sync.
+
+The read is scoped to the connected owner's completed, visible Audio job.
+It omits historical text, URLs, temporary embeddings and provider request IDs.
+Preparation resolves references again and requires rights. The discovery
+filters preserve the full quote revision. Only explicit confirmation of the
+current price may launch a single attempt. A model change needs a fresh quote.
+
+The full offline inventory measured 1,544 UTF-8 bytes for instructions,
+491 for Audio discovery, 1,499 for preparation and 747 for confirmation.
+The reviewed fingerprint is
+`31bddaaa70388cef051f428ddd464c2d84b22ff9e43f605a1f0fd14d32550c5a`.
+The selection expectations and approval rules are unchanged. The local
+client check and direct/directory in-memory Audio tests exercise metadata,
+filtering and service boundaries. The production read still returned the
+former three voice variants. After a release refresh discovery and check
+a new conversation in each host before claiming host selection or playback.
+See [Audio variants](audio-variants.md) for routes and limits.
+
+## 23 December 2026 — Guided Audio requests, local candidate
+
+The public tool set and approval boundary remain unchanged. Discovery now
+separates instrumental direction (`music_only`) from sung words (`song`).
+For a fresh request, `suggestions` lists only available settings, ahead of
+historical alternatives. An economy suggestion is a comparison candidate.
+Obtain a fresh quote for the actual request. Filtering by `voiceJobId` removes
+these suggestions so a new line cannot inadvertently replace a saved speaker.
+Studio uses the same projection. Keep the unfiltered revision for confirmation.
+The directory schema advertises the returned identity, settings and original
+owned reference. Selecting `cinematic_voice` for a previous narration retains
+the speaker and omits the standalone MP3 rate. The plugin guide also omits
+preset and gender instructions for an uploaded voice.
+
+When comparing costs, use the actual quotes. Both settings can round to
+the same charge. Legacy Seed 1.0 variants include `scriptGuide`. This shows
+the remaining script length with default direction, with and without a
+recording. Do not silently shorten a line. The final settings determine
+the available space. Reversing just this discovery description and the
+packaged Audio reference in memory reproduces the previous fingerprints
+for both music configurations.
+
+Both tool profiles expose numeric choices for MP3 bitrate, tempo and sample
+rate, and the supported ranges for speed, volume and pitch. The provider and
+mode still determine which controls are valid. ACE-Step and Stable Audio 3
+Small SFX now have validated request paths. Dedicated Lyria 4 credentials
+are required to include that instrumental route in discovery and schemas.
+
+The in-memory SDK inventory measured 1,544 instruction bytes. Descriptions
+for discovery, preparation and confirmation measured 644, 1,499 and 747
+UTF-8 bytes. Input schemas measured 564, 4,451 and 378 bytes respectively.
+The reviewed default policy fingerprint is
+`44ba8edfaf4b88f65bfa3617900152bec7854c7918504bbfad6fa25fa5ac8816`.
+With the optional music route present, the preparation schema measured
+4,461 bytes and the fingerprint was
+`f570fee77ee61307aba4eead045377fa55294f4ba87a19e5674527e34012467b`.
+Reversing the Audio guide, descriptor and schema changes in memory reproduces the
+22 December fingerprint in both profiles of provider availability. The
+curated fixture tracks the default environment. Its 70 decisions and 39
+policy checks remain unchanged. Offline checks give no new host evidence.
+On a future release, refresh host discovery and verify a new conversation,
+including the exact amount, explicit confirmation and returned take.
+
+### Audio timing before approval, 23 December 2026
+
+When a voice-over is likely to outlast a measured shot, the shared Audio
+preparation service adds the optional `narrationWarning` to the quote.
+Show the warning with the price. A revised line needs a fresh quote and
+approval. Neither a timing hint nor the editorial request grants permission
+to render. The connector checks the exact amount again at confirmation.
+
+The 18-tool in-memory fixture measured 1,544 instruction bytes. The UTF-8
+description of `prepare_audio_generation` measured 1,584 bytes for direct
+clients and 1,961 for the directory. Discovery and confirmation stayed at
+644 and 747 bytes. The directory output schema includes the optional string.
+Input schemas are unchanged. Removing only the new timing guidance in
+memory reproduced both preceding fingerprints. With the new guidance, the
+default fingerprint is
+`efefe3978ef2d451fab35d9a7c27a928a1f27a28698ccd812743d48fece3a278`
+and the Lyria 4 configuration gives
+`e6fa02e47056ffeb19ebd5ef74eda99953ba1db9f3e15dd2752307723cf8276f`.
+All 70 decisions and 39 checks are unchanged. These are local SDK and
+disposable database checks. Host discovery still needs release verification.

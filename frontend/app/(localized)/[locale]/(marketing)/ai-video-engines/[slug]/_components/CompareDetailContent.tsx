@@ -1,3 +1,4 @@
+import { AcademyGuides } from '@/components/marketing/AcademyGuides';
 import { CompareInteractionTracking } from './CompareInteractionTracking.client';
 import { buildComparisonExport, publicComparisonUrl } from '../_lib/compare-export';
 import { formatEngineName } from '../_lib/compare-page-engine-formatting';
@@ -8,7 +9,7 @@ import type { SelectOption } from '@/components/ui/SelectMenu';
 import type { CompareDetailLabels, ComparePageCopy } from '../_lib/compare-page-copy';
 import type { CompareFaqItem } from '../_lib/compare-page-faq';
 import type { EngineAccent } from '../_lib/compare-page-helpers';
-import type { ComparePageOverride } from '../_lib/compare-page-overrides';
+import type { ComparePagePresentation } from '../_lib/compare-page-overrides-types';
 import type { RelatedComparisonLink } from '../_lib/compare-page-related-links';
 import type { CompareMetric } from '../_lib/compare-page-scorecard';
 import type { ComparisonLaunchReview } from '../_lib/compare-score-copy';
@@ -54,7 +55,7 @@ type CompareDetailContentProps = {
   leftScoreUpdated: string | null;
   leftOverall: number | null;
   leftPricingDisplay: ComparePricingDisplay;
-  pageOverride?: ComparePageOverride | null;
+  pageOverride?: ComparePagePresentation | null;
   pairHasNativeAudio: boolean;
   prelaunchNotice: { title: string; body: string } | null;
   relatedLinks: RelatedComparisonLink[];
@@ -69,12 +70,11 @@ type CompareDetailContentProps = {
   scorecardCriteriaLabel: string;
   scorecardProvisionalNote: string | null;
   specRows: CompareSpecRow[];
-  webPageJsonLd: unknown;
+  webPageJsonLd: { dateModified?: string };
 };
 
 export function CompareDetailContent({
-  galleries, returnPath, priceSnapshotAt, specSources,
-  samePromptCases,
+  galleries, returnPath, priceSnapshotAt, specSources, samePromptCases,
   activeLocale,
   breadcrumbJsonLd,
   compareCopy,
@@ -115,8 +115,7 @@ export function CompareDetailContent({
   webPageJsonLd,
 }: CompareDetailContentProps) {
   const pair = { activeLocale, compareCopy, left, right };
-  const showFilmsFirst = process.env.MAXVIDEOAI_PUBLIC_PAGES === 'v3'
-    && galleries.left.length > 0 && galleries.right.length > 0;
+  const duel = galleries.left.length > 0 && galleries.right.length > 0;
   const canonicalUrl = publicComparisonUrl(returnPath);
   const comparisonMarkdown = buildComparisonExport({ locale: activeLocale, path: returnPath,
     editorialReviews: launchEditorialReviews.map(review => ({
@@ -127,37 +126,43 @@ export function CompareDetailContent({
     leftName: formatEngineName(left), rightName: formatEngineName(right), metrics: comparisonMetrics, specRows,
     leftUpdated: leftScoreUpdated, rightUpdated: rightScoreUpdated, leftPricing: leftPricingDisplay,
     rightPricing: rightPricingDisplay, priceSnapshotAt, labels,
-    sources: specSources, summary: pageOverride?.quickVerdict?.body, samePromptCase: samePromptCases[0] });
+    sources: specSources, summary: pageOverride?.generationNotice ?? pageOverride?.quickVerdict?.body ?? pageOverride?.decisionSummary, samePromptCase: samePromptCases[0] });
+  const scores = { comparisonMetrics, launchEditorialReviews, engineScoreReviewsBySlug };
+  const cards = (
+    <CompareEngineHeroCards
+      {...pair} {...scores} duel={duel}
+      engineScoresBySlug={engineScoresBySlug}
+      leftOverall={leftOverall} rightOverall={rightOverall}
+      resolvedLeftOptions={resolvedLeftOptions} resolvedRightOptions={resolvedRightOptions}
+    />
+  );
+  const opening = { left: galleries.left.slice(0, 3), right: galleries.right.slice(0, 3) };
+  const gallery = (
+    <CompareModelGalleries locale={activeLocale} left={left} right={right} galleries={opening}
+      hero={duel ? cards : undefined} hasSamePrompt={samePromptCases.length > 0}
+      {...scores} />
+  );
   return (
     <div id="comparison-detail" data-model-left={left.modelSlug} data-model-right={right.modelSlug} className="compare-editorial relative isolate">
       <CompareInteractionTracking locale={activeLocale} />
-      <div className="container-page max-w-[1280px] section">
-        <div className="space-y-4 sm:space-y-5">
+      <div className="compare-canvas">
+        <div className="compare-flow">
           <CompareDetailHero
+            dateModified={webPageJsonLd.dateModified}
             {...pair}
             compareHubHref={compareHubHref}
+            duel={duel ? gallery : undefined}
             heroIntroTemplate={heroIntroTemplate}
             pageOverride={pageOverride}
             prelaunchNotice={prelaunchNotice}
             pricing={{ left: leftPricingDisplay, right: rightPricingDisplay }}
           />
-          <CompareEngineHeroCards
-            {...pair}
-            comparisonMetrics={comparisonMetrics}
-            engineScoresBySlug={engineScoresBySlug}
-            engineScoreReviewsBySlug={engineScoreReviewsBySlug}
-            launchEditorialReviews={launchEditorialReviews}
-            leftOverall={leftOverall}
-            resolvedLeftOptions={resolvedLeftOptions}
-            resolvedRightOptions={resolvedRightOptions}
-            rightOverall={rightOverall}
-          />
-          {showFilmsFirst && <CompareModelGalleries locale={activeLocale} left={left} right={right} galleries={galleries} />}
+          {!duel && cards}
           <CompareCapabilityScoreboard activeLocale={activeLocale} compareCopy={compareCopy} labels={labels}
             left={left} right={right} pageOverride={pageOverride} specRows={specRows} />
-          {!showFilmsFirst && <CompareModelGalleries locale={activeLocale} left={left} right={right} galleries={galleries} />}
-          <section className="mx-auto max-w-[940px]">
-            <CompareScorecardSection
+          {!duel && gallery}
+          <section className="compare-report">
+            <CompareScorecardSection galleries={galleries} scoreExample={pageOverride?.scoreExample}
               leftScoreReview={leftScoreReview}
               rightScoreReview={rightScoreReview}
               comparisonMarkdown={comparisonMarkdown}
@@ -199,6 +204,7 @@ export function CompareDetailContent({
               specRows={specRows}
             />
           </section>
+          <AcademyGuides source="comparison" models={[left.modelSlug, right.modelSlug]} locale={activeLocale} />
           <CompareRelatedSection compareCopy={compareCopy} locale={activeLocale} relatedLinks={relatedLinks} />
           <CompareFaqSection
             {...pair}
@@ -209,7 +215,7 @@ export function CompareDetailContent({
             webPageJsonLd={webPageJsonLd}
           />
 
-          <div className="text-sm text-text-muted">
+          <div className="compare-return">
             <Link href={compareHubHref} className="font-semibold text-brand hover:text-brandHover">
               {compareCopy.hero?.back ?? 'Back to comparisons'}
             </Link>
