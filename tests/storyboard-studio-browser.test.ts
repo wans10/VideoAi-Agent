@@ -758,7 +758,7 @@ test('High Tide is a usable example, but never the reference for a replacement s
 });
 
 test('Kling 4.5 opens a saved crop only on explicit export, keeps its timed text, and retries without another generation', { timeout: 100_000 }, async () => {
-  const fixture = await startStoryboardBrowser();
+  const fixture = await startStoryboardBrowser('en', { unfilteredCatalog: true }) /* Keyvo does not offer Kling 4.5 yet */;
   try {
     for (const width of [1440, 390]) {
       const browser = width === 1440 ? await chromium.launch() : await webkit.launch();

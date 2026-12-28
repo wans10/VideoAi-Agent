@@ -18,9 +18,9 @@ import StoryboardWorkspace from './src/components/tools/StoryboardWorkspace';
 createRoot(document.getElementById('root')).render(<StoryboardWorkspace />);
 `;
 
-export function startStoryboardBrowser(locale = 'en') {
+export function startStoryboardBrowser(locale = 'en', options: { unfilteredCatalog?: boolean } = {}) {
   const strings = JSON.parse(readFileSync(join('frontend/messages', locale + '.json'), 'utf8')).workspace.storyboard;
-  return startWorkspaceReferenceFixture({ source, config: { strings, locale }, assistanceLive: true, hostModules: {
+  return startWorkspaceReferenceFixture({ ...options, source, config: { strings, locale }, assistanceLive: true, hostModules: {
     'next/link': `export default function Link({children, href, prefetch, ...props}){return <a {...props} href={href}>{children}</a>}`,
     'next/navigation': `export const useRouter = () => ({push:href=>window.destination=href}); export const usePathname = () => '/app/tools/storyboard'; export const useSearchParams=()=>new URLSearchParams(location.search);`,
     'next/image': `export default function Image({priority,fill,unoptimized,style,sizes,...props}){return <img {...props} style={{...style,...(fill?{position:'absolute',inset:0,width:'100%',height:'100%'}:{})}}/>}`,
