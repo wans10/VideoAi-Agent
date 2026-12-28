@@ -240,7 +240,7 @@ for(const engine of [chromium,webkit])test(`Milo launch journey · references, f
     await expect(dialog.getByText(/Recharge du portefeuille dès 10\s\$/)).toBeVisible();
     await buy.click();
     await expect(dialog.getByRole('button',{name:'Confirmer l’achat · 2 $',exact:true})).toBeVisible();
-    await expect(dialog).toContainText('Cet achat unique prélève 2 $ sur votre solde MaxVideoAI.');
+    await expect(dialog).toContainText('Cet achat unique prélève 2 $ sur votre solde Keyvo.');
     await dialog.getByRole('button',{name:'Retour à l’assistance',exact:true}).click();
     await expect(dialog.locator('[data-milo-launch]')).toBeVisible();
     assert.ok(await dialog.evaluate(el=>el.scrollWidth<=el.clientWidth+1));

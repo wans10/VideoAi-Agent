@@ -14,7 +14,7 @@ test('audio preview applies only to its active text field and retires an intent 
     function Fixture(){const [intent,setIntent]=useState('voice'); const [draft,setDraft]=useState({...newAudioDraft('voice'),script:'Original speech',prompt:'Original style',lyrics:'Original lyrics',voiceModel:'seed',reference:{url:'/voice.wav',name:'long-private-file-name.wav'}});
       globalThis.currentDraft=draft;return <><button onClick={()=>setIntent('song')}>Switch to song</button><AudioCreationEditor assistanceAccountId="a" intent={intent} draft={draft} copy={audioCreationCopy('en')} onChange={patch=>setDraft(d=>({...d,...patch}))} onFile={()=>{}} uploading={false} onLibrary={()=>{}} /></>}
     createRoot(document.getElementById('root')).render(<Fixture/>);`;
-  const fixture=await startWorkspaceReferenceFixture({source, config:{}, assistancePreview:true});
+  const fixture=await startWorkspaceReferenceFixture({source, config:{}, assistancePreview:true, audioFullUi:true});
   const browser=await chromium.launch({headless:true});
   try {
     const page=await browser.newPage();await page.goto(fixture.url);

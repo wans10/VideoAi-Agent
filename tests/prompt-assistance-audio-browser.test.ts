@@ -20,7 +20,7 @@ function Fixture(){
 }createRoot(document.getElementById('root')).render(<Fixture/>);`;
 
 test('audio page styling preserves the shared composer focus and circular send button', {timeout:180_000}, async()=>{
- const fixture=await startWorkspaceReferenceFixture({source,config:{},assistancePreview:true});
+ const fixture=await startWorkspaceReferenceFixture({source,config:{},assistancePreview:true,audioFullUi:true});
  try {for(const browserType of [chromium,webkit]) {
   const browser=await browserType.launch({headless:true});
   try {for(const width of [320,390,1105]) {for(const theme of ['light','dark']) {
