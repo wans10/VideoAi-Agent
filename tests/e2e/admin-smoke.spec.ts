@@ -67,7 +67,7 @@ test.describe('admin smoke', () => {
     test(`${route.path} renders without client errors`, async ({ page }) => {
       const errors = trackClientErrors(page);
       await openAdminRoute(page, route.path);
-      await expect(page).toHaveTitle(route.heading + ' · Admin MaxVideoAI');
+      await expect(page).toHaveTitle(route.heading + ' · Admin Keyvo');
       await expect(page.locator('meta[name="robots"]').first()).toHaveAttribute('content', /noindex/);
 
       await expect(page.getByRole('heading', { level: 1, name: route.heading })).toBeVisible();
@@ -80,7 +80,7 @@ test.describe('admin smoke', () => {
   test('a late moderation result cannot cancel a quick switch to the plugin', async ({ page }) => {
     const errors = trackClientErrors(page);
     await openAdminRoute(page, '/admin/moderation?surface=audio');
-    await expect(page).toHaveTitle('Audio · Modération · Admin MaxVideoAI');
+    await expect(page).toHaveTitle('Audio · Modération · Admin Keyvo');
     let release!: () => void;
     const ready = new Promise<void>(resolve => { release = resolve; });
     await page.route('**/api/admin/videos/pending?*', async route => {
@@ -102,7 +102,7 @@ test.describe('admin smoke', () => {
     await search.fill('plugin');
     await search.press('Enter');
     await expect(page).toHaveURL(/\/admin\/mcp\/openai$/);
-    await expect(page).toHaveTitle('Plugin ChatGPT · Admin MaxVideoAI');
+    await expect(page).toHaveTitle('Plugin ChatGPT · Admin Keyvo');
     assertNoClientErrors(errors);
   });
 

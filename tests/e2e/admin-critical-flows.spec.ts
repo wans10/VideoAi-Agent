@@ -247,7 +247,11 @@ test.describe('admin critical flows', () => {
     await expect(inventory.getByText(/Aucune règle pour cette recherche/)).toBeVisible();
     await expect(page.getByLabel('Rechercher une règle')).toBeEditable();
     await page.getByLabel('Rechercher une règle').fill('seedance-2-5');
-    await inventory.locator('tbody tr').first().getByRole('button').click();
+    await expect(inventory.locator('tbody tr').filter({ hasText: /seedance-2-5 ·/ }).first()).toBeVisible();
+    // Keyvo sells its models at official list prices, so the default percentage rule moves no price on a fresh install.
+    // The dedicated audio rule is the one that does.
+    await page.getByLabel('Rechercher une règle').fill('admin-audio-generation');
+    await inventory.locator('tbody tr').filter({ hasText: 'admin-audio-generation' }).first().getByRole('button').click();
     await expect(page.getByText('Paramètres de la règle', { exact: true })).toBeVisible();
     const margin = page.getByLabel('Marge (%)');
     await margin.fill(String(Number(await margin.inputValue()) + 5));

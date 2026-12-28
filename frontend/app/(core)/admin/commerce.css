@@ -59,6 +59,9 @@
 @container report (max-width:545px) {
   .pc-catalogue .ad-filter > select { flex-basis:44%; }
 }
+@container report (max-width:330px) {
+  .pc-catalogue .ad-filter > select { flex-basis:100%; }
+}
 @media (max-width:815px) {
   .pc-wrapper .pc-columns {grid-template-columns:1fr; gap:15px;}
   .pc-wrapper .pc-columns>section+section { padding:16px 0 0; border:0; border-top:1px solid var(--ad-line); }
