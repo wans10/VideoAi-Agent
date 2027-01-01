@@ -57,7 +57,10 @@ export async function POST(req: NextRequest) {
   const pricingPolicyError = requireCurrentWebPricingPolicy(req, 'image');
   if (pricingPolicyError) return pricingPolicyError;
   // Keyvo offers only the owner allowlist; admin-tier engines are refused for ordinary viewers before any reservation.
-  if (await isKeyvoEngineRefusedForRequest(typeof body?.engineId === 'string' ? body.engineId : '', req)) {
+  // The Storyboard tool's own engine is open to customers, but only for requests billed as a storyboard.
+  if (await isKeyvoEngineRefusedForRequest(typeof body?.engineId === 'string' ? body.engineId : '', req, {
+    storyboard: isStoryboardBillingSource(body?.source),
+  })) {
     return respondError('t2i', 'engine_unavailable', 'Unknown engine.', 400);
   }
   const restriction = await getActiveAccountRestriction(userId);

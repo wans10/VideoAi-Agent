@@ -12,6 +12,8 @@ export type PricingContext = {
   seedanceSourceAspectRatio?: import('@/types/engines').AspectRatio;
   seedanceEditSource?: import('@/lib/seedance-edit-source').SeedanceEditSourceFacts;
   workflowStep?: 'draft' | 'final';
+  /** Keyvo Storyboard tool only: the caller replaces this engine amount with the storyboard price. Never charge it. */
+  storyboardCostBasis?: true;
   engine: EngineCaps;
   durationSec: number;
   resolution: string;

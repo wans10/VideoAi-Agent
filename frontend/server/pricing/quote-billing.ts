@@ -200,7 +200,9 @@ export async function computeCanonicalBillingSnapshot(
   if (requiresSeedanceFlashTariff) throw new CustomerTariffUnavailableError('An active reviewed Seedance 2.5 Flash tariff is required.', '该模型暂时无法报价，请稍后再试或联系支持。');
     if (requiresSeedance4kTariff) throw new CustomerTariffUnavailableError('An active reviewed Seedance 2.5 4K tariff is required.', '该模型暂时无法报价，请稍后再试或联系支持。');
     if (requiresKlingV4Tariff) throw new CustomerTariffUnavailableError('A separate active reviewed Kling V4 customer tariff is required.', '该模型暂时无法报价，请稍后再试或联系支持。');
-    if (requiresGpt26Tariff) throw new CustomerTariffUnavailableError('An active reviewed GPT Image 2.6 customer tariff is required.', '该模型暂时无法报价，请稍后再试或联系支持。');
+    // Keyvo: the Storyboard tool replaces this amount with its own reviewed price and floor (storyboard-image-billing.ts),
+    // so it may read the list-cost basis while the tariff cells stay inactive. Every other GPT Image 2.6 quote refuses.
+    if (requiresGpt26Tariff && !context.storyboardCostBasis) throw new CustomerTariffUnavailableError('An active reviewed GPT Image 2.6 customer tariff is required.', '该模型暂时无法报价，请稍后再试或联系支持。');
     if (requiresNano21Tariff) throw new CustomerTariffUnavailableError('An active reviewed Nano Banana 2.1 customer tariff is required.', '该模型暂时无法报价，请稍后再试或联系支持。');
     if (requiresNanoBanana3Tariff) throw new CustomerTariffUnavailableError('An active reviewed Nano Banana 3 customer tariff is required.', '该模型暂时无法报价，请稍后再试或联系支持。');
     if (requiresOperationTariff) throw new CustomerTariffUnavailableError('A separate active reviewed video operation tariff is required.', '该视频操作暂时无法报价，请稍后再试或联系支持。');

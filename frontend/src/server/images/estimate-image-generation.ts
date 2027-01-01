@@ -16,7 +16,7 @@ import type { PricingSnapshot } from '@/types/engines';
 import type { ImageGenerationMode, ImageGenerationRequest } from '@/types/image-generation';
 import { isLumaAgentsImageEngineId } from '@/lib/luma-agents';
 import { isSeedreamEngineId } from '@/lib/image/seedream';
-import { applyStoryboardImagePricing } from './storyboard-image-billing';
+import { applyStoryboardImagePricing, usesStoryboardToolPricing } from './storyboard-image-billing';
 import {
   clampRequestedImageCount,
   getImageInputField,
@@ -238,6 +238,7 @@ async function estimateImageGenerationInternal(
     customImageSize: size.customImageSize,
     quality: typeof input.quality === 'string' ? input.quality : undefined,
     ...(gpt26 ? { complexity: gpt26.complexity } : {}),
+    ...(webExtensions && usesStoryboardToolPricing(engine, 'storyboard', input.source) ? { storyboardCostBasis: true as const } : {}),
     referenceImageCount: nano21 || isNanoBanana3 ? referenceImageCount : pricedReferenceImageCount,
     ...(isSeedreamEngineId(engine.id) || isKlingImage ? { inputImageCount: mode === 'i2i' ? referenceImageCount : 0 } : {}),
     membershipTier: input.membershipTier,

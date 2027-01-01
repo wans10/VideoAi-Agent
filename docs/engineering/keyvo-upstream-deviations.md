@@ -748,7 +748,7 @@ Both upstream snapshots were merged together. New pages, tools and models follow
 
 - **Academy** (`KEYVO_ACADEMY_HIDDEN`): upstream has no Chinese lessons and many lessons use MCP, hidden models or hidden tools. Test switch `KEYVO_ACADEMY_FULL_UI=1`.
 - **Recast** (`/tools/recast`) and **video restoration** (`/tools/video-restoration`), with photo background removal: no mainland provider.
-- **Storyboard guide** (`/tools/storyboard`): closed by `isKeyvoStoryboardGuideHidden()` while the tool's image engine (`gpt-image-2-6-sunburst`) is administrator-only. It opens by itself when that engine becomes public. The workspace tool `/app/tools/storyboard` keeps its earlier state: customers can open it but its image engine refuses them. This needs an owner decision.
+- **Storyboard guide** (`/tools/storyboard`): closed by `isKeyvoStoryboardGuideHidden()` while the tool's image engine (`gpt-image-2-6-sunburst`) is administrator-only. It opens by itself when that engine becomes public. The workspace tool `/app/tools/storyboard` is open to customers since 2027-01-02 (next section).
 - **Storyboard video targets** list only offered models (`frontend/lib/storyboard-destinations.ts`); the old `seedance` key opens Seedance 2.5. Guard: `tests/keyvo-storyboard-destinations.test.ts`.
 - **Blog:** two new English articles have no Chinese edition. The blog is closed; translate them before opening it (`tests/zh-content-coverage.test.ts`).
 
@@ -768,3 +768,19 @@ Both upstream snapshots were merged together. New pages, tools and models follow
 **Back office:** upstream rewrote the administration in French. Keyvo keeps CNY amounts and masked phone numbers in it; job prices use the wallet currency.
 
 **Repository presentation:** the six README captures approved on 2026-10-09 no longer match the site (compared on 2026-12-29), so they are `retired` in `docs/marketing/github-asset-manifest.json` and removed from the README. The files and the approval record are unchanged. New captures need the owner's approval. This replaces the earlier note that they are published. The archived upstream README files and manifest under `docs/marketing/upstream-maxvideoai/` were refreshed to `c5e53b0`.
+
+## Storyboard tool open to customers (2027-01-02, `KEYVO_STORYBOARD_TOOL_OPEN`)
+
+- **Owner decision:** open the Storyboard tool's current image engine (`gpt-image-2-6-sunburst`, OpenAI direct) to customers.
+- **Access:** only requests billed as a storyboard (`source` `storyboard` / `storyboard_edit`) on `/api/images/estimate` and
+  `/api/images/generate`, plus Milo's `storyboard` workflow. The allowlist tier stays `admin`: the image workspace, model
+  page, pricing, sitemap, public guide, `/api/pricing/quote` and MCP still hide the engine. Set the constant to `false` to close it.
+- **Price:** upstream's reviewed storyboard policy rows and floor (HD 12/15/18 cents for 4/6/8 shots, 4K 33/27/33, top quality
+  123/69/123, one HD edit 8; x8 for CNY). GPT Image 2.6 still has no price of its own, because Keyvo's tariff state is inactive:
+  `PricingContext.storyboardCostBasis` lets only the storyboard quote read the list-cost basis, and
+  `applyStoryboardImagePricing` always replaces that amount.
+- **Supplier cost:** OpenAI list (read 2027-01-02) is USD 30 / 1M output image tokens, 8 / 1M input image tokens and 5 / 1M text
+  tokens. An HD board's output is about 3.6 cents; reference-image tokens are extra and are not published per image.
+- **Operations:** needs `OPENAI_API_KEY`. `GET /api/cron/openai-image-recovery` must be scheduled on the host, otherwise an image
+  that OpenAI returned but storage failed to save stays pending after the charge.
+- Test: `tests/keyvo-storyboard-open-postgres.test.ts`.

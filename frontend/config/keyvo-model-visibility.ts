@@ -142,10 +142,23 @@ export function isCompareRouteHref(href: string): boolean {
 export const KEYVO_BLOG_HIDDEN: boolean = true;
 
 /**
- * The public Storyboard guide (/tools/storyboard) sends visitors to a tool that draws with GPT Image 2.6 Sunburst, an
- * administrator-only engine on Keyvo: customers would be refused at the price. The guide opens by itself as soon as that
- * engine is offered to customers (allowlist tier or KEYVO_ADMIN_TIER_OPEN).
+ * Owner decision 2027-01-02: every signed-in customer may run the Storyboard tool (/app/tools/storyboard), whose image
+ * engine is administrator-only everywhere else. Only requests billed as a storyboard (source `storyboard` or
+ * `storyboard_edit`) pass; the image workspace, model pages, pricing, sitemap and MCP still hide the engine.
+ * Typed as boolean so guarded code stays type-checked; set it to false to close the tool's engine again.
+ */
+export const KEYVO_STORYBOARD_TOOL_OPEN: boolean = true;
+const KEYVO_STORYBOARD_ENGINE_ID = 'gpt-image-2-6-sunburst';
+
+export function isKeyvoStoryboardToolEngine(id: string | null | undefined): boolean {
+  return KEYVO_STORYBOARD_TOOL_OPEN && typeof id === 'string' && id.trim().toLowerCase() === KEYVO_STORYBOARD_ENGINE_ID;
+}
+
+/**
+ * The public Storyboard guide (/tools/storyboard) presents GPT Image 2.6 Sunburst, an administrator-only
+ * engine outside the Storyboard tool. It stays closed while the engine is not offered generally (allowlist tier or
+ * KEYVO_ADMIN_TIER_OPEN), even though the tool itself is open (KEYVO_STORYBOARD_TOOL_OPEN).
  */
 export function isKeyvoStoryboardGuideHidden(): boolean {
-  return isKeyvoHiddenModel('gpt-image-2-6-sunburst');
+  return isKeyvoHiddenModel(KEYVO_STORYBOARD_ENGINE_ID);
 }

@@ -1,5 +1,6 @@
 import { getStoryboardVideoTarget, storyboardDurationRange } from '@/lib/storyboard-destinations';
 import { STORYBOARD_IMAGE_ENGINE_ID } from '@/lib/storyboard-pricing';
+import { isKeyvoStoryboardToolEngine } from '@/config/keyvo-model-visibility';
 import {promptAssistanceRequestSchema,type PromptAssistanceRequest} from '@/lib/prompt-assistance/contract';
 import {listPublicAgentCatalogEngines,type AgentModelCatalogDeps} from '@/server/agent-api/model-catalog';
 import {projectAgentModelModeDetails} from '@/server/agent-api/model-details';
@@ -53,7 +54,9 @@ export async function buildPromptAssistanceContext(userId:string,raw:PromptAssis
     if(draft.references.length>1||draft.references.some(ref=>ref.fieldId!=='voice_sample'||ref.slot!==0||ref.ref?.kind!=='audio'||variant.voiceSample!=='optional'||entry.references.voiceSample==='unsupported'))throw new Error('REFERENCE_INVALID');
   } else {
     if(draft.target!=='prompt')throw new Error('TARGET_UNSUPPORTED');
-    const entry=(await listPublicAgentCatalogEngines(deps.catalog,{exactId:draft.engineId,includeExecutableLegacy:true})).find(item=>item.engine.id===draft.engineId&&item.surface===draft.surface);
+    const entry=(await listPublicAgentCatalogEngines(deps.catalog,{exactId:draft.engineId,includeExecutableLegacy:true,
+      // Keyvo: the Storyboard tool's engine is open to customers inside that tool only.
+      ...(draft.workflow==='storyboard'&&isKeyvoStoryboardToolEngine(draft.engineId)?{access:{allowedPrelaunchModelIds:new Set([draft.engineId])}}:{})})).find(item=>item.engine.id===draft.engineId&&item.surface===draft.surface);
     const canonical=toCanonicalGenerationMode(draft.engineId,draft.surface,mode as Mode);
     if(!entry||!canonical||(!entry.publicModes.includes(canonical)&&!entry.seedanceWorkflowModes?.includes(canonical)))throw new Error('MODEL_UNAVAILABLE');
     mode=canonical;

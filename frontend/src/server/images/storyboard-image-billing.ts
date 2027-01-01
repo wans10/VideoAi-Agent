@@ -136,6 +136,11 @@ export async function resolveIncludedKlingFirstFrameParentJobId(params: {
   return parentJobId;
 }
 
+/** True only when applyStoryboardImagePricing replaces the engine amount, so that amount is never charged by itself. */
+export function usesStoryboardToolPricing(engine: EngineCaps, jobSurface: JobSurface, source: unknown): boolean {
+  return engine.id === STORYBOARD_IMAGE_ENGINE_ID && jobSurface === 'storyboard' && isStoryboardBillingSource(source);
+}
+
 export async function applyStoryboardImagePricing(params: {
   pricing: PricingSnapshot;
   engine: EngineCaps;
@@ -193,7 +198,7 @@ export async function applyStoryboardImagePricing(params: {
   const firstFrame = await (deps.quoteImage ?? computeCanonicalBillingSnapshot)({
     engine, durationSec: 1, mode: 'i2i',
     resolution: frame.resolution, customImageSize: frame.customImageSize, quality: frame.quality,
-    ...(direct ? { complexity, referenceImageCount } : {}),
+    ...(direct ? { complexity, referenceImageCount, storyboardCostBasis: true as const } : {}),
     membershipTier, currency,
   });
   if (direct && pricing.meta?.customerTariffRevision !== firstFrame.meta?.customerTariffRevision) {

@@ -14,7 +14,7 @@ import type { BillingProductKey, JobSurface } from '@/types/billing';
 import type { EngineCaps, PricingSnapshot } from '@/types/engines';
 import type { GptImage2ImageSize } from '@/lib/image/gptImage2';
 import type { ImageGenerationMode, ImageGenerationRequest } from '@/types/image-generation';
-import { applyStoryboardImagePricing } from './storyboard-image-billing';
+import { applyStoryboardImagePricing, usesStoryboardToolPricing } from './storyboard-image-billing';
 import { assertDisplayedCustomerTariffRevision, CustomerTariffRevisionError } from '@/server/pricing/customer-tariff-revision';
 import { ImageGenerationExecutionError } from './image-generation-error';
 import { CUSTOMER_CURRENCY } from '@/lib/customer-currency';
@@ -93,6 +93,7 @@ export async function resolveImageGenerationPricingSnapshot(params: {
         quality: params.quality,
         complexity: params.complexity,
         referenceImageCount,
+        ...(usesStoryboardToolPricing(params.engine, params.jobSurface, params.source) ? { storyboardCostBasis: true as const } : {}),
         ...(isSeedreamEngineId(params.engine.id) || isKlingImageV4EngineId(params.engine.id) ? { inputImageCount: params.mode === 'i2i' ? params.combinedImageCount : 0 } : {}),
         membershipTier,
         currency: 'USD',
